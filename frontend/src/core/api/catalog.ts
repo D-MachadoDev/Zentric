@@ -224,17 +224,18 @@ export function useProductReviewsQuery(productId: string) {
     queryKey: queryKeys.products.reviews(productId),
     queryFn: async (): Promise<ProductReviewItem[]> => {
       if (!productId) return [];
-      try {
-        const response = await fetch(
-          `${resolveApiBaseUrl()}/api/products/${encodeURIComponent(productId)}/reviews`,
-        );
-        if (!response.ok) return [];
-        return (await response.json()) ?? [];
-      } catch {
-        return [];
+      const response = await fetch(
+        `${resolveApiBaseUrl()}/api/products/${encodeURIComponent(productId)}/reviews`,
+      );
+      if (!response.ok) {
+        throw new Error(`No fue posible cargar las reseñas (${response.status}).`);
       }
+      return (await response.json()) ?? [];
     },
     enabled: Boolean(productId),
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: false,
   });
 }
 

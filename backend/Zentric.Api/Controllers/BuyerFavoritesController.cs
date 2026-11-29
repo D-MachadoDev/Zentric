@@ -64,6 +64,24 @@ namespace Zentric.Api.Controllers
                 .Distinct()
                 .ToList();
 
+            var allProductIds = favorites
+                .Where(f => f.Product != null)
+                .Select(f => f.ProductId)
+                .Distinct()
+                .ToList();
+
+            var ratingByProduct = await _dbContext.Reviews
+                .AsNoTracking()
+                .Where(r => allProductIds.Contains(r.ProductId))
+                .GroupBy(r => r.ProductId)
+                .Select(g => new
+                {
+                    ProductId = g.Key,
+                    Count = g.Count(),
+                    Average = g.Average(r => (double)r.Rating)
+                })
+                .ToDictionaryAsync(x => x.ProductId, cancellationToken);
+
             var stockByVariant = await _dbContext.Inventories
                 .AsNoTracking()
                 .Where(i => allVariantIds.Contains(i.VariantId) && i.DeletedAt == null)
@@ -78,8 +96,11 @@ namespace Zentric.Api.Controllers
                 var price = product?.Price?.Amount ?? 0m;
                 var currency = product?.Price?.Currency ?? "COP";
                 var imageUrl = product?.ImageUrl;
-                var averageRating = product?.AverageRating ?? 0m;
-                var reviewsCount = product?.ReviewsCount ?? 0;
+                var hasRatings = ratingByProduct.TryGetValue(f.ProductId, out var summary) && summary.Count > 0;
+                var averageRating = hasRatings
+                    ? Math.Round((decimal)summary!.Average, 2, MidpointRounding.AwayFromZero)
+                    : 0m;
+                var reviewsCount = hasRatings ? summary!.Count : 0;
 
                 var totalStock = 0;
                 if (product != null)
@@ -148,6 +169,18 @@ namespace Zentric.Api.Controllers
                 return NotFound(new ProblemDetails { Detail = "Producto no encontrado en el catálogo." });
             }
 
+            var reviewSummary = await _dbContext.Reviews
+                .AsNoTracking()
+                .Where(r => r.ProductId == request.ProductId)
+                .GroupBy(_ => 1)
+                .Select(g => new { Count = g.Count(), Average = g.Average(r => (double)r.Rating) })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            var liveAvg = reviewSummary is { Count: > 0 }
+                ? Math.Round((decimal)reviewSummary.Average, 2, MidpointRounding.AwayFromZero)
+                : 0m;
+            var liveCount = reviewSummary?.Count ?? 0;
+
             var existing = await _dbContext.BuyerFavorites
                 .FirstOrDefaultAsync(f => f.UserId == userId.Value && f.ProductId == request.ProductId, cancellationToken);
 
@@ -161,8 +194,8 @@ namespace Zentric.Api.Controllers
                     product.Price?.Currency ?? "COP",
                     product.ImageUrl,
                     0,
-                    product.AverageRating,
-                    product.ReviewsCount,
+                    liveAvg,
+                    liveCount,
                     existing.CreatedAt));
             }
 
@@ -185,8 +218,8 @@ namespace Zentric.Api.Controllers
                 product.Price?.Currency ?? "COP",
                 product.ImageUrl,
                 0,
-                product.AverageRating,
-                product.ReviewsCount,
+                liveAvg,
+                liveCount,
                 newFavorite.CreatedAt));
         }
 

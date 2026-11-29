@@ -876,6 +876,48 @@ describe('Módulo del Comprador (W4-S02-buyer-module)', () => {
       fetchSpy.mockRestore();
     });
 
+    it('muestra las reseñas reales devueltas por el API e informa si falla la carga de opiniones', async () => {
+      mockParams = { productId: mockPhysicalProduct.id };
+      vi.spyOn(appServices.api, 'getProductById').mockResolvedValue({
+        ...mockPhysicalProduct,
+        averageRating: 4.0,
+        reviewsCount: 1,
+      });
+      vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
+
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(new Response(null, { status: 500 }))
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify([
+              {
+                id: 'rev-real-1',
+                productId: mockPhysicalProduct.id,
+                userId: 'user-1',
+                rating: 4,
+                comment: 'Muy buen producto real desde la base de datos.',
+                buyerName: 'Laura Gómez',
+                createdAt: '2026-11-29T20:00:00Z',
+                imageUrls: [],
+              },
+            ]),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+
+      renderWithClient(<BuyerProductDetailPage />);
+      expect(await screen.findByText('No pudimos cargar las opiniones')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Reintentar/i }));
+      expect(await screen.findByText('Laura Gómez')).toBeInTheDocument();
+      expect(
+        screen.getByText('Muy buen producto real desde la base de datos.')
+      ).toBeInTheDocument();
+
+      fetchSpy.mockRestore();
+    });
+
     it('renderiza la navegación compacta de migas de pan y la galería Above the Fold con marco de estudio', async () => {
       mockParams = { productId: mockPhysicalProduct.id };
       vi.spyOn(appServices.api, 'getProductById').mockResolvedValue(mockPhysicalProduct);

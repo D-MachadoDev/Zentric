@@ -89,7 +89,12 @@ export function BuyerProductDetailPage() {
   const submitReviewMutation = useSubmitProductReviewMutation();
 
   const { user } = useAuth();
-  const { data: rawReviews } = useProductReviewsQuery(productId ?? '');
+  const {
+    data: rawReviews,
+    isLoading: isReviewsLoading,
+    isError: isReviewsError,
+    refetch: refetchReviews,
+  } = useProductReviewsQuery(productId ?? '');
   const reviews = Array.isArray(rawReviews)
     ? rawReviews
     : Array.isArray((rawReviews as any)?.items)
@@ -1056,7 +1061,28 @@ export function BuyerProductDetailPage() {
             Todas las opiniones ({reviews.length})
           </h3>
 
-          {reviews.length === 0 ? (
+          {isReviewsLoading ? (
+            <div className="rounded-xl border border-dashed border-border/70 p-8 text-center text-foreground-muted text-xs sm:text-sm">
+              Cargando opiniones del producto...
+            </div>
+          ) : isReviewsError ? (
+            <Alert variant="destructive" className="rounded-xl border-danger/40 bg-danger/10 text-danger">
+              <AlertCircle className="h-5 w-5 text-danger" />
+              <AlertTitle>No pudimos cargar las opiniones</AlertTitle>
+              <AlertDescription className="text-xs mt-1 flex flex-wrap items-center justify-between gap-3">
+                <span>Ocurrió un problema al consultar las reseñas en el servidor.</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void refetchReviews()}
+                  className="h-7 rounded-full border-danger/40 text-danger hover:bg-danger/10"
+                >
+                  Reintentar
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : reviews.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border/70 p-8 text-center text-foreground-muted text-xs sm:text-sm">
               Aún no hay reseñas registradas para este producto. ¡Sé el primero en compartir tu experiencia!
             </div>

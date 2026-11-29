@@ -47,6 +47,27 @@ namespace Zentric.Infrastructure.Persistence.Repositories
                 .CountAsync(r => r.ProductId == productId, cancellationToken);
         }
 
+        public async Task<(decimal AverageRating, int ReviewsCount)> GetRatingSummaryByProductIdAsync(Guid productId, CancellationToken cancellationToken = default)
+        {
+            var summary = await _dbContext.Reviews
+                .AsNoTracking()
+                .Where(r => r.ProductId == productId)
+                .GroupBy(_ => 1)
+                .Select(g => new
+                {
+                    Count = g.Count(),
+                    Average = g.Average(r => (double)r.Rating)
+                })
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (summary is null || summary.Count == 0)
+            {
+                return (0m, 0);
+            }
+
+            return (Math.Round((decimal)summary.Average, 2, MidpointRounding.AwayFromZero), summary.Count);
+        }
+
         public async Task AddAsync(Review review, CancellationToken cancellationToken = default)
         {
             var dbModel = ReviewMapper.ToDbModel(review);
@@ -63,6 +84,10 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             {
                 dbModel.Rating = review.Rating;
                 dbModel.Comment = review.Comment;
+                dbModel.BuyerName = review.BuyerName;
+                dbModel.ImageUrlsJson = review.ImageUrls != null && review.ImageUrls.Count > 0
+                    ? System.Text.Json.JsonSerializer.Serialize(review.ImageUrls)
+                    : null;
                 dbModel.UpdatedAt = review.UpdatedAt;
 
                 await _dbContext.SaveChangesAsync(cancellationToken);

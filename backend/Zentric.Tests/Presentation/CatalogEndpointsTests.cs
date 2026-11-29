@@ -2,6 +2,7 @@ using System;
 using System.Net;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Zentric.Api.Contracts;
 using Zentric.Application.Catalog.Queries;
@@ -280,6 +281,93 @@ namespace Zentric.Tests.Presentation
             var heroProducts = await response.Content.ReadFromJsonAsync<System.Collections.Generic.IReadOnlyList<ProductDto>>();
             Assert.NotNull(heroProducts);
             Assert.NotEmpty(heroProducts);
+        }
+
+        /// <summary>
+        /// Objetivo: Validar en PostgreSQL real que métricas fantasma en products no se expongan en el catálogo
+        /// cuando no existen filas en reviews, y que editar una reseña persista fotos y nombre del comprador.
+        /// </summary>
+        [Fact(DisplayName = "14. Catálogo y detalle no exponen calificaciones fantasma sin filas en reviews y actualizan fotos en edición")]
+        public async Task CatalogAndReviews_RealPostgres_NoPhantomCountsAndUpdatePersistsPhotos()
+        {
+            await _actors.EnsureSeededAsync();
+            var sellerClient = _actors.ClientFor("Seller");
+            var buyerClient = _actors.ClientFor("Buyer");
+            var anonymousClient = _factory.CreateClient();
+
+            // 1. Crear producto limpio vía API
+            var createRes = await sellerClient.PostAsJsonAsync("/api/catalog/products", new
+            {
+                name = "Monitor Ultrawide Real Reviews",
+                description = "Monitor 34 pulgadas IPS",
+                priceAmount = 2100000m,
+                priceCurrency = "COP",
+                type = "Digital",
+                category = "tecnologia",
+            });
+            Assert.Equal(HttpStatusCode.OK, createRes.StatusCode);
+            var created = await createRes.Content.ReadFromJsonAsync<Zentric.Application.Catalog.Commands.CreatedProductDto>();
+            Assert.NotNull(created);
+
+            // 2. Simular desfase directo en PostgreSQL (como ocurrió en Neon: 4.80 y 19 sin filas en reviews)
+            using (var scope = _factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<Zentric.Infrastructure.Persistence.ZentricDbContext>();
+                var row = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstAsync(
+                    db.Products, p => p.Id == created.ProductId);
+                row.AverageRating = 4.80m;
+                row.ReviewsCount = 19;
+                await db.SaveChangesAsync();
+            }
+
+            // 3. El API NO debe devolver 4.80 ni 19 si reviews tiene 0 filas
+            var detailRes = await anonymousClient.GetAsync($"/api/catalog/products/{created.ProductId}");
+            Assert.Equal(HttpStatusCode.OK, detailRes.StatusCode);
+            var detail = await detailRes.Content.ReadFromJsonAsync<ProductDto>();
+            Assert.NotNull(detail);
+            Assert.Equal(0m, detail.AverageRating);
+            Assert.Equal(0, detail.ReviewsCount);
+
+            var listRes = await anonymousClient.GetAsync("/api/catalog/products");
+            var list = await listRes.Content.ReadFromJsonAsync<System.Collections.Generic.IReadOnlyList<ProductDto>>();
+            var listedItem = System.Linq.Enumerable.First(list!, p => p.Id == created.ProductId);
+            Assert.Equal(0m, listedItem.AverageRating);
+            Assert.Equal(0, listedItem.ReviewsCount);
+
+            // 3b. El reconciliador idempotente sana la tabla Products en PostgreSQL directamente
+            var healed = await Zentric.Api.Bootstrap.ReviewMetricsReconciler.ReconcileAsync(_factory.Services);
+            Assert.True(healed >= 1);
+            using (var scope = _factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<Zentric.Infrastructure.Persistence.ZentricDbContext>();
+                var row = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstAsync(
+                    db.Products, p => p.Id == created.ProductId);
+                Assert.Equal(0m, row.AverageRating);
+                Assert.Equal(0, row.ReviewsCount);
+            }
+
+            // 4. Al crear 1 reseña (3★) y luego editarla (5★ con nueva foto), las métricas y fotos deben coincidir 100%
+            var post1 = await buyerClient.PostAsJsonAsync(
+                $"/api/products/{created.ProductId}/reviews",
+                new CreateProductReviewRequest(3, "Inicial", new[] { "https://pics.test/rev1.jpg" }));
+            Assert.Equal(HttpStatusCode.OK, post1.StatusCode);
+
+            var post2 = await buyerClient.PostAsJsonAsync(
+                $"/api/products/{created.ProductId}/reviews",
+                new CreateProductReviewRequest(5, "Editada", new[] { "https://pics.test/rev2.jpg" }));
+            Assert.Equal(HttpStatusCode.OK, post2.StatusCode);
+
+            var detailAfter = await anonymousClient.GetFromJsonAsync<ProductDto>($"/api/catalog/products/{created.ProductId}");
+            Assert.NotNull(detailAfter);
+            Assert.Equal(5.00m, detailAfter.AverageRating);
+            Assert.Equal(1, detailAfter.ReviewsCount);
+
+            var reviewsAfter = await anonymousClient.GetFromJsonAsync<System.Collections.Generic.IReadOnlyList<Zentric.Application.Catalog.Commands.ReviewDto>>(
+                $"/api/products/{created.ProductId}/reviews");
+            Assert.NotNull(reviewsAfter);
+            Assert.Single(reviewsAfter);
+            Assert.Equal("Editada", reviewsAfter[0].Comment);
+            Assert.Contains("https://pics.test/rev2.jpg", reviewsAfter[0].ImageUrls ?? Array.Empty<string>());
         }
     }
 }

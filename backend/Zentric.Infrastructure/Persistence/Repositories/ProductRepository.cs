@@ -8,6 +8,7 @@ using Zentric.Domain.Products;
 using Zentric.Domain.Products.Enums;
 using Zentric.Domain.Products.Ports;
 using Zentric.Infrastructure.Persistence.Mappers;
+using Zentric.Infrastructure.Persistence.Models;
 
 
 namespace Zentric.Infrastructure.Persistence.Repositories
@@ -31,7 +32,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
                 .Include(p => p.Variants)
                 .ThenInclude(v => v.Attributes)
                 .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
-            return dbModel == null ? null : ProductMapper.ToDomain(dbModel);
+            return await MapSingleWithLiveRatingAsync(dbModel, cancellationToken);
         }
 
         public async Task<Product?> GetByVariantIdAsync(Guid variantId, CancellationToken cancellationToken = default)
@@ -41,7 +42,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
                 .Include(p => p.Variants)
                 .ThenInclude(v => v.Attributes)
                 .FirstOrDefaultAsync(p => p.Variants.Any(v => v.Id == variantId), cancellationToken);
-            return dbModel == null ? null : ProductMapper.ToDomain(dbModel);
+            return await MapSingleWithLiveRatingAsync(dbModel, cancellationToken);
         }
 
         public Task<IReadOnlyList<Product>> GetAllAsync(
@@ -77,7 +78,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             }
 
             var list = await query.ToListAsync(cancellationToken);
-            return list.Select(ProductMapper.ToDomain).ToList();
+            return await MapWithLiveRatingsAsync(list, cancellationToken);
         }
 
         public Task<(IReadOnlyList<Product> Items, int TotalItems)> GetPagedAsync(
@@ -153,7 +154,8 @@ namespace Zentric.Infrastructure.Persistence.Repositories
                 .Take(take)
                 .ToListAsync(cancellationToken);
 
-            return (page.Select(ProductMapper.ToDomain).ToList(), total);
+            var items = await MapWithLiveRatingsAsync(page, cancellationToken);
+            return (items, total);
         }
 
         /// <summary>
@@ -224,7 +226,56 @@ namespace Zentric.Infrastructure.Persistence.Repositories
                 .AsNoTracking()
                 .ToListAsync(cancellationToken);
 
-            return products.Select(ProductMapper.ToDomain).ToList();
+            return await MapWithLiveRatingsAsync(products, cancellationToken);
+        }
+
+        private async Task<Product?> MapSingleWithLiveRatingAsync(ProductDbModel? dbModel, CancellationToken cancellationToken)
+        {
+            if (dbModel == null) return null;
+            var mapped = await MapWithLiveRatingsAsync(new[] { dbModel }, cancellationToken);
+            return mapped[0];
+        }
+
+        /// <summary>
+        /// Proyecta los productos sincronizando AverageRating y ReviewsCount desde la tabla real de reseñas,
+        /// evitando exponer conteos fantasma si la caché denormalizada en Products quedó desfasada.
+        /// </summary>
+        private async Task<IReadOnlyList<Product>> MapWithLiveRatingsAsync(
+            IReadOnlyList<ProductDbModel> dbModels,
+            CancellationToken cancellationToken)
+        {
+            if (dbModels.Count == 0) return Array.Empty<Product>();
+
+            var productIds = dbModels.Select(p => p.Id).Distinct().ToList();
+            var ratingSummaries = await _dbContext.Reviews
+                .AsNoTracking()
+                .Where(r => productIds.Contains(r.ProductId))
+                .GroupBy(r => r.ProductId)
+                .Select(g => new
+                {
+                    ProductId = g.Key,
+                    Count = g.Count(),
+                    Average = g.Average(r => (double)r.Rating)
+                })
+                .ToDictionaryAsync(x => x.ProductId, cancellationToken);
+
+            var result = new List<Product>(dbModels.Count);
+            foreach (var dbModel in dbModels)
+            {
+                var product = ProductMapper.ToDomain(dbModel);
+                if (ratingSummaries.TryGetValue(dbModel.Id, out var summary) && summary.Count > 0)
+                {
+                    var roundedAvg = Math.Round((decimal)summary.Average, 2, MidpointRounding.AwayFromZero);
+                    product.SetRatingMetrics(roundedAvg, summary.Count);
+                }
+                else
+                {
+                    product.SetRatingMetrics(0m, 0);
+                }
+                result.Add(product);
+            }
+
+            return result;
         }
 
         public Task AddAsync(Product product, CancellationToken cancellationToken = default)

@@ -54,49 +54,41 @@ namespace Zentric.Application.Catalog.Commands
 
             var existingReview = await _reviewRepository.GetByProductAndUserAsync(request.ProductId, request.UserId, cancellationToken);
 
+            Review persistedReview;
             if (existingReview is not null)
             {
-                var oldRating = existingReview.Rating;
                 existingReview.Update(request.Rating, request.Comment, request.BuyerName, request.ImageUrls);
-                product.ApplyReview(request.Rating, oldRating);
-
                 await _reviewRepository.UpdateAsync(existingReview, cancellationToken);
-                await _productRepository.UpdateAsync(product, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                return Result<ReviewDto>.Success(new ReviewDto(
-                    existingReview.Id,
-                    existingReview.ProductId,
-                    existingReview.UserId,
-                    existingReview.Rating,
-                    existingReview.Comment,
-                    existingReview.CreatedAt,
-                    existingReview.BuyerName,
-                    existingReview.ImageUrls));
+                persistedReview = existingReview;
+            }
+            else
+            {
+                persistedReview = new Review(
+                    request.ProductId,
+                    request.UserId,
+                    request.Rating,
+                    request.Comment,
+                    request.BuyerName,
+                    request.ImageUrls);
+                await _reviewRepository.AddAsync(persistedReview, cancellationToken);
             }
 
-            var newReview = new Review(
-                request.ProductId,
-                request.UserId,
-                request.Rating,
-                request.Comment,
-                request.BuyerName,
-                request.ImageUrls);
-            product.ApplyReview(request.Rating);
+            // Recalcular promedio y conteo desde la tabla real de reseñas evita deriva incremental y conteos fantasma.
+            var (averageRating, reviewsCount) = await _reviewRepository.GetRatingSummaryByProductIdAsync(request.ProductId, cancellationToken);
+            product.SetRatingMetrics(averageRating, reviewsCount);
 
-            await _reviewRepository.AddAsync(newReview, cancellationToken);
             await _productRepository.UpdateAsync(product, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return Result<ReviewDto>.Success(new ReviewDto(
-                newReview.Id,
-                newReview.ProductId,
-                newReview.UserId,
-                newReview.Rating,
-                newReview.Comment,
-                newReview.CreatedAt,
-                newReview.BuyerName,
-                newReview.ImageUrls));
+                persistedReview.Id,
+                persistedReview.ProductId,
+                persistedReview.UserId,
+                persistedReview.Rating,
+                persistedReview.Comment,
+                persistedReview.CreatedAt,
+                persistedReview.BuyerName,
+                persistedReview.ImageUrls));
         }
     }
 }

@@ -31,6 +31,7 @@ import {
   usePackFulfillmentMutation,
   usePayOrderMutation,
   useProductQuery,
+  useProductReviewsQuery,
   useProductsPagedQuery,
   useRequestReturnMutation,
   useReturnsQuery,
@@ -272,6 +273,24 @@ describe('TanStack Query Hooks & queryKeys (Decision A2)', () => {
         { wrapper }
       );
       expect(prodQueryRes.current.data?.averageRating).toBe(4.5);
+
+      fetchSpy.mockRestore();
+    });
+
+    it('useProductReviewsQuery propaga error HTTP en vez de ocultar fallos como lista vacía', async () => {
+      const { wrapper } = createWrapper();
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(null, { status: 500 })
+      );
+
+      const { result } = renderHook(
+        () => useProductReviewsQuery('prod-reviews-err'),
+        { wrapper }
+      );
+
+      await waitFor(() => {
+        expect(result.current.isError).toBe(true);
+      });
 
       fetchSpy.mockRestore();
     });

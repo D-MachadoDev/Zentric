@@ -30,6 +30,18 @@ namespace Zentric.Tests.Application.Catalog
         public Task<int> GetCountByProductIdAsync(Guid productId, CancellationToken cancellationToken = default)
             => Task.FromResult(Reviews.Count(r => r.ProductId == productId));
 
+        public Task<(decimal AverageRating, int ReviewsCount)> GetRatingSummaryByProductIdAsync(Guid productId, CancellationToken cancellationToken = default)
+        {
+            var matching = Reviews.Where(r => r.ProductId == productId).ToList();
+            if (matching.Count == 0)
+            {
+                return Task.FromResult((0m, 0));
+            }
+
+            var avg = Math.Round((decimal)matching.Average(r => r.Rating), 2, MidpointRounding.AwayFromZero);
+            return Task.FromResult((avg, matching.Count));
+        }
+
         public Task AddAsync(Review review, CancellationToken cancellationToken = default)
         {
             Reviews.Add(review);
@@ -168,6 +180,34 @@ namespace Zentric.Tests.Application.Catalog
 
             Assert.False(result.IsValid);
             Assert.Contains(result.Errors, e => e.PropertyName == "Rating");
+        }
+
+        /// <summary>
+        /// Objetivo: Validar que si el producto tiene métricas desfasadas respecto a las reseñas reales,
+        /// al registrar una nueva reseña se recalcule promedio y conteo exactos desde la tabla de reseñas.
+        /// </summary>
+        [Fact(DisplayName = "6. Handle con métricas desfasadas en producto recalcula promedio y conteo reales desde reviews")]
+        public async Task Handle_DesynchronizedProductMetrics_RecalculatesFromRealReviews()
+        {
+            var productRepo = new FakeProductRepository();
+            var reviewRepo = new FakeReviewRepository();
+            var unitOfWork = new FakeUnitOfWorkForReview();
+            var product = new Product("MacBook Pro", "M3 Pro", new Money(8999000m, "COP"), Guid.NewGuid(), ProductType.Digital);
+            product.SetRatingMetrics(4.90m, 18); // Métrica fantasma desfasada
+            await productRepo.AddAsync(product);
+
+            var existingAuthor = Guid.NewGuid();
+            await reviewRepo.AddAsync(new Review(product.Id, existingAuthor, 5, "Excelente", "Ana Villegas"));
+
+            var handler = new CreateProductReviewCommandHandler(productRepo, reviewRepo, unitOfWork);
+            var secondBuyer = Guid.NewGuid();
+            var result = await handler.Handle(
+                new CreateProductReviewCommand(product.Id, secondBuyer, 3, "Cumple", "David"),
+                CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(2, product.ReviewsCount);
+            Assert.Equal(4.00m, product.AverageRating);
         }
     }
 }

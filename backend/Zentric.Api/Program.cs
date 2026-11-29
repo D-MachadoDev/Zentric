@@ -336,6 +336,15 @@ app.Lifetime.ApplicationStarted.Register(() =>
     {
         app.Logger.LogError(ex, "AdministratorBootstrapper fallo al inicializar; el servicio continua y /health reporta el estado de la DB.");
     }
+
+    try
+    {
+        Zentric.Api.Bootstrap.ReviewMetricsReconciler.ReconcileAsync(app.Services).GetAwaiter().GetResult();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "ReviewMetricsReconciler fallo al reconciliar metricas de resenas; el servicio continua.");
+    }
 });
 
 app.MapControllers();
