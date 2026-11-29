@@ -82,24 +82,32 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
       {/* Bento Showcase Dual (solo con referencias reales del backend) */}
       {!isLoading && !isError && featuredProduct && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
-          {/* ── Bento Card 1: Héroe Principal ── */}
+          {/* ── Bento Card 1: Banner Editorial Hero ── */}
           <article
             className={`${
               secondaryProduct ? 'lg:col-span-8' : 'lg:col-span-12'
-            } rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4 sm:p-6 lg:p-8 h-full flex flex-col justify-between transition-all hover:border-zinc-300 dark:hover:border-zinc-700 shadow-xs`}
+            } relative overflow-hidden rounded-2xl border border-zinc-800/80 bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-950 p-5 sm:p-7 lg:p-8 h-full flex flex-col justify-between shadow-lg text-white`}
           >
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center flex-1">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 -right-12 h-64 w-64 rounded-full bg-amber-500/10 blur-3xl"
+            />
+            <div className="relative grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-center flex-1">
               {/* Left Info (7 cols) */}
               <div className="md:col-span-7 flex flex-col justify-between h-full space-y-3 sm:space-y-4">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 mb-2.5 sm:mb-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium bg-white/10 text-zinc-100 border border-white/10 mb-3">
                     {featuredProduct.category && (
-                      <span className="truncate max-w-[140px]">{featuredProduct.category}</span>
+                      <span className="truncate max-w-[140px] capitalize">{featuredProduct.category}</span>
                     )}
-                    <span className="text-zinc-400">·</span>
-                    <span className="inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-400 font-semibold">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      Disponible · Envío 24h
+                    <span className="text-zinc-500">·</span>
+                    <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      Destacado Colombia · Envío 24h
                     </span>
                   </div>
 
@@ -108,24 +116,24 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                     params={{ productId: featuredProduct.id }}
                     className="block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg"
                   >
-                    <h1 className="text-xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    <h1 className="text-xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight group-hover:text-emerald-400 transition-colors">
                       {featuredProduct.name}
                     </h1>
                     <div className="mt-3 sm:mt-4 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-                      <span className="font-sans text-sm sm:text-base font-semibold text-zinc-500 dark:text-zinc-400">
+                      <span className="font-sans text-sm sm:text-base font-semibold text-zinc-400">
                         $
                       </span>
-                      <span className="font-sans text-xl sm:text-3xl font-bold text-zinc-950 dark:text-white tracking-tight">
+                      <span className="font-sans text-xl sm:text-3xl font-bold text-white tracking-tight">
                         {Math.round(featuredProduct.price).toLocaleString('es-CO')}
                       </span>
-                      <span className="font-sans text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+                      <span className="font-sans text-xs text-zinc-400 font-medium">
                         COP
                       </span>
                     </div>
                   </Link>
 
                   {featuredProduct.description && (
-                    <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
+                    <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm text-zinc-300 leading-relaxed line-clamp-2">
                       {featuredProduct.description}
                     </p>
                   )}
@@ -134,17 +142,17 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                   featuredProduct.averageRating > 0 ? (
                     <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-xs">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400 shrink-0" aria-hidden="true" />
-                      <span className="font-semibold text-zinc-900 dark:text-white">
+                      <span className="font-semibold text-white">
                         {featuredProduct.averageRating.toFixed(1)}
                       </span>
                       {(featuredProduct.reviewsCount ?? 0) > 0 && (
-                        <span className="text-zinc-600 dark:text-zinc-400">
+                        <span className="text-zinc-400">
                           ({featuredProduct.reviewsCount} opiniones verificadas)
                         </span>
                       )}
                     </div>
                   ) : (
-                    <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-xs text-zinc-500">
+                    <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-xs text-zinc-400">
                       <span>Sin reseñas aún</span>
                     </div>
                   )}
@@ -154,7 +162,7 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                   <Link
                     to="/buyer/catalog/$productId"
                     params={{ productId: featuredProduct.id }}
-                    className="touch-target h-10 px-6 inline-flex items-center justify-center gap-2 rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-semibold text-xs hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-sm cursor-pointer"
+                    className="touch-target h-10 px-6 inline-flex items-center justify-center gap-2 rounded-md bg-white text-zinc-950 font-semibold text-xs hover:bg-zinc-200 transition-colors shadow-sm cursor-pointer"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     <span>Agregar al Carrito</span>
@@ -163,7 +171,7 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                   <Link
                     to="/buyer/catalog/$productId"
                     params={{ productId: featuredProduct.id }}
-                    className="touch-target h-10 px-4 inline-flex items-center justify-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-transparent text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+                    className="touch-target h-10 px-4 inline-flex items-center justify-center rounded-md border border-white/15 bg-white/5 text-xs font-semibold text-zinc-200 hover:bg-white/10 transition-colors cursor-pointer"
                   >
                     Ficha Técnica
                   </Link>
@@ -171,9 +179,9 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
               </div>
 
               {/* Right Visual Frame (5 cols) */}
-              <div className="md:col-span-5 h-48 sm:h-64 md:h-72 w-full rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex items-center justify-center">
+              <div className="md:col-span-5 h-52 sm:h-64 md:h-72 w-full rounded-xl overflow-hidden border border-white/10 bg-zinc-950 flex items-center justify-center shadow-2xl">
                 {primaryImageFailed ? (
-                  <div className="flex h-full w-full items-center justify-center text-zinc-300 dark:text-zinc-700">
+                  <div className="flex h-full w-full items-center justify-center text-zinc-600">
                     <ImageOff className="h-8 w-8" aria-hidden="true" />
                   </div>
                 ) : (

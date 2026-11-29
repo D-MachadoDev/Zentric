@@ -305,8 +305,8 @@ export function CategoryCircleRail({
           ref={railRef}
           className={
             isCompactLayout
-              ? 'flex items-center justify-center sm:justify-start gap-4 sm:gap-8 py-1 overflow-x-auto no-scrollbar'
-              : '-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-3 sm:gap-4 md:gap-5 lg:gap-6 xl:gap-8 xl:justify-between overflow-x-auto no-scrollbar scroll-smooth py-1'
+              ? 'flex items-center justify-center sm:justify-start gap-4 sm:gap-6 py-1 overflow-x-auto no-scrollbar'
+              : '-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center justify-start lg:justify-center gap-3.5 sm:gap-5 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-1'
           }
         >
           {itemsToRender.slice(0, 10).map((cat) => {
@@ -322,7 +322,7 @@ export function CategoryCircleRail({
                 aria-label={`Filtrar por categoría ${cat.name}`}
               >
                 <div
-                  className={`relative size-16 sm:size-20 rounded-full overflow-hidden p-1 flex items-center justify-center shadow-2xs transition-all duration-300 ${meta.bg} ${
+                  className={`relative size-14 sm:size-16 rounded-full overflow-hidden p-1 flex items-center justify-center shadow-2xs transition-all duration-300 ${meta.bg} ${
                     isSelected
                       ? 'border-2 border-emerald-500 ring-2 ring-emerald-500/20 scale-105 shadow-sm'
                       : 'border border-zinc-200 dark:border-zinc-800 group-hover:scale-105 group-hover:border-zinc-400 dark:group-hover:border-zinc-600'
