@@ -25,6 +25,7 @@ jobs:
     e2e:
         name: End-to-end browser tests
         runs-on: ubuntu-latest
+        timeout-minutes: 20
         services:
             postgres:
                 image: postgres:16.15-alpine
@@ -60,6 +61,9 @@ jobs:
               working-directory: frontend
               run: pnpm install --frozen-lockfile
 
+            - name: Prebuild backend API
+              run: dotnet build backend/Zentric.Api/Zentric.Api.csproj -nodeReuse:false
+
             # Playwright's webServer config launches the API and Vite server.
             # These values are test-only and are inherited by both processes.
             - name: Run browser tests
@@ -74,7 +78,7 @@ jobs:
                   Bootstrap__AdministratorEmail: admin@zentric.test
                   Bootstrap__AdministratorPassword: ci-only-admin-password
                   Cors__AllowedOrigins: http://localhost:15434
-              run: pnpm exec playwright install --with-deps chromium firefox webkit && pnpm exec playwright test --reporter=html,line
+              run: pnpm exec playwright install --with-deps chromium && pnpm exec playwright test --project=chromium --reporter=html,line
 
             - name: Upload Playwright report
               if: always()

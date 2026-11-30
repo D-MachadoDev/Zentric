@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   quality-gate-backend:
-    name: Backend Quality Gate (.NET 10 + Coverlet >=90%)
+    name: Backend Quality Gate (.NET 10 + Coverlet)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -35,7 +35,7 @@ jobs:
       - name: Build backend with strict warning zero-tolerance (-warnaserror)
         run: dotnet build Zentric.slnx --no-restore -warnaserror -nodeReuse:false
 
-      - name: Execute Test Suite with Code Coverage Gate (>=90%)
+      - name: Execute Test Suite with Code Coverage
         timeout-minutes: 10
         run: >-
           dotnet test Zentric.slnx --no-build --verbosity normal
@@ -47,7 +47,7 @@ jobs:
         run: dotnet build-server shutdown
 
   quality-gate-frontend:
-    name: Frontend Quality Gate (pnpm + turbo + Vitest >=90%)
+    name: Frontend Quality Gate (pnpm + Vitest Coverage)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -59,7 +59,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 10.6.5
+          version: 12.6.0
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
@@ -80,7 +80,7 @@ jobs:
       - name: Build production bundle
         run: pnpm build
 
-      - name: Vitest Coverage Gate (frontend >=90%)
+      - name: Vitest Coverage Gate (frontend)
         working-directory: frontend
         run: pnpm test:coverage
 
@@ -178,13 +178,14 @@ jobs:
             echo "--- Paso 5: Ejecutando Sondeo de Disponibilidad y Salud ---"
             MAX_ATTEMPTS=15
             ATTEMPT=1
-            LOCAL_HEALTH_URL="http://127.0.0.1:15433/health"
+            API_PORT_VALUE="${API_PORT:-5076}"
+            LOCAL_READY_URL="http://127.0.0.1:${API_PORT_VALUE}/ready"
             SUCCESS=0
 
             while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
-              echo "Intento $ATTEMPT/$MAX_ATTEMPTS: Sondeando $LOCAL_HEALTH_URL..."
-              RESPONSE=$(curl -s -f "$LOCAL_HEALTH_URL" || true)
-              if echo "$RESPONSE" | grep -q '"status":"healthy"' && echo "$RESPONSE" | grep -q '"database":"up"'; then
+              echo "Intento $ATTEMPT/$MAX_ATTEMPTS: Sondeando $LOCAL_READY_URL..."
+              RESPONSE=$(curl -s -f "$LOCAL_READY_URL" || true)
+              if echo "$RESPONSE" | grep -q '"status":"healthy"' && echo "$RESPONSE" | grep -q '"name":"database"' && echo "$RESPONSE" | grep -q '"status":"Healthy"'; then
                 echo "✓ Backend API y PostgreSQL saludables."
                 SUCCESS=1
                 break
