@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from '@tanstack/react-router';
 import {
   useProductQuery,
@@ -111,6 +111,24 @@ export function BuyerProductDetailPage() {
     null,
   );
   const { isFavorite, toggle: toggleWishlist } = useFavorite(product);
+  const buyBoxCtaRef = useRef<HTMLDivElement | null>(null);
+  const [showStickyBuyBar, setShowStickyBuyBar] = useState(false);
+
+  useEffect(() => {
+    const target = buyBoxCtaRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        // Solo mostrar la barra rápida cuando el usuario ya dejó atrás los botones del Buy Box al hacer scroll.
+        const scrolledPastBuyBox = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        setShowStickyBuyBar(scrolledPastBuyBox);
+      },
+      { threshold: 0 },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [product?.id]);
 
   const handleToggleWishlist = () => {
     if (!product) return;
@@ -402,77 +420,15 @@ export function BuyerProductDetailPage() {
         </Alert>
       )}
 
-      {/* ── 2. SECCIÓN PRINCIPAL ABOVE THE FOLD (Galería 7 cols + Buy Box 5 cols) ── */}
+      {/* ── 2. SECCIÓN PRINCIPAL ABOVE THE FOLD (En móvil: Foto → Buy Box → Detalles; en desktop: 7/5 sticky) ── */}
       <div className="grid grid-cols-1 items-start gap-6 lg:gap-8 lg:grid-cols-12">
-        {/* COLUMNA IZQUIERDA: Galería fotográfica de estudio + Ficha Técnica y Detalles (lg:col-span-7) */}
-        <div className="lg:col-span-7 space-y-6">
+        {/* COLUMNA IZQUIERDA FILA 1: Galería fotográfica de estudio */}
+        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <ProductGallery key={product.id} images={images} alt={product.name} />
-
-          {/* Acordeones limpios estilo editorial inspirados en Amazon PDP */}
-          <div className="rounded-2xl border border-border/80 bg-surface p-4 sm:p-5 shadow-xs space-y-0 divide-y divide-border/60">
-            {/* Descripción */}
-            <details className="group py-3" open>
-              <summary className="flex items-center justify-between cursor-pointer list-none text-xs sm:text-sm font-semibold text-foreground hover:text-brand transition-colors select-none">
-                <span>Descripción del Producto</span>
-                <ChevronDown className="h-4 w-4 text-foreground-muted transition-transform duration-200 group-open:rotate-180" />
-              </summary>
-              <p className="mt-2.5 text-xs sm:text-[13px] leading-relaxed text-foreground-muted whitespace-pre-line">
-                {product.description || 'Sin descripción detallada provista por el vendedor.'}
-              </p>
-            </details>
-
-            {/* Especificaciones Técnicas */}
-            {activeVariant?.attributes && activeVariant.attributes.length > 0 && (
-              <details className="group py-3" open>
-                <summary className="flex items-center justify-between cursor-pointer list-none text-xs sm:text-sm font-semibold text-foreground hover:text-brand transition-colors select-none">
-                  <span>Especificaciones Técnicas</span>
-                  <ChevronDown className="h-4 w-4 text-foreground-muted transition-transform duration-200 group-open:rotate-180" />
-                </summary>
-                <dl className="mt-2.5 divide-y divide-border/40 text-xs">
-                  {activeVariant.attributes.map((attr) => (
-                    <div key={attr.name} className="py-1.5 flex justify-between gap-4">
-                      <dt className="text-foreground-muted">{attr.name}</dt>
-                      <dd className="font-medium text-foreground text-right">{attr.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
-            )}
-
-            {/* Compromiso y Logística */}
-            <details className="group py-3">
-              <summary className="flex items-center justify-between cursor-pointer list-none text-xs sm:text-sm font-semibold text-foreground hover:text-brand transition-colors select-none">
-                <span>Garantía y Despacho</span>
-                <ChevronDown className="h-4 w-4 text-foreground-muted transition-transform duration-200 group-open:rotate-180" />
-              </summary>
-              <div className="mt-2.5 space-y-2 text-xs text-foreground-muted">
-                <div className="flex items-start gap-2">
-                  <ShieldCheck className="h-4 w-4 text-brand shrink-0 mt-0.5" />
-                  <span>Garantía directa de 12 meses con soporte técnico oficial.</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Truck className="h-4 w-4 text-brand shrink-0 mt-0.5" />
-                  <span>
-                    {isPhysical
-                      ? 'Despacho con embalaje sellado y trazabilidad en tiempo real.'
-                      : 'Entrega de licencia digital y claves de acceso de forma instantánea.'}
-                  </span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <RotateCcw className="h-4 w-4 text-brand shrink-0 mt-0.5" />
-                  <span>Devolución simple en 30 días e inspección en bodega central.</span>
-                </div>
-                <p className="text-[11px] pt-1 text-foreground-subtle border-t border-border/40">
-                  Al pasar a pagar, el inventario queda reservado en bodega durante 15 minutos para
-                  completar el pago sin riesgo de sobreventa.
-                </p>
-              </div>
-            </details>
-          </div>
         </div>
 
-        {/* COLUMNA DERECHA: Buy Box persistente de alta conversión (lg:col-span-5 sticky top-20 self-start) */}
-        <div className="lg:col-span-5 lg:sticky lg:top-20 self-start space-y-3.5">
+        {/* COLUMNA DERECHA: Buy Box persistente (en móvil inmediatamente debajo de la foto; en desktop sticky derecha) */}
+        <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-20 self-start space-y-3.5">
           {/* Cabecera del Buy Box */}
           <header className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -744,7 +700,7 @@ export function BuyerProductDetailPage() {
             )}
 
             {/* Botones de Doble Llamado a la Acción (Dual High-Conversion CTAs) */}
-            <div className="space-y-2 border-t border-border/70 pt-3.5">
+            <div ref={buyBoxCtaRef} className="space-y-2 border-t border-border/70 pt-3.5">
               <Button
                 type="button"
                 pill
@@ -835,6 +791,68 @@ export function BuyerProductDetailPage() {
             </div>
           </div>
         </div>
+
+        {/* COLUMNA IZQUIERDA FILA 2: Acordeones limpios (debajo del Buy Box en móvil; izquierda fila 2 en desktop) */}
+        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2 rounded-2xl border border-border/80 bg-surface p-4 sm:p-5 shadow-xs space-y-0 divide-y divide-border/60">
+          {/* Descripción */}
+          <details className="group py-3" open>
+            <summary className="flex items-center justify-between cursor-pointer list-none text-xs sm:text-sm font-semibold text-foreground hover:text-brand transition-colors select-none">
+              <span>Descripción del Producto</span>
+              <ChevronDown className="h-4 w-4 text-foreground-muted transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <p className="mt-2.5 text-xs sm:text-[13px] leading-relaxed text-foreground-muted whitespace-pre-line">
+              {product.description || 'Sin descripción detallada provista por el vendedor.'}
+            </p>
+          </details>
+
+          {/* Especificaciones Técnicas */}
+          {activeVariant?.attributes && activeVariant.attributes.length > 0 && (
+            <details className="group py-3" open>
+              <summary className="flex items-center justify-between cursor-pointer list-none text-xs sm:text-sm font-semibold text-foreground hover:text-brand transition-colors select-none">
+                <span>Especificaciones Técnicas</span>
+                <ChevronDown className="h-4 w-4 text-foreground-muted transition-transform duration-200 group-open:rotate-180" />
+              </summary>
+              <dl className="mt-2.5 divide-y divide-border/40 text-xs">
+                {activeVariant.attributes.map((attr) => (
+                  <div key={attr.name} className="py-1.5 flex justify-between gap-4">
+                    <dt className="text-foreground-muted">{attr.name}</dt>
+                    <dd className="font-medium text-foreground text-right">{attr.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          )}
+
+          {/* Compromiso y Logística */}
+          <details className="group py-3">
+            <summary className="flex items-center justify-between cursor-pointer list-none text-xs sm:text-sm font-semibold text-foreground hover:text-brand transition-colors select-none">
+              <span>Garantía y Despacho</span>
+              <ChevronDown className="h-4 w-4 text-foreground-muted transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <div className="mt-2.5 space-y-2 text-xs text-foreground-muted">
+              <div className="flex items-start gap-2">
+                <ShieldCheck className="h-4 w-4 text-brand shrink-0 mt-0.5" />
+                <span>Garantía directa de 12 meses con soporte técnico oficial.</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <Truck className="h-4 w-4 text-brand shrink-0 mt-0.5" />
+                <span>
+                  {isPhysical
+                    ? 'Despacho con embalaje sellado y trazabilidad en tiempo real.'
+                    : 'Entrega de licencia digital y claves de acceso de forma instantánea.'}
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <RotateCcw className="h-4 w-4 text-brand shrink-0 mt-0.5" />
+                <span>Devolución simple en 30 días e inspección en bodega central.</span>
+              </div>
+              <p className="text-[11px] pt-1 text-foreground-subtle border-t border-border/40">
+                Al pasar a pagar, el inventario queda reservado en bodega durante 15 minutos para
+                completar el pago sin riesgo de sobreventa.
+              </p>
+            </div>
+          </details>
+        </div>
       </div>
 
       {/* ── 3. PRODUCTOS RELACIONADOS Y RECIENTES (Al final de la página) ── */}
@@ -847,32 +865,23 @@ export function BuyerProductDetailPage() {
         </div>
       )}
 
-      {/* ── 4. BARRA FIJA INFERIOR PARA COMPRA MÓVIL EN 1 TOQUE ── */}
-      <div
-        aria-label="Barra de compra rápida móvil"
-        className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-3 border-t border-border bg-surface px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] sm:hidden"
-      >
-        <div className="min-w-0">
-          <span className="block text-[11px] font-medium text-foreground-muted truncate">
-            {quantity > 1 ? `${quantity} unidades` : 'Precio unitario'}
-          </span>
-          <span className="font-sans text-base font-bold tabular-nums text-foreground">
-            ${totalPrice.toLocaleString('es-CO')}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleToggleWishlist}
-            aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-            className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all ${
-              isFavorite
-                ? 'border-rose-200 dark:border-rose-900/60 text-rose-500 bg-rose-50 dark:bg-rose-950/50'
-                : 'border-border text-foreground-muted hover:text-rose-500'
-            }`}
-          >
-            <Heart className={`h-4 w-4 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
-          </button>
+      {/* ── 4. BARRA CONTEXTUAL INFERIOR EN MÓVIL (solo aparece cuando el Buy Box sale de pantalla) ── */}
+      {showStickyBuyBar && (
+        <div
+          aria-label="Barra de compra rápida móvil"
+          className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-3 border-t border-border bg-surface px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] sm:hidden"
+        >
+          <div className="min-w-0 flex-1">
+            <span className="block text-[11px] font-medium text-foreground-muted truncate">
+              {product.name}
+            </span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-sans text-base font-bold tabular-nums text-foreground">
+                ${Math.round(totalPrice).toLocaleString('es-CO')}
+              </span>
+              <span className="text-[10px] font-medium text-foreground-muted">COP</span>
+            </div>
+          </div>
           <Button
             type="button"
             pill
@@ -889,7 +898,7 @@ export function BuyerProductDetailPage() {
             {isSoldOut ? 'Agotado' : 'Agregar'}
           </Button>
         </div>
-      </div>
+      )}
 
       {/* ── 4. SECCIÓN INLINE DE RESEÑAS Y OPINIONES ── */}
       <section id="seccion-resenas" className="pt-10 border-t border-border/70 space-y-8">

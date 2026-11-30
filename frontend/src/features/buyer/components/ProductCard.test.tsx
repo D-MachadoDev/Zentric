@@ -77,8 +77,11 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
     expect(article).toHaveClass('rounded-xl');
     expect(article).toHaveClass('w-full');
 
-    // Nombre del producto
-    expect(screen.getByText('Apple iPhone 16 Pro Max')).toBeInTheDocument();
+    // Nombre completo del producto sin recorte line-clamp-2 en móvil
+    const heading = screen.getByRole('heading', { name: 'Apple iPhone 16 Pro Max' });
+    expect(heading).toBeInTheDocument();
+    expect(heading).not.toHaveClass('line-clamp-2');
+    expect(heading).not.toHaveClass('overflow-hidden');
 
     // Calificación real y conteo de reseñas
     expect(screen.getByText('4.9')).toBeInTheDocument();

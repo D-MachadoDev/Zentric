@@ -240,13 +240,13 @@ export function ProductCard({
           </span>
         </div>
 
-        {/* Título enlazado a la ficha con altura calibrada de 2 líneas (h-9 sm:h-10) */}
+        {/* Título completo enlazado a la ficha (sin recortar nombres largos en móvil) */}
         <Link
           to="/buyer/catalog/$productId"
           params={{ productId: product.id }}
           className="block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 rounded"
         >
-          <h3 className="h-9 sm:h-10 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug line-clamp-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors overflow-hidden">
+          <h3 className="min-h-9 sm:min-h-10 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug break-words hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
             {product.name}
           </h3>
         </Link>

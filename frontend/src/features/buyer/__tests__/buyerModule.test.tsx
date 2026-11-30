@@ -918,21 +918,56 @@ describe('Módulo del Comprador (W4-S02-buyer-module)', () => {
       fetchSpy.mockRestore();
     });
 
-    it('ancla la barra móvil de compra en bottom-0 y usa badge opaco legible sobre la foto', async () => {
+    it('oculta la barra móvil duplicada mientras el Buy Box es visible y la muestra al scrollear debajo', async () => {
       mockParams = { productId: mockPhysicalProduct.id };
       vi.spyOn(appServices.api, 'getProductById').mockResolvedValue(mockPhysicalProduct);
       vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
 
-      renderWithClient(<BuyerProductDetailPage />);
-      await screen.findByText('Teclado Mecánico Ergonómico');
+      let observerCallback: ((entries: IntersectionObserverEntry[]) => void) | null = null;
+      const originalIO = globalThis.IntersectionObserver;
+      globalThis.IntersectionObserver = class MockIntersectionObserver {
+        constructor(cb: (entries: IntersectionObserverEntry[]) => void) {
+          observerCallback = cb;
+        }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+        takeRecords() {
+          return [];
+        }
+        root = null;
+        rootMargin = '';
+        thresholds = [];
+      } as unknown as typeof IntersectionObserver;
 
-      const mobileBar = screen.getByLabelText('Barra de compra rápida móvil');
-      expect(mobileBar).toHaveClass('bottom-0');
-      expect(mobileBar).not.toHaveClass('bottom-14');
-      expect(mobileBar).toHaveClass('bg-surface');
+      try {
+        renderWithClient(<BuyerProductDetailPage />);
+        await screen.findByText('Teclado Mecánico Ergonómico');
 
-      const shippingPill = screen.getByText('Envío 100% Gratuito').closest('div');
-      expect(shippingPill).toHaveClass('bg-white/95');
+        // Mientras el Buy Box está visible, no duplica botones abajo ni hay corazón repetido en la galería
+        expect(screen.queryByLabelText('Barra de compra rápida móvil')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText(/Guardar en lista de deseos/i)).not.toBeInTheDocument();
+
+        const shippingPill = screen.getByText('Envío 100% Gratuito').closest('div');
+        expect(shippingPill).toHaveClass('bg-white/95');
+
+        // Simular scroll más allá del Buy Box
+        await waitFor(() => expect(observerCallback).not.toBeNull());
+        observerCallback!([
+          {
+            isIntersecting: false,
+            boundingClientRect: { top: -120 } as DOMRectReadOnly,
+          } as IntersectionObserverEntry,
+        ]);
+
+        const mobileBar = await screen.findByLabelText('Barra de compra rápida móvil');
+        expect(mobileBar).toHaveClass('bottom-0');
+        expect(mobileBar).toHaveClass('bg-surface');
+        expect(within(mobileBar).getByRole('button', { name: /Agregar/i })).toBeInTheDocument();
+        expect(within(mobileBar).queryByLabelText(/favoritos/i)).not.toBeInTheDocument();
+      } finally {
+        globalThis.IntersectionObserver = originalIO;
+      }
     });
 
     it('renderiza la navegación compacta de migas de pan y la galería Above the Fold con marco de estudio', async () => {
@@ -960,7 +995,7 @@ describe('Módulo del Comprador (W4-S02-buyer-module)', () => {
       expect(screen.getAllByText(/Envío 100% GRATUITO/i).length).toBeGreaterThanOrEqual(1);
     });
 
-    it('renderiza los sellos de confianza compactos y la barra flotante móvil para compra en 1 toque', async () => {
+    it('renderiza los sellos de confianza compactos sin duplicar barra móvil en la vista inicial', async () => {
       mockParams = { productId: mockPhysicalProduct.id };
       vi.spyOn(appServices.api, 'getProductById').mockResolvedValue(mockPhysicalProduct);
       vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
@@ -973,10 +1008,8 @@ describe('Módulo del Comprador (W4-S02-buyer-module)', () => {
       expect(screen.getByText('Garantía 1 año')).toBeInTheDocument();
       expect(screen.getByText('Devolución 30 días')).toBeInTheDocument();
 
-      // Barra flotante inferior de compra rápida para móvil
-      const mobileBar = screen.getByLabelText('Barra de compra rápida móvil');
-      expect(mobileBar).toBeInTheDocument();
-      expect(within(mobileBar).getByRole('button', { name: /Agregar/i })).toBeInTheDocument();
+      // En la vista inicial con el Buy Box visible no debe existir barra inferior redundante
+      expect(screen.queryByLabelText('Barra de compra rápida móvil')).not.toBeInTheDocument();
     });
   });
 
