@@ -166,3 +166,10 @@ Architecture decisions are recorded as ADRs in [`docs/adr/`](./docs/adr/).
 ## License
 
 [MIT](./LICENSE)
+
+---
+
+## Author & Architecture Case Study
+
+- Portfolio & architecture walkthrough: [davidmachado.dev/projects/zentric](https://davidmachado.dev/projects/zentric)
+- GitHub: [@D-MachadoDev](https://github.com/D-MachadoDev) · [LinkedIn](https://www.linkedin.com/in/david-machado-94b3921a2/)
