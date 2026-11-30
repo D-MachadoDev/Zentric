@@ -5,7 +5,7 @@ import { cn } from '../lib/cn';
 /**
  * Línea de tiempo secuencial del ciclo de vida de un pedido o despacho (Frontend-Design-System sección 5.3).
  *
- * Flujo canónico de la Ley (ZENTRIC.md Dominio 6 y Dominio 8):
+ * Flujo canónico de la especificación (ZENTRIC.md Dominio 6 y Dominio 8):
  * Creado (o Pendiente de Pago) -> Pagado -> Despachado -> Entregado.
  * Maneja además cancelaciones y estados de error terminales.
  */

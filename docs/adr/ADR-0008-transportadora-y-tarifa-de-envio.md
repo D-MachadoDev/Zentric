@@ -18,7 +18,7 @@ quién lo paga.
 `ZENTRIC.md` **no menciona** envío, transportadora, guía ni costo. Este ADR no pretende
 inventar esa Ley: registra una decisión de negocio tomada por el Owner.
 
-## ADDENDUM - DICTADO POR OWNER (2026-09-27)
+## Anexo funcional - DICTADO POR OWNER (2026-09-27)
 
 1. **Transportadora:** la propia Zentric. Una única transportadora, de nombre "Zentric".
 2. **Número de guía:** obligatorio. Se genera **sí o sí** en cada despacho; no es opcional ni
@@ -53,7 +53,7 @@ Hasta ese momento, ningún código debe asumir un importe de envío.
 ## Nota de alcance
 
 El lote 5 del plan de trabajo contemplaba implementar envío. Se cierra **sin código**, en
-respeto de la decisión 5. Si el Owner cambia de opinión, este ADR es el punto de partida y
+respeto de la decisión 5. Si cambia de opinión, este ADR es el punto de partida y
 debe actualizarse antes de escribir la primera línea de implementación.
 ---
 
@@ -64,4 +64,4 @@ La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[
 puntos de aplicacion y sus invariantes.
 
 Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la Ley, manda la Ley y la spec se repara.
+a la especificación, manda la especificación y la spec se repara.

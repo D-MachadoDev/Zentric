@@ -18,10 +18,10 @@ Ley sostiene). Cada uno se registra aquí con su alternativa descartada.
 
 ## Enmienda 1 — El Operador Logístico también cancela por quiebre
 
-El ADDENDUM Dominio 8, estado 5 dice "cancelación unilateral **del Vendedor** por falta física de
+El Anexo funcional Dominio 8, estado 5 dice "cancelación unilateral **del Vendedor** por falta física de
 stock". La política quedó en solo-Vendedor y el Operador recibía `403`.
 
-**Decisión: Vendedor + Operador Logístico.** El ADDENDUM asigna la cancelación al Vendedor como
+**Decisión: Vendedor + Operador Logístico.** El Anexo funcional asigna la cancelación al Vendedor como
 responsable comercial, pero el faltante lo detecta quien está en la bodega. Leer al Operador como
 quien obra en nombre del vendedor allí es lo único que deja la regla operable: ya creaba
 despachos, ingresaba stock, inspeccionaba devoluciones y despachaba, y sin esta apertura podía
@@ -31,7 +31,7 @@ preparar, recibir y enviar un paquete pero no reportar que la mercancía no est�
 |---|---|
 | **(Vendedor + Operador)** ✅ | Deja ejecutable una regla que la propia Ley creó; consistente con el resto del agregado |
 | Solo Vendedor (fail-closed) | El flujo documentado no podría dispararse nunca en la práctica: el Operador encuentra el faltante y no puede actuar |
-| Solo Operador | Contradice el texto del ADDENDUM, que nombra al vendedor, y aparta al responsable comercial de una decisión con impacto en el crédito del comprador |
+| Solo Operador | Contradice el texto del anexo funcional, que nombra al vendedor, y aparta al responsable comercial de una decisión con impacto en el crédito del comprador |
 
 Coste asumido y por qué es aceptable: la cancelación no es silenciosa. El comando reconcilia el
 stock fantasma y **crea la devolución obligatoria**, que queda en el historial del pedido y genera
@@ -40,12 +40,12 @@ impide que la apertura se deshaga sin que alguien lo decida.
 
 ## Enmienda 2 — Solo el Administrador emite las facturas
 
-`POST /api/billing/invoices/generate/{orderId}` emite **los tres documentos** del ADDENDUM
+`POST /api/billing/invoices/generate/{orderId}` emite **los tres documentos** del anexo funcional
 Dominio 9: Factura Maestra, Detalle Zentric (la comisión de la plataforma) y una Factura de
 Vendedor por cada participante del split.
 
 **Decisión: se mantiene solo Administrador.** El `ZentricDetail` es, por definición del
-ADDENDUM, "control de plataforma": permitir que un vendedor lo emitiera le daría la capacidad de
+Anexo funcional, "control de plataforma": permitir que un vendedor lo emitiera le daría la capacidad de
 documentar la comisión de Zentric.
 
 | Alternativa | Por qué se descartó |
@@ -70,18 +70,18 @@ va en el módulo del Administrador.
 frontend declaraba "**cuatro** roles". El Supervisor tenía permisos de lectura en el backend y ninguna
 pantalla donde usarlos.
 
-**Decisión: el Supervisor se queda, es de solo lectura y no tiene módulo propio.** La Ley lo
+**Decisión: el Supervisor se queda, es de solo lectura y no tiene módulo propio.** La especificación lo
 define, así que el documento desactualizado es el del cliente, no el enum.
 
 | Alternativa | Por qué se descartó |
 |---|---|
-| **Rol de solo lectura, sin módulo propio; documento a cinco roles** ✅ | Coherente con la Ley y con lo que el backend ya hace; el Supervisor usa las pantallas compartidas de solo lectura |
+| **Rol de solo lectura, sin módulo propio; documento a cinco roles** ✅ | Coherente con la especificación y con lo que el backend ya hace; el Supervisor usa las pantallas compartidas de solo lectura |
 | Crearle un módulo de solo lectura | Es alcance de producto del frontend, y además exige endpoints de **listado** que la API no tiene: no existe `GET /api/Logistics/fulfillment` de listado (R-03) |
-| Eliminar el rol del enum | Contradice `ZENTRIC.md` sección 5, que es la Ley intocable; sería un cambio de lenguaje ubicuo, no una corrección |
+| Eliminar el rol del enum | Contradice `ZENTRIC.md` sección 5, que es la especificación intocable; sería un cambio de lenguaje ubicuo, no una corrección |
 
 **Corrección de evidencia (obligatoria):** la etiqueta `[CONFIRMADO] sección 12 "Gestión de Pedidos" con
 palomita en los cinco` puesta en `OrderRead`, `FulfillmentRead` y `ReturnRead`
-**sobredeclara la Ley**: la Matriz sección 12 tiene cuatro columnas (Comprador, Vendedor, Op. Logístico,
+**sobredeclara la especificación**: la Matriz sección 12 tiene cuatro columnas (Comprador, Vendedor, Op. Logístico,
 Admin) y no incluye al Supervisor ni marca ✔ al Admin. La base real de esa lectura es el dictamen
 que fijó "Admin y Supervisor solo lectura", no el texto de sección 12. Corregido en la tabla de
 autorización; los comentarios de
@@ -118,4 +118,4 @@ La regla tal como hay que implementarla vive en la especificación del proyecto,
 puntos de aplicacion y sus invariantes.
 
 Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la Ley, manda la Ley y la spec se repara.
+a la especificación, manda la especificación y la spec se repara.

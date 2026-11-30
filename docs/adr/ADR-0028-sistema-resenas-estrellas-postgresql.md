@@ -14,7 +14,7 @@ Para fortalecer la confianza comercial (Buyer Trust) y proporcionar señales de 
 
 ### Fuerzas en Conflicto
 1. **Autenticidad y Prevención de Reseñas Falsas (Verified Purchase)**:
-   - Permitir que cualquier usuario anónimo o registrado reseñe productos sin haberlos comprado degrada la integridad del catálogo mediante spam o manipulación de competidores. La Ley de Zentric exige trazabilidad estricta.
+   - Permitir que cualquier usuario anónimo o registrado reseñe productos sin haberlos comprado degrada la integridad del catálogo mediante spam o manipulación de competidores. La especificación de Zentric exige trazabilidad estricta.
 2. **Escalabilidad y Rendimiento en Lectura (Read Throughput en Catálogo)**:
    - Las consultas masivas de listado de productos (`GET /api/catalog/products`) y paginación no pueden ejecutar funciones agregadas en tiempo real (`SELECT AVG(stars), COUNT(*) FROM reviews WHERE product_id = @id`) para cientos de productos en cada petición. Esto causaría contención masiva de I/O en PostgreSQL 16.
 3. **Persistencia e Integridad Relacional**:

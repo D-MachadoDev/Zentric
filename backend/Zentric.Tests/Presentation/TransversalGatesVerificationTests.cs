@@ -38,11 +38,10 @@ using Zentric.Infrastructure.Persistence.Models;
 namespace Zentric.Tests.Presentation
 {
     /// <summary>
-    /// Verificación explícita de las compuertas transversales de cierre (W5-S02):
-    /// - Gate (d): Confidencialidad de la factura de comisión del 5% (ZentricDetail) en BillingController,
-    ///   garantizando que jamás se serialice hacia Buyer ni Seller, y solo sea visible para Administrator y Supervisor
-    ///   (ZENTRIC.md Dominio 9, AD, AD).
-    /// - Gate (e): Auditoría Anti-Amnesia de los 14 DbSets en ZentricDbContext, los 11 repositorios y las 15 migraciones.
+    /// Verificación explícita de compuertas transversales de cierre:
+    /// - Confidencialidad de la factura de comisión del 5% (ZentricDetail) en BillingController,
+    ///   garantizando que jamás se serialice hacia Buyer ni Seller, y solo sea visible para Administrator y Supervisor.
+    /// - Cobertura de DbSets en ZentricDbContext, repositorios y migraciones.
     /// </summary>
     public sealed class TransversalGatesVerificationTests
     {

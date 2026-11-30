@@ -6,8 +6,8 @@
 
 ## Contexto
 La auditoría de la especificación de Dominio contra el código dejó ocho reglas y estados que el documento
-describía pero el código no cumplía, o que eran **inventos nuestros** sin respaldo en la Ley. La Ley
-(`ZENTRIC.md`) es intocable: cada decisión de aquí la respeta y, cuando la Ley ya lo decía, la aplica.
+describía pero el código no cumplía, o que eran **inventos nuestros** sin respaldo en la especificación. La Ley
+(`ZENTRIC.md`) es intocable: cada decisión de aquí la respeta y, cuando la especificación ya lo decía, la aplica.
 
 ## Decisiones
 
@@ -16,13 +16,13 @@ describía pero el código no cumplía, o que eran **inventos nuestros** sin res
 3. **Entrega digital** (CAT-02): el pago aprobado marca el digital como **entregado** y deja constancia con fecha. *(Ley: Dominio 5 y CAT-02, «entrega inmediata tras pago».)*
 4. **Retracto temprano** (EXC-03): se resuelve por el flujo que ya existe (anular el despacho → devolución → reembolso del Administrador). **Sin estado nuevo en el pedido.** *(Ley: el ciclo solo añade «Anulado» por vencimiento del pago; RG-11 impide tocar un pedido finalizado.)*
 5. **Ajuste de stock** (INV-04): solo el **Administrador** ajusta, siempre con motivo escrito. *(Ley: Dominio 6 lista el movimiento «Ajuste»; el Vendedor ya tiene «Ingreso».)*
-6. **Bloqueo en cascada** (INV-05): bloquear al vendedor **suspende sus productos** y el checkout rechaza carritos con producto suspendido; lo ya pagado no se toca. *(Ley: Dominio 5 define el estado `Suspendido`; la Ley no encadena estados, esta regla solo conecta los que ya existen.)* **> [ENMIENDA — DICTADA POR OWNER 2026-10-04, ver [sección Enmiendas](#enmiendas):]** la cascada **se retiró**. Bloquear ya no toca el catálogo: los productos del Vendedor siguen `Published` y quien impide la venta es la política de autorización en el checkout. Manda INV-05 tal como quedó el 2026-10-04.
+6. **Bloqueo en cascada** (INV-05): bloquear al vendedor **suspende sus productos** y el checkout rechaza carritos con producto suspendido; lo ya pagado no se toca. *(Ley: Dominio 5 define el estado `Suspendido`; la especificación no encadena estados, esta regla solo conecta los que ya existen.)* **> [ENMIENDA — DECISIÓN DE ARQUITECTURA 2026-10-04, ver [sección Enmiendas](#enmiendas):]** la cascada **se retiró**. Bloquear ya no toca el catálogo: los productos del Vendedor siguen `Published` y quien impide la venta es la política de autorización en el checkout. Manda INV-05 tal como quedó el 2026-10-04.
 7. **Evento `CartExpiredDomainEvent`**: se **emite de verdad** al vencer el carrito (`OrderId` + fecha de expiración), para que las notificaciones futures lo escuchen.
 8. **Factura maestra anulada** (FAC-02): `Anulled` solo cuando el Administrador marca el comprobante como rechazado o timed-out, y el motivo queda en el comprobante. *(Ley: Dominio 9, «validación de transacciones».)*
 
 ## Alternativas descartadas
 - Mover el pedido maestro con el **primer** despacho: haría que un pedido con un paquete pendiente se viera «Entregado».
-- **Estado nuevo** «Anulado por Vendedor»: contradice el ciclo de la Ley y RG-11.
+- **Estado nuevo** «Anulado por Vendedor»: contradice el ciclo de la especificación y RG-11.
 - **Cascada total** (bloquear vendedor cancela pedidos y carritos): rompe pedidos ya pagados.
 - **Borrar** el evento huérfano y el estado `Anulled`: se pierde la costura con módulos futuros y la constancia de una caída real.
 

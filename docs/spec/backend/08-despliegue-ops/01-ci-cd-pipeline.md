@@ -1,7 +1,6 @@
 ﻿# Backend — CI/CD Pipeline — Zentric
 
-**Fuente:** `../frontend/PROMPT-MAESTRO-AGENTES-CONCURRENTES.md` sección 4 (Quality Gates)
-**Estado:** Especificación vinculante para `Zentric.Api` + `Zentric.Tests` + GitHub Actions
+**Estado:** Especificación de referencia para `Zentric.Api`, `Zentric.Tests` y GitHub Actions
 
 ---
 

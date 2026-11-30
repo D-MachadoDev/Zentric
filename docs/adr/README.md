@@ -18,7 +18,7 @@ Este directorio alberga las decisiones arquitectónicas vinculantes que rigen el
 | **[ADR-0003](ADR-0003-variante-obligatoria-productos-fisicos.md)** | Los productos físicos exigen al menos una variante con dimensiones | Aceptado | Dominio / Catálogo |
 | **[ADR-0004](ADR-0004-estado-cancelacion-despacho.md)** | El estado Cancelled de `FulfillmentOrder` exige un motivo | Aceptado | Dominio / Logística |
 | **[ADR-0005](ADR-0005-modelado-carrito-compras.md)** | El carrito se modela en el agregado `CustomerOrder` (estado `Cart`) | Aceptado | Dominio / Pedidos |
-| **[ADR-0006](ADR-0006-resolucion-contradiccion-ley-addendum.md)** | El addendum prevalece sobre la Ley en facturas y despachos | Aceptado | Gobernanza de Negocio |
+| **[ADR-0006](ADR-0006-resolucion-contradiccion-ley-addendum.md)** | El addendum prevalece sobre la especificación en facturas y despachos | Aceptado | Gobernanza de Negocio |
 | **[ADR-0007](ADR-0007-dispatcher-propio-sustituye-mediatr.md)** | Dispatcher propio en lugar de MediatR para comandos y consultas | Aceptado | Aplicación / CQRS |
 | **[ADR-0008](ADR-0008-transportadora-y-tarifa-de-envio.md)** | Transportadora única por bodega y tarifa a cargo del comprador | Aceptado | Logística / Tarifas |
 | **[ADR-0009](ADR-0009-autenticacion-jwt-rg01.md)** | Autenticación simétrica con JWT en `POST /api/auth/login` | Aceptado | Seguridad / Presentación |

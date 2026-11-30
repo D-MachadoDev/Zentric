@@ -213,7 +213,7 @@ public sealed class CustomerOrderBranchesTests
     /// idempotente y rechaza todo pedido Cancelled, asi que la segunda llamada
     /// explota y el `return` es inalcanzable. El test documenta el
     /// comportamiento real; reordenar la guarda cambia comportamiento y
-    /// requiere dictamen del Owner.
+    /// requiere criterio de arquitectura.
     /// </summary>
     [Fact]
     public void ResolveFully_SegundaVez_LanzaPorGuardaGlobal()

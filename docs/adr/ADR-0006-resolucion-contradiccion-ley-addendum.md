@@ -1,8 +1,8 @@
-# ADR-0006: Precedencia del ADDENDUM sobre la Ley original
+# ADR-0006: Precedencia del anexo funcional sobre la especificación original
 
 ```yaml
 id: 0006
-title: Las reglas del ADDENDUM tienen precedencia sobre los bloques originales de la Ley
+title: Las reglas del anexo funcional tienen precedencia sobre los bloques originales de la especificación
 status: accepted
 date: 2026-09-19
 decided_by: owner del proyecto
@@ -13,23 +13,23 @@ supersedes: []
 
 El documento canónico `ZENTRIC.md` (La Ley) contenía una duplicación y contradicción interna para los dominios 8, 9 y 10:
 - El cuerpo principal especificaba unas reglas.
-- El bloque final etiquetado implícita/explícitamente como "ADDENDUM" especificaba reglas y estados distintos para Logística, Devoluciones y Facturación.
+- El bloque final etiquetado implícita/explícitamente como "Anexo funcional" especificaba reglas y estados distintos para Logística, Devoluciones y Facturación.
 
 Esto causó una discrepancia bloqueante (C-08) al momento de implementar la arquitectura y la persistencia de estos agregados.
 
 ## Decisión
 
-El Owner ha dictaminado que **el ADDENDUM tiene la última palabra**. Toda regla o estado definido en el bloque final prevalece sobre el contenido original de la Ley en caso de colisión.
+El Owner ha dictaminado que **el anexo funcional tiene la última palabra**. Toda regla o estado definido en el bloque final prevalece sobre el contenido original de la especificación en caso de colisión.
 
 Las reglas específicas adoptadas son:
-1. **FulfillmentOrder (Dominio 8):** la Ley define **cinco** estados, y son los que el código implementa en `FulfillmentStatus`: `PendingPack` (Pendiente de Empaque) → `Packed` (Empacado) → `Dispatched` (Despachado) → `Delivered` (Entregado), más `Cancelled` (Cancelado por Quiebre). Cancelación obligatoria por "stock fantasma". El despacho nace en `PendingPack`.
+1. **FulfillmentOrder (Dominio 8):** la especificación define **cinco** estados, y son los que el código implementa en `FulfillmentStatus`: `PendingPack` (Pendiente de Empaque) → `Packed` (Empacado) → `Dispatched` (Despachado) → `Delivered` (Entregado), más `Cancelled` (Cancelado por Quiebre). Cancelación obligatoria por "stock fantasma". El despacho nace en `PendingPack`.
 2. **Devoluciones (Dominio 9):** Prohibido devolver digitales. La devolución aprobada devuelve el producto al inventario con etiqueta "Usado".
 3. **Facturación (Dominio 10):** Existen 3 tipos de factura: Maestra (al comprador, por el total), Detalle Zentric (comisión de la plataforma) y Factura de Vendedor (split por vendedor).
 
-> **Corrección 2026-09-27 (V-01, dictamen del Owner: "que diga la Ley, no el ADR").**
+> **Corrección 2026-09-27 (V-01, criterio de arquitectura: "que diga la especificación, no el ADR").**
 > Una versión anterior de este ADR declaraba solo dos estados (`Packed` y
-> `Dispatched`), lo que contradecía tanto a la Ley como al código implementado.
-> La Ley prevalece: se adoptan los cinco estados del ADDENDUM del Dominio 8.
+> `Dispatched`), lo que contradecía tanto a la especificación como al código implementado.
+> La especificación prevalece: se adoptan los cinco estados del anexo funcional del Dominio 8.
 > Fuente de verdad: `Zentric.Domain/Logistics/Enums/FulfillmentStatus.cs`.
 
 ## Consecuencias
@@ -49,4 +49,4 @@ La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[
 puntos de aplicacion y sus invariantes.
 
 Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la Ley, manda la Ley y la spec se repara.
+a la especificación, manda la especificación y la spec se repara.

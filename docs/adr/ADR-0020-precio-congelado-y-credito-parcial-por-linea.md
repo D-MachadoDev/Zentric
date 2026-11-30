@@ -37,7 +37,7 @@ acreditar la diferencia).
 ## Alternativas descartadas
 
 - **Devolver el pedido entero** tras el pago: el comprador perdería también lo que sí se entregó.
-- **Motor de políticas configurable** en base de datos: es un subsistema que la Ley no describe
+- **Motor de políticas configurable** en base de datos: es un subsistema que la especificación no describe
   (criterio R-20); las reglas en código crecen sin cambiar el flujo.
 - **Reembolso manual para todo** (situación actual): el Administrador como cuello de botella.
 - **Recalcular el precio en el checkout**: el comprador pagaría un precio distinto del que aceptó.
@@ -52,11 +52,11 @@ importe del crédito = precio congelado × cantidad devuelta · `RefundPolicySer
 código · registro de trazabilidad del crédito (devolución, pedido, línea, importe, regla, fecha,
 actor, comprobante) · actualización de Swagger, pruebas unitarias, E2E y smoke.
 
-## Reglas de elegibilidad (ADDENDUM — DICTADO POR EL OWNER, 2026-10-05)
+## Reglas de elegibilidad (Anexo funcional — DICTADO POR EL OWNER, 2026-10-05)
 
 Este ADR decía que el servicio acredita «las devoluciones **elegibles**» sin decir nunca cuáles lo son. Queda fijado aquí, dictado por el Owner en el grill de la capa Domain:
 
-**Elegible = la devolución que ya superó lo que la Ley exige.** Es decir:
+**Elegible = la devolución que ya superó lo que la especificación exige.** Es decir:
 
 1. **Las dos conformidades dadas:** Conformidad Física (Logística) y Conformidad Comercial (Vendedor) — DEV-01.
 2. **No es digital:** un ítem con `ProductType == Digital` nunca es elegible (Venta Final Irreversible, invariante 12).
@@ -64,7 +64,7 @@ Este ADR decía que el servicio acredita «las devoluciones **elegibles**» sin 
 
 Si se cumplen las tres → **crédito automático**. Si falta cualquiera → **escala a revisión del Administrador**.
 
-**Alternativa descartada:** un umbral de importe por encima del cual revisa el Administrador. Se descarta porque **la Ley no da ninguna cifra** y fijarla sería inventarla (criterio R-20).
+**Alternativa descartada:** un umbral de importe por encima del cual revisa el Administrador. Se descarta porque **la especificación no da ninguna cifra** y fijarla sería inventarla (criterio R-20).
 
 **Consecuencia:** la doble verificación que ya monta `ADR-0018` **es** la política. No se añade una segunda barrera: el servicio la formaliza en código en lugar de dejarla implícita en el flujo manual.
 

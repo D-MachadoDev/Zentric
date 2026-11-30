@@ -1,7 +1,6 @@
 ﻿# Backend — Rollback y Contingencia — Zentric
 
-**Fuente:** `../frontend/PROMPT-MAESTRO-AGENTES-CONCURRENTES.md` sección 8
-**Estado:** Procedimientos obligatorios para `Zentric.Api` + `Zentric.Infrastructure` + Kubernetes
+**Estado:** Procedimientos de referencia para `Zentric.Api`, `Zentric.Infrastructure` y Docker Compose
 
 ---
 

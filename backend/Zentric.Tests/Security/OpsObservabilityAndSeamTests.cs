@@ -9,7 +9,7 @@ using Zentric.Infrastructure.Payments;
 namespace Zentric.Tests.Security;
 
 /// <summary>
-/// Pruebas de verificación operativa de la Oleada 6 (W6-S03):
+/// Pruebas de verificación operativa:
 /// - Seam de pasarela de pagos (Payments:Provider).
 /// - Cabeceras de seguridad HTTP de la API (X-Content-Type-Options, X-Frame-Options, Referrer-Policy).
 /// - Configuración estructurada de logs de producción y scripts de backup/restore Postgres.
@@ -71,9 +71,6 @@ public sealed class OpsObservabilityAndSeamTests
     {
         // Localizar la raíz del repositorio subiendo desde el directorio de pruebas.
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        // El marcador `orchestrator-state.json` fue retirado por la limpieza
-        // de metodologia (S9), asi que se usa `ZENTRIC.md`, que es la Ley del
-        // proyecto y esta en la raiz del repositorio.
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "ZENTRIC.md")))
         {
             dir = dir.Parent;

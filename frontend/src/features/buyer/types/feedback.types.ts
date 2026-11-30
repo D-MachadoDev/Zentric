@@ -1,6 +1,5 @@
 /**
  * Canonical Feedback and Review Domain Contracts.
- * Defined based on Veronica's Systemic Specification (docs/spec/frontend/04-experiencia/VERONICA-SPEC-PRODUCT-REVIEW.md).
  * Architecture: Decoupled Product Catalog Evaluation vs. Fulfillment / Logistics Evaluation.
  */
 

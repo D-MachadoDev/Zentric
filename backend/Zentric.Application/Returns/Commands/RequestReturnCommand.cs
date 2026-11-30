@@ -57,7 +57,7 @@ namespace Zentric.Application.Returns.Commands
             }
 
             // ADel tipo del producto no lo declara el cliente. Sale del producto
-            // que tiene el servidor, y con el la Ley: un digital no se devuelve (el
+            // que tiene el servidor, y con el la especificación: un digital no se devuelve (el
             // cliente no puede "declararlo fisico" para esquivarlo).
             var product = await _productRepository.GetByVariantIdAsync(request.VariantId, cancellationToken);
             if (product == null)

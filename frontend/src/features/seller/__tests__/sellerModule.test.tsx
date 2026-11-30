@@ -327,7 +327,7 @@ const mockVendorInvoice: Invoice = {
   issuedAt: new Date().toISOString(),
 };
 
-describe('Módulo del Vendedor (Seller Module - W4-S03)', () => {
+describe('Módulo del Vendedor', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockSearch = {};

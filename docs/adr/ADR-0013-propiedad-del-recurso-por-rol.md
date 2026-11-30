@@ -70,14 +70,14 @@ propias líneas y su subtotal; no el total completo, ni el `BuyerId`, ni las lí
 
 | Rol | Qué ve de `GET /api/billing/invoices/order/{orderId}` |
 |---|---|
-| Comprador | Solo la **Factura Maestra** de un pedido propio. El `ZentricDetail` es control interno de plataforma y las facturas de vendedor no son suyas (ADDENDUM Dominio 9) |
+| Comprador | Solo la **Factura Maestra** de un pedido propio. El `ZentricDetail` es control interno de plataforma y las facturas de vendedor no son suyas (Anexo funcional Dominio 9) |
 | Vendedor | Solo las facturas de vendedor con su `VendorId` (si no participó, la lista sale vacía) |
 | Administrador, Supervisor | Todas, incluido el detalle de plataforma |
 
 ### 5. El dueño del stock es el dueño del producto (P4)
 
 El Vendedor ve el stock de sus productos **estén donde estén** (incluida una bodega del
-Marketplace, porque la Ley distingue "bodegas del Marketplace y bodegas de Vendedores"), e
+Marketplace, porque la especificación distingue "bodegas del Marketplace y bodegas de Vendedores"), e
 ingresa stock solo de sus productos y solo en sus bodegas. El Operador ingresa y consulta en
 toda la red.
 
@@ -99,7 +99,7 @@ deja de aceptar el vendedor en el cuerpo: lo toma del token.
 - **Respuesta:** `404` para un recurso que es de otro, con el mismo mensaje que el de uno
   inexistente, para no permitir enumeración por GUID. `403` sigue reservada al rol.
 
-### Cierre del contrato HTTP (dictamen del Owner, 2026-09-29)
+### Cierre del contrato HTTP (criterio de arquitectura, 2026-09-29)
 
 La regla anterior se aplicaba en las lecturas, pero **las escrituras seguían respondiendo `400`**
 aunque devolvieran el mismo mensaje "not found" (17 llamadas a `BadRequest` frente a 8 a
@@ -183,4 +183,4 @@ La regla tal como hay que implementarla vive en los filtros de handler y reposit
 puntos de aplicacion y sus invariantes.
 
 Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la Ley, manda la Ley y la spec se repara.
+a la especificación, manda la especificación y la spec se repara.

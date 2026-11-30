@@ -9,8 +9,7 @@ interface CategoryMeta {
 }
 
 /**
- * Mapeo de fotografía de producto aislada de alta calidad:
- * Taxonomía Oficial de 8 Categorías Canónicas (artifacts/sara/sara.md)
+ * Mapeo de fotografía de producto por categoría canónica del catálogo.
  */
 const CATEGORY_META_MAP: Record<string, CategoryMeta> = {
   // 1. Tecnología

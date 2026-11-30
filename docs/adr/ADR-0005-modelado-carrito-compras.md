@@ -44,4 +44,4 @@ La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[
 puntos de aplicacion y sus invariantes.
 
 Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la Ley, manda la Ley y la spec se repara.
+a la especificación, manda la especificación y la spec se repara.

@@ -14,7 +14,7 @@
 - Operaciones críticas observables, idempotentes cuando aplique, auditables y probadas bajo concurrencia.
 
 ## 2. Vista Lógica
-1. **Frontend Next.js (App Router):** navegación, accesibilidad, validación de entrada no autoritativa, estados de UI, consumo de API y presentación de resultados.
+1. **Frontend SPA (React 19 + Vite + TanStack Router):** navegación por rol, accesibilidad, validación de entrada en cliente con Zod, estados de UI, consumo de API y presentación de resultados.
 2. **API/Handlers C# (ASP.NET Core):** parseo, autenticación, validación estructural, mapeo de errores y respuesta HTTP; no contienen reglas de negocio.
 3. **Application/use cases:** orquestan el caso de uso, cargan modelos mediante puertos, aplican políticas y coordinan persistencia/transacciones.
 4. **Domain:** entidades, value objects, políticas, invariantes, eventos de dominio y estados válidos; sin imports HTTP, SQL, proveedor de pago o almacenamiento.
@@ -50,5 +50,5 @@
 - Auditoría de operaciones sensibles con actor, recurso, acción, timestamp, resultado y motivo cuando aplique.
 - Health/readiness endpoints sin filtrar secretos.
 
-## 7. Decisiones Arquitectónicas que no debe inventar un agente
-Proveedor concreto de object storage, framework HTTP, librería JWT, estrategia de migraciones, broker de mensajes, proveedor real de pagos y plataforma de despliegue requieren aprobación o alineación con el repositorio existente.
+## 7. Decisiones de Infraestructura y Proveedores
+Proveedor de object storage, plataforma de despliegue, estrategia de migraciones y proveedor real de pagos se documentan en `docs/adr/` y en la configuración del entorno (`.env.example`, `docker-compose*.yml`).

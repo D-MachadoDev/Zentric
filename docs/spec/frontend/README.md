@@ -9,13 +9,11 @@ frontend/
 ├── README.md                               ← ESTE ARCHIVO
 ├── zentric-domain-sdd.md                 ← Dominio base (compartido FE/BE)
 ├── zentric-matriz-trazabilidad-backend-frontend.md
-├── PROMPT-MAESTRO-AGENTES-CONCURRENTES.md
 ├── 01-negocio/
-│   └── 01-alcance-y-decisiones.md        ← Decisiones consolidadas + INC-01..11
+│   └── 01-alcance-y-decisiones.md        ← Decisiones consolidadas
 ├── 02-arquitectura/
 │   ├── 01-arquitectura-global.md
-│   ├── 02-arquitectura-backend-csharp.md
-│   └── 03-arquitectura-frontend-nextjs.md
+│   └── 02-arquitectura-backend-csharp.md
 ├── 03-roles/
 │   └── 01-matriz-de-autorizacion-y-alcance.md
 ├── 04-experiencia/
@@ -36,8 +34,7 @@ frontend/
 │   ├── admin/05-admin-ux-sdd.md
 │   └── shared/
 │       ├── 06-media-image-sdd.md
-│       ├── 07-routes-components-sdd.md
-│       └── 08-cambios-obligatorios.md    ← Auditoría real vs código actual
+│       └── 07-routes-components-sdd.md
 ```
 
 ## 🔗 Backend SDD (directorio hermano)
@@ -49,36 +46,30 @@ backend/
 ├── 03-casos-uso/         ← Commands/Queries por bounded context
 ├── 04-api-contratos/     ← OpenAPI, ProblemDetails, endpoints, paginación
 ├── 05-persistencia/      ← DDL, índices, concurrencia, migraciones EF Core
-├── 06-integraciones/     ← Outbox, Saga, Payment, Media, Email, Clock
-├── 07-testing-calidad/   ← Pirámide, Gates, Pact, Testcontainers, k6
-└── 08-despliegue-ops/    ← CI/CD, Feature flags, Rollback, Observabilidad
+├── 06-integraciones/     ← Outbox, Payment, Media, Email, Clock
+├── 07-testing-calidad/   ← Pirámide, Testcontainers, Vitest, Playwright
+└── 08-despliegue-ops/    ← CI/CD, Rollback, Observabilidad
 ```
 
-## 🚀 Quickstart para Agentes
+## 🚀 Guía de lectura rápida
 
 1. **Leer en orden**: `00-LEEME-INDICE.md` → `zentric-domain-sdd.md` → `01-negocio/01-alcance-y-decisiones.md` → `02-arquitectura/`
-2. **Incertidumbres bloqueantes**: Ver `01-negocio/01-alcance-y-decisiones.md` sección 12 (INC-01..11) + `frontend/shared/08-cambios-obligatorios.md` (FE-01..10)
-3. **No resolver INC/FE silenciosamente** → Escalar a Orchestrator → Owner → Registrar en ADR
-4. **Puertas de calidad**: Ver `PROMPT-MAESTRO-AGENTES-CONCURRENTES.md` sección 4 (13 gates obligatorios)
+2. **Decisiones arquitectónicas**: Ver [`../../adr/`](../../adr/) (`ADR-0001` … `ADR-0030`)
 
-## 📋 Estado del Proyecto (Oct 2026)
+## 📋 Estado del Sistema
 
-- **Dominio**: ✅ Completo (24 entidades, 13 invariantes, 7 eventos, 13 puertos)
-- **Arquitectura**: ✅ Hexagonal C#/.NET 10 + Next.js 15 App Router
-- **Backend specs**: ✅ 5 docs (casos uso, API, persistencia, integraciones, testing)
-- **Frontend specs**: ✅ 5 roles + 3 shared + auditoría código real
-- **Trazabilidad**: ✅ Matriz BE↔FE completa
-- **Orquestación**: ✅ 5 olas, 13 agentes, 13 gates, 24 incertidumbres
-- **Incertidumbres abiertas**: 24 (11 backend + 13 frontend) → Requieren Owner sign-off
+- **Dominio**: ✅ Completo (entidades, invariantes, eventos de dominio y puertos)
+- **Arquitectura**: ✅ Hexagonal C#/.NET 10 + React 19 (Vite + TanStack Router + TanStack Query)
+- **Backend specs**: ✅ Arquitectura, casos de uso, API, persistencia, integraciones y pruebas
+- **Frontend specs**: ✅ 5 roles + flujos compartidos + accesibilidad WCAG 2.2 AA
+- **Trazabilidad**: ✅ Matriz BE↔FE y ADRs sincronizados
 
-## ⚠️ Reglas de Oro
+## ⚠️ Convenciones de Diseño
 
 | Regla | Descripción |
 |-------|-------------|
-| **Single Source of Truth** | Dominio = `zentric-domain-sdd.md` + ADRs. No duplicar en FE/BE. |
-| **Incertidumbres** | INC-XX (backend) / FE-XX (frontend). No resolver sin Owner. |
-| **Contratos** | OpenAPI `v1` genera tipos FE (`orval`). No tipos manuales. |
-| **Accesibilidad** | WCAG 2.2 AA obligatorio. `axe-core` en CI (gate: 0 serious/critical). |
-| **Tokens color** | Solo semánticos (`destructive`, `success`, `warning`, `info`). Nada de `red-500`, `green-600`, etc. |
-| **Estados UI** | 13 estados obligatorios en toda pantalla async. |
-| **Commits** | Conventional + `biome check --write` pre-commit. |
+| **Single Source of Truth** | Dominio = `zentric-domain-sdd.md` + ADRs. No duplicar reglas de negocio en UI. |
+| **Contratos** | OpenAPI `v1` + esquemas Zod para validación tipada en frontend. |
+| **Accesibilidad** | WCAG 2.2 AA verificado con `@axe-core/playwright`. |
+| **Tokens color** | Tokens semánticos en `frontend/src/ui/styles/theme.css`. |
+| **Calidad CI** | `pnpm typecheck`, `pnpm test:run`, `pnpm build` y Playwright E2E. |

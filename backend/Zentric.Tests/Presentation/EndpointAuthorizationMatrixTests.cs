@@ -13,8 +13,8 @@ namespace Zentric.Tests.Presentation
     /// Que comprueba esta clase y por que existe. La autorizacion por rol no se puede validar
     /// con un mock del pipeline de ASP.NET: lo que se rompe en la vida real es que alguien
     /// agregue un endpoint nuevo y se olvide de ponerle politica, o le ponga una mas abierta de
-    /// lo que la Ley manda. Estos tests reflejan sobre los controladores reales y comparan lo
-    /// declarado contra la matriz dictada por el Owner el 2026-09-29 (opcion A), asi que un
+    /// lo que la especificación define. Estos tests reflejan sobre los controladores reales y comparan lo
+    /// declarado contra la matriz de autorización de referencia, asi que un
     /// endpoint sin politica o con una politica equivocada rompe la compilacion de verde a rojo
     /// sin necesidad de levantar el servidor.
     ///
@@ -156,7 +156,7 @@ namespace Zentric.Tests.Presentation
         }
 
         /// <summary>
-        /// Criterio: cada endpoint responde a la politica que dicta la Ley, y no aparece ningun
+        /// Criterio: cada endpoint responde a la politica que define la especificación, y no aparece ningun
         /// endpoint que no este registrado en la matriz dictada.
         /// </summary>
         [Fact]
@@ -243,7 +243,7 @@ namespace Zentric.Tests.Presentation
         /// Criterio del dictamen (Owner, 2026-09-29): el Operador Logistico
         /// detecta el faltante en bodega, asi que puede reportarlo. El Vendedor sigue
         /// dentro porque el Dominio 8 le asigna la cancelacion. Sin esta
-        /// asercion, quitar al Operador devolveria al flujo a un estado que la Ley
+        /// asercion, quitar al Operador devolveria al flujo a un estado que la especificación
         /// describe pero que nadie podria ejecutar.
         /// </summary>
         [Fact]

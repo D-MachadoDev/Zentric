@@ -37,7 +37,7 @@ import {
  * lo muestre en crudo.
  */
 describe('domainLabels (sección 3)', () => {
-  it('rotula los cinco roles con los términos de la Ley', () => {
+  it('rotula los cinco roles con los términos de la especificación', () => {
     expect(Object.values(UserRole).map((rol) => NOMBRES_DE_ROL[rol])).toEqual([
       'Comprador',
       'Vendedor',
@@ -49,7 +49,7 @@ describe('domainLabels (sección 3)', () => {
     expect(TONOS_DE_ROL[UserRole.Buyer]).toBe('success');
   });
 
-  it('rotula los cuatro estados de devolución con los de la Ley (Dominio 10)', () => {
+  it('rotula los cuatro estados de devolución con los de la especificación (Dominio 10)', () => {
     expect(NOMBRES_DE_ESTADO_DE_DEVOLUCION).toEqual({
       [ReturnStatus.Requested]: 'Solicitada',
       [ReturnStatus.Approved]: 'Aprobada',
@@ -71,7 +71,7 @@ describe('domainLabels (sección 3)', () => {
     expect(NOMBRES_DE_TIPO_DE_FACTURA[InvoiceType.VendorDetail]).toBe('Factura de Vendedor');
   });
 
-  it('rotula los comprobantes en lenguaje de negocio para la Consola de Facturación [ADDENDUM Owner 2026-10-18]', () => {
+  it('rotula los comprobantes en lenguaje de negocio para la Consola de Facturación [Anexo funcional Owner 2026-10-18]', () => {
     expect(NOMBRES_DE_COMPROBANTE).toEqual({
       [InvoiceType.Master]: 'Factura Comprador',
       [InvoiceType.ZentricDetail]: 'Comisión Plataforma (5%)',
@@ -88,7 +88,7 @@ describe('domainLabels (sección 3)', () => {
     expect(NOMBRES_DE_TIPO_DE_FACTURA[InvoiceType.VendorDetail]).toBe('Factura de Vendedor');
   });
 
-  it('rotula los estados de pedido con los términos de la Ley (Dominio 6)', () => {
+  it('rotula los estados de pedido con los términos de la especificación (Dominio 6)', () => {
     expect(NOMBRES_DE_ESTADO_DE_PEDIDO).toEqual({
       [OrderStatus.Cart]: 'Carrito',
       [OrderStatus.PendingPayment]: 'Pago Pendiente',
@@ -101,7 +101,7 @@ describe('domainLabels (sección 3)', () => {
     expect(TONOS_DE_ESTADO_DE_PEDIDO[OrderStatus.Delivered]).toBe('success');
   });
 
-  it('rotula el estado y el tipo de producto con los términos de la Ley (Dominio 5)', () => {
+  it('rotula el estado y el tipo de producto con los términos de la especificación (Dominio 5)', () => {
     expect(NOMBRES_DE_ESTADO_DE_PRODUCTO).toEqual({
       [ProductStatus.Published]: 'Publicado',
       [ProductStatus.Suspended]: 'Suspendido',
@@ -116,7 +116,7 @@ describe('domainLabels (sección 3)', () => {
     expect(TONOS_DE_ESTADO_DE_PRODUCTO[ProductStatus.Published]).toBe('success');
   });
 
-  it('rotula los estados de despacho con los términos de la Ley (Dominio 8)', () => {
+  it('rotula los estados de despacho con los términos de la especificación (Dominio 8)', () => {
     expect(NOMBRES_DE_ESTADO_DE_DESPACHO).toEqual({
       [FulfillmentStatus.PendingPack]: 'Pendiente de Empaque',
       [FulfillmentStatus.Packed]: 'Empacado',

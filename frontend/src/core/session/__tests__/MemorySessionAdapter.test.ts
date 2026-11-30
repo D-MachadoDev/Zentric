@@ -3,7 +3,7 @@ import { MemorySessionAdapter } from '../MemorySessionAdapter';
 import { UserRole } from '../../types';
 import type { CurrentUser } from '../../types';
 
-describe('MemorySessionAdapter ([ADDENDUM OWNER] ADR-0009)', () => {
+describe('MemorySessionAdapter ([Anexo funcional OWNER] ADR-0009)', () => {
   it('persiste el access token en localStorage y lo hidrata síncronamente al recargar', () => {
     const session = new MemorySessionAdapter();
     expect(session.getAccessToken()).toBeNull();

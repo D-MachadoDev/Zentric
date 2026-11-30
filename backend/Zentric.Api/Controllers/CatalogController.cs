@@ -133,7 +133,7 @@ namespace Zentric.Api.Controllers
         /// Suspende un producto (camino de entrada al estado Suspended).
         /// </summary>
         /// <remarks>
-        /// La Ley (ZENTRIC.md Dominio 5) define tres estados: Published, Suspended, Discontinued.
+        /// La especificación (ZENTRIC.md Dominio 5) define tres estados: Published, Suspended, Discontinued.
         /// <c>POST /api/catalog/products/{productId}/publish</c> reactiva desde Suspended,
         /// pero no existia el camino inverso. Este endpoint lo provee: un Vendedor puede
         /// suspender su propio producto temporalmente. El producto deja de ser visible

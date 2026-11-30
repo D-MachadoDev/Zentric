@@ -6,7 +6,7 @@ using Xunit;
 namespace Zentric.Tests.Presentation
 {
     /// <summary>
-    /// Traduccion de un fallo a respuesta HTTP (dictamen del Owner).
+    /// Traduccion de un fallo a respuesta HTTP (criterio de arquitectura).
     ///
     /// La regla es una sola: un recurso ausente o ajeno responde 404 y una regla de
     /// negocio responde 400. El codigo sale de la <see cref="ErrorKind"/> del fallo,

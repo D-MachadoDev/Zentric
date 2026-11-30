@@ -14,7 +14,7 @@ namespace Zentric.Application.Returns.Commands
     /// endpoint: una devolucion podia solicitarse, inspeccionarse y aprobarse, pero nunca rechazarse.
     /// El ciclo de posventa estaba truncado.
     ///
-    /// Quien rechaza: el **Vendedor** del producto, la misma persona que aprueba. La Ley asigna la
+    /// Quien rechaza: el **Vendedor** del producto, la misma persona que aprueba. La especificación asigna la
     /// decision al Vendedor ("Si es asi, requiere la aprobacion del Vendedor"); Rechazada es esa
     /// misma decision negada, asi que no hace falta inventar un actor nuevo. Se reutiliza la
     /// politica <c>ReturnApprove</c> en vez de crear otra, porque separar "puede aprobar" y "puede

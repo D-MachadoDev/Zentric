@@ -12,21 +12,19 @@ Zentric es una plataforma digital centralizada que actúa como intermediario com
 
 El sistema deberá permitir el cumplimiento de los siguientes objetivos estratégicos: 
 
-| **Código** | **Objetivo Funcional** |
 | --- | --- |
-| OBJ01 | Administrar la información de todos los usuarios del Marketplace. |
-| OBJ02 | Gestionar el registro y administración de vendedores. |
-| OBJ03 | Administrar compradores registrados. |
-| OBJ04 | Controlar la información de las bodegas. |
-| OBJ05 | Gestionar el catálogo de productos. |
-| OBJ06 | Administrar el inventario distribuido. |
-| OBJ07 | Gestionar el carrito de compras. |
-| OBJ08 | Controlar el ciclo completo de los pedidos. |
-| **Código** | **Objetivo Funcional** |
-| OBJ09 | Administrar la facturación de las compras. |
-| OBJ10 | Gestionar los procesos logísticos. |
-| OBJ11 | Administrar devoluciones y reembolsos. |
-| OBJ12 | Consolidar información administrativa para consulta. |
+| OBJ-01 | Administrar la información de todos los usuarios del Marketplace. |
+| OBJ-02 | Gestionar el registro y administración de vendedores. |
+| OBJ-03 | Administrar compradores registrados. |
+| OBJ-04 | Controlar la información de las bodegas. |
+| OBJ-05 | Gestionar el catálogo de productos. |
+| OBJ-06 | Administrar el inventario distribuido. |
+| OBJ-07 | Gestionar el carrito de compras. |
+| OBJ-08 | Controlar el ciclo completo de los pedidos. |
+| OBJ-09 | Administrar la facturación de las compras. |
+| OBJ-10 | Gestionar los procesos logísticos. |
+| OBJ-11 | Administrar devoluciones y reembolsos. |
+| OBJ-12 | Consolidar información administrativa para consulta. |
 
 ## **3. Alcance del Sistema** 
 
@@ -34,22 +32,20 @@ El sistema administrará exclusivamente los procesos descritos en esta especific
 
 ### **3.1 Procesos Incluidos** 
 
-| **Proceso** | **Estatus** |
 | --- | --- |
-| Registro de compradores | [Image: Group 16955]✔ Incluido |
-| Administración de usuarios | [Image: Group 17112]✔ Incluido |
-| Registro administrativo de vendedores | [Image: Group 17211]✔ Incluido |
-| Administración de bodegas | [Image: Group 17375]✔ Incluido |
-| Gestión del catálogo de productos | [Image: Group 17460]✔ Incluido |
-| Administración del inventario | [Image: Group 17537]✔ Incluido |
-| Gestión del carrito de compras | [Image: Group 17652]✔ Incluido |
-| Gestión de pedidos | [Image: Group 17714]✔ Incluido |
-| Gestión de facturación | [Image: Group 17813]✔ Incluido |
-| Gestión de envíos | [Image: Group 17888]✔ Incluido |
-| Gestión de devoluciones | [Image: Group 17942]✔ Incluido |
-| Gestión de reembolsos | [Image: Group 18006]✔ Incluido |
-| **Proceso** | **Estatus** |
-| Consulta de reportes administrativos | [Image: Group 17688]✔ Incluido |
+| Registro de compradores | ✔ Incluido |
+| Administración de usuarios | ✔ Incluido |
+| Registro administrativo de vendedores | ✔ Incluido |
+| Administración de bodegas | ✔ Incluido |
+| Gestión del catálogo de productos | ✔ Incluido |
+| Administración del inventario | ✔ Incluido |
+| Gestión del carrito de compras | ✔ Incluido |
+| Gestión de pedidos | ✔ Incluido |
+| Gestión de facturación | ✔ Incluido |
+| Gestión de envíos | ✔ Incluido |
+| Gestión de devoluciones | ✔ Incluido |
+| Gestión de reembolsos | ✔ Incluido |
+| Consulta de reportes administrativos | ✔ Incluido |
 
 ### **3.2 Procesos Fuera del Alcance** 
 
@@ -61,7 +57,6 @@ La organización facilita la comercialización de productos de terceros mediante
 
 ### **4.1 Componentes Principales del Negocio** 
 
-| **Componente** | **Descripción** |
 | --- | --- |
 | Usuarios | Personas autorizadas para interactuar con el sistema. |
 | Vendedores | Responsables de comercializar productos. |
@@ -71,7 +66,6 @@ La organización facilita la comercialización de productos de terceros mediante
 | Inventario | Existencias disponibles para comercialización. |
 | Pedidos | Solicitudes de compra realizadas por compradores. |
 | Facturación | Información comercial asociada a las ventas. |
-| **Componente** | **Descripción** |
 | Envíos | Procesos logísticos para productos físicos. |
 
 ## **5. Participantes del Negocio** 
@@ -108,8 +102,6 @@ El ciclo de negocio sigue un flujo funcional estructurado que garantiza la coher
 
 8. **Cierre:** El pedido se marca como finalizado tras la entrega confirmada. 
 
-[Image: Group 17593] 
-
 # **DOMINIOS FUNCIONALES DEL NEGOCIO** 
 
 ## **DOMINIO 1. Administración de Usuarios** 
@@ -124,11 +116,11 @@ Este dominio constituye la base de autenticación e identificación del Marketpl
 
 | **Atributo** | **Descripción Funcional** | **Obligatorio** | **Restricción** |
 | --- | --- | --- | --- |
-| Identificador | Identifica de forma única al usuario. | [Image: Group 16241]Sí | [Image: Group 16303]Único |
-| Nombre completo | Nombre oficial del usuario. | [Image: Group 16602]Sí | [Image: Group 16657]No vacío |
-| Correo electrónico | Medio principal de acceso y comunicación. | [Image: Group 16898]Sí | [Image: Group 16952]Único |
-| Rol | Define las responsabilidades y permisos. | [Image: Group 17213]Sí | [Image: Group 17283]Único por us… |
-| Estado | Condición operativa Activo, Bloqueado, etc.). | [Image: Group 17459]Sí | [Image: Group 17500]Catálogo def… |
+| Identificador | Identifica de forma única al usuario. | Sí | Único |
+| Nombre completo | Nombre oficial del usuario. | Sí | No vacío |
+| Correo electrónico | Medio principal de acceso y comunicación. | Sí | Único |
+| Rol | Define las responsabilidades y permisos. | Sí | Único por us… |
+| Estado | Condición operativa Activo, Bloqueado, etc.). | Sí | Catálogo def… |
 
 ## **DOMINIO 2. Gestión de Compradores** 
 
@@ -138,9 +130,9 @@ Este dominio constituye la base de autenticación e identificación del Marketpl
 
 | **Atributo** | **Descripción** | **Obligatorio** |
 | --- | --- | --- |
-| Dirección principal | Ubicación habitual para entregas. | [Image: Group 15964]Sí |
-| Direcciones adicionales | Ubicaciones secundarias de entrega. | [Image: Group 16183]No |
-| Estado comercial | Condición del comprador para realizar compras. | [Image: Group 16391]Sí |
+| Dirección principal | Ubicación habitual para entregas. | Sí |
+| Direcciones adicionales | Ubicaciones secundarias de entrega. | No |
+| Estado comercial | Condición del comprador para realizar compras. | Sí |
 
 ## **DOMINIO 3. Gestión de Vendedores** 
 
@@ -154,8 +146,6 @@ Este dominio constituye la base de autenticación e identificación del Marketpl
 
 - **Clasificación:** Se distinguen bodegas del Marketplace y bodegas de Vendedores. 
 
-[Image: Group 17161] 
-
 # **OPERACIÓN COMERCIAL Y LOGÍSTICA** 
 
 ## **DOMINIO 5. Gestión del Catálogo** 
@@ -164,10 +154,10 @@ El catálogo diferencia entre productos físicos (requieren inventario y despach
 
 | **Atributo** | **Descripción** | **Tipo de Dato** |
 | --- | --- | --- |
-| Tipo de Producto | Físico o Digital. | [Image: Group 17073]Selección |
+| Tipo de Producto | Físico o Digital. | Selección |
 | **Atributo** | **Descripción** | **Tipo de Dato** |
-| Variantes | Diferencias de color, talla, modelo, etc. | [Image: Group 16093]Lista |
-| Estado | Publicado, Suspendido o Descontinuado. | [Image: Group 16288]Selección |
+| Variantes | Diferencias de color, talla, modelo, etc. | Lista |
+| Estado | Publicado, Suspendido o Descontinuado. | Selección |
 
 ## **DOMINIO 6. Gestión del Inventario** 
 
@@ -193,18 +183,16 @@ Representa el compromiso comercial formal. Su ciclo de vida es el proceso centra
 
 5. **Entregado / Finalizado:** Conclusión satisfactoria de la entrega. 
 
-[Image: Group 17259] 
-
 # **RESTRICCIONES Y CONTROL DE CALIDAD** 
 
 ## **10. Restricciones Generales** 
 
 | **Código** | **Restricción** |
 | --- | --- |
-| RG01 | Toda operación debe ejecutarse por un usuario autenticado. |
-| RG02 | Cada usuario tendrá un único rol dentro del sistema. |
+| RG-01 | Toda operación debe ejecutarse por un usuario autenticado. |
+| RG-02 | Cada usuario tendrá un único rol dentro del sistema. |
 | **Código** | **Restricción** |
-| RG03 | Ningún participante podrá administrar información fuera de su rol. |
+| RG-03 | Ningún participante podrá administrar información fuera de su rol. |
 
 ## **11. Validaciones Críticas** 
 

@@ -30,7 +30,7 @@
     <!--
       Necesaria para la matriz de autorizacion: EndpointAuthorizationMatrixTests refleja
       sobre los controladores de Zentric.Api para comprobar que cada endpoint declara la politica
-      que dicta la Ley. Es la unica forma de que la Matriz de Responsabilidades sea un test y no
+      que define la especificación. Es la unica forma de que la Matriz de Responsabilidades sea un test y no
       una promesa. El FrameworkReference se declara explicito porque el proyecto de pruebas usa
       el Sdk generico y necesita los atributos de ASP.NET Core para leer la metadata.
     -->

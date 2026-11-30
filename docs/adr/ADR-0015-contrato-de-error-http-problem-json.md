@@ -2,7 +2,7 @@
 
 - **Estado:** ACEPTADO
 - **Fecha:** 2026-10-01
-- **Dicta:** decisión técnica. No es requisito de negocio: la Ley no fija cabeceras.
+- **Dicta:** decisión técnica. No es requisito de negocio: la especificación no fija cabeceras.
 - **Resuelve:** el incumplimiento silencioso del estándar RFC 7807 (Problem Details) que destaparon las pruebas E2E (T-032)
 
 ## Contexto

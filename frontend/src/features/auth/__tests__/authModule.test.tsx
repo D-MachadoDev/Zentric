@@ -43,7 +43,7 @@ function renderWithClient(ui: React.ReactElement) {
   return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 }
 
-describe('Módulo de Autenticación y Salud (W4-S01-auth-module)', () => {
+describe('Módulo de Autenticación y Salud', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockSearch = {};

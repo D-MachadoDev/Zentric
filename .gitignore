@@ -128,9 +128,6 @@ ipch/
 # Visual Studio Trace Files
 *.e2e
 
-# TFS 2012 Local Workspace
-/
-
 # Guidance Automation Toolkit
 *.gpState
 
@@ -209,7 +206,7 @@ Thumbs.db
 # Obsidian vault state (per-machine editor state)
 .obsidian/
 
-# Agent tooling and internal methodology (Strictly Confidential / Never commit)
+# Local tooling, planning notes, and temporary scratch files
 .agents/
 .cline/
 .kilo/
@@ -219,42 +216,30 @@ Thumbs.db
 .codegraph/
 odd/
 AGENTS.md
-orchestrator-state.json
-HANDOFF.md
-handoff*.md
-HANDOFF*.md
 PLAN.md
 plan.md
 PROJECT.md
 project.md
+HANDOFF*.md
+handoff*.md
 BLUEPRINT*.md
 blueprint*.md
 design/
 .scratch/
 scratch/
 prototypes/
+reports/
+artifacts/
 *.tmp
 *.scratch.*
-
-# Experimental / stray folders (not part of the product)
+*.mp4
+openscreen-demo-plan.md
+skills-lock.json
+.lighthouseci/
 frontend/apps/frontend/public/brandkit/boards/
 ORIGINAL_REQUEST.md
 AUDITORIA_SDD_*.md
-skills-lock.json
 
-# Lighthouse CI output (only lighthouserc.json is versioned)
-.lighthouseci/
-
-# Python scratch scripts at repo root (one-off debug scripts)
+# Python scratch scripts at repo root
 /*.py
 /*.txt
-
-# Agent reports, artifacts and internal briefs
-reports/
-artifacts/
-sara.md
-veronica.md
-pablo.md
-marcos.md
-carlos.md
-edison.md

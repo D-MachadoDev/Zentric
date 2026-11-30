@@ -44,8 +44,8 @@ builder.Services.AddSwaggerGen(c =>
         Description = "API Central y Core de Dominio para Zentric (gestión de marketplace, bodegas, inventarios, catálogos, pedidos, logística, devoluciones y facturación).",
         Contact = new OpenApiContact
         {
-            Name = "Equipo de Desarrollo Zentric",
-            Email = "soporte@zentric.internal"
+            Name = "David Machado",
+            Url = new Uri("https://davidmachado.dev/projects/zentric")
         }
     });
 
@@ -204,7 +204,7 @@ var paymentsProvider = builder.Configuration.GetSection(
 if (!string.Equals(paymentsProvider, "simulated", StringComparison.OrdinalIgnoreCase))
 {
     throw new InvalidOperationException(
-        $"Payments:Provider '{paymentsProvider}' sin adaptador real. El Owner debe dictar el proveedor y su adaptador (Freno de Mano).");
+        $"Payments:Provider '{paymentsProvider}' no cuenta con un adaptador configurado; usa 'simulated' o registra un proveedor soportado.");
 }
 builder.Services.AddScoped<Zentric.Domain.Payments.Ports.IPaymentGatewayService, Zentric.Infrastructure.Payments.SimulatedPaymentGateway>();
 
@@ -246,15 +246,14 @@ if (app.Environment.IsDevelopment())
     await db.Database.MigrateAsync();
 }
 
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+if (app.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Zentric API v1");
-    c.RoutePrefix = "swagger";
-});
-
-if (app.Environment.IsDevelopment())
-{
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Zentric API v1");
+        c.RoutePrefix = "swagger";
+    });
     app.MapOpenApi();
 }
 

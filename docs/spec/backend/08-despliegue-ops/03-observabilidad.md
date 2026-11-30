@@ -1,7 +1,7 @@
 ﻿# Backend — Observabilidad — Zentric
 
-**Fuente:** `../frontend/02-arquitectura/01-arquitectura-global.md` sección 6 + `../frontend/PROMPT-MAESTRO-AGENTES-CONCURRENTES.md` sección 4 Gate 8
-**Estado:** Especificación vinculante para `Zentric.Api` + `Zentric.Infrastructure` + Kubernetes
+**Fuente:** `../frontend/02-arquitectura/01-arquitectura-global.md` sección 6
+**Estado:** Especificación de referencia para `Zentric.Api` y `Zentric.Infrastructure`
 
 ---
 

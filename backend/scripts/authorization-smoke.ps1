@@ -14,7 +14,7 @@
 #
 # "abierto" en la salida = el rol SI puede llamar: la peticion viaja con cuerpo vacio o con un GUID
 # inexistente a proposito, asi que se espera 400/404 (paso la barrera de autorizacion), no 401/403.
-# Q-21b: un recurso ausente o ajeno responde 404 en lecturas Y en escrituras (dictamen del Owner);
+# Q-21b: un recurso ausente o ajeno responde 404 en lecturas Y en escrituras (criterio de arquitectura);
 # un 400 aqui significa que el recurso existe pero incumple una regla de negocio.
 param(
     [string] $BaseUrl = 'http://localhost:15433',

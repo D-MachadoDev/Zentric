@@ -2,7 +2,7 @@
 
 - **Estado:** [APROBADO]
 - **Fecha:** 2026-11-21
-- **Autor:** Carlos (Agente T-005 — Guardián Diátaxis) / Aprobado por Marcos (Agente T-003 — Auditor RDD)
+- **Autor:** David Machado
 - **Ámbito:** Frontend (`frontend/src/features/buyer/cart/`, `frontend/src/features/buyer/guestCart.ts`)
 - **Relacionado con:** [ADR-0005](ADR-0005-modelado-carrito-compras.md) (Carrito en CustomerOrder) y [ADR-0015](ADR-0015-contrato-de-error-http-problem-json.md) (Problem Details)
 

@@ -128,7 +128,7 @@ namespace Zentric.Api.Controllers
         /// El bloqueo no cascadea estados: los productos de un Vendedor bloqueado
         /// <b>siguen Published</b> y lo que impide su venta es la autorizacion, no el
         /// catalogo. Quien cierra la compra es el checkout, que rechaza cualquier
-        /// carrito con un producto suyo (decision del Owner 2026-10-04; sustituye la
+        /// carrito con un producto suyo (decisión de arquitectura 2026-10-04; sustituye la
         /// cascada de estados del 2026-10-03).
         /// </para>
         /// <para>

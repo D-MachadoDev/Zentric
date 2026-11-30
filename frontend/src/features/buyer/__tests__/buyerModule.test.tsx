@@ -276,7 +276,7 @@ const mockSnapshotOrderListItem: OrderListItem = {
   createdAt: new Date().toISOString(),
 };
 
-describe('Módulo del Comprador (W4-S02-buyer-module)', () => {
+describe('Módulo del Comprador', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();

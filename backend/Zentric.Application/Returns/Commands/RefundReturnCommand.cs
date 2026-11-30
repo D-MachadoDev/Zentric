@@ -26,7 +26,7 @@ namespace Zentric.Application.Returns.Commands
     /// acreditar el comprobante dejaria al comprador con un estado que promete dinero que nunca se
     /// devolvio. Por eso este caso de uso hace las dos cosas y en una sola transaccion.
     ///
-    /// Quien lo ejecuta (dictamen del Owner, 2026-10-01): solo el **Administrador**. Es dinero que
+    /// Quien lo ejecuta (criterio de arquitectura, 2026-10-01): solo el **Administrador**. Es dinero que
     /// sale de la plataforma y la separacion de poderes mas simple: quien aprueba el reingreso del
     /// producto (Vendedor) no es quien libera el dinero (Administrador). Es ademas el mismo criterio
     /// de la emision de facturas, que ADya dejo en manos del Administrador.

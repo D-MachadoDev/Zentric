@@ -12,7 +12,7 @@ namespace Zentric.Tests.Application.Users
     /// <summary>
     /// Criterios de aceptacion de (bloqueo y reactivacion de usuario).
     ///
-    /// La Ley (ZENTRIC.md, Dominio 1) dice que el estado del usuario es "Activo,
+    /// La especificación (ZENTRIC.md, Dominio 1) dice que el estado del usuario es "Activo,
     /// Bloqueado, etc." pero no dice quien lo bloquea ni si es reversible: el dictamen
     /// del Owner fija que el comando vive en <c>POST /api/users/{id}/block</c>
     /// con la politica <c>UserAdministration</c> (solo Administrador) y que la
@@ -88,7 +88,7 @@ namespace Zentric.Tests.Application.Users
         }
 
         /// <summary>
-        /// , decision del Owner 2026-10-04: bloquear no cascadea. Los productos
+        /// , decisión de arquitectura 2026-10-04: bloquear no cascadea. Los productos
         /// del Vendedor siguen Published y lo unico que cambia es su propio acceso.
         /// </summary>
         [Fact(DisplayName = "4. No Cascada a Catálogo: Bloquear vendedor inhabilita su cuenta sin alterar visibilidad de productos")]

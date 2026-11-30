@@ -6,7 +6,7 @@ namespace Zentric.Domain.Products.ValueObjects
     ///
     /// El nombre y el valor son
     /// texto libre, obligatorios, con un maximo de 50 caracteres. No se usa un
-    /// catalogo cerrado porque la Ley no lo define y cada vendedor comercializa
+    /// catalogo cerrado porque la especificación no lo define y cada vendedor comercializa
     /// atributos distintos.
     /// </summary>
     public sealed class VariantAttribute : IEquatable<VariantAttribute> 

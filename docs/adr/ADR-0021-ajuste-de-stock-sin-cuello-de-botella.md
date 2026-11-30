@@ -8,7 +8,7 @@
 
 ## Contexto
 
-La Ley lista `Ajuste` como uno de los cinco movimientos de inventario, pero el dominio no tiene ningún método que lo aplique. La regla que sí estaba escrita («solo el Administrador ajusta, siempre con motivo escrito») se tambalea en cuanto se pregunta **en qué se basa**: el Administrador no tiene más información que el Vendedor. Si nadie observa físicamente la bodega del vendedor, aprobar su declaración no es control, es trámite con demora —y crea un punto de presión sin ninguna garantía.
+La especificación lista `Ajuste` como uno de los cinco movimientos de inventario, pero el dominio no tiene ningún método que lo aplique. La regla que sí estaba escrita («solo el Administrador ajusta, siempre con motivo escrito») se tambalea en cuanto se pregunta **en qué se basa**: el Administrador no tiene más información que el Vendedor. Si nadie observa físicamente la bodega del vendedor, aprobar su declaración no es control, es trámite con demora —y crea un punto de presión sin ninguna garantía.
 
 El riesgo real va en la dirección contraria a la que se suele temer: **un Vendedor podría declarar stock que no tiene y Zentric vendería stock fantasma.** Y al revés: si nadie puede reducir el stock declarado, la merma física es invisible para siempre.
 
@@ -19,7 +19,7 @@ El riesgo real va en la dirección contraria a la que se suele temer: **un Vende
 | **A** | **Evidencia según tipo de bodega.** Bodega Marketplace: conteo del Operador Logístico y Zentric ajusta solo. Bodega Vendedor: la reducción exige evidencia (conteo o evento conocido) y se registra sin autorización previa. El Administrador audita reincidentes, no aprueba ajustes | — **Elegida** |
 | **B** | Ajuste libre con motivo, cualquiera lo declara | Sin evidencia cualquiera puede **inflar** stock y provocar venta fantasma: el gemelo olvidado de `EXC-01` |
 | **C** | Mantener la autorización del Administrador | El Admin no puede verificar más que el Vendedor; añade demora y falsa confianza sin seguridad real |
-| **D** | Eliminar el movimiento `Ajuste` de la Ley | La Ley lo lista explícitamente en el Dominio 6; eliminarlo exige addendum y deja la merma sin registrar |
+| **D** | Eliminar el movimiento `Ajuste` de la especificación | La especificación lo lista explícitamente en el Dominio 6; eliminarlo exige addendum y deja la merma sin registrar |
 
 ## Decisiones
 

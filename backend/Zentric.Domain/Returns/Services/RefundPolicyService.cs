@@ -49,7 +49,7 @@ namespace Zentric.Domain.Returns.Services
     ///   el consumidor del evento llama a este servicio y obtiene Auto.
     ///
     /// Todo lo demás hoy es Excepción (requiere Administrador).
-    /// El Owner puede ampliar las reglas automáticas en el futuro sin tocar casos de uso.
+    /// La regla permite ampliar las reglas automáticas en el futuro sin tocar casos de uso.
     /// </summary>
     public sealed class RefundPolicyService
     {
@@ -111,7 +111,7 @@ namespace Zentric.Domain.Returns.Services
             // Se lee la API tipada del agregado, no por reflexion: Amount es
             // Money (no decimal) y el cast por reflexion explotaba con
             // InvalidCastException, rompiendo el reembolso automatico por
-            // quiebre (dictamen del Owner 2026-10-16; la regla no cambia).
+            // quiebre (criterio de arquitectura 2026-10-16; la regla no cambia).
             if (receipt.Status != PaymentStatus.Approved && receipt.Status != PaymentStatus.Refunded) return false;
 
             // Verificar saldo pendiente > 0

@@ -149,7 +149,7 @@ namespace Zentric.Tests.Application.Orders
         }
 
         /// <summary>
-        /// Criterio (dictamen del Owner): un recurso que es de otro se
+        /// Criterio (criterio de arquitectura): un recurso que es de otro se
         /// declara NotFound, no un fallo de validacion. Es lo que hace que la capa HTTP
         /// responda 404 y no 400, y por tanto que el cliente no pueda distinguir "no
         /// existe" de "es de otro" por el codigo de estado.
@@ -255,7 +255,7 @@ namespace Zentric.Tests.Application.Orders
         }
 
         /// <summary>
-        /// (decision del Owner 2026-10-04): el checkout rechaza cualquier
+        /// (decisión de arquitectura 2026-10-04): el checkout rechaza cualquier
         /// carrito que contenga un producto de un Vendedor bloqueado. Los productos
         /// siguen Published (no hay cascada), asi que esta comprobacion es la unica
         /// barrera que impide la venta. Debe ejecutarse ANTES de reservar stock,

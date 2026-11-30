@@ -106,7 +106,7 @@
 - `FormDateRange` (two inputs + popover calendar)
 ## 3. Estado compartido (Client-only, mínimo)
 
-### 3.1 Session (`Zustand` / `Jotai`)
+### 3.1 Session (`AuthProvider` + `InMemorySession`)
 ```ts
 interface SessionState {
   user: UserProfile | null;      // { id, email, name, role, entityId, status }

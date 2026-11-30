@@ -57,7 +57,7 @@ namespace Zentric.Tests.E2E
 
         /// <summary>
         /// El reembolso es dinero que sale de la plataforma, asi que queda en el Administrador
-        /// (dictamen del Owner 2026-10-01). Ni el Vendedor que aprueba el reingreso del producto,
+        /// (criterio de arquitectura 2026-10-01). Ni el Vendedor que aprueba el reingreso del producto,
         /// ni el Operador, ni el Supervisor pueden liberar el dinero.
         /// </summary>
         [Theory]

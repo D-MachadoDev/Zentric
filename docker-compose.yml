@@ -1,10 +1,7 @@
 services:
   db:
     # Version fijada (no `latest` ni `16-alpine`) para que el entorno sea
-    # reproducible: una actualizacion de la imagen no puede cambiar el
-    # comportamiento entre maquinas sin que quede registrado en git.
-    # Decision tecnica, no requisito de negocio: la Ley (ZENTRIC.md) no fija
-    # version de base de datos.
+    # reproducible entre maquinas y entornos de CI.
     image: postgres:16.15-alpine
     container_name: zentric-postgres
     restart: unless-stopped

@@ -180,7 +180,7 @@ export interface OpcionDeDominio<Valor extends string> {
  * Deriva las opciones de un `Select` del mapa de nombres.
  *
  * Se construye desde el propio `Record` para que no existan dos fuentes del
- * mismo vocabulario, y conserva el orden de declaración (el de la Ley).
+ * mismo vocabulario, y conserva el orden de declaración (el de la especificación).
  */
 export function opcionesDesde<Valor extends string>(
   nombres: Record<Valor, string>,

@@ -6,7 +6,7 @@ namespace Zentric.Domain.Billing
     /// <summary>
     /// Policy de comision de la plataforma.
     ///
-    /// DECISION DEL OWNER (2026-09-27): la Ley funcional (ZENTRIC.md,
+    /// DECISIÓN DE ARQUITECTURA (2026-09-27): la especificación funcional (ZENTRIC.md,
     /// Dominio 9) define que existe un "Detalle Zentric" y una "Factura de
     /// Vendedor" por split, pero NO fija el porcentaje NI el reparto entre
     /// plataforma y vendedor.
@@ -21,7 +21,7 @@ namespace Zentric.Domain.Billing
     public sealed record PlatformFeePolicy
     {
         /// <summary>
-        /// Porcentaje por defecto. SUPUESTO, no regla de la Ley.
+        /// Porcentaje por defecto. SUPUESTO, no regla de la especificación.
         /// Se usa solo para estimar mientras el reparto no este ratificado.
         /// </summary>
         public const decimal DefaultPercentage = 0.05m;
@@ -60,7 +60,7 @@ namespace Zentric.Domain.Billing
         /// vendedor. Con este reparto el cobro queda habilitado
         /// (<see cref="IsCollectable"/> = true).
         ///
-        /// Si el Owner cambia el reparto, se actualiza aqui y la prueba
+        /// Si cambia el reparto, se actualiza aqui y la prueba
         /// DefaultPercentage_IsFivePercent_ButUnratified con el nuevo valor.
         /// </summary>
         private static readonly FeeSplit RatifiedSplit = new(0.05m, 0.95m);
@@ -73,7 +73,7 @@ namespace Zentric.Domain.Billing
 
         /// <summary>
         /// Registra el reparto ratificado por el Owner y habilita el cobro.
-        /// No usar hasta que exista el dictamen del Owner.
+        /// No usar hasta que exista el criterio de arquitectura.
         /// </summary>
         public static PlatformFeePolicy Ratify(decimal percentage, FeeSplit split)
             => new(percentage, split ?? throw new ArgumentNullException(nameof(split)));

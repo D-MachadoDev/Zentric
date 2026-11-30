@@ -112,7 +112,7 @@ namespace Zentric.Api.Controllers
         /// </summary>
         /// <remarks>
         /// Lo decide el mismo Vendedor que aprueba, porque es la misma decisión
-        /// negada y la Ley le asigna esa decisión. Una devolución no solicitada, ya aprobada o ya
+        /// negada y la especificación le asigna esa decisión. Una devolución no solicitada, ya aprobada o ya
         /// reembolsada no se puede rechazar: el ciclo solo avanza hacia adelante.
         /// </remarks>
         /// <param name="id">Identificador único de la solicitud de devolución.</param>
@@ -139,7 +139,7 @@ namespace Zentric.Api.Controllers
         /// Emite el reembolso de una devolución ya aprobada (estado Reembolsada).
         /// </summary>
         /// <remarks>
-        /// Solo el Administrador (dictamen del Owner 2026-10-01). No basta con
+        /// Solo el Administrador (criterio de arquitectura 2026-10-01). No basta con
         /// cambiar el estado: el caso de uso acredita también el comprobante de pago del pedido, en
         /// la misma transacción, para que nunca exista una devolución "Reembolsada" sin dinero
         /// entregado al comprador.

@@ -61,7 +61,7 @@ Zentric es un marketplace con cinco roles: `Buyer`, `Seller`, `Logistics Operato
 
 ## 11. Reglas de implementación
 - C# / .NET 10 en backend; PostgreSQL; almacenamiento de imágenes desacoplado.
-- Frontend Next.js App Router, React y TypeScript.
+- Frontend React 19 + Vite + TypeScript + TanStack Router + TanStack Query.
 - REST/JSON; OpenAPI es fuente de verdad del contrato API.
 - Transacciones locales para invariantes dentro de PostgreSQL; procesos explícitos, idempotentes y recuperables para integraciones distribuidas.
 - Errores con código estable, mensaje, detalles de validación y correlation ID.

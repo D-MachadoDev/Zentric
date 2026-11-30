@@ -3,7 +3,7 @@
  *
  * Origen: `backend/Zentric.Domain/Returns/Enums/ReturnStatus.cs`. Los literales
  * que viajan por JSON (AD) son `Requested | Approved | Rejected |
- * Refunded`; «Solicitada» es el nombre en español de la Ley para el mismo estado,
+ * Refunded`; «Solicitada» es el nombre en español de la especificación para el mismo estado,
  * no un valor del enum.
  */
 export const ReturnStatus = {

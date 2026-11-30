@@ -151,7 +151,7 @@ namespace Zentric.Tests.E2E
         }
 
         /// <summary>
-        /// Auditoría Adversarial de Marcos: El auto-registro anónimo debe rechazar tajantemente
+        /// El auto-registro anónimo debe rechazar tajantemente
         /// cualquier rol no-comprador (Admin, Supervisor, LogisticsOperator, Seller) para prevenir
         /// escalada de privilegios sin autenticación previa.
         /// </summary>

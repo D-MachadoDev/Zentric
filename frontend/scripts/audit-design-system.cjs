@@ -648,12 +648,12 @@ if (!exists(SDD_DIR)) {
   const gateHasOldPalette = /#0A0E1A|#111827|#00D4AA|#FFB800/.test(gateSection);
   if (gateHasOldPalette && !gateMentions9) {
     fail(
-      '§7 (compuerta) marca trazabilidad hacia §9 (ADDENDUM Owner)',
+      '§7 (compuerta) marca trazabilidad hacia §9 (Anexo funcional Owner)',
       '§7 fila 1 sigue citando la paleta v1 sin referencia a §9, que es la norma vigente.',
       SPEC,
     );
   } else {
-    pass('§7 (compuerta) marca trazabilidad hacia §9 (ADDENDUM Owner)', 'OK', SPEC);
+    pass('§7 (compuerta) marca trazabilidad hacia §9 (Anexo funcional Owner)', 'OK', SPEC);
   }
 }
 
@@ -661,7 +661,7 @@ if (!exists(SDD_DIR)) {
 function report() {
   console.log('\n' + '='.repeat(78));
   console.log('  AUDITORIA DE DESIGN SYSTEM - ZENTRIC');
-  console.log('  Ley: frontendSDD/Frontend-Design-System.md §9 (ADDENDUM Owner)');
+  console.log('  Ley: frontendSDD/Frontend-Design-System.md §9 (Anexo funcional Owner)');
   console.log('='.repeat(78));
 
   let tp = 0;
@@ -691,7 +691,7 @@ function report() {
   } else if (tw > 0) {
     console.log('\n  Sin fallos bloqueantes. Revisar los avisos.\n');
   } else {
-    console.log('\n  TODO VERDE: el frontend cumple la Ley §9.\n');
+    console.log('\n  TODO VERDE: el frontend cumple la especificación §9.\n');
   }
 
   return tf;

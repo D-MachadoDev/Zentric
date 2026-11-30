@@ -1,11 +1,11 @@
 import { OrderStatus, ProductType } from '../types';
 
 /**
- * Reglas de presentación derivadas de la Ley.
+ * Reglas de presentación derivadas de la especificación.
  *
  * Son derivaciones PURAS del ciclo de vida que el backend ya impone: deciden qué
  * muestra la interfaz, no crean reglas de negocio nuevas. La autoridad sigue
- * siendo el servidor; si la Ley cambia, cambian estas funciones.
+ * siendo el servidor; si la especificación cambia, cambian estas funciones.
  */
 
 /**

@@ -53,7 +53,7 @@ namespace Zentric.Domain.Inventories.Services
                 // Find inventories for the given VariantId
                 var inventories = await _inventoryRepository.GetByVariantIdAsync(item.VariantId, cancellationToken);
                 
-                // V-02 (dictamen del Owner 2026-09-30): la reserva ordena por mayor
+                // V-02 (criterio de arquitectura 2026-09-30): la reserva ordena por mayor
                 // stock disponible y no distingue entre bodega Marketplace y bodega
                 // del Vendedor. Ese invariante se retiro: `Inventory` no transporta el
                 // tipo de bodega, y con `VendorId = User.Id` el dueno del

@@ -1,7 +1,7 @@
-﻿# Zentric — Frontend Master SDD (Next.js 15 App Router + DDD)
+﻿# Zentric — Frontend Master Spec (React 19 + Vite + TanStack Router)
 
-**Estado:** propuesta técnica basada en `zentric-domain-sdd.md` y `02-arquitectura/03-arquitectura-frontend-nextjs.md`
-**Tecnología objetivo:** Next.js 15 App Router, React 19, TypeScript 5.6+, TanStack Router v1, TanStack Query v5
+**Estado:** especificación arquitectónica basada en `zentric-domain-sdd.md` y el cliente web en `frontend/src/`
+**Tecnología:** React 19, Vite, TypeScript 5.9, TanStack Router v1, TanStack Query v5, Tailwind CSS v4, Zod
 **Ámbito:** arquitectura frontend compartida, navegación por rol, contratos, seguridad de interfaz, diseño visual, imágenes, calidad y despliegue.
 
 ## 1. Propósito
@@ -51,7 +51,7 @@ Decisiones que el frontend debe respetar:
 - Auditoría 360° de pedido, libro mayor tributario, fiscalización.
 - Exportar reportes (permisos según INC-09).
 
-## 4. Arquitectura compartida (resumen de `02-arquitectura/03-arquitectura-frontend-nextjs.md`)
+## 4. Arquitectura compartida (React 19 + Vite + TanStack Router)
 - **Route groups** por rol: `(buyer)`, `(seller)`, `(logistics)`, `(supervisor)`, `(admin)`, `(auth)`.
 - **Middleware** valida sesión y rol → redirige a dashboard correspondiente o login.
 - **Layouts anidados**: cada rol tiene su `layout.tsx` con sidebar/header propios y `data-role` attribute para theming.
@@ -100,7 +100,7 @@ Cada pantalla asíncrona debe contemplar: carga inicial, carga incremental, cont
 - **DoD**: Requisitos vinculados a SDD, contratos verificados, 13 estados de UI, responsive, teclado, foco visible, imágenes optimizadas, tests pasan, sin consola errors, sin reglas de negocio duplicadas, docs actualizadas.
 
 ## 11. Decisiones pendientes de aprobación
-- Versión exacta Next.js/React y estrategia de despliegue (Vercel, Docker, K8s, Static Export).
+- Estrategia de despliegue (Vercel, Docker, Nginx).
 - Contrato de autenticación, renovación, CSRF, logout (INC-08).
 - OpenAPI/contratos backend y formato común de errores (ProblemDetails RFC 7807).
 - Servicio de medios, hosts permitidos, subida directa vs proxy, límites, formatos, política URLs (INC-07).

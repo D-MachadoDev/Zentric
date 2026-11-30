@@ -9,7 +9,7 @@
 - Operaciones críticas observables, idempotentes cuando aplique, auditables y probadas bajo concurrencia.
 
 ## 2. Vista lógica
-1. **Frontend Next.js (App Router):** navegación, accesibilidad, validación de entrada no autoritativa, estados de UI, consumo de API y presentación de resultados.
+1. **Frontend SPA (React 19 + Vite + TanStack Router):** navegación, accesibilidad, validación de entrada en cliente con Zod, estados de UI, consumo de API y presentación de resultados.
 2. **API/Handlers C# (ASP.NET Core):** parseo, autenticación, validación estructural, mapeo de errores y respuesta HTTP; no contienen reglas de negocio.
 3. **Application/use cases:** orquestan el caso de uso, cargan modelos mediante puertos, aplican políticas y coordinan persistencia/transacciones.
 4. **Domain:** entidades, value objects, políticas, invariantes, eventos de dominio y estados válidos; sin imports HTTP, SQL, proveedor de pago o almacenamiento.

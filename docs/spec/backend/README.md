@@ -42,19 +42,16 @@ backend/
 └── frontend/                             ← 5 roles + shared + auditoría código real
 ```
 
-## 🚀 Quickstart para Agentes Backend
+## 🚀 Guía de lectura Backend
 
 1. **Leer en orden**: `README.md` → `../frontend/zentric-domain-sdd.md` → `01-dominio/` → `02-arquitectura/` → `03-casos-uso/` → `04-api-contratos/`
-2. **Incertidumbres bloqueantes**: Ver `../frontend/01-negocio/01-alcance-y-decisiones.md` sección 12 (INC-01..11)
-3. **No resolver INC silenciosamente** → Escalar a Orchestrator → Owner → Registrar en ADR
-4. **Puertas de calidad (13 gates)**: Ver `../frontend/PROMPT-MAESTRO-AGENTES-CONCURRENTES.md` sección 4
-5. **Convenciones obligatorias**:
+2. **Decisiones arquitectónicas**: Ver [`../../adr/`](../../adr/) (`ADR-0001` … `ADR-0030`)
+3. **Convenciones implementadas**:
    - Commands/Queries + FluentValidation + Dispatcher propio (ADR-0007)
    - Result pattern (no exceptions para flujo negocio)
    - Idempotency-Key header en mutaciones sensibles
-   - Soft delete global (`deleted_at` + `is_deleted`)
-   - ProblemDetails RFC 7807 para errores
-   - Correlation ID propagado en todo request
+   - Soft delete (`DeletedAt` + `IsDeleted`)
+   - ProblemDetails RFC 7807 para errores (`application/problem+json`)
 
 ## 📋 Estado del Proyecto (Oct 2026)
 

@@ -212,7 +212,7 @@ const mockReturns: ReturnRequest[] = [
   },
 ];
 
-describe('Módulo de Administración (Admin Module - W4-S04)', () => {
+describe('Módulo de Administración', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 

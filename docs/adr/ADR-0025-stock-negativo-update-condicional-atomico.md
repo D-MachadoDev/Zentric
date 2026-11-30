@@ -16,7 +16,7 @@ Petición A lee "quedan 5"  ─┐
 Petición B lee "quedan 5"  ─┘
 ```
 
-Es un **lost update**: la base tiene un valor que nunca existió. Con 1 unidad y dos compradores se puede llegar a `-1`, prohibido por la Ley (Dominio 6).
+Es un **lost update**: la base tiene un valor que nunca existió. Con 1 unidad y dos compradores se puede llegar a `-1`, prohibido por la especificación (Dominio 6).
 
 El error de enfoque fue creer que hacía falta saber **quién llega primero en milisegundos**. No: el problema nunca fue el orden, sino el hueco entre **leer** y **escribir**. Si leer-comprobar-escribir es **una sola operación**, el orden deja de importar.
 

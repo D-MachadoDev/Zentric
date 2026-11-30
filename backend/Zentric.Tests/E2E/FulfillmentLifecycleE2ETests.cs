@@ -39,7 +39,7 @@ namespace Zentric.Tests.E2E
             await ActAsync("Operator", fulfillmentId, "dispatch", HttpStatusCode.OK);
             Assert.Equal("Dispatched", await StatusAsync(fulfillmentId));
 
-            // 4. Entregado. Solo el Operador puede cerrarlo (dictamen del Owner 2026-10-01).
+            // 4. Entregado. Solo el Operador puede cerrarlo (criterio de arquitectura 2026-10-01).
             await ActAsync("Operator", fulfillmentId, "deliver", HttpStatusCode.OK);
             Assert.Equal("Delivered", await StatusAsync(fulfillmentId));
         }
@@ -65,7 +65,7 @@ namespace Zentric.Tests.E2E
 
         /// <summary>
         /// El Vendedor puede empacar y despachar su paquete, pero NO confirmar la entrega. Es la
-        /// separacion que fija el dictamen del Owner: el vendedor certifica su propio empaque,
+        /// separacion que fija el criterio de arquitectura: el vendedor certifica su propio empaque,
         /// no su propio servicio.
         /// </summary>
         [Fact]

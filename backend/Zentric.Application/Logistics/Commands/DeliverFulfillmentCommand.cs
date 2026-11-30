@@ -12,8 +12,8 @@ namespace Zentric.Application.Logistics.Commands
     /// <c>Deliver()</c> y su invariante, pero no existia comando ni endpoint, de modo que ningun
     /// despacho podia cerrarse: se quedaba en Despachado para siempre.
     ///
-    /// Quien lo ejecuta (dictamen del Owner, 2026-10-01): el **Operador Logistico**, con politica
-    /// propia y fail-closed. La Ley describe el estado ("recibido por el comprador") pero no dice
+    /// Quien lo ejecuta (criterio de arquitectura, 2026-10-01): el **Operador Logistico**, con politica
+    /// propia y fail-closed. La especificación describe el estado ("recibido por el comprador") pero no dice
     /// quien lo marca. Decidido el Operador porque el cierre de la entrega es, igual que el
     /// despacho, trabajo fisico de bodega quien ve salir la transportadora; el Comprador queda como
     /// solo lectura, que es lo coherente con que el auto-registro de Compradores sea lo mas

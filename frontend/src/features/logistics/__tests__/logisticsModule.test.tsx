@@ -118,7 +118,7 @@ const mockReturns: ReturnRequest[] = [
   },
 ];
 
-describe('Módulo Logístico (Logistics Module - W4-S04)', () => {
+describe('Módulo Logístico', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 

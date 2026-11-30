@@ -19,7 +19,7 @@ inventario.
 
 Mapear las 30 acciones a la Matriz de Responsabilidades de `ZENTRIC.md` sección 12 no era un problema de
 código sino de **decisiones de negocio**. El Owner dictó la opción A: las escrituras van
-exactas como las fija la Ley, y Administrador y Supervisor reciben solo lectura de pedidos,
+exactas como las fija la especificación, y Administrador y Supervisor reciben solo lectura de pedidos,
 despachos, devoluciones y facturas.
 
 Quedaba la decisión de ingeniería: **dónde** vive esa matriz, que es lo que este ADR cierra. El
@@ -56,7 +56,7 @@ el rol *pedido* en el cuerpo, no el rol del llamante, y encaja en la guarda que 
 `EndpointAuthorizationMatrixTests` (7 casos) carga el ensamblado `Zentric.Api`, recorre las acciones
 de los controladores y aserta tres cosas: ninguna acción carece de política o de `[AllowAnonymous]`
 explícito; la política de cada acción es la que dicta la tabla de autorización; y ninguna política registrada
-queda **muerta** (definida y no usada por nadie). Añade tres aserciones puntuales de la Ley:
+queda **muerta** (definida y no usada por nadie). Añade tres aserciones puntuales de la especificación:
 `InventoryManagement` no incluye Supervisor, `ReturnApprove` solo incluye Seller, y los cinco valores
 de `UserRole` aparecen en la matriz.
 
@@ -70,7 +70,7 @@ se eliminaron.
 **Positivas**
 
 - RG-03 deja de ser declarativa: 33 comprobaciones con tokens reales de los cinco roles, `0` fallos.
-- El Administrador **no** aprueba devoluciones (`403` en vivo), que es lo que dice el ADDENDUM
+- El Administrador **no** aprueba devoluciones (`403` en vivo), que es lo que dice el anexo funcional
   Dominio 10 y no lo que sugerían las filas antiguas de la Matriz sección 12. La colisión queda resuelta en
   el código con la misma regla de precedencia de
   [ADR-0006](ADR-0006-resolucion-contradiccion-ley-addendum.md).
@@ -112,4 +112,4 @@ La regla tal como hay que implementarla vive en `Zentric.Api/Security/Authorizat
 puntos de aplicacion y sus invariantes.
 
 Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la Ley, manda la Ley y la spec se repara.
+a la especificación, manda la especificación y la spec se repara.

@@ -36,7 +36,7 @@ Se adopta el modelo **híbrido (A3)**:
    la cantidad solicitada, se permite fraccionar la reserva entre varias bodegas,
    ordenadas de mayor a menor stock disponible.
 
-   > **Corrección 2026-09-30 (V-02, dictamen del Owner: "el código está bien,
+   > **Corrección 2026-09-30 (V-02, criterio de arquitectura: "el código está bien,
    > se cambia la especificación").** Este punto ordenaba además las bodegas
    > "respetando la prioridad de bodega `Marketplace` sobre `Vendor`". Esa
    > preferencia **se retira**: el agregado `Inventory` no transporta el tipo de
@@ -101,4 +101,4 @@ La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[
 puntos de aplicacion y sus invariantes.
 
 Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la Ley, manda la Ley y la spec se repara.
+a la especificación, manda la especificación y la spec se repara.

@@ -26,9 +26,7 @@ public sealed class HealthProbeAuthorizationTests
     private static string ReadProgramSource()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        // El marcador `orchestrator-state.json` fue retirado por la limpieza
-        // de metodologia (S9), asi que se usa `ZENTRIC.md`, que es la Ley del
-        // proyecto y esta en la raiz del repositorio.
+        // Localiza la raiz del repositorio a partir de `ZENTRIC.md`.
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "ZENTRIC.md")))
         {
             dir = dir.Parent;

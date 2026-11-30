@@ -10,7 +10,7 @@ namespace Zentric.Application.Catalog.Commands
 {
     /// <summary>
     /// Lleva un producto al estado Suspended.
-    /// El estado Suspended existe en la Ley (ZENTRIC.md Dominio 5) y publish
+    /// El estado Suspended existe en la especificación (ZENTRIC.md Dominio 5) y publish
     /// reactiva desde el, pero no habia camino de entrada. Este comando lo provee.
     /// </summary>
     /// <param name="ProductId">Identificador del producto a suspender.</param>

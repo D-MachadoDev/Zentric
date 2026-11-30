@@ -123,8 +123,8 @@ namespace Zentric.Tests.Billing
         [Fact]
         public void DefaultPercentage_IsFivePercent_RatifiedByOwner()
         {
-            // El Owner ratifico el 5% de plataforma el 2026-09-27.
-            // Este test documenta la decision vigente. Si el Owner cambia el
+            // Se definió el 5% de plataforma el 2026-09-27.
+            // Este test documenta la decision vigente. Si cambia el
             // reparto, hay que actualizar PlatformFeePolicy.RatifiedSplit y aqui.
             Assert.Equal(0.05m, PlatformFeePolicy.DefaultPercentage);
             Assert.Equal(0.05m, PlatformFeePolicy.Current.Percentage);

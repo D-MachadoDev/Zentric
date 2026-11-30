@@ -7,7 +7,7 @@ namespace Zentric.Domain.Products.ValueObjects
     /// <summary>
     /// Lista blanca de divisas que el sistema acepta.
     ///
-    /// DECISION DEL OWNER (2026-09-27): el sistema sigue siendo
+    /// DECISIÓN DE ARQUITECTURA (2026-09-27): el sistema sigue siendo
     /// multi-moneda, pero solo admite las divisas declaradas aqui. Antes
     /// aceptaba cualquier codigo de 3 letras, lo que permitia inventar
     /// divisas como "ABC" y mezclarlas dentro de un mismo pedido.

@@ -7,7 +7,7 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-describe('InMemorySession ([ADDENDUM OWNER] ADR-0009)', () => {
+describe('InMemorySession ([Anexo funcional OWNER] ADR-0009)', () => {
   it('persiste el access token en localStorage y lo hidrata en una nueva instancia', () => {
     const session = new InMemorySession();
 

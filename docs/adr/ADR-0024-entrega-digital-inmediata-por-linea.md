@@ -8,11 +8,11 @@
 
 ## Contexto
 
-La Ley (línea 163) es literal:
+La especificación (línea 163) es literal:
 
 > Para los productos digitales, el cliente **recibe su producto al instante una vez pago, inmediata entrega tras pago, paralela a la entrega física**.
 
-Eso no encaja en el ciclo logístico. `FulfillmentOrder` espera el despacho, la guía, el transporte y la recepción — que es exactamente lo contrario de *inmediato*. Meter el digital ahí sería hacerle esperar un trámite que la Ley prohíbe esperar.
+Eso no encaja en el ciclo logístico. `FulfillmentOrder` espera el despacho, la guía, el transporte y la recepción — que es exactamente lo contrario de *inmediato*. Meter el digital ahí sería hacerle esperar un trámite que la especificación prohíbe esperar.
 
 Quedaba además sin decidir **la granularidad**: un registro para todo el pedido, uno por vendedor, o uno por línea.
 

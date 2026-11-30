@@ -47,7 +47,7 @@ namespace Zentric.Domain.Users
 
             Id = Guid.NewGuid();
             // Solo se recorta el espacio exterior. No se aplica
-            // mas formato ni se valida un patron, porque la Ley no define ninguno.
+            // mas formato ni se valida un patron, porque la especificación no define ninguno.
             IdentityDocument = identityDocument.Trim();
             FullName = fullName;
             Email = email;

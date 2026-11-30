@@ -115,7 +115,7 @@ namespace Zentric.Api.Controllers
         /// </summary>
         /// <remarks>
         /// "Entregado: Recibido por el comprador". Solo el Operador
-        /// Logistico puede ejecutarla (dictamen del Owner 2026-10-01); el Comprador y el Vendedor
+        /// Logistico puede ejecutarla (criterio de arquitectura 2026-10-01); el Comprador y el Vendedor
         /// la consultan pero no la cierran.
         /// </remarks>
         /// <param name="id">Identificador único de la orden de fulfillment entregada.</param>

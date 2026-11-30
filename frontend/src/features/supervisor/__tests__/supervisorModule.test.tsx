@@ -203,7 +203,7 @@ const mockInventories: Inventory[] = [
   },
 ];
 
-describe('Módulo del Supervisor de Auditoría (Supervisor Module - W4-S05)', () => {
+describe('Módulo del Supervisor de Auditoría', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 

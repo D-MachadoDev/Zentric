@@ -2,7 +2,7 @@
 
 - **Estado:** [APROBADO]
 - **Fecha:** 2026-11-21
-- **Autor:** Carlos (Agente T-005 — Guardián Diátaxis) / Aprobado por Marcos (Agente T-003 — Auditor RDD)
+- **Autor:** David Machado
 - **Ámbito:** Fullstack (`backend/Zentric.*`, `frontend/src/features/auth/`, `frontend/src/app/routes/`)
 - **Relacionado con:** [ADR-0009](ADR-0009-autenticacion-jwt-rg01.md) (Autenticación JWT), [ADR-0011](ADR-0011-matriz-autorizacion-por-rol.md) (Matriz de Autorización) y [ADR-0015](ADR-0015-contrato-de-error-http-problem-json.md) (Problem Details)
 

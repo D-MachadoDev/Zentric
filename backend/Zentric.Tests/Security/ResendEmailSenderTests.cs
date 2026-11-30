@@ -41,19 +41,28 @@ namespace Zentric.Tests.Security
         [Fact(DisplayName = "1. Fallback Local sin API Key: No realiza peticiones HTTP y registra advertencia en logs")]
         public async Task SendPasswordResetEmailAsync_WhenApiKeyIsEmpty_LogsWarningAndDoesNotSendHttp()
         {
-            var handlerMock = new Mock<HttpMessageHandler>();
-            var httpClient = new HttpClient(handlerMock.Object);
-            var config = CreateConfig(apiKey: string.Empty);
+            var previousEnvKey = Environment.GetEnvironmentVariable("RESEND_API_KEY");
+            Environment.SetEnvironmentVariable("RESEND_API_KEY", null);
+            try
+            {
+                var handlerMock = new Mock<HttpMessageHandler>();
+                var httpClient = new HttpClient(handlerMock.Object);
+                var config = CreateConfig(apiKey: string.Empty);
 
-            var sender = new ResendEmailSender(httpClient, config, _loggerMock.Object);
+                var sender = new ResendEmailSender(httpClient, config, _loggerMock.Object);
 
-            await sender.SendPasswordResetEmailAsync("buyer@zentric.local", "http://localhost:15434/restablecer-contrasena?token=abc");
+                await sender.SendPasswordResetEmailAsync("buyer@zentric.local", "http://localhost:15434/restablecer-contrasena?token=abc");
 
-            handlerMock.Protected().Verify(
-                "SendAsync",
-                Times.Never(),
-                ItExpr.IsAny<HttpRequestMessage>(),
-                ItExpr.IsAny<CancellationToken>());
+                handlerMock.Protected().Verify(
+                    "SendAsync",
+                    Times.Never(),
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>());
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("RESEND_API_KEY", previousEnvKey);
+            }
         }
 
         /// <summary>

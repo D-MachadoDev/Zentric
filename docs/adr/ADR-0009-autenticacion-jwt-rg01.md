@@ -17,8 +17,8 @@ decided_by: owner del proyecto
 | Restricciones Generales, **RG-01** | "Toda operación debe ejecutarse por un usuario autenticado." | Obliga a autenticar |
 | Alcance, **3.2 Procesos Fuera del Alcance** | "no contempla ... **mecanismos de autenticación técnica** ..." | Exime de definir *cómo* |
 
-La Ley exige la **existencia** de identidad autenticada y excluye su **mecanismo**. Por eso
-RG-01 no podía cerrarse por sí solo: faltaba el dictamen del Owner.
+La especificación exige la **existencia** de identidad autenticada y excluye su **mecanismo**. Por eso
+RG-01 no podía cerrarse por sí solo: faltaba el criterio de arquitectura.
 
 Mientras tanto, el sistema **no autenticaba**. `HeaderBuyerAccessor` leía el identificador de
 comprador de la cabecera `X-Buyer-Id`, que el cliente escribe libremente: cualquiera que enviara
@@ -90,7 +90,7 @@ invoca el *healthcheck* de Docker).
 
 **RG-03** ("ningún participante podrá administrar información fuera de su rol") **no se implementa
 aquí**. Mapear cada uno de los 28 endpoints a los roles de la Matriz de Responsabilidades es una
-decisión de negocio que la Ley no explicita endpoint por endpoint; se registra como pregunta
+decisión de negocio que la especificación no explicita endpoint por endpoint; se registra como pregunta
 abierta en lugar de inventar la matriz.
 
 ## Contrato afectado
@@ -130,7 +130,7 @@ abierta en lugar de inventar la matriz.
   incorrecta → `401`; usuario bloqueado → `403`; petición sin token → `401`; la cabecera
   `X-Buyer-Id` sola → `401`.
 
-## [ADDENDUM - DICTADO POR OWNER (2026-10-17)] — Persistencia Estándar en `localStorage` (Frontend)
+## [Anexo funcional - DICTADO POR OWNER (2026-10-17)] — Persistencia Estándar en `localStorage` (Frontend)
 
 - **Decisión del Owner:** En el cliente web (`@zentric/frontend`), la sesión (`accessToken` e identidad `CurrentUser`) se persiste de forma estándar en `window.localStorage` bajo las claves canónicas `zentric.auth.token` y `zentric.auth.user`.
 - **Comportamiento en Recarga (`F5`):** Al inicializar `MemorySessionAdapter`, el adaptador hidrata síncronamente el token y el usuario desde `localStorage` (evitando cierres de sesión al recargar la página o navegar entre pestañas) y `AuthProvider` revalida la vigencia del token contra `GET /api/auth/me`.
