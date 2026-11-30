@@ -37,10 +37,9 @@ export function useProductsPagedQuery(params?: ListProductsPagedParams, api?: Ze
   return useQuery({
     queryKey: queryKeys.products.paged(params),
     queryFn: ({ signal }) => resolveApi(api).listProductsPaged(params, signal),
-    // Refresco al montar para que el comprador vea el stock/precio actual sin
-    // tener que reiniciar cuando el vendedor cambia inventario.
-    staleTime: 0,
-    refetchOnMount: 'always',
+    // Caché corto (30 s) para evitar esperas redundantes al volver atrás desde la ficha;
+    // las mutaciones invalidan queryKeys.products.all y el botón Actualizar fuerza refetch.
+    staleTime: 30_000,
   });
 }
 

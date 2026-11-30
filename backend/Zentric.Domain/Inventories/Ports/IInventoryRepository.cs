@@ -34,6 +34,25 @@ namespace Zentric.Domain.Inventories.Ports
         Task<int> GetTotalAvailableStockAsync(Guid variantId, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Obtiene en una sola consulta el stock disponible agregado por cada identificador de variante.
+        /// Evita consultas N+1 en listados paginados, home y hero del catálogo.
+        /// </summary>
+        async Task<IReadOnlyDictionary<Guid, int>> GetTotalAvailableStockByVariantIdsAsync(
+            IEnumerable<Guid> variantIds,
+            CancellationToken cancellationToken = default)
+        {
+            var result = new Dictionary<Guid, int>();
+            if (variantIds is null) return result;
+
+            foreach (var variantId in variantIds.Where(id => id != Guid.Empty).Distinct())
+            {
+                result[variantId] = await GetTotalAvailableStockAsync(variantId, cancellationToken);
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Listado de existencias segun quien pregunta.
         ///
         /// El filtro por vendedor se resuelve por la variante: variante -> producto -> vendedor, el

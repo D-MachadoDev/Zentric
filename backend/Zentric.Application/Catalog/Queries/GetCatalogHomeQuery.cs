@@ -93,34 +93,10 @@ namespace Zentric.Application.Catalog.Queries
             var allProducts = await _productRepository.GetAllAsync(null, ProductStatus.Published, cancellationToken);
             var publishedProducts = allProducts.Where(p => p.CanBeSold).ToList();
 
-            var featuredProductDtos = new List<ProductDto>();
-            foreach (var p in publishedProducts.Take(12))
-            {
-                var variantDtos = new List<ProductVariantDto>();
-                foreach (var v in p.Variants)
-                {
-                    var stock = await _inventoryRepository.GetTotalAvailableStockAsync(v.Id, cancellationToken);
-                    var attrs = v.Attributes?.Select(a => new ProductVariantAttributeDto(a.Name, a.Value)).ToList();
-                    var effectivePrice = v.PriceAmount ?? p.Price.Amount;
-                    variantDtos.Add(new ProductVariantDto(v.Id, v.Sku, v.CanBeSold, stock, attrs, effectivePrice));
-                }
-
-                featuredProductDtos.Add(new ProductDto(
-                    p.Id,
-                    p.Name,
-                    p.Description,
-                    p.Price.Amount,
-                    p.Price.Currency,
-                    p.VendorId,
-                    p.Type.ToString(),
-                    p.Status.ToString(),
-                    variantDtos,
-                    p.CreatedAt,
-                    p.ImageUrl,
-                    p.Category,
-                    p.AverageRating,
-                    p.ReviewsCount));
-            }
+            var featuredProductDtos = await ProductDtoMapper.MapProductsWithStockAsync(
+                publishedProducts.Take(12).ToList(),
+                _inventoryRepository,
+                cancellationToken);
 
             // 4. Categories with Product Count
             var categoryLookup = publishedProducts

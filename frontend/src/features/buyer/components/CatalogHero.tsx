@@ -100,14 +100,16 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
               {/* Left Info (7 cols) */}
               <div className="md:col-span-7 flex flex-col justify-between h-full space-y-3 sm:space-y-4">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium bg-white/10 text-zinc-100 border border-white/10 mb-3">
+                  <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 max-w-full px-3 py-1.5 rounded-xl sm:rounded-full text-[11px] font-medium bg-zinc-800/95 text-zinc-100 border border-white/15 mb-3">
                     {featuredProduct.category && (
-                      <span className="truncate max-w-[140px] capitalize">{featuredProduct.category}</span>
+                      <>
+                        <span className="truncate max-w-[140px] capitalize">{featuredProduct.category}</span>
+                        <span className="text-zinc-500" aria-hidden="true">·</span>
+                      </>
                     )}
-                    <span className="text-zinc-500">·</span>
                     <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Destacado Colombia · Envío 24h
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
+                      <span>Destacado Colombia · Envío 24h</span>
                     </span>
                   </div>
 
@@ -188,6 +190,8 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                   <img
                     src={primaryImageUrl}
                     alt={featuredProduct.name}
+                    fetchPriority="high"
+                    decoding="async"
                     onError={() => setPrimaryImageFailed(true)}
                     className="h-full w-full object-cover object-center transition-transform duration-500 hover:scale-105"
                   />
@@ -201,11 +205,11 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
             <article className="lg:col-span-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4 sm:p-6 h-full flex flex-col justify-between transition-all hover:border-zinc-300 dark:hover:border-zinc-700 shadow-xs">
               <div className="flex-1 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="px-2.5 py-0.5 rounded text-[11px] font-medium tracking-wide bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="px-2.5 py-0.5 rounded-md text-[11px] font-medium tracking-wide bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 capitalize">
                       {secondaryProduct.category || 'Destacado'}
                     </span>
-                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
                       Stock en Bodega
                     </span>
                   </div>

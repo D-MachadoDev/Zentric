@@ -56,6 +56,66 @@ namespace Zentric.Application.Catalog.Queries
             => vendorId.HasValue && vendorId.Value == callerId ? null : ProductStatus.Published;
     }
 
+    internal static class ProductDtoMapper
+    {
+        internal static async Task<List<ProductDto>> MapProductsWithStockAsync(
+            IReadOnlyList<Product> products,
+            IInventoryRepository? inventoryRepository,
+            CancellationToken cancellationToken)
+        {
+            if (products.Count == 0) return new List<ProductDto>();
+
+            IReadOnlyDictionary<Guid, int> stockByVariant;
+            if (inventoryRepository is null)
+            {
+                stockByVariant = new Dictionary<Guid, int>();
+            }
+            else
+            {
+                var variantIds = products
+                    .SelectMany(p => p.Variants ?? Enumerable.Empty<ProductVariant>())
+                    .Select(v => v.Id)
+                    .Distinct()
+                    .ToList();
+
+                stockByVariant = variantIds.Count == 0
+                    ? new Dictionary<Guid, int>()
+                    : await inventoryRepository.GetTotalAvailableStockByVariantIdsAsync(variantIds, cancellationToken);
+            }
+
+            var dtos = new List<ProductDto>(products.Count);
+            foreach (var p in products)
+            {
+                var variantDtos = new List<ProductVariantDto>();
+                foreach (var v in p.Variants ?? Enumerable.Empty<ProductVariant>())
+                {
+                    var stock = stockByVariant.TryGetValue(v.Id, out var available) ? available : 0;
+                    var attrs = v.Attributes?.Select(a => new ProductVariantAttributeDto(a.Name, a.Value)).ToList();
+                    var effectivePrice = v.PriceAmount ?? p.Price.Amount;
+                    variantDtos.Add(new ProductVariantDto(v.Id, v.Sku, v.CanBeSold, stock, attrs, effectivePrice));
+                }
+
+                dtos.Add(new ProductDto(
+                    p.Id,
+                    p.Name,
+                    p.Description,
+                    p.Price.Amount,
+                    p.Price.Currency,
+                    p.VendorId,
+                    p.Type.ToString(),
+                    p.Status.ToString(),
+                    variantDtos,
+                    p.CreatedAt,
+                    p.ImageUrl,
+                    p.Category,
+                    p.AverageRating,
+                    p.ReviewsCount));
+            }
+
+            return dtos;
+        }
+    }
+
     public record GetProductsQuery(Guid? VendorId, Guid CallerId, string? Category = null) : IRequest<Result<IReadOnlyList<ProductDto>>>;
 
     public class GetProductsQueryHandler : IRequestHandler<GetProductsQuery, Result<IReadOnlyList<ProductDto>>>
@@ -77,36 +137,7 @@ namespace Zentric.Application.Catalog.Queries
                 request.Category,
                 cancellationToken);
 
-            var dtos = new List<ProductDto>();
-            foreach (var p in list)
-            {
-                var variantDtos = new List<ProductVariantDto>();
-                foreach (var v in p.Variants)
-                {
-                    var stock = await _inventoryRepository.GetTotalAvailableStockAsync(v.Id, cancellationToken);
-                    var attrs = v.Attributes?.Select(a => new ProductVariantAttributeDto(a.Name, a.Value)).ToList();
-                    var effectivePrice = v.PriceAmount ?? p.Price.Amount;
-                    variantDtos.Add(new ProductVariantDto(v.Id, v.Sku, v.CanBeSold, stock, attrs, effectivePrice));
-                }
-
-                dtos.Add(new ProductDto(
-                    p.Id,
-                    p.Name,
-                    p.Description,
-                    p.Price.Amount,
-                    p.Price.Currency,
-                    p.VendorId,
-                    p.Type.ToString(),
-                    p.Status.ToString(),
-                    variantDtos,
-                    p.CreatedAt,
-                    p.ImageUrl,
-                    p.Category,
-                    p.AverageRating,
-                    p.ReviewsCount
-                ));
-            }
-
+            var dtos = await ProductDtoMapper.MapProductsWithStockAsync(list, _inventoryRepository, cancellationToken);
             return Result<IReadOnlyList<ProductDto>>.Success(dtos);
         }
     }
@@ -266,28 +297,7 @@ namespace Zentric.Application.Catalog.Queries
 
             var (products, total) = await GetPageAsync(request, status, page, search, sort, type, cancellationToken);
 
-            var dtos = new List<ProductDto>();
-            foreach (var p in products)
-            {
-                var variantDtos = new List<ProductVariantDto>();
-                foreach (var v in p.Variants ?? Enumerable.Empty<ProductVariant>())
-                {
-                    var stock = await _inventoryRepository!.GetTotalAvailableStockAsync(v.Id, cancellationToken);
-                    var attrs = v.Attributes?.Select(a => new ProductVariantAttributeDto(a.Name, a.Value)).ToList();
-                    var effectivePrice = v.PriceAmount ?? p.Price.Amount;
-                    variantDtos.Add(new ProductVariantDto(v.Id, v.Sku, v.CanBeSold, stock, attrs, effectivePrice));
-                }
-
-                dtos.Add(new ProductDto(
-                    p.Id, p.Name, p.Description, p.Price.Amount, p.Price.Currency, p.VendorId,
-                    p.Type.ToString(), p.Status.ToString(), variantDtos,
-                    p.CreatedAt,
-                    p.ImageUrl,
-                    p.Category,
-                    p.AverageRating,
-                    p.ReviewsCount
-                ));
-            }
+            var dtos = await ProductDtoMapper.MapProductsWithStockAsync(products, _inventoryRepository, cancellationToken);
 
             return Result<PagedResult<ProductDto>>.Success(
                 new PagedResult<ProductDto>(dtos, page.Page, page.Size, total));
@@ -361,37 +371,7 @@ namespace Zentric.Application.Catalog.Queries
         public async Task<Result<IReadOnlyList<ProductDto>>> Handle(GetHeroProductsQuery request, CancellationToken cancellationToken)
         {
             var products = await _productRepository.GetHeroProductsAsync(request.Count, cancellationToken);
-
-            var dtos = new List<ProductDto>();
-            foreach (var p in products)
-            {
-                var variantDtos = new List<ProductVariantDto>();
-                foreach (var v in p.Variants ?? Enumerable.Empty<ProductVariant>())
-                {
-                    var stock = await _inventoryRepository!.GetTotalAvailableStockAsync(v.Id, cancellationToken);
-                    var attrs = v.Attributes?.Select(a => new ProductVariantAttributeDto(a.Name, a.Value)).ToList();
-                    var effectivePrice = v.PriceAmount ?? p.Price.Amount;
-                    variantDtos.Add(new ProductVariantDto(v.Id, v.Sku, v.CanBeSold, stock, attrs, effectivePrice));
-                }
-
-                dtos.Add(new ProductDto(
-                    p.Id,
-                    p.Name,
-                    p.Description,
-                    p.Price.Amount,
-                    p.Price.Currency,
-                    p.VendorId,
-                    p.Type.ToString(),
-                    p.Status.ToString(),
-                    variantDtos,
-                    p.CreatedAt,
-                    p.ImageUrl,
-                    p.Category,
-                    p.AverageRating,
-                    p.ReviewsCount
-                ));
-            }
-
+            var dtos = await ProductDtoMapper.MapProductsWithStockAsync(products, _inventoryRepository, cancellationToken);
             return Result<IReadOnlyList<ProductDto>>.Success(dtos);
         }
     }

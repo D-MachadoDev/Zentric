@@ -369,5 +369,76 @@ namespace Zentric.Tests.Presentation
             Assert.Equal("Editada", reviewsAfter[0].Comment);
             Assert.Contains("https://pics.test/rev2.jpg", reviewsAfter[0].ImageUrls ?? Array.Empty<string>());
         }
+
+        /// <summary>
+        /// Objetivo: Validar que el listado paginado y general resuelvan en lote el stock real de múltiples variantes.
+        /// </summary>
+        [Fact(DisplayName = "15. GET /api/catalog/products/paged resuelve stock por variante en lote sin N+1")]
+        public async Task GetProductsPaged_ResolvesBatchVariantStockAccurately()
+        {
+            await _actors.EnsureSeededAsync();
+            var sellerClient = _actors.ClientFor("Seller");
+            var anonymousClient = _factory.CreateClient();
+
+            var skuA = $"BATCH-A-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
+            var skuB = $"BATCH-B-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
+            var createRes = await sellerClient.PostAsJsonAsync("/api/catalog/products", new
+            {
+                name = $"Producto Batch Stock {skuA}",
+                description = "Verificacion de stock por variante en lote",
+                priceAmount = 125000m,
+                priceCurrency = "COP",
+                type = "Physical",
+                category = "tecnologia",
+                variants = new[]
+                {
+                    new { sku = skuA, attributes = new[] { new { name = "Color", value = "Negro" } } },
+                    new { sku = skuB, attributes = new[] { new { name = "Color", value = "Plata" } } }
+                }
+            });
+            Assert.Equal(HttpStatusCode.OK, createRes.StatusCode);
+            var created = await createRes.Content.ReadFromJsonAsync<Zentric.Application.Catalog.Commands.CreatedProductDto>();
+            Assert.NotNull(created);
+            Assert.Equal(2, created.VariantIds.Count);
+
+            var createdDetail = await anonymousClient.GetFromJsonAsync<ProductDto>($"/api/catalog/products/{created.ProductId}");
+            Assert.NotNull(createdDetail);
+
+            var adminClient = _actors.ClientFor("Admin");
+            var whRes = await adminClient.PostAsJsonAsync("/api/warehouses", new
+            {
+                name = $"Bodega Batch {skuA}",
+                location = "Bogota",
+                capacity = 100,
+                type = "Vendor",
+                vendorId = createdDetail.VendorId
+            });
+            Assert.Equal(HttpStatusCode.OK, whRes.StatusCode);
+            var warehouseId = await whRes.Content.ReadFromJsonAsync<Guid>();
+
+            var addStockA = await sellerClient.PostAsJsonAsync("/api/inventories/stock", new
+            {
+                variantId = created.VariantIds[0],
+                warehouseId,
+                quantity = 12
+            });
+            Assert.Equal(HttpStatusCode.OK, addStockA.StatusCode);
+
+            var addStockB = await sellerClient.PostAsJsonAsync("/api/inventories/stock", new
+            {
+                variantId = created.VariantIds[1],
+                warehouseId,
+                quantity = 5
+            });
+            Assert.Equal(HttpStatusCode.OK, addStockB.StatusCode);
+
+            var pagedRes = await anonymousClient.GetAsync($"/api/catalog/products/paged?page=1&size=20&search={Uri.EscapeDataString(skuA)}");
+            Assert.Equal(HttpStatusCode.OK, pagedRes.StatusCode);
+            var paged = await pagedRes.Content.ReadFromJsonAsync<Zentric.Application.Common.Models.PagedResult<ProductDto>>();
+            Assert.NotNull(paged);
+            var item = System.Linq.Enumerable.First(paged.Items, p => p.Id == created.ProductId);
+            Assert.Equal(12, System.Linq.Enumerable.First(item.Variants, v => v.Sku == skuA).AvailableStock);
+            Assert.Equal(5, System.Linq.Enumerable.First(item.Variants, v => v.Sku == skuB).AvailableStock);
+        }
     }
 }

@@ -80,6 +80,12 @@ builder.Services.AddOpenApi();
 // Mapeo de errores a RFC 7807 (Problem Details).
 builder.Services.AddProblemDetails();
 
+// Compresión Brotli/Gzip para reducir payloads JSON de catálogo en redes móviles.
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+});
+
 // Autenticacion JWT. La identidad proviene exclusivamente del token verificado; no se admiten cabeceras manuales.
 // JwtOptions.Validate() falla en el arranque si falta la clave de firma.
 builder.Services.Configure<Zentric.Infrastructure.Security.JwtOptions>(
@@ -253,6 +259,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("Frontend");
+app.UseResponseCompression();
 
 // Cabeceras de seguridad HTTP: proteccion contra sniffing, frames y referer.
 app.Use(async (context, next) =>

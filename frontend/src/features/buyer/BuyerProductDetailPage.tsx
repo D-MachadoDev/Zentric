@@ -359,7 +359,7 @@ export function BuyerProductDetailPage() {
   const isPhysical = product.type === ProductType.Physical;
 
   return (
-    <article className="w-full max-w-full space-y-6 sm:space-y-8 pb-16 sm:pb-8">
+    <article className="w-full max-w-full space-y-6 sm:space-y-8 pb-24 sm:pb-10">
       {/* ── 1. NAVEGACIÓN COMPACTA / BREADCRUMBS (Sin padding vertical excesivo) ── */}
       <nav
         aria-label="Migas de pan"
@@ -572,7 +572,7 @@ export function BuyerProductDetailPage() {
             </div>
 
             {/* Badge de disponibilidad con punto esmeralda */}
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 dark:bg-emerald-500/15 px-3.5 py-2 text-xs font-medium text-emerald-800 dark:text-emerald-300">
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50 dark:bg-emerald-950/90 px-3.5 py-2 text-xs font-medium text-emerald-900 dark:text-emerald-200">
               <span className="size-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" aria-hidden="true" />
               <span>
                 {isPhysical
@@ -850,7 +850,7 @@ export function BuyerProductDetailPage() {
       {/* ── 4. BARRA FIJA INFERIOR PARA COMPRA MÓVIL EN 1 TOQUE ── */}
       <div
         aria-label="Barra de compra rápida móvil"
-        className="fixed bottom-14 left-0 right-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-surface/95 px-4 py-2.5 backdrop-blur-md shadow-lg sm:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-3 border-t border-border bg-surface px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] sm:hidden"
       >
         <div className="min-w-0">
           <span className="block text-[11px] font-medium text-foreground-muted truncate">
@@ -865,7 +865,7 @@ export function BuyerProductDetailPage() {
             type="button"
             onClick={handleToggleWishlist}
             aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
+            className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all ${
               isFavorite
                 ? 'border-rose-200 dark:border-rose-900/60 text-rose-500 bg-rose-50 dark:bg-rose-950/50'
                 : 'border-border text-foreground-muted hover:text-rose-500'
@@ -883,7 +883,7 @@ export function BuyerProductDetailPage() {
               addCartItemMutation.isPending ||
               createCartMutation.isPending
             }
-            className="h-10 px-5 bg-brand hover:bg-brand-strong text-primary-foreground font-semibold text-xs shadow-xs rounded-full flex items-center gap-1.5 shrink-0"
+            className="h-11 px-5 bg-brand hover:bg-brand-strong text-primary-foreground font-semibold text-xs shadow-xs rounded-full flex items-center gap-1.5 shrink-0"
           >
             <ShoppingBag className="h-4 w-4" />
             {isSoldOut ? 'Agotado' : 'Agregar'}

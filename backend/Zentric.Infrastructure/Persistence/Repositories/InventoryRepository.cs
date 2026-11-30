@@ -156,6 +156,28 @@ namespace Zentric.Infrastructure.Persistence.Repositories
                 .SumAsync(i => i.AvailableQuantity, cancellationToken);
         }
 
+        public async Task<IReadOnlyDictionary<Guid, int>> GetTotalAvailableStockByVariantIdsAsync(
+            IEnumerable<Guid> variantIds,
+            CancellationToken cancellationToken = default)
+        {
+            var ids = variantIds?
+                .Where(id => id != Guid.Empty)
+                .Distinct()
+                .ToList() ?? new List<Guid>();
+
+            if (ids.Count == 0)
+            {
+                return new Dictionary<Guid, int>();
+            }
+
+            return await _dbContext.Inventories
+                .AsNoTracking()
+                .Where(i => ids.Contains(i.VariantId) && i.DeletedAt == null)
+                .GroupBy(i => i.VariantId)
+                .Select(g => new { VariantId = g.Key, Available = g.Sum(i => i.AvailableQuantity) })
+                .ToDictionaryAsync(x => x.VariantId, x => x.Available, cancellationToken);
+        }
+
         public async Task<Inventory> LoadWithHistoryAsync(Guid id, CancellationToken cancellationToken = default)
         {
             // La auditoria solo sirve si sobrevive a la recarga: el historial

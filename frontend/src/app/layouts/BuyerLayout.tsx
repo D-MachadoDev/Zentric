@@ -158,22 +158,22 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
 
   return (
     <div data-role="buyer" className="flex min-h-screen flex-col bg-background text-foreground">
-      {/* ── 0. Franja Superior Institucional (Value Prop Banner Esmeralda Fiel al Prototipo v2) ── */}
-      <div className="w-full bg-emerald-500/10 dark:bg-emerald-500/15 border-b border-emerald-500/20 text-zinc-900 dark:text-emerald-300 px-4 py-2 text-xs font-medium">
-        <div className="mx-auto flex max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between gap-4">
-          <div className="flex items-center gap-2 mx-auto sm:mx-0">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-500 animate-pulse" />
-            <span className="font-semibold text-emerald-800 dark:text-emerald-400">
+      {/* ── 0. Franja Superior Institucional (alto contraste en móvil y desktop) ── */}
+      <div className="w-full bg-emerald-50 dark:bg-emerald-950 border-b border-emerald-200 dark:border-emerald-800/80 text-emerald-950 dark:text-emerald-100 px-3 sm:px-4 py-2 text-xs font-medium">
+        <div className="mx-auto flex max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between gap-3">
+          <div className="flex items-center gap-2 mx-auto sm:mx-0 text-center sm:text-left">
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0 animate-pulse" />
+            <span className="font-semibold text-emerald-900 dark:text-emerald-200">
               Envíos 100% gratuitos a nivel nacional en todas tus compras
             </span>
-            <span className="hidden md:inline text-zinc-400">·</span>
-            <span className="hidden md:inline text-zinc-600 dark:text-zinc-400">
+            <span className="hidden md:inline text-emerald-700/60 dark:text-emerald-400/60">·</span>
+            <span className="hidden md:inline text-emerald-800 dark:text-emerald-300">
               Despacho en 24h con seguro de carga y tracking directo
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-4 text-xs text-zinc-600 dark:text-zinc-400">
-            <span className="flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-white transition-colors">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+          <div className="hidden sm:flex items-center gap-4 text-xs text-emerald-800 dark:text-emerald-200 shrink-0">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
               Garantía y Devolución Fácil
             </span>
           </div>
@@ -209,7 +209,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
       {/* ── 2. Cabecera Comercial Principal (Mercado Libre / Amazon Mobile Pattern: Fila 1 acciones + Fila 2 buscador fijo) ── */}
       <header className="sticky top-0 z-50 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md transition-colors">
         {/* Fila 1: Logo a la izquierda + Buscador central (desktop) + Acciones a la derecha */}
-        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-8 gap-3 sm:gap-4">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between px-3 sm:px-6 lg:px-8 gap-2 sm:gap-4">
           {/* Logo de Marca: zentric. con punto verde esmeralda */}
           <Link
             to="/buyer"

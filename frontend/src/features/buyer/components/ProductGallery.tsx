@@ -24,10 +24,10 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
     <figure className="space-y-3 sm:space-y-4">
       {/* Marco de fotografía de estudio de borde a borde (lleno y limpio, sin padding envolvente) */}
       <div className="relative w-full aspect-square sm:aspect-[4/3] lg:aspect-[4/5] max-h-[560px] mx-auto flex items-center justify-center overflow-hidden rounded-2xl sm:rounded-3xl border border-zinc-200/80 dark:border-zinc-800 bg-surface-muted dark:bg-surface-secondary shadow-xs group">
-        {/* Badge flotante: Envío Gratuito */}
-        <div className="absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 dark:bg-emerald-500/20 px-3 py-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 backdrop-blur-md shadow-xs">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-          <span>Envío 100% Gratuito</span>
+        {/* Badge flotante: Envío Gratuito (superficie opaca de alto contraste sobre fotos) */}
+        <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-700/80 bg-white/95 dark:bg-zinc-900/95 px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 shadow-sm max-w-[calc(100%-4.5rem)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" aria-hidden="true" />
+          <span className="truncate">Envío 100% Gratuito</span>
         </div>
 
         {/* Botón flotante: Favoritos */}
@@ -36,7 +36,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
           onClick={() => setIsFavorite(!isFavorite)}
           aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en lista de deseos'}
           aria-pressed={isFavorite}
-          className="absolute top-3.5 right-3.5 z-10 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 text-foreground-muted backdrop-blur-md transition-all hover:scale-105 hover:text-danger hover:border-danger/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand shadow-xs cursor-pointer"
+          className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 text-foreground-muted transition-all hover:scale-105 hover:text-danger hover:border-danger/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand shadow-sm cursor-pointer"
         >
           <Heart
             className={`h-4 w-4 transition-colors ${

@@ -918,6 +918,23 @@ describe('Módulo del Comprador (W4-S02-buyer-module)', () => {
       fetchSpy.mockRestore();
     });
 
+    it('ancla la barra móvil de compra en bottom-0 y usa badge opaco legible sobre la foto', async () => {
+      mockParams = { productId: mockPhysicalProduct.id };
+      vi.spyOn(appServices.api, 'getProductById').mockResolvedValue(mockPhysicalProduct);
+      vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
+
+      renderWithClient(<BuyerProductDetailPage />);
+      await screen.findByText('Teclado Mecánico Ergonómico');
+
+      const mobileBar = screen.getByLabelText('Barra de compra rápida móvil');
+      expect(mobileBar).toHaveClass('bottom-0');
+      expect(mobileBar).not.toHaveClass('bottom-14');
+      expect(mobileBar).toHaveClass('bg-surface');
+
+      const shippingPill = screen.getByText('Envío 100% Gratuito').closest('div');
+      expect(shippingPill).toHaveClass('bg-white/95');
+    });
+
     it('renderiza la navegación compacta de migas de pan y la galería Above the Fold con marco de estudio', async () => {
       mockParams = { productId: mockPhysicalProduct.id };
       vi.spyOn(appServices.api, 'getProductById').mockResolvedValue(mockPhysicalProduct);
