@@ -14,11 +14,17 @@ jobs:
     build-test:
         name: Frontend checks
         runs-on: ubuntu-latest
+        env:
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+            SONAR_ORGANIZATION: ${{ secrets.SONAR_ORGANIZATION || vars.SONAR_ORGANIZATION }}
+            SONAR_PROJECT_KEY: ${{ secrets.SONAR_FRONTEND_PROJECT_KEY || vars.SONAR_FRONTEND_PROJECT_KEY }}
         defaults:
             run:
                 working-directory: frontend
         steps:
             - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
 
             - uses: pnpm/action-setup@v4
               with:
@@ -36,8 +42,20 @@ jobs:
             - name: Check types
               run: pnpm typecheck
 
-            - name: Run tests
-              run: pnpm test:run
+            - name: Run tests with coverage
+              run: pnpm test:coverage
+
+            - name: SonarCloud Scan
+              if: ${{ env.SONAR_TOKEN != '' && env.SONAR_ORGANIZATION != '' && env.SONAR_PROJECT_KEY != '' }}
+              uses: SonarSource/sonarqube-scan-action@v7
+              with:
+                  projectBaseDir: frontend
+                  args: >-
+                      -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
+                      -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }}
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  SONAR_HOST_URL: https://sonarcloud.io
 
             - name: Build production bundle
               run: pnpm build

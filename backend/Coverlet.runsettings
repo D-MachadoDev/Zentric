@@ -4,6 +4,7 @@
     <DataCollectors>
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
+          <Format>opencover</Format>
           <!--
             Se excluye solo codigo generado por el compilador (artefacto en obj/),
             no codigo fuente: OpenApiXmlCommentSupport.generated.cs son 617 lineas

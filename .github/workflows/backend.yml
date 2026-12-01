@@ -14,18 +14,36 @@ jobs:
     build-test:
         name: Backend checks
         runs-on: ubuntu-latest
+        env:
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+            SONAR_ORGANIZATION: ${{ secrets.SONAR_ORGANIZATION || vars.SONAR_ORGANIZATION }}
+            SONAR_PROJECT_KEY: ${{ secrets.SONAR_BACKEND_PROJECT_KEY || vars.SONAR_BACKEND_PROJECT_KEY }}
         steps:
             - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
 
             - uses: actions/setup-dotnet@v4
               with:
                   dotnet-version: "10.0.x"
 
-            - name: Restore dependencies
-              run: dotnet restore backend/Zentric.slnx
-
             - name: Install Linux font packages
               run: sudo apt-get update && sudo apt-get install -y libfontconfig1 fontconfig libgdiplus fonts-liberation
+
+            - name: Begin SonarCloud analysis
+              if: ${{ env.SONAR_TOKEN != '' && env.SONAR_ORGANIZATION != '' && env.SONAR_PROJECT_KEY != '' }}
+              run: |
+                  dotnet tool install --global dotnet-sonarscanner
+                  dotnet sonarscanner begin \
+                    /k:"$SONAR_PROJECT_KEY" \
+                    /o:"$SONAR_ORGANIZATION" \
+                    /d:sonar.token="$SONAR_TOKEN" \
+                    /d:sonar.host.url="https://sonarcloud.io" \
+                    /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml" \
+                    /d:sonar.exclusions="**/Migrations/**,**/*.generated.cs"
+
+            - name: Restore dependencies
+              run: dotnet restore backend/Zentric.slnx
 
             - name: Build
               run: dotnet build backend/Zentric.slnx --warnaserror --no-restore --nodeReuse:false
@@ -37,6 +55,10 @@ jobs:
                   --no-build
                   --settings backend/Coverlet.runsettings
                   --collect:"XPlat Code Coverage"
+
+            - name: End SonarCloud analysis
+              if: ${{ env.SONAR_TOKEN != '' && env.SONAR_ORGANIZATION != '' && env.SONAR_PROJECT_KEY != '' }}
+              run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
 
             - name: Build Docker image
               run: docker build -f backend/Dockerfile -t zentric-api:ci .
