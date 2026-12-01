@@ -137,6 +137,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             //
             // Actualiza cabecera y sincroniza coleccion de lineas.
             var tracked = _dbContext.CustomerOrders
+                .AsSplitQuery()
                 .Include(o => o.Items)
                 .Include(o => o.DigitalDeliveries)
                 .FirstOrDefault(o => o.Id == order.Id);
