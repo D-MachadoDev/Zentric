@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Zentric.Application.Catalog.Commands;
 using Zentric.Domain.Products.Enums;
 
@@ -13,9 +14,9 @@ namespace Zentric.Api.Contracts
     public record CreateProductRequest(
         string Name,
         string Description,
-        decimal PriceAmount,
+        [property: JsonRequired] decimal PriceAmount,
         string PriceCurrency,
-        ProductType Type,
+        [property: JsonRequired] ProductType Type,
         List<CreateProductVariantDto>? Variants = null,
         string? ImageUrl = null,
         string? Category = null,
@@ -27,7 +28,7 @@ namespace Zentric.Api.Contracts
         decimal? PriceAmount = null);
 
     public record CreateProductReviewRequest(
-        int Rating,
+        [property: JsonRequired] int Rating,
         string? Comment = null,
         IReadOnlyList<string>? ImageUrls = null,
         string? BuyerName = null);

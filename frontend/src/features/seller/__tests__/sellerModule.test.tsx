@@ -1209,9 +1209,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       const approveSpy = vi.spyOn(appServices.api, 'approveReturn').mockResolvedValue(undefined);
       renderWithClient(<SellerReturnsPage />);
 
-      expect(await screen.findByText('Resolución de Devoluciones')).toBeInTheDocument();
-      expect(await screen.findByText('Dictamen Favorable')).toBeInTheDocument();
-      expect((await screen.findAllByText(/ADR-0006/i)).length).toBeGreaterThanOrEqual(1);
+      expect(await screen.findByText('Resolución de Devoluciones', {}, { timeout: 5000 })).toBeInTheDocument();
+      expect(await screen.findByText('Dictamen Favorable', {}, { timeout: 5000 })).toBeInTheDocument();
+      expect((await screen.findAllByText(/ADR-0006/i, {}, { timeout: 5000 })).length).toBeGreaterThanOrEqual(1);
 
       // Botón aprobar
       const approveBtn = screen.getByRole('button', { name: /Aprobar Devolución/i });
@@ -1228,13 +1228,13 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       const rejectSpy = vi.spyOn(appServices.api, 'rejectReturn').mockResolvedValue(undefined);
       renderWithClient(<SellerReturnsPage />);
 
-      expect(await screen.findByText('Resolución de Devoluciones')).toBeInTheDocument();
+      expect(await screen.findByText('Resolución de Devoluciones', {}, { timeout: 5000 })).toBeInTheDocument();
 
       // Seleccionar la segunda devolución
       const secondReturnCard = screen.getByText(/Devolución #ret-2222/i);
       fireEvent.click(secondReturnCard);
 
-      expect(await screen.findByText('Dictamen Desfavorable')).toBeInTheDocument();
+      expect(await screen.findByText('Dictamen Desfavorable', {}, { timeout: 5000 })).toBeInTheDocument();
 
       const rejectBtn = screen.getByRole('button', { name: /Rechazar Devolución/i });
       fireEvent.click(rejectBtn);

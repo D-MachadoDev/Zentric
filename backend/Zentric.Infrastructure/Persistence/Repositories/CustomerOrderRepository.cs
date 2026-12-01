@@ -27,6 +27,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             // value is already being tracked".
             var dbModel = await _dbContext.CustomerOrders
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(o => o.Items)
                 .Include(o => o.DigitalDeliveries)
                 .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
@@ -40,6 +41,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             // de otro comprador nunca llega a materializarse.
             var dbModel = await _dbContext.CustomerOrders
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(o => o.Items)
                 .Include(o => o.DigitalDeliveries)
                 .FirstOrDefaultAsync(o => o.Id == id && o.BuyerId == buyerId, cancellationToken);
@@ -54,6 +56,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             // se materializa, igual que en GetByIdForBuyerAsync.
             var dbModel = await _dbContext.CustomerOrders
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(o => o.Items)
                 .Include(o => o.DigitalDeliveries)
                 .FirstOrDefaultAsync(
@@ -73,6 +76,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             // una consulta que ya trae Include, y el error aparece lejos de la causa.
             IQueryable<CustomerOrderDbModel> query = _dbContext.CustomerOrders
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(o => o.Items)
                 .Include(o => o.DigitalDeliveries);
 
@@ -109,6 +113,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
         {
             var list = await _dbContext.CustomerOrders
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Include(o => o.Items)
                 .Include(o => o.DigitalDeliveries)
                 .Where(o => (o.Status == OrderStatus.Cart || o.Status == OrderStatus.PendingPayment) && o.CheckoutStartedAt.HasValue && o.CheckoutStartedAt.Value < threshold)
@@ -132,6 +137,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             //
             // Actualiza cabecera y sincroniza coleccion de lineas.
             var tracked = _dbContext.CustomerOrders
+                .AsSplitQuery()
                 .Include(o => o.Items)
                 .Include(o => o.DigitalDeliveries)
                 .FirstOrDefault(o => o.Id == order.Id);

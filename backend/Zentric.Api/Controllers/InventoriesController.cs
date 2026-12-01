@@ -2,6 +2,7 @@ using Zentric.Application.Common.Messaging;
 using Zentric.Application.Common.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json.Serialization;
 using Zentric.Api.Security;
 using Zentric.Application.Inventories.Commands;
 using Zentric.Application.Inventories.Queries;
@@ -195,8 +196,7 @@ namespace Zentric.Api.Controllers
         /// <summary>
         /// Request body para ajustar inventario por conteo fisico.
         /// </summary>
-        public sealed record AdjustInventoryRequest(int CountedQuantity, string Reason);
+        public sealed record AdjustInventoryRequest([property: JsonRequired] int CountedQuantity, string Reason);
     }
 }
-
 

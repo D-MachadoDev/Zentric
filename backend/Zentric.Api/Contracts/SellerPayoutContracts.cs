@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace Zentric.Api.Contracts
 {
@@ -19,7 +20,7 @@ namespace Zentric.Api.Contracts
         DateTime UpdatedAt);
 
     public record RequestPayoutRequest(
-        decimal Amount,
+        [property: JsonRequired] decimal Amount,
         string? Currency = "COP");
 
     public record SellerPayoutDto(

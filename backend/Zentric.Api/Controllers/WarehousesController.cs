@@ -2,6 +2,7 @@ using Zentric.Application.Common.Messaging;
 using Zentric.Application.Common.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json.Serialization;
 using Zentric.Api.Security;
 using Zentric.Application.Warehouses.Commands;
 using Zentric.Application.Warehouses.Queries;
@@ -137,5 +138,9 @@ namespace Zentric.Api.Controllers
         }
     }
 
-    public record UpdateWarehouseRequest(string Name, string Location, int Capacity, bool IsActive);
+    public record UpdateWarehouseRequest(
+        string Name,
+        string Location,
+        [property: JsonRequired] int Capacity,
+        [property: JsonRequired] bool IsActive);
 }

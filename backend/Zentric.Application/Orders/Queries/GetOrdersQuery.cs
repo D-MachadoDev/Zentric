@@ -72,11 +72,6 @@ namespace Zentric.Application.Orders.Queries
         {
         }
 
-        public GetOrdersQueryHandler(ICustomerOrderRepository orderRepository)
-            : this(orderRepository, null, null, null)
-        {
-        }
-
         public async Task<Result<PagedResult<OrderListItemDto>>> Handle(
             GetOrdersQuery request, CancellationToken cancellationToken)
         {
@@ -204,4 +199,3 @@ namespace Zentric.Application.Orders.Queries
         }
     }
 }
-

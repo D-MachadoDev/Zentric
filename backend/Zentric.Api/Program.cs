@@ -354,7 +354,7 @@ app.Lifetime.ApplicationStarted.Register(() =>
 });
 
 app.MapControllers();
-app.Run();
+await app.RunAsync();
 
 // Visibilidad publica de Program para pruebas de integracion con WebApplicationFactory.
 public partial class Program

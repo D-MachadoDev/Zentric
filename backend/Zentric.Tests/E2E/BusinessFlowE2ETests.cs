@@ -127,6 +127,7 @@ namespace Zentric.Tests.E2E
                 $"/api/returns/{scenario.ReturnRequestId}/approve",
                 new { returnRequestId = scenario.ReturnRequestId });
 
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             response.EnsureSuccessStatusCode();
         }
 
