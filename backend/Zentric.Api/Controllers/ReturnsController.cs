@@ -2,6 +2,7 @@ using Zentric.Application.Common.Messaging;
 using Zentric.Application.Common.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json.Serialization;
 using Zentric.Api.Security;
 using Zentric.Application.Returns.Commands;
 
@@ -252,8 +253,7 @@ namespace Zentric.Api.Controllers
     /// DTO para el registro del dictamen de inspección física.
     /// </summary>
     /// <param name="IsGoodCondition">Indica si el producto se encuentra en condiciones óptimas para retorno a inventario.</param>
-    public record InspectReturnRequestDto(bool IsGoodCondition);
+    public record InspectReturnRequestDto([property: JsonRequired] bool IsGoodCondition);
 }
-
 
 

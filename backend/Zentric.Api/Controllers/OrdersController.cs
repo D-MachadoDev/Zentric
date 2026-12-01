@@ -2,6 +2,7 @@ using Zentric.Application.Common.Messaging;
 using Zentric.Application.Common.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Text.Json.Serialization;
 using Zentric.Api.Security;
 using Zentric.Application.Orders.Commands;
 using Zentric.Application.Orders.Queries;
@@ -15,7 +16,7 @@ namespace Zentric.Api.Controllers
     /// <summary>
     /// Request body para actualizar cantidad de ítem en carrito.
     /// </summary>
-    public sealed record UpdateCartItemQuantityRequest(int Quantity);
+    public sealed record UpdateCartItemQuantityRequest([property: JsonRequired] int Quantity);
 
     /// <summary>
     /// Gestión integral del ciclo de pedidos: carrito de compras, adición de ítems con validación de stock, checkout con reserva temporal y confirmación de pago.
@@ -52,8 +53,8 @@ namespace Zentric.Api.Controllers
         /// continuar la compra.
         /// </remarks>
         /// <param name="status">Filtro opcional por estado del pedido.</param>
-        /// <param name="page">P�gina (1-based).</param>
-        /// <param name="size">Tama�o de p�gina.</param>
+        /// <param name="page">P�gina (1-based).</param>
+        /// <param name="size">Tama�o de p�gina.</param>
         /// <response code="200">Listado de pedidos visibles para el llamante.</response>
         /// <response code="400">El estado indicado no es un <c>OrderStatus</c> válido (RFC 7807 ProblemDetails).</response>
         /// <response code="401">Token ausente o inválido.</response>
@@ -101,8 +102,8 @@ namespace Zentric.Api.Controllers
         /// (nombre de producto, SKU, URL de imagen, vendedor) y tiempo de expiración.
         /// </remarks>
         /// <param name="status">Filtro opcional por estado de la orden.</param>
-        /// <param name="page">P�gina (1-based).</param>
-        /// <param name="size">Tama�o de p�gina.</param>
+        /// <param name="page">P�gina (1-based).</param>
+        /// <param name="size">Tama�o de p�gina.</param>
         /// <response code="200">Listado de órdenes del comprador autenticado.</response>
         /// <response code="400">Estado de orden inválido (RFC 7807 ProblemDetails).</response>
         /// <response code="401">Token ausente o inválido.</response>
@@ -400,7 +401,6 @@ namespace Zentric.Api.Controllers
             Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
     }
 }
-
 
 
 

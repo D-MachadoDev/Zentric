@@ -268,8 +268,10 @@ namespace Zentric.Tests.BackgroundServices
             using var cts = new CancellationTokenSource();
             var startTask = service.StartAsync(cts.Token);
             cts.Cancel();
-            await service.StopAsync(CancellationToken.None);
+            var stopTask = service.StopAsync(CancellationToken.None);
+            await stopTask;
             await startTask;
+            Assert.True(stopTask.IsCompletedSuccessfully);
         }
 
         [Fact]
@@ -284,9 +286,14 @@ namespace Zentric.Tests.BackgroundServices
             await service.StartAsync(CancellationToken.None);
 
             await service.StopAsync(CancellationToken.None);
-            await service.StopAsync(CancellationToken.None);
+            var firstStopTask = service.StopAsync(CancellationToken.None);
+            await firstStopTask;
+            var secondStopTask = service.StopAsync(CancellationToken.None);
+            await secondStopTask;
             service.Dispose();
             service.Dispose();
+            Assert.True(firstStopTask.IsCompletedSuccessfully);
+            Assert.True(secondStopTask.IsCompletedSuccessfully);
         }
     }
 }

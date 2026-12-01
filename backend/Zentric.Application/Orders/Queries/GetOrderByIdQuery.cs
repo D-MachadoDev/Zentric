@@ -73,11 +73,6 @@ namespace Zentric.Application.Orders.Queries
         {
         }
 
-        public GetOrderByIdForBuyerQueryHandler(ICustomerOrderRepository orderRepository)
-            : this(orderRepository, null, null, null)
-        {
-        }
-
         public async Task<Result<OrderDto>> Handle(
             GetOrderByIdForBuyerQuery request, CancellationToken cancellationToken)
         {
@@ -174,11 +169,6 @@ namespace Zentric.Application.Orders.Queries
             _orderRepository = orderRepository;
             _productRepository = productRepository;
             _userRepository = userRepository;
-        }
-
-        public GetOrderByIdQueryHandler(ICustomerOrderRepository orderRepository)
-            : this(orderRepository, null, null)
-        {
         }
 
         public async Task<Result<OrderDto>> Handle(GetOrderByIdQuery request, CancellationToken cancellationToken)
