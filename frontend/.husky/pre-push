@@ -1,0 +1,17 @@
+base_ref="$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null || echo origin/main)"
+changed_files="$(git diff --name-only "$base_ref"..HEAD 2>/dev/null || git diff-tree --no-commit-id --name-only -r HEAD)"
+
+if [ -z "$changed_files" ]; then
+  echo "[pre-push] Sin commits nuevos frente a $base_ref; push permitido."
+  exit 0
+fi
+
+if echo "$changed_files" | grep -qE '^frontend/'; then
+  echo "[pre-push] Cambios en frontend detectados -> ejecutando Vitest..."
+  pnpm --dir frontend test:run
+fi
+
+if echo "$changed_files" | grep -qE '^backend/'; then
+  echo "[pre-push] Cambios en backend detectados -> ejecutando dotnet test (sin E2E)..."
+  dotnet test backend/Zentric.slnx --filter "FullyQualifiedName!~E2E" --no-restore
+fi

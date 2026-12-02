@@ -1,0 +1,27 @@
+title = "Zentric Secret Scanning Policy"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Ignore build outputs and compiled binaries when running filesystem scans"
+paths = [
+  '''^backend/.*/(bin|obj)/''',
+  '''^frontend/(dist|coverage|playwright-report|test-results)/''',
+]
+
+[[allowlists]]
+description = "Synthetic test-only keys and CI dummy passwords (never real credentials)"
+paths = [
+  '''^backend/Zentric\.Tests/Security/(ResendEmailSenderTests|EnvironmentLoaderTests)\.cs$''',
+  '''^frontend/src/core/api/__tests__/againstLiveBackend\.integration\.test\.ts$''',
+  '''^\.github/workflows/system-quality\.yml$''',
+]
+regexes = [
+  '''re_test_live_key_12345''',
+  '''re_1234567890_test''',
+  '''Comprador12345''',
+  '''Operador12345''',
+  '''ci-only-.*''',
+  '''ci-postgres-password-32-chars''',
+]

@@ -1,0 +1,10 @@
+{
+  "sonarlint.automaticAnalysis": true,
+  "sonarlint.connectedMode.connections.sonarcloud": [
+    {
+      "connectionId": "d-machadodev",
+      "organizationKey": "d-machadodev",
+      "region": "EU"
+    }
+  ]
+}

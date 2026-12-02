@@ -1,0 +1,21 @@
+echo "[pre-commit] 1/4 Gitleaks secret scan (staged)..."
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact --verbose
+else
+  echo "[pre-commit] WARNING: gitleaks not found in PATH; CI security-gate will still block secrets."
+fi
+
+echo "[pre-commit] 2/4 Frontend lint-staged (ESLint + Prettier)..."
+pnpm --dir frontend exec lint-staged
+
+staged_files="$(git diff --cached --name-only --diff-filter=ACM)"
+
+if echo "$staged_files" | grep -qE '^frontend/(src|tests)/.*\.(ts|tsx)$'; then
+  echo "[pre-commit] 3/4 Frontend TypeScript check..."
+  pnpm --dir frontend typecheck
+fi
+
+if echo "$staged_files" | grep -qE '^backend/.*\.(cs|csproj)$'; then
+  echo "[pre-commit] 4/4 Backend build (--warnaserror)..."
+  dotnet build backend/Zentric.slnx --no-restore --warnaserror --nodeReuse:false
+fi

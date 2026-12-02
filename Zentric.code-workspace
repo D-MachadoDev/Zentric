@@ -1,0 +1,34 @@
+{
+  "folders": [
+    {
+      "name": "Zentric Frontend",
+      "path": "frontend"
+    },
+    {
+      "name": "Zentric Backend",
+      "path": "backend"
+    },
+    {
+      "name": "Zentric Root (CI & Docs)",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "sonarlint.automaticAnalysis": true,
+    "sonarlint.connectedMode.connections.sonarcloud": [
+      {
+        "connectionId": "d-machadodev",
+        "organizationKey": "d-machadodev",
+        "region": "EU"
+      }
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "sonarsource.sonarlint-vscode",
+      "dbaeumer.vscode-eslint",
+      "esbenp.prettier-vscode",
+      "ms-dotnettools.csdevkit"
+    ]
+  }
+}
