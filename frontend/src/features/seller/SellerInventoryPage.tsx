@@ -122,7 +122,8 @@ export function SellerInventoryPage() {
     for (const prod of products) {
       const prodText = `${prod.name} ${prod.description ?? ''} ${prod.category ?? ''}`;
       for (const v of prod.variants ?? []) {
-        const attrText = (v.attributes ?? []).map((a) => `${a.name} ${a.value}`).join(' ');
+        const attrs = Array.isArray(v.attributes) ? v.attributes : [];
+        const attrText = attrs.map((a) => `${a.name} ${a.value}`).join(' ');
         map.set(v.id, `${prodText} ${v.sku} ${attrText}`.toLowerCase());
       }
     }

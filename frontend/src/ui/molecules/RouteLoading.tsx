@@ -16,7 +16,7 @@ export function RouteLoading({
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-1 w-full min-h-[300px] sm:min-h-[380px] items-center justify-center p-4 select-none opacity-60 transition-opacity duration-300"
+      className="flex flex-1 w-full min-h-[85dvh] items-center justify-center p-4 select-none opacity-60 transition-opacity duration-300"
     >
       <span className="sr-only">{message}</span>
 

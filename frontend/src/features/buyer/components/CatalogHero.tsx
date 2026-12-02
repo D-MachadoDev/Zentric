@@ -42,14 +42,14 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
     >
       {/* Estado de carga */}
       {isLoading && !featuredProduct && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6" aria-busy="true">
-          <div className="lg:col-span-8 rounded-xl bg-white dark:bg-zinc-900 p-6 sm:p-8 border border-zinc-200 dark:border-zinc-800 min-h-[360px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch" aria-busy="true">
+          <div className="lg:col-span-8 rounded-2xl bg-white dark:bg-zinc-900 p-5 sm:p-7 lg:p-8 border border-zinc-200 dark:border-zinc-800 min-h-[360px] lg:min-h-[430px]">
             <Skeleton className="h-6 w-1/3 mb-4 rounded-full" />
             <Skeleton className="h-10 w-2/3 mb-3 rounded-lg" />
             <Skeleton className="h-4 w-1/2 mb-6 rounded-md" />
             <Skeleton className="h-10 w-40 rounded-md" />
           </div>
-          <div className="lg:col-span-4 rounded-xl bg-white dark:bg-zinc-900 p-6 border border-zinc-200 dark:border-zinc-800 min-h-[360px]">
+          <div className="lg:col-span-4 rounded-xl bg-white dark:bg-zinc-900 p-4 sm:p-6 border border-zinc-200 dark:border-zinc-800 min-h-[360px] lg:min-h-[430px]">
             <Skeleton className="h-6 w-24 mb-4 rounded-full" />
             <Skeleton className="h-8 w-3/4 mb-3 rounded-lg" />
             <Skeleton className="h-32 w-full mb-4 rounded-xl" />
@@ -229,7 +229,7 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                       <span className="font-sans text-xl font-bold text-zinc-950 dark:text-white tracking-tight">
                         {Math.round(secondaryProduct.price).toLocaleString('es-CO')}
                       </span>
-                      <span className="font-sans text-xs text-zinc-400 dark:text-zinc-500 font-medium ml-0.5">
+                      <span className="font-sans text-xs text-zinc-600 dark:text-zinc-400 font-medium ml-0.5">
                         COP
                       </span>
                     </div>
@@ -249,13 +249,13 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                         {secondaryProduct.averageRating.toFixed(1)}
                       </span>
                       {(secondaryProduct.reviewsCount ?? 0) > 0 && (
-                        <span className="text-zinc-400 dark:text-zinc-500">
+                        <span className="text-zinc-600 dark:text-zinc-400">
                           ({secondaryProduct.reviewsCount} opiniones)
                         </span>
                       )}
                     </div>
                   ) : (
-                    <div className="mt-2.5 flex items-center gap-1.5 text-xs text-zinc-500">
+                    <div className="mt-2.5 flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
                       <span>Sin reseñas aún</span>
                     </div>
                   )}

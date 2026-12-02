@@ -87,9 +87,9 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
 
       {/* ── Cabecera Exclusiva para Impresión (@media print) ── */}
       <div className="hidden print:block print:border-b print:border-black print:pb-4 print:mb-6">
-        <h1 className="text-xl font-bold">
+        <p className="text-xl font-bold">
           zentric. — Documentación Legal y Contractual Oficial
-        </h1>
+        </p>
         <p className="text-xs text-zinc-600">
           {LEGAL_METADATA.legalEntity} · {LEGAL_METADATA.nit} · {LEGAL_METADATA.commercialRegistry}
         </p>

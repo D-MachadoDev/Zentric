@@ -217,18 +217,18 @@ export function CategoryCircleRail({
     return (
       <section aria-label="Explorar por Categorías" className="w-full pt-0 pb-1 mb-1 sm:mb-2">
         <div className="flex items-center justify-between mb-2">
-          <Skeleton className="h-5 w-44 rounded-md" />
+          <Skeleton className="h-6 sm:h-7 w-44 rounded-md" />
           <Skeleton className="h-4 w-40 rounded-md hidden sm:block" />
         </div>
-        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth py-1">
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-3.5 sm:gap-5 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-1">
           {Array.from({ length: 10 }).map((_, i) => (
             <div
               key={i}
               data-testid="category-circle-skeleton"
-              className="flex flex-col items-center gap-1.5 sm:gap-2 shrink-0"
+              className="flex flex-col items-center shrink-0 p-0.5 sm:p-1"
             >
-              <Skeleton className="size-16 sm:size-20 rounded-full bg-slate-200 dark:bg-zinc-800" />
-              <Skeleton className="h-3 w-12 sm:w-14 rounded-md" />
+              <Skeleton className="size-14 sm:size-16 rounded-full bg-slate-200 dark:bg-zinc-800" />
+              <Skeleton className="h-3.5 sm:h-4 w-12 sm:w-14 mt-1.5 rounded-md" />
             </div>
           ))}
         </div>
@@ -282,7 +282,7 @@ export function CategoryCircleRail({
           </h2>
           <span className="sr-only">Categorías Principales</span>
         </div>
-        <span className="text-xs text-zinc-400 font-medium hidden sm:inline">
+        <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium hidden sm:inline">
           {subtitleText}
         </span>
       </div>

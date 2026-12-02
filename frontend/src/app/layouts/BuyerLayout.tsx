@@ -288,7 +288,6 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                 to="/buyer/cart"
                 id="nav-cart-btn"
                 className="touch-target flex h-9 sm:h-auto items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors text-xs font-semibold shadow-sm cursor-pointer"
-                aria-label={`Abrir Carrito de compras${cartItemCount > 0 ? ` (${cartItemCount} productos)` : ''}`}
               >
                 <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Carrito</span>
@@ -297,9 +296,12 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                   <span
                     id="nav-cart-badge"
                     aria-live="polite"
-                    className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[11px] font-bold text-white shadow-xs"
+                    className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700 text-[11px] font-bold text-white shadow-xs"
                   >
                     {cartItemCount}
+                    <span className="sr-only">
+                      {cartItemCount === 1 ? ' producto' : ' productos'}
+                    </span>
                   </span>
                 )}
               </Link>
@@ -315,9 +317,10 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                       ? 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-white font-semibold'
                       : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900'
                   }`}
-                  aria-label="Mi Cuenta"
+                  title="Mi Cuenta"
                 >
                   <User className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only sm:hidden">Mi Cuenta</span>
                   <span className="hidden sm:inline">
                     {user?.fullName?.split(' ')[0] ?? 'Mi Cuenta'}
                   </span>
@@ -388,7 +391,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
 
       {/* ── 3. Contenido Principal del Marketplace (Above the fold optimizado) ── */}
       <main className="flex-1">
-        <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-10">
+        <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] min-h-[85dvh] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-10">
           {children}
         </div>
       </main>

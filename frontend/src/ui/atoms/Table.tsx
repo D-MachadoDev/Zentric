@@ -101,7 +101,7 @@ function TableHead({
       data-density={density}
       scope={scope}
       className={`${cn(
-        "align-middle font-semibold uppercase tracking-[0.08em] text-foreground-subtle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "align-middle font-semibold uppercase tracking-[0.08em] text-foreground-muted whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         numeric ? "text-right tabular-nums font-mono" : "text-left",
         density === "compact" ? "h-8 px-3 py-1.5" : "h-10 px-4 py-2.5",
         className
@@ -147,7 +147,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={`${cn("mt-4 text-foreground-subtle", className)} text-caption`}
+      className={`${cn("mt-4 text-foreground-muted", className)} text-caption`}
       {...props}
     />
   )

@@ -230,7 +230,7 @@ export function BuyerCartPage() {
       {/* ── 1. Encabezado y Navegación Editorial ────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border/80">
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground-subtle">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground-muted">
             <ShoppingBag className="size-3.5 text-brand" />
             <span>Carrito de Compras · Transacción Segura</span>
             {isGuestMode && (
@@ -334,13 +334,13 @@ export function BuyerCartPage() {
                       )}
 
                       {/* Señal de inventario: Punto verde 'Bodega Central · Despacho Confirmado' */}
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                         <span className="size-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
                         <span>Bodega Central · Despacho Confirmado</span>
                       </div>
 
                       {/* Detalle técnico/legal / SKU */}
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-foreground-subtle">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-foreground-muted">
                         <span className="font-medium text-foreground-muted">
                           Variante SKU: {item.sku || item.variantId.slice(0, 8)}
                         </span>
@@ -368,7 +368,7 @@ export function BuyerCartPage() {
                         />
                       </div>
                       {item.quantity > 1 && (
-                        <div className="text-[11px] text-foreground-subtle tabular-nums">
+                        <div className="text-[11px] text-foreground-muted tabular-nums">
                           <MoneyAmount
                             amount={item.unitPrice}
                             currency={activeCart?.currency ?? 'COP'}
@@ -442,7 +442,7 @@ export function BuyerCartPage() {
                 <h2 className="text-lg font-bold text-foreground">
                   Resumen de Orden
                 </h2>
-                <span className="text-xs font-semibold text-foreground-subtle uppercase tracking-wider">
+                <span className="text-xs font-semibold text-foreground-muted uppercase tracking-wider">
                   Liquidación
                 </span>
               </div>
@@ -495,7 +495,7 @@ export function BuyerCartPage() {
 
                 <div className="flex justify-between items-center text-foreground-muted">
                   <span>Envío asegurado con guía:</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                  <span className="text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
                     100% GRATUITO
                   </span>
                 </div>
@@ -522,7 +522,6 @@ export function BuyerCartPage() {
                 onClick={handleCheckout}
                 disabled={checkoutMutation.isPending}
                 className="w-full rounded-xl bg-brand hover:bg-brand-strong text-primary-foreground py-3.5 px-4 text-sm font-black tracking-wider uppercase shadow-md transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed"
-                aria-label="Continuar compra · Pagar ahora (Proceder a la transacción)"
               >
                 {checkoutMutation.isPending ? (
                   <span className="flex items-center gap-2">
@@ -548,16 +547,16 @@ export function BuyerCartPage() {
               {/* Credenciales de seguridad al pie */}
               <div className="space-y-3 pt-2">
                 <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 flex items-start gap-2.5 text-xs text-emerald-800 dark:text-emerald-300">
-                  <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <ShieldCheck className="size-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div className="space-y-0.5 leading-relaxed">
                     <p className="font-bold">Transacción Certificada por Red Zentric</p>
-                    <p className="text-[11px] text-foreground-subtle">
+                    <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
                       Reserva garantizada de stock en bodega por 15 minutos.
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-2 text-center text-[11px] text-foreground-subtle border-t border-border/50">
+                <div className="pt-2 text-center text-[11px] text-foreground-muted border-t border-border/50">
                   <p className="font-medium">Medios de pago autorizados:</p>
                   <p className="mt-0.5 text-foreground-muted font-semibold tracking-wide">
                     PSE · Bancolombia · Tarjetas Corporativas

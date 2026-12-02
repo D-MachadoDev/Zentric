@@ -129,7 +129,7 @@ export function ProductCard({
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           {vendorName && (
-            <div className="truncate text-[9px] font-semibold uppercase tracking-[0.12em] text-foreground-subtle">
+            <div className="truncate text-[9px] font-semibold uppercase tracking-[0.12em] text-foreground-muted">
               {vendorName}
             </div>
           )}
@@ -266,8 +266,8 @@ export function ProductCard({
               )}
             </>
           ) : (
-            <span className="text-zinc-400 dark:text-zinc-500 flex items-center gap-1 text-[10px] sm:text-[11px]">
-              <Star className="h-3 w-3 text-zinc-300 dark:text-zinc-700 shrink-0" aria-hidden="true" />
+            <span className="text-zinc-600 dark:text-zinc-400 flex items-center gap-1 text-[10px] sm:text-[11px]">
+              <Star className="h-3 w-3 text-zinc-400 dark:text-zinc-600 shrink-0" aria-hidden="true" />
               Sin reseñas
             </span>
           )}
@@ -280,7 +280,7 @@ export function ProductCard({
           <span className="font-sans text-sm sm:text-base lg:text-lg font-bold text-zinc-950 dark:text-white tracking-tight truncate">
             $ {Math.round(product.price).toLocaleString('es-CO')}
           </span>
-          <span className="font-sans text-[9px] sm:text-[10px] font-medium text-zinc-400 dark:text-zinc-500 shrink-0">
+          <span className="font-sans text-[9px] sm:text-[10px] font-medium text-zinc-600 dark:text-zinc-400 shrink-0">
             COP
           </span>
         </div>
