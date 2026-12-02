@@ -15,6 +15,7 @@ description = "Synthetic test-only keys and CI dummy passwords (never real crede
 paths = [
   '''^backend/Zentric\.Tests/Security/(ResendEmailSenderTests|EnvironmentLoaderTests)\.cs$''',
   '''^frontend/src/core/api/__tests__/againstLiveBackend\.integration\.test\.ts$''',
+  '''^frontend/apps/frontend/src/adapters/http/__tests__/againstLiveBackend\.integration\.test\.ts$''',
   '''^\.github/workflows/system-quality\.yml$''',
 ]
 regexes = [
