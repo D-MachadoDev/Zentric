@@ -40,7 +40,8 @@ jobs:
                     /d:sonar.token="$SONAR_TOKEN" \
                     /d:sonar.host.url="https://sonarcloud.io" \
                     /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml" \
-                    /d:sonar.exclusions="**/Migrations/**,**/*.generated.cs,frontend/**"
+                    /d:sonar.exclusions="**/Migrations/**,**/*.generated.cs,frontend/**" \
+                    /d:sonar.qualitygate.wait=true
 
             - name: Restore dependencies
               run: dotnet restore backend/Zentric.slnx
@@ -55,6 +56,22 @@ jobs:
                   --no-build
                   --settings backend/Coverlet.runsettings
                   --collect:"XPlat Code Coverage"
+
+            - name: Enforce Coverlet coverage floor (>= 65%)
+              run: |
+                  python3 -c "
+                  import glob, sys, xml.etree.ElementTree as ET
+                  files = glob.glob('backend/**/TestResults/**/coverage.opencover.xml', recursive=True)
+                  if not files:
+                      print('No coverage.opencover.xml found'); sys.exit(1)
+                  root = ET.parse(files[0]).getroot()
+                  summary = root.find('Summary')
+                  seq = float(summary.attrib['sequenceCoverage'])
+                  branch = float(summary.attrib['branchCoverage'])
+                  print(f'Coverlet sequenceCoverage={seq}% branchCoverage={branch}% (floor=65.0%)')
+                  if seq < 65.0:
+                      print('ERROR: Backend coverage dropped below 65.0% floor'); sys.exit(1)
+                  "
 
             - name: End SonarCloud analysis
               if: ${{ env.SONAR_TOKEN != '' && env.SONAR_ORGANIZATION != '' && env.SONAR_PROJECT_KEY != '' }}

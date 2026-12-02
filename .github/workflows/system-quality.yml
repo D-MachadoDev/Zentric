@@ -43,7 +43,7 @@ jobs:
         steps:
             - uses: actions/checkout@v4
 
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
               with:
                   version: 12.6.0
 
@@ -88,4 +88,41 @@ jobs:
                   path: |
                       frontend/playwright-report
                       frontend/test-results
+                  retention-days: 7
+
+    lighthouse:
+        name: Lighthouse CI
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+              with:
+                  version: 12.6.0
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: pnpm
+                  cache-dependency-path: frontend/pnpm-lock.yaml
+
+            - name: Install frontend dependencies
+              working-directory: frontend
+              run: pnpm install --frozen-lockfile
+
+            - name: Build production bundle
+              working-directory: frontend
+              run: pnpm build
+
+            - name: Run Lighthouse CI
+              working-directory: frontend
+              run: pnpm lighthouse
+
+            - name: Upload Lighthouse report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: lighthouse-report
+                  path: frontend/.lighthouseci
                   retention-days: 7
