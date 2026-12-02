@@ -46,7 +46,7 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     // Verificamos que la pantalla muestra la alerta al usuario
     const alert = page.getByRole('alert');
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText(/Invalid email or password/i);
+    await expect(alert).toContainText(/El correo o la contraseña no son correctos/i);
 
     // Verificamos que la URL NO navegó y permanece en /login
     expect(page.url()).toContain('/login');

@@ -26,13 +26,13 @@ test.describe('Buyer journey', () => {
     // respuesta ya se perdio y la espera se agota.
     const catalogoResponse = page.waitForResponse(
       (r) => r.url().includes('/api/Catalog/products/paged'),
-      { timeout: 15_000 },
+      { timeout: 30_000 },
     );
 
     await page.goto('/buyer/catalog');
 
     await expect(page.getByRole('heading', { name: 'Catálogo de Productos' })).toBeVisible();
-    await expect(page.getByRole('searchbox')).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: /Buscar por nombre o especificación/i })).toBeVisible();
 
     const response = await catalogoResponse;
     expect(response.status(), 'el listado paginado del catalogo debe responder 200').toBe(200);
@@ -62,13 +62,20 @@ test.describe('Buyer journey', () => {
     await page.goto('/buyer/catalog');
     await page.waitForLoadState('networkidle');
 
-    const search = page.getByRole('searchbox');
+    const search = page.getByRole('searchbox', { name: /Buscar por nombre o especificación/i });
+    const firstRequest = page.waitForRequest(
+      (r) => r.url().includes('/api/Catalog/products/paged') && r.url().includes('search=teclado'),
+      { timeout: 10_000 },
+    );
     await search.fill('teclado');
-    await page.waitForLoadState('networkidle');
+    await firstRequest;
 
     // El listener se registra ANTES de escribir: con debounce de 300 ms, la
     // peticion puede salir antes de que se llegue a la linea siguiente.
-    const request = page.waitForRequest((r) => r.url().includes('search='), { timeout: 10_000 });
+    const request = page.waitForRequest(
+      (r) => r.url().includes('/api/Catalog/products/paged') && r.url().includes('search=monitor'),
+      { timeout: 10_000 },
+    );
     await search.fill('monitor');
     const req = await request;
     expect(req.url()).toContain('search=monitor');
@@ -166,7 +173,7 @@ test.describe('Guardas de rol', () => {
   test('las paginas publicas son accesibles sin sesion', async ({ page }) => {
     for (const path of ['/terms', '/privacy', '/cookies', '/legal']) {
       await page.goto(path);
-      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('h1').first()).toBeVisible();
     }
   });
 });

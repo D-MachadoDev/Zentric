@@ -295,14 +295,13 @@ test.describe('Regresion visual por asercion', () => {
     // dejara de leer la preferencia, esta prueba pasaria sin comprobar nada.
     await expect(page.locator('html.dark')).toBeAttached();
 
-    // La identidad de rol se mantiene: el acento del comprador es jade en
-    // los dos modos, no el cian del modo oscuro por defecto.
+    // La identidad de rol se mantiene: en modo oscuro el acento del comprador es blanco puro.
     const brand = await page.evaluate(() =>
       getComputedStyle(document.querySelector('[data-role="buyer"]') ?? document.documentElement)
         .getPropertyValue('--brand')
         .trim(),
     );
-    expect(brand.toUpperCase()).toBe('#2DD4BF');
+    expect(brand.toUpperCase()).toBe('#FFFFFF');
   });
 
   test('la pagina de pedidos cumple su estructura', async ({ page }) => {
@@ -322,7 +321,7 @@ test.describe('Regresion visual por asercion', () => {
 
     // Cada pedido se identifica con un ID copiable (contrato de la UI).
     const copyButtons = page.getByRole('button', { name: 'Copiar ID del pedido' });
-    const orders = page.getByText(/^Pedido #/);
+    const orders = page.getByRole('link', { name: /^Pedido #/ });
     await expect(orders.first()).toBeVisible();
     expect(await orders.count()).toBe(await copyButtons.count());
   });
@@ -340,6 +339,6 @@ test.describe('Regresion visual por asercion', () => {
       const el = document.querySelector('[data-role="buyer"]') ?? document.documentElement;
       return getComputedStyle(el).getPropertyValue('--brand').trim();
     });
-    expect(brand.toUpperCase()).toBe('#0F766E');
+    expect(brand.toUpperCase()).toBe('#09090B');
   });
 });

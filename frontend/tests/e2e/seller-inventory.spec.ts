@@ -37,7 +37,7 @@ const MOCK_PRODUCTS = [
       {
         id: 'var-lap-1',
         sku: 'LAP-001',
-        attributes: { color: 'Negro' },
+        attributes: [{ name: 'color', value: 'Negro' }],
         priceAmount: 1200,
       },
     ],
@@ -50,7 +50,7 @@ const MOCK_PRODUCTS = [
       {
         id: 'var-mou-2',
         sku: 'MOU-002',
-        attributes: { color: 'Gris' },
+        attributes: [{ name: 'color', value: 'Gris' }],
         priceAmount: 35,
       },
     ],
@@ -63,7 +63,7 @@ const MOCK_PRODUCTS = [
       {
         id: 'var-tec-3',
         sku: 'TEC-003',
-        attributes: { switches: 'Red' },
+        attributes: [{ name: 'switches', value: 'Red' }],
         priceAmount: 75,
       },
     ],
@@ -275,7 +275,7 @@ test.describe('Seller Inventory - Search and Warehouse Filter', () => {
     // Wait for debounced search request: only Laptop remains in table
     await expect(table.getByText('Mouse Inalámbrico')).not.toBeVisible({ timeout: 10_000 });
     await expect(table.getByText('Laptop Gamer Pro')).toBeVisible();
-    expect(capturedSearchParam).toBe('Laptop');
+    await expect.poll(() => capturedSearchParam, { timeout: 5_000 }).toBe('Laptop');
   });
 
   test('filters inventory by warehouse dropdown', async ({ page }) => {
