@@ -43,6 +43,55 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       sourcemap: mode !== 'production',
       chunkSizeWarningLimit: 700,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            minSize: 20_000,
+            groups: [
+              {
+                name: 'vendor-react',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 30,
+              },
+              {
+                name: 'vendor-tanstack',
+                test: /node_modules[\\/]@tanstack[\\/]/,
+                priority: 25,
+              },
+              {
+                name: 'vendor-ui',
+                test: /node_modules[\\/](radix-ui|@radix-ui|lucide-react|sonner|clsx|tailwind-merge|class-variance-authority)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'vendor-zod',
+                test: /node_modules[\\/]zod[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'portal-seller',
+                test: /[\\/]src[\\/]features[\\/]seller[\\/]/,
+                priority: 10,
+              },
+              {
+                name: 'portal-ops',
+                test: /[\\/]src[\\/]features[\\/](admin|supervisor|logistics|fulfillments|invoices|refunds|returns|warehouses|users)[\\/]/,
+                priority: 10,
+              },
+              {
+                name: 'portal-auth',
+                test: /[\\/]src[\\/]features[\\/]auth[\\/]/,
+                priority: 10,
+              },
+              {
+                name: 'portal-legal',
+                test: /[\\/]src[\\/]features[\\/]buyer[\\/](Legal|Terms|Privacy|Cookies|legalDocuments)/,
+                priority: 15,
+              },
+            ],
+          },
+        },
+      },
     },
     test: {
       environment: 'jsdom',
