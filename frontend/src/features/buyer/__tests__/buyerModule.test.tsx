@@ -659,6 +659,27 @@ describe('Módulo del Comprador', () => {
       // El catálogo completo sigue disponible para el comprador
       expect(await screen.findByText('Teclado Mecánico Ergonómico')).toBeInTheDocument();
     });
+
+    it('muestra aviso progresivo de conexión solo cuando la carga inicial supera 3 segundos', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.spyOn(appServices.api, 'listProductsPaged').mockImplementation(
+          () => new Promise(() => {}),
+        );
+
+        renderWithClient(<BuyerCatalogPage />);
+
+        expect(screen.queryByText(/Conectando con el servidor/i)).not.toBeInTheDocument();
+
+        await act(async () => {
+          vi.advanceTimersByTime(3000);
+        });
+
+        expect(screen.getByText(/Conectando con el servidor/i)).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('BuyerProductDetailPage', () => {

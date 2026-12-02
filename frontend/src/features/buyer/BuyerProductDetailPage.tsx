@@ -17,6 +17,7 @@ import { getProductImageUrl, getProductImageUrls, saveRecentlyViewedProduct } fr
 import { addGuestCartItem, setPendingGuestCheckout } from './guestCart';
 import { ProductGallery } from './components/ProductGallery';
 import { RecentlyViewedCarousel } from './components/RecentlyViewedCarousel';
+import { SlowWakeNotice } from './components/SlowWakeNotice';
 import { useAuth } from '../../app/providers/authContext';
 import {
   Button,
@@ -335,6 +336,7 @@ export function BuyerProductDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-4 w-full max-w-full">
+        <SlowWakeNotice isLoading={isLoading} />
         <Skeleton className="h-4 w-40 rounded-full bg-surface-muted" />
         <Skeleton className="h-8 w-2/3 rounded-lg bg-surface-muted" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

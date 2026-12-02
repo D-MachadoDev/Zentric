@@ -29,6 +29,7 @@ import { CatalogPagination } from './components/CatalogPagination';
 import { CatalogTrustStrip } from './components/CatalogTrustStrip';
 import { CategoryCircleRail } from './components/CategoryCircleRail';
 import { ProductCard } from './components/ProductCard';
+import { SlowWakeNotice } from './components/SlowWakeNotice';
 import { resolveProductAvailability } from './components/productPresentation';
 import { addGuestCartItem } from './guestCart';
 import { getProductImageUrl } from './productImages';
@@ -271,6 +272,8 @@ export function BuyerCatalogPage() {
 
   return (
     <div className="space-y-3 sm:space-y-4 pt-0 pb-1 sm:pb-2">
+      <SlowWakeNotice isLoading={isLoading} />
+
       {/* ── 1. Bento Hero Showcase (Dual Bento 8 cols + 4 cols - Prototipo v2) ── */}
       <CatalogHero
         onExploreAll={scrollToProductGrid}

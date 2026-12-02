@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useDebounce } from './useDebounce';
 import { breakpoints, useMediaQuery } from './useMediaQuery';
+import { useSlowLoadingNotice } from './useSlowLoadingNotice';
 
 describe('useDebounce', () => {
   it('retrasa la actualizacion del valor hasta cumplir el delay', () => {
@@ -68,6 +69,35 @@ describe('useMediaQuery y breakpoints', () => {
       unmount();
     } finally {
       window.matchMedia = originalMatchMedia;
+    }
+  });
+});
+
+describe('useSlowLoadingNotice', () => {
+  it('permanece oculto en cargas rápidas y se activa solo al superar el umbral', () => {
+    vi.useFakeTimers();
+    try {
+      const { result, rerender } = renderHook(
+        ({ loading }) => useSlowLoadingNotice(loading, 3000),
+        { initialProps: { loading: true } },
+      );
+
+      expect(result.current).toBe(false);
+
+      act(() => {
+        vi.advanceTimersByTime(2999);
+      });
+      expect(result.current).toBe(false);
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(result.current).toBe(true);
+
+      rerender({ loading: false });
+      expect(result.current).toBe(false);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });
