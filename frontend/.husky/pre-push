@@ -12,6 +12,6 @@ if echo "$changed_files" | grep -qE '^frontend/'; then
 fi
 
 if echo "$changed_files" | grep -qE '^backend/'; then
-  echo "[pre-push] Cambios en backend detectados -> ejecutando dotnet test (sin E2E)..."
-  dotnet test backend/Zentric.slnx --filter "FullyQualifiedName!~E2E" --no-restore
+  echo "[pre-push] Cambios en backend detectados -> ejecutando dotnet test -c Release (sin E2E)..."
+  dotnet test backend/Zentric.slnx -c Release --filter "FullyQualifiedName!~E2E" --no-restore
 fi

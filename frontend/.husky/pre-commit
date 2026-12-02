@@ -16,6 +16,6 @@ if echo "$staged_files" | grep -qE '^frontend/(src|tests)/.*\.(ts|tsx)$'; then
 fi
 
 if echo "$staged_files" | grep -qE '^backend/.*\.(cs|csproj)$'; then
-  echo "[pre-commit] 4/4 Backend build (--warnaserror)..."
-  dotnet build backend/Zentric.slnx --no-restore --warnaserror --nodeReuse:false
+  echo "[pre-commit] 4/4 Backend build (-c Release, --warnaserror)..."
+  dotnet build backend/Zentric.slnx -c Release --no-restore --warnaserror --nodeReuse:false
 fi
