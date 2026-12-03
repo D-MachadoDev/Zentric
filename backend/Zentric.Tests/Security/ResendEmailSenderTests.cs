@@ -92,7 +92,8 @@ namespace Zentric.Tests.Security
                 });
 
             var httpClient = new HttpClient(handlerMock.Object);
-            var config = CreateConfig(apiKey: "re_test_live_key_12345");
+            const string dummyToken = "dummy-token-01";
+            var config = CreateConfig(apiKey: dummyToken);
 
             var sender = new ResendEmailSender(httpClient, config, _loggerMock.Object);
             const string targetEmail = "buyer@zentric.local";
@@ -104,7 +105,7 @@ namespace Zentric.Tests.Security
             Assert.Equal(HttpMethod.Post, capturedRequest.Method);
             Assert.Equal("https://api.resend.com/emails", capturedRequest.RequestUri?.ToString());
             Assert.Equal("Bearer", capturedRequest.Headers.Authorization?.Scheme);
-            Assert.Equal("re_test_live_key_12345", capturedRequest.Headers.Authorization?.Parameter);
+            Assert.Equal(dummyToken, capturedRequest.Headers.Authorization?.Parameter);
 
             Assert.NotNull(capturedBody);
             using var doc = JsonDocument.Parse(capturedBody);
@@ -133,7 +134,7 @@ namespace Zentric.Tests.Security
                 });
 
             var httpClient = new HttpClient(handlerMock.Object);
-            var config = CreateConfig(apiKey: "re_invalid_domain_key");
+            var config = CreateConfig(apiKey: "dummy-token-02");
 
             var sender = new ResendEmailSender(httpClient, config, _loggerMock.Object);
 
@@ -159,7 +160,7 @@ namespace Zentric.Tests.Security
                 .ThrowsAsync(new HttpRequestException("Connection timeout"));
 
             var httpClient = new HttpClient(handlerMock.Object);
-            var config = CreateConfig(apiKey: "re_valid_key");
+            var config = CreateConfig(apiKey: "dummy-token-03");
 
             var sender = new ResendEmailSender(httpClient, config, _loggerMock.Object);
 
@@ -181,7 +182,8 @@ namespace Zentric.Tests.Security
             var originalEnv = Environment.GetEnvironmentVariable(envVarName);
             try
             {
-                Environment.SetEnvironmentVariable(envVarName, "re_from_env_fallback_999");
+                const string dummyEnvToken = "dummy-token-04";
+                Environment.SetEnvironmentVariable(envVarName, dummyEnvToken);
 
                 HttpRequestMessage? capturedRequest = null;
                 var handlerMock = new Mock<HttpMessageHandler>();
@@ -209,7 +211,7 @@ namespace Zentric.Tests.Security
 
                 Assert.NotNull(capturedRequest);
                 Assert.Equal("Bearer", capturedRequest.Headers.Authorization?.Scheme);
-                Assert.Equal("re_from_env_fallback_999", capturedRequest.Headers.Authorization?.Parameter);
+                Assert.Equal("dummy-token-04", capturedRequest.Headers.Authorization?.Parameter);
             }
             finally
             {
@@ -248,7 +250,7 @@ namespace Zentric.Tests.Security
                     });
 
                 var httpClient = new HttpClient(handlerMock.Object);
-                var config = CreateConfig(apiKey: "re_test_key_123", fromEmail: "   ");
+                var config = CreateConfig(apiKey: "dummy-token-05", fromEmail: "   ");
 
                 var sender = new ResendEmailSender(httpClient, config, _loggerMock.Object);
 
@@ -291,7 +293,7 @@ namespace Zentric.Tests.Security
                 });
 
             var httpClient = new HttpClient(handlerMock.Object);
-            var config = CreateConfig(apiKey: "re_polaris_template_key");
+            var config = CreateConfig(apiKey: "dummy-token-06");
 
             var sender = new ResendEmailSender(httpClient, config, _loggerMock.Object);
             const string userEmail = "cliente@zentric.ch";

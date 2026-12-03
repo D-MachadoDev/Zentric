@@ -18,7 +18,7 @@ namespace Zentric.Tests.Security
             {
                 var content = @"
 # Comentario de prueba
-TEST_RESEND_KEY=re_1234567890_test
+TEST_APP_SETTING=sample_local_value
 TEST_RESEND_FROM=""Zentric <soporte@zentric.me>""
 TEST_QUOTED_SINGLE='single_quoted_val'
 EMPTY_LINE=
@@ -26,20 +26,20 @@ EMPTY_LINE=
 ";
                 File.WriteAllText(tempFile, content);
 
-                Environment.SetEnvironmentVariable("TEST_RESEND_KEY", null);
+                Environment.SetEnvironmentVariable("TEST_APP_SETTING", null);
                 Environment.SetEnvironmentVariable("TEST_RESEND_FROM", null);
                 Environment.SetEnvironmentVariable("TEST_QUOTED_SINGLE", null);
 
                 Program.LoadEnvironmentFile(tempFile, overwrite: false);
 
-                Assert.Equal("re_1234567890_test", Environment.GetEnvironmentVariable("TEST_RESEND_KEY"));
+                Assert.Equal("sample_local_value", Environment.GetEnvironmentVariable("TEST_APP_SETTING"));
                 Assert.Equal("Zentric <soporte@zentric.me>", Environment.GetEnvironmentVariable("TEST_RESEND_FROM"));
                 Assert.Equal("single_quoted_val", Environment.GetEnvironmentVariable("TEST_QUOTED_SINGLE"));
             }
             finally
             {
                 if (File.Exists(tempFile)) File.Delete(tempFile);
-                Environment.SetEnvironmentVariable("TEST_RESEND_KEY", null);
+                Environment.SetEnvironmentVariable("TEST_APP_SETTING", null);
                 Environment.SetEnvironmentVariable("TEST_RESEND_FROM", null);
                 Environment.SetEnvironmentVariable("TEST_QUOTED_SINGLE", null);
             }

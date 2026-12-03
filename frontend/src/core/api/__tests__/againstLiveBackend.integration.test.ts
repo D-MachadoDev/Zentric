@@ -19,6 +19,11 @@ const { session, api } = createApiClient({ baseUrl: BASE_URL });
 
 const ADMIN = { email: 'admin@zentric.local', password: 'AdminLocal12345' };
 const sufijo = Date.now().toString(36);
+const PASS_POR_ROL = {
+  Seller: `Seller-${sufijo}-Aa1!`,
+  Buyer: `Buyer-${sufijo}-Aa1!`,
+  LogisticsOperator: `Ops-${sufijo}-Aa1!`,
+};
 
 interface Flujo {
   sellerId: string;
@@ -38,7 +43,9 @@ const estado = {} as Flujo;
 
 async function backendDisponible(): Promise<boolean> {
   try {
-    const response = await fetch(`${BASE_URL}/health`, { signal: AbortSignal.timeout(2000) });
+    const response = await fetch(`${BASE_URL}/health`, {
+      signal: AbortSignal.timeout(2000),
+    });
     return response.ok;
   } catch {
     return false;
@@ -105,7 +112,7 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
         identityDocument: `90000${sufijo}`,
         fullName: 'Vendedor Verificación',
         email: `seller-${sufijo}@zentric.local`,
-        password: 'Vendedor12345',
+        password: PASS_POR_ROL.Seller,
         role: 'Seller',
       }),
     );
@@ -114,7 +121,7 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
         identityDocument: `90001${sufijo}`,
         fullName: 'Comprador Verificación',
         email: `buyer-${sufijo}@zentric.local`,
-        password: 'Comprador12345',
+        password: PASS_POR_ROL.Buyer,
         role: 'Buyer',
       }),
     );
@@ -123,7 +130,7 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
         identityDocument: `90002${sufijo}`,
         fullName: 'Operador Verificación',
         email: `ops-${sufijo}@zentric.local`,
-        password: 'Operador12345',
+        password: PASS_POR_ROL.LogisticsOperator,
         role: 'LogisticsOperator',
       }),
     );
@@ -152,7 +159,7 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
 
   describe('catálogo e inventario (Vendedor)', () => {
     beforeAll(async () => {
-      await loginComo(`seller-${sufijo}@zentric.local`, 'Vendedor12345');
+      await loginComo(`seller-${sufijo}@zentric.local`, PASS_POR_ROL.Seller);
     });
 
     it('createProduct devuelve CreatedProduct, no un Guid crudo (CAT-01)', async () => {
@@ -163,7 +170,9 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
           priceAmount: 49.9,
           priceCurrency: 'COP',
           type: 'Physical',
-          variants: [{ sku: `SKU-${sufijo}`, attributes: [{ name: 'Color', value: 'Negro' }] }],
+          variants: [
+            { sku: `SKU-${sufijo}`, attributes: [{ name: 'Color', value: 'Negro' }] },
+          ],
         }),
       );
 
@@ -183,15 +192,18 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
     });
 
     it('listProductsPaged con vendorId es la vista de gestión del dueño (Q-27)', async () => {
-      const own = await paso('listProductsPaged(vendorId)', () => api.listProductsPaged({ vendorId: estado.sellerId }));
+      const own = await paso('listProductsPaged(vendorId)', () =>
+        api.listProductsPaged({ vendorId: estado.sellerId }),
+      );
 
       expect(own.items.some((product) => product.id === estado.productId)).toBe(true);
     });
 
     it('publishProduct llega a su endpoint: un producto ya publicado recibe 400', async () => {
-      const error = await api
-        .publishProduct(estado.productId)
-        .then(() => null, (caught: unknown) => caught);
+      const error = await api.publishProduct(estado.productId).then(
+        () => null,
+        (caught: unknown) => caught,
+      );
 
       expect(isApiError(error)).toBe(true);
       expect((error as ApiError).status).toBe(400);
@@ -199,12 +211,21 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
 
     it('addStock devuelve el inventario creado y el listado lo refleja', async () => {
       const inventoryId = await paso('addStock', () =>
-        api.addStock({ variantId: estado.variantId, warehouseId: estado.warehouseId, quantity: 10 }),
+        api.addStock({
+          variantId: estado.variantId,
+          warehouseId: estado.warehouseId,
+          quantity: 10,
+        }),
       );
       expect(inventoryId).toMatch(/^[0-9a-f-]{36}$/i);
 
-      const rows = await paso('listInventoryByVariant', () => api.listInventoryByVariant(estado.variantId));
-      estado.inventarioDisponible = rows.reduce((total, row) => total + row.availableQuantity, 0);
+      const rows = await paso('listInventoryByVariant', () =>
+        api.listInventoryByVariant(estado.variantId),
+      );
+      estado.inventarioDisponible = rows.reduce(
+        (total, row) => total + row.availableQuantity,
+        0,
+      );
 
       expect(estado.inventarioDisponible).toBeGreaterThan(0);
     });
@@ -212,13 +233,15 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
     it('listWarehouses como Vendedor sólo ve las suyas', async () => {
       const warehouses = await api.listWarehouses();
 
-      expect(warehouses.some((warehouse) => warehouse.id === estado.warehouseId)).toBe(true);
+      expect(warehouses.some((warehouse) => warehouse.id === estado.warehouseId)).toBe(
+        true,
+      );
     });
   });
 
   describe('carrito, checkout y pago (Comprador)', () => {
     beforeAll(async () => {
-      await loginComo(`buyer-${sufijo}@zentric.local`, 'Comprador12345');
+      await loginComo(`buyer-${sufijo}@zentric.local`, PASS_POR_ROL.Buyer);
     });
 
     it('createCart no envía cuerpo: la identidad la fija el token (Q-21b)', async () => {
@@ -229,7 +252,11 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
 
     it('addCartItem y getOrder reflejan la línea añadida', async () => {
       await paso('addCartItem', () =>
-        api.addCartItem({ orderId: estado.orderId, variantId: estado.variantId, quantity: 1 }),
+        api.addCartItem({
+          orderId: estado.orderId,
+          variantId: estado.variantId,
+          quantity: 1,
+        }),
       );
 
       const order = await paso('getOrder', () => api.getOrder(estado.orderId));
@@ -237,14 +264,18 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
     });
 
     it('checkoutOrder pasa a Pendiente de Pago (200 sin cuerpo)', async () => {
-      await expect(paso('checkout', () => api.checkoutOrder(estado.orderId))).resolves.toBeUndefined();
+      await expect(
+        paso('checkout', () => api.checkoutOrder(estado.orderId)),
+      ).resolves.toBeUndefined();
 
       const order = await api.getOrder(estado.orderId);
       expect(order.status).toBe('PendingPayment');
     });
 
     it('payOrder pasa a Pagado (200 sin cuerpo)', async () => {
-      await expect(paso('pay', () => api.payOrder(estado.orderId))).resolves.toBeUndefined();
+      await expect(
+        paso('pay', () => api.payOrder(estado.orderId)),
+      ).resolves.toBeUndefined();
 
       const order = await api.getOrder(estado.orderId);
       expect(order.status).toBe('Paid');
@@ -257,9 +288,13 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
     });
 
     it('generateInvoices emite y getInvoicesByOrder las devuelve', async () => {
-      await expect(paso('generateInvoices', () => api.generateInvoices(estado.orderId))).resolves.toBe(true);
+      await expect(
+        paso('generateInvoices', () => api.generateInvoices(estado.orderId)),
+      ).resolves.toBe(true);
 
-      const invoices = await paso('getInvoicesByOrder', () => api.getInvoicesByOrder(estado.orderId));
+      const invoices = await paso('getInvoicesByOrder', () =>
+        api.getInvoicesByOrder(estado.orderId),
+      );
       estado.invoiceCount = invoices.length;
 
       // Factura Maestra + Detalle Zentric (): una por cada rol que factura.
@@ -269,31 +304,40 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
 
   describe('logística: ciclo de vida del despacho', () => {
     it('createFulfillment nace en PendingPack (Vendedor)', async () => {
-      await loginComo(`seller-${sufijo}@zentric.local`, 'Vendedor12345');
+      await loginComo(`seller-${sufijo}@zentric.local`, PASS_POR_ROL.Seller);
 
       estado.fulfillmentId = await paso('createFulfillment', () =>
-        api.createFulfillment({ customerOrderId: estado.orderId, vendorId: estado.sellerId }),
+        api.createFulfillment({
+          customerOrderId: estado.orderId,
+          vendorId: estado.sellerId,
+        }),
       );
 
       expect(estado.fulfillmentId).toMatch(/^[0-9a-f-]{36}$/i);
     });
 
     it('packFulfillment empaca, requisito previo de todo despacho (Vendedor)', async () => {
-      await expect(paso('pack', () => api.packFulfillment(estado.fulfillmentId))).resolves.toBeUndefined();
+      await expect(
+        paso('pack', () => api.packFulfillment(estado.fulfillmentId)),
+      ).resolves.toBeUndefined();
     });
 
     it('dispatchFulfillment entrega a la transportadora (Vendedor)', async () => {
-      await expect(paso('dispatch', () => api.dispatchFulfillment(estado.fulfillmentId))).resolves.toBeUndefined();
+      await expect(
+        paso('dispatch', () => api.dispatchFulfillment(estado.fulfillmentId)),
+      ).resolves.toBeUndefined();
     });
 
     it('deliverFulfillment cierra la entrega, sólo para Operador logístico (Q-23)', async () => {
-      await loginComo(`ops-${sufijo}@zentric.local`, 'Operador12345');
+      await loginComo(`ops-${sufijo}@zentric.local`, PASS_POR_ROL.LogisticsOperator);
 
-      await expect(paso('deliver', () => api.deliverFulfillment(estado.fulfillmentId))).resolves.toBeUndefined();
+      await expect(
+        paso('deliver', () => api.deliverFulfillment(estado.fulfillmentId)),
+      ).resolves.toBeUndefined();
     });
 
     it('cancelGhostStock rechaza cancelar un despacho ya entregado', async () => {
-      await loginComo(`seller-${sufijo}@zentric.local`, 'Vendedor12345');
+      await loginComo(`seller-${sufijo}@zentric.local`, PASS_POR_ROL.Seller);
 
       const error = await api
         .cancelGhostStock({
@@ -302,7 +346,10 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
           warehouseId: estado.warehouseId,
           quantityToCancel: 1,
         })
-        .then(() => null, (caught: unknown) => caught);
+        .then(
+          () => null,
+          (caught: unknown) => caught,
+        );
 
       // El rechazo lo emite el dominio, no el enrutador: eso prueba que la ruta existe.
       expect(isApiError(error)).toBe(true);
@@ -313,7 +360,7 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
 
   describe('devoluciones (Comprador → Operador → Vendedor)', () => {
     it('requestReturn devuelve la solicitud creada (Comprador)', async () => {
-      await loginComo(`buyer-${sufijo}@zentric.local`, 'Comprador12345');
+      await loginComo(`buyer-${sufijo}@zentric.local`, PASS_POR_ROL.Buyer);
 
       estado.returnId = await paso('requestReturn', () =>
         api.requestReturn({
@@ -327,17 +374,21 @@ describe.skipIf(!shouldRunLive)('ZentricHttpClient contra el backend real', () =
     });
 
     it('inspectReturn la dictamina (Operador logístico)', async () => {
-      await loginComo(`ops-${sufijo}@zentric.local`, 'Operador12345');
+      await loginComo(`ops-${sufijo}@zentric.local`, PASS_POR_ROL.LogisticsOperator);
 
       await expect(
-        paso('inspect', () => api.inspectReturn(estado.returnId, { isGoodCondition: true })),
+        paso('inspect', () =>
+          api.inspectReturn(estado.returnId, { isGoodCondition: true }),
+        ),
       ).resolves.toBeUndefined();
     });
 
     it('approveReturn la aprueba (Vendedor)', async () => {
-      await loginComo(`seller-${sufijo}@zentric.local`, 'Vendedor12345');
+      await loginComo(`seller-${sufijo}@zentric.local`, PASS_POR_ROL.Seller);
 
-      await expect(paso('approve', () => api.approveReturn(estado.returnId))).resolves.toBeUndefined();
+      await expect(
+        paso('approve', () => api.approveReturn(estado.returnId)),
+      ).resolves.toBeUndefined();
     });
   });
 });
