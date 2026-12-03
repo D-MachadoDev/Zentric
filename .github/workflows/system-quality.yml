@@ -77,6 +77,9 @@ jobs:
                   Jwt__SigningKey: ci-only-signing-key-base64-abcdefghijklmnopqrstuvwxyz0123456789
                   Bootstrap__AdministratorEmail: admin@zentric.test
                   Bootstrap__AdministratorPassword: ci-only-admin-password
+                  E2E_ADMIN_EMAIL: admin@zentric.test
+                  E2E_ADMIN_PASSWORD: ci-only-admin-password
+                  PLAYWRIGHT_HTML_OPEN: never
                   Cors__AllowedOrigins: http://localhost:15434
               run: pnpm exec playwright install --with-deps chromium && pnpm exec playwright test --project=chromium --reporter=html,line
 

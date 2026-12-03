@@ -33,7 +33,10 @@ export const API_BASE_URL = process.env.VITE_API_BASE_URL ?? 'http://localhost:1
 export const USERS = {
   buyer: { email: 'buyer@zentric.local', password: 'BuyerLocal12345' },
   seller: { email: 'seller@zentric.local', password: 'SellerLocal12345' },
-  admin: { email: 'admin@zentric.local', password: 'AdminLocal12345' },
+  admin: {
+    email: process.env.E2E_ADMIN_EMAIL ?? 'admin@zentric.local',
+    password: process.env.E2E_ADMIN_PASSWORD ?? 'AdminLocal12345',
+  },
   logistics: { email: 'logistics@zentric.local', password: 'LogisticsLocal12345' },
   supervisor: { email: 'supervisor@zentric.local', password: 'SupervisorLocal12345' },
 } as const;
