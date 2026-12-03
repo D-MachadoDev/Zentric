@@ -66,7 +66,7 @@ namespace Zentric.Tests.Application.Orders
         public Task UpdateAsync(CustomerOrder order, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
 
-        public Task RemoveAsync(CustomerOrder order, CancellationToken cancellationToken = default)
+        public static Task RemoveAsync(CustomerOrder order, CancellationToken cancellationToken = default)
             => Task.CompletedTask;
     }
 

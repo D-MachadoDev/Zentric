@@ -36,7 +36,7 @@ namespace Zentric.Tests.Presentation
         /// Responsabilidades (ZENTRIC.md seccion 12) mas el  con la preferencia del
         /// que fija AD.
         /// </summary>
-        private static readonly IReadOnlyDictionary<string, string> ExpectedPolicyByEndpoint =
+        private static readonly Dictionary<string, string> ExpectedPolicyByEndpoint =
             new Dictionary<string, string>
             {
                 // Autenticacion. Login es anonimo porque no se puede pedir un token antes de

@@ -171,7 +171,7 @@ namespace Zentric.Domain.Users
                 throw new InvalidOperationException("No se puede actualizar el rol de un usuario bloqueado.");
             }
 
-            if (!Enum.IsDefined(typeof(UserRole), newRole))
+            if (!Enum.IsDefined(newRole))
             {
                 throw new ArgumentOutOfRangeException(nameof(newRole), "Rol de usuario inválido.");
             }

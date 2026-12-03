@@ -62,7 +62,7 @@ public class EnumJsonContractTests
 
         var exception = Record.Exception(() => JsonSerializer.Deserialize<CreateUserCommand>(body, options));
 
-        Assert.IsAssignableFrom<JsonException>(exception);
+        Assert.IsType<JsonException>(exception, exactMatch: false);
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public class EnumJsonContractTests
         var exception = Record.Exception(() => JsonSerializer.Deserialize<CreateUserCommand>(
             BuildUserBody("\"Admin\""), options));
 
-        Assert.IsAssignableFrom<JsonException>(exception);
+        Assert.IsType<JsonException>(exception, exactMatch: false);
     }
 
     [Fact]

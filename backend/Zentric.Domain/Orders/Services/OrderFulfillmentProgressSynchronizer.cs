@@ -18,10 +18,11 @@ namespace Zentric.Domain.Orders.Services
     {
         /// <param name="order">Pedido maestro a sincronizar.</param>
         /// <param name="fulfillmentStatuses">Estado actual de cada despacho del pedido.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Stateless DDD domain service injected via DI.")]
         public void Synchronize(CustomerOrder order, IEnumerable<FulfillmentStatus> fulfillmentStatuses)
         {
-            if (order == null) throw new ArgumentNullException(nameof(order));
-            if (fulfillmentStatuses == null) throw new ArgumentNullException(nameof(fulfillmentStatuses));
+            ArgumentNullException.ThrowIfNull(order);
+            ArgumentNullException.ThrowIfNull(fulfillmentStatuses);
 
             // un despacho cancelado por quiebre de stock no llegara jamas a
             // entregarse. Contarlo como pendiente dejaria al pedido maestro en Paid para

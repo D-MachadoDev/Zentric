@@ -58,7 +58,7 @@ namespace Zentric.Domain.Payments
         /// <summary>Crea un comprobante pendiente. El importe debe ser positivo.</summary>
         public static PaymentReceipt Create(Guid orderId, Money amount)
         {
-            if (amount is null) throw new ArgumentNullException(nameof(amount));
+            ArgumentNullException.ThrowIfNull(amount);
             if (amount.Amount <= 0m)
             {
                 throw new ArgumentException("El monto del pago debe ser positivo.", nameof(amount));
@@ -127,7 +127,7 @@ namespace Zentric.Domain.Payments
         /// </summary>
         public void Refund(RefundCredit credit)
         {
-            if (credit is null) throw new ArgumentNullException(nameof(credit));
+            ArgumentNullException.ThrowIfNull(credit);
 
             // El importe del registro y el que mueve el dinero tienen que ser el
             // mismo numero. Si divergieran, la traza contaria una historia y el
@@ -144,7 +144,7 @@ namespace Zentric.Domain.Payments
 
         private void Accredit(Money creditAmount)
         {
-            if (creditAmount is null) throw new ArgumentNullException(nameof(creditAmount));
+            ArgumentNullException.ThrowIfNull(creditAmount);
 
             // Solo un comprobante efectivamente cobrado puede acreditarse. Un
             // comprobante ya cerrado (Refunded) tambien se acepta como entrada: su

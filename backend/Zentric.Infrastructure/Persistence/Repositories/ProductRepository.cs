@@ -74,7 +74,10 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             if (!string.IsNullOrWhiteSpace(category) && !string.Equals(category, "all", StringComparison.OrdinalIgnoreCase))
             {
                 var catLower = category.Trim().ToLower();
+                // EF Core IQueryable: StringComparison no se traduce a SQL; ToLower() garantiza lower() en Postgres/SQLite.
+#pragma warning disable CA1862
                 query = query.Where(p => p.Category != null && p.Category.ToLower() == catLower);
+#pragma warning restore CA1862
             }
 
             var list = await query.ToListAsync(cancellationToken);
@@ -114,7 +117,10 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             if (!string.IsNullOrWhiteSpace(category) && !string.Equals(category, "all", StringComparison.OrdinalIgnoreCase))
             {
                 var catLower = category.Trim().ToLower();
+                // EF Core IQueryable: StringComparison no se traduce a SQL; ToLower() garantiza lower() en Postgres/SQLite.
+#pragma warning disable CA1862
                 query = query.Where(p => p.Category != null && p.Category.ToLower() == catLower);
+#pragma warning restore CA1862
             }
 
             // S3: busqueda libre sobre nombre o descripcion, insensible a mayusculas
@@ -124,9 +130,11 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var searchLower = search.Trim().ToLower();
+#pragma warning disable CA1862
                 query = query.Where(p =>
                     p.Name.ToLower().Contains(searchLower) ||
                     p.Description.ToLower().Contains(searchLower));
+#pragma warning restore CA1862
             }
 
             // S3: el tipo acota el catalogo (Fisico con stock/logistica vs Digital).

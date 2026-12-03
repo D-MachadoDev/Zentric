@@ -81,10 +81,10 @@ namespace Zentric.Tests.Security
                     "SendAsync",
                     ItExpr.IsAny<HttpRequestMessage>(),
                     ItExpr.IsAny<CancellationToken>())
-                .Callback<HttpRequestMessage, CancellationToken>((req, _) =>
+                .Callback<HttpRequestMessage, CancellationToken>((req, ct) =>
                 {
                     capturedRequest = req;
-                    capturedBody = req.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+                    capturedBody = req.Content?.ReadAsStringAsync(ct).GetAwaiter().GetResult();
                 })
                 .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK)
                 {
@@ -240,9 +240,9 @@ namespace Zentric.Tests.Security
                         "SendAsync",
                         ItExpr.IsAny<HttpRequestMessage>(),
                         ItExpr.IsAny<CancellationToken>())
-                    .Callback<HttpRequestMessage, CancellationToken>((req, _) =>
+                    .Callback<HttpRequestMessage, CancellationToken>((req, ct) =>
                     {
-                        capturedBody = req.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+                        capturedBody = req.Content?.ReadAsStringAsync(ct).GetAwaiter().GetResult();
                     })
                     .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK)
                     {
@@ -283,9 +283,9 @@ namespace Zentric.Tests.Security
                     "SendAsync",
                     ItExpr.IsAny<HttpRequestMessage>(),
                     ItExpr.IsAny<CancellationToken>())
-                .Callback<HttpRequestMessage, CancellationToken>((req, _) =>
+                .Callback<HttpRequestMessage, CancellationToken>((req, ct) =>
                 {
-                    capturedBody = req.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+                    capturedBody = req.Content?.ReadAsStringAsync(ct).GetAwaiter().GetResult();
                 })
                 .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK)
                 {

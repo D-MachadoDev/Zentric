@@ -209,7 +209,7 @@ namespace Zentric.Application.Orders.Commands
         /// </summary>
         private async Task SendDigitalDeliveryEmailsAsync(
             CustomerOrder order,
-            IReadOnlyList<(string ProductName, string? DownloadUrl)> digitalItems,
+            List<(string ProductName, string? DownloadUrl)> digitalItems,
             CancellationToken cancellationToken)
         {
             if (_emailSender is null || digitalItems.Count == 0)

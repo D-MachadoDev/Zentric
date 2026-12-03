@@ -397,7 +397,7 @@ namespace Zentric.Api.Controllers
         /// reserva no debería ocurrir (el middleware responde antes), pero se
         /// cubre explícitamente en vez de asumirlo.
         /// </summary>
-        private IActionResult MissingIdentity() =>
+        private UnauthorizedObjectResult MissingIdentity() =>
             Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
     }
 }

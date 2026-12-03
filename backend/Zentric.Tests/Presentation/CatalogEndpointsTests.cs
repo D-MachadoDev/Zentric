@@ -12,6 +12,9 @@ namespace Zentric.Tests.Presentation
 {
     public sealed class CatalogEndpointsTests : IClassFixture<ZentricApiFactory>
     {
+        private static readonly string[] InitialReviewPhotos = ["https://pics.test/rev1.jpg"];
+        private static readonly string[] EditedReviewPhotos = ["https://pics.test/rev2.jpg"];
+
         private readonly ZentricApiFactory _factory;
         private readonly ApiActors _actors;
 
@@ -92,9 +95,10 @@ namespace Zentric.Tests.Presentation
             var listResponse = await buyerClient.GetAsync("/api/catalog/products");
             var products = await listResponse.Content.ReadFromJsonAsync<System.Collections.Generic.IReadOnlyList<ProductDto>>();
             Assert.NotNull(products);
+            Assert.NotEmpty(products);
 
             var target = System.Linq.Enumerable.FirstOrDefault(products, p => p.AverageRating > 0m)
-                ?? System.Linq.Enumerable.First(products);
+                ?? products[0];
 
             var response = await buyerClient.GetAsync($"/api/catalog/products/{target.Id}");
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -180,7 +184,8 @@ namespace Zentric.Tests.Presentation
             var listResponse = await anonymousClient.GetAsync("/api/catalog/products");
             var products = await listResponse.Content.ReadFromJsonAsync<System.Collections.Generic.IReadOnlyList<ProductDto>>();
             Assert.NotNull(products);
-            var target = System.Linq.Enumerable.First(products);
+            Assert.NotEmpty(products);
+            var target = products[0];
 
             var response = await anonymousClient.GetAsync($"/api/catalog/products/{target.Id}");
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -203,9 +208,10 @@ namespace Zentric.Tests.Presentation
             var listResponse = await anonymousClient.GetAsync("/api/catalog/products");
             var products = await listResponse.Content.ReadFromJsonAsync<System.Collections.Generic.IReadOnlyList<ProductDto>>();
             Assert.NotNull(products);
+            Assert.NotEmpty(products);
 
             var productWithReviews = System.Linq.Enumerable.FirstOrDefault(products, p => p.ReviewsCount > 0)
-                ?? System.Linq.Enumerable.First(products);
+                ?? products[0];
 
             var response = await anonymousClient.GetAsync($"/api/products/{productWithReviews.Id}/reviews");
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -232,7 +238,8 @@ namespace Zentric.Tests.Presentation
             var listResponse = await buyerClient.GetAsync("/api/catalog/products");
             var products = await listResponse.Content.ReadFromJsonAsync<System.Collections.Generic.IReadOnlyList<ProductDto>>();
             Assert.NotNull(products);
-            var target = System.Linq.Enumerable.First(products);
+            Assert.NotEmpty(products);
+            var target = products[0];
 
             var photos = new[] { "https://images.unsplash.com/photo-unboxing-1.jpg" };
             var request = new CreateProductReviewRequest(5, "Increíble empaque y sonido.", photos);
@@ -349,12 +356,12 @@ namespace Zentric.Tests.Presentation
             // 4. Al crear 1 reseña (3★) y luego editarla (5★ con nueva foto), las métricas y fotos deben coincidir 100%
             var post1 = await buyerClient.PostAsJsonAsync(
                 $"/api/products/{created.ProductId}/reviews",
-                new CreateProductReviewRequest(3, "Inicial", new[] { "https://pics.test/rev1.jpg" }));
+                new CreateProductReviewRequest(3, "Inicial", InitialReviewPhotos));
             Assert.Equal(HttpStatusCode.OK, post1.StatusCode);
 
             var post2 = await buyerClient.PostAsJsonAsync(
                 $"/api/products/{created.ProductId}/reviews",
-                new CreateProductReviewRequest(5, "Editada", new[] { "https://pics.test/rev2.jpg" }));
+                new CreateProductReviewRequest(5, "Editada", EditedReviewPhotos));
             Assert.Equal(HttpStatusCode.OK, post2.StatusCode);
 
             var detailAfter = await anonymousClient.GetFromJsonAsync<ProductDto>($"/api/catalog/products/{created.ProductId}");

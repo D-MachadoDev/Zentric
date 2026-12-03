@@ -30,7 +30,7 @@ namespace Zentric.Application.Common.Messaging
             IRequest<TResponse> request,
             CancellationToken cancellationToken = default)
         {
-            if (request is null) throw new ArgumentNullException(nameof(request));
+            ArgumentNullException.ThrowIfNull(request);
 
             var invoker = _cache.GetOrAdd(request.GetType(), type => HandlerInvoker.Create(type, typeof(TResponse)));
 
@@ -58,7 +58,7 @@ namespace Zentric.Application.Common.Messaging
         }
 
         /// <summary>Devuelve las instancias registradas para la interfaz de comportamiento cerrada.</summary>
-        private IEnumerable<object> ResolveBehaviors(Type behaviorInterface)
+        private List<object> ResolveBehaviors(Type behaviorInterface)
         {
             // GetServices(Type) no es generico, asi que se resuelve por reflexion.
             var getServices = typeof(ServiceProviderServiceExtensions)
@@ -86,7 +86,7 @@ namespace Zentric.Application.Common.Messaging
 
         public async Task Publish(object notification, CancellationToken cancellationToken = default)
         {
-            if (notification is null) throw new ArgumentNullException(nameof(notification));
+            ArgumentNullException.ThrowIfNull(notification);
             if (notification is not INotification typed)
             {
                 throw new ArgumentException(

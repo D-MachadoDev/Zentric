@@ -28,10 +28,13 @@ namespace Zentric.Application.Orders.EventHandlers
         {
             var domainEvent = notification.DomainEvent;
 
-            _logger.LogInformation(
-                "Carrito expirado: OrderId={OrderId}, ExpiredAt={ExpiredAt}",
-                domainEvent.OrderId,
-                domainEvent.ExpiredAt);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation(
+                    "Carrito expirado: OrderId={OrderId}, ExpiredAt={ExpiredAt}",
+                    domainEvent.OrderId,
+                    domainEvent.ExpiredAt);
+            }
 
             await Task.CompletedTask;
         }

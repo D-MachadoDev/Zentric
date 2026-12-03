@@ -83,11 +83,12 @@ namespace Zentric.Application.Orders.Commands
                         continue;
                     }
 
-                    if (!itemsByVendor.ContainsKey(product.VendorId))
+                    if (!itemsByVendor.TryGetValue(product.VendorId, out var vendorItems))
                     {
-                        itemsByVendor[product.VendorId] = new List<Domain.Orders.Entities.OrderItem>();
+                        vendorItems = new List<Domain.Orders.Entities.OrderItem>();
+                        itemsByVendor[product.VendorId] = vendorItems;
                     }
-                    itemsByVendor[product.VendorId].Add(item);
+                    vendorItems.Add(item);
                 }
 
                 // El checkout rechaza cualquier

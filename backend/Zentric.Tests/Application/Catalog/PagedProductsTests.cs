@@ -23,6 +23,9 @@ namespace Zentric.Tests.Application.Catalog
     {
         // Estas pruebas miden la paginacion, no la visibilidad: el llamante da igual.
         private static readonly Guid AnyCallerId = Guid.NewGuid();
+        private static readonly string[] SinglePageItem = ["a"];
+        private static readonly string[] ExpectedPriceAscOrder = ["Barato", "Medio", "Caro"];
+        private static readonly string[] ExpectedPriceDescOrder = ["Caro", "Medio", "Barato"];
 
         private sealed class PagedFakeProductRepository : IProductRepository
         {
@@ -55,16 +58,16 @@ namespace Zentric.Tests.Application.Catalog
 
                 if (!string.IsNullOrWhiteSpace(category) && !string.Equals(category, "all", StringComparison.OrdinalIgnoreCase))
                 {
-                    var catLower = category.Trim().ToLower();
-                    query = query.Where(p => p.Category != null && p.Category.ToLower() == catLower);
+                    var catTrimmed = category.Trim();
+                    query = query.Where(p => string.Equals(p.Category, catTrimmed, StringComparison.OrdinalIgnoreCase));
                 }
 
                 if (!string.IsNullOrWhiteSpace(search))
                 {
-                    var searchLower = search.Trim().ToLower();
+                    var searchTrimmed = search.Trim();
                     query = query.Where(p =>
-                        p.Name.ToLower().Contains(searchLower) ||
-                        p.Description.ToLower().Contains(searchLower));
+                        p.Name.Contains(searchTrimmed, StringComparison.OrdinalIgnoreCase) ||
+                        p.Description.Contains(searchTrimmed, StringComparison.OrdinalIgnoreCase));
                 }
 
                 if (type.HasValue) query = query.Where(p => p.Type == type.Value);
@@ -208,7 +211,7 @@ namespace Zentric.Tests.Application.Catalog
         [Fact]
         public void PagedResult_ComputesTotalPagesAndNavigation()
         {
-            var result = new PagedResult<string>(new[] { "a" }, Page: 0, Size: 10, TotalItems: 25);
+            var result = new PagedResult<string>(SinglePageItem, Page: 0, Size: 10, TotalItems: 25);
 
             Assert.Equal(3, result.TotalPages);
             Assert.False(result.HasPrevious);
@@ -323,7 +326,7 @@ namespace Zentric.Tests.Application.Catalog
                 new GetProductsPagedQuery(null, AnyCallerId, Page: 0, Size: 20, Sort: "price-asc"),
                 CancellationToken.None);
 
-            Assert.Equal(new[] { "Barato", "Medio", "Caro" }, result.Value.Items.Select(i => i.Name));
+            Assert.Equal(ExpectedPriceAscOrder, result.Value.Items.Select(i => i.Name));
         }
 
         [Fact]
@@ -339,7 +342,7 @@ namespace Zentric.Tests.Application.Catalog
                 new GetProductsPagedQuery(null, AnyCallerId, Page: 0, Size: 20, Sort: "price-desc"),
                 CancellationToken.None);
 
-            Assert.Equal(new[] { "Caro", "Medio", "Barato" }, result.Value.Items.Select(i => i.Name));
+            Assert.Equal(ExpectedPriceDescOrder, result.Value.Items.Select(i => i.Name));
         }
 
         [Fact]

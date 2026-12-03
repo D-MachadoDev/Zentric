@@ -265,7 +265,7 @@ namespace Zentric.Tests.Presentation
         }
         // Verificacion estructural de DbSets, repositorios y migraciones en ZentricDbContext.
 
-        private static readonly IReadOnlyDictionary<string, Type> Canonical18DbSets =
+        private static readonly Dictionary<string, Type> Canonical18DbSets =
             new Dictionary<string, Type>(StringComparer.Ordinal)
             {
                 [nameof(ZentricDbContext.CustomerOrders)] = typeof(CustomerOrderDbModel),

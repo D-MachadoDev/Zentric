@@ -67,7 +67,7 @@ namespace Zentric.Tests.Application.Returns
         public Task<IReadOnlyList<Warehouse>> GetAllAsync(Guid? vendorId = null, CancellationToken cancellationToken = default)
             => Task.FromResult<IReadOnlyList<Warehouse>>(new List<Warehouse>());
 
-        public Task<(IReadOnlyList<Warehouse> Items, int TotalItems)> GetPagedAsync(Guid? vendorId, int skip, int take, CancellationToken cancellationToken = default)
+        public static Task<(IReadOnlyList<Warehouse> Items, int TotalItems)> GetPagedAsync(Guid? vendorId, int skip, int take, CancellationToken cancellationToken = default)
             => Task.FromResult<(IReadOnlyList<Warehouse>, int)>((new List<Warehouse>(), 0));
 
         public Task AddAsync(Warehouse warehouse, CancellationToken cancellationToken = default) => Task.CompletedTask;

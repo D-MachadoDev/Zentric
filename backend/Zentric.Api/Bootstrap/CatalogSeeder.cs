@@ -24,6 +24,33 @@ namespace Zentric.Api.Bootstrap
     /// </summary>
     public static class CatalogSeeder
     {
+        private static readonly string[] MacBookReview1Photos =
+        [
+            "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=800&q=80"
+        ];
+        private static readonly string[] MacBookReview2Photos =
+        [
+            "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=800&q=80"
+        ];
+        private static readonly string[] MacBookReview3Photos =
+        [
+            "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=800&q=80"
+        ];
+        private static readonly string[] SonyReview1Photos =
+        [
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=800&q=80"
+        ];
+        private static readonly string[] SonyReview2Photos =
+        [
+            "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80"
+        ];
+        private static readonly string[] SonyReview3Photos =
+        [
+            "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=800&q=80"
+        ];
+
         private sealed record VariantSeed(string Sku, (string Key, string Value)[] Attributes, int Stock, decimal PriceAmount);
 
         private sealed record ProductSeed(
@@ -259,7 +286,10 @@ namespace Zentric.Api.Bootstrap
                     var buyer = new Buyer(buyerUser.Id, mainAddress);
                     buyers.AddAsync(buyer).GetAwaiter().GetResult();
                     changed = true;
-                    logger.LogInformation("Perfil de Comprador canónico creado para {Email} con ID {BuyerId}", buyerUser.Email.Value, buyer.UserId);
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        logger.LogInformation("Perfil de Comprador canónico creado para {Email} con ID {BuyerId}", buyerUser.Email.Value, buyer.UserId);
+                    }
                 }
             }
 
@@ -277,7 +307,10 @@ namespace Zentric.Api.Bootstrap
                     null);
                 warehouses.AddAsync(centralWarehouse).GetAwaiter().GetResult();
                 changed = true;
-                logger.LogInformation("Almacén Central Zentric creado con ID {WarehouseId}", centralWarehouse.Id);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation("Almacén Central Zentric creado con ID {WarehouseId}", centralWarehouse.Id);
+                }
             }
 
             var valeriaWarehouse = existingWarehouses.FirstOrDefault(w => w.VendorId == valeriaId);
@@ -291,7 +324,10 @@ namespace Zentric.Api.Bootstrap
                     valeriaId);
                 warehouses.AddAsync(valeriaWarehouse).GetAwaiter().GetResult();
                 changed = true;
-                logger.LogInformation("Almacén Valeria creado con ID {WarehouseId}", valeriaWarehouse.Id);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation("Almacén Valeria creado con ID {WarehouseId}", valeriaWarehouse.Id);
+                }
             }
 
             // Catalogo e inventarios de Valeria Mendoza
@@ -359,7 +395,10 @@ namespace Zentric.Api.Bootstrap
                         }
                     }
 
-                    logger.LogInformation("Producto sembrado: {ProductName} ({Type}) con {VariantCount} variantes", product.Name, product.Type, product.Variants.Count);
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        logger.LogInformation("Producto sembrado: {ProductName} ({Type}) con {VariantCount} variantes", product.Name, product.Type, product.Variants.Count);
+                    }
                 }
 
                 // Sembrado de reseñas enriquecidas con fotos y autores reales aplicadas estrictamente al Core
@@ -377,19 +416,19 @@ namespace Zentric.Api.Bootstrap
                             "Andrés Castillo (Comprador Verificado)",
                             5,
                             "Rendimiento descomunal con M3 Max. La pantalla Liquid Retina XDR a 120Hz es un deleite para trabajar todo el día.",
-                            new[] { "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80", "https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=800&q=80" }));
+                            MacBookReview1Photos));
                         reviewSeeds.Add((
                             new Guid("a1111111-1111-1111-1111-111111111111"),
                             "Mariana Gómez P.",
                             5,
                             "El teclado Magic Keyboard y la duración de batería son de otro planeta. 18 horas de autonomía real.",
-                            new[] { "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?auto=format&fit=crop&w=800&q=80" }));
+                            MacBookReview2Photos));
                         reviewSeeds.Add((
                             new Guid("a2222222-2222-2222-2222-222222222222"),
                             "Santiago Osorio",
                             5,
                             "Increíble equipo de desarrollo. Compila proyectos pesados en segundos sin calentar nada.",
-                            new[] { "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=800&q=80" }));
+                            MacBookReview3Photos));
                     }
                     else if (isSony)
                     {
@@ -398,19 +437,19 @@ namespace Zentric.Api.Bootstrap
                             "Andrés Castillo (Comprador Verificado)",
                             5,
                             "La cancelación de ruido activa es indiscutiblemente la mejor. En llamadas aísla por completo el bullicio exterior.",
-                            new[] { "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80", "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=800&q=80" }));
+                            SonyReview1Photos));
                         reviewSeeds.Add((
                             new Guid("a3333333-3333-3333-3333-333333333333"),
                             "Valentina Rojas",
                             5,
                             "El audio espacial y los codecs LDAC entregan una fidelidad soberbia. Comodísimos para jornadas largas.",
-                            new[] { "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80" }));
+                            SonyReview2Photos));
                         reviewSeeds.Add((
                             new Guid("a4444444-4444-4444-4444-444444444444"),
                             "Laura Morales",
                             4,
                             "Excelente diseño y estuche rígido de viaje. Los controles táctiles responden a la perfección.",
-                            new[] { "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=800&q=80" }));
+                            SonyReview3Photos));
                     }
 
                     if (isMacBook || isSony)
@@ -425,8 +464,11 @@ namespace Zentric.Api.Bootstrap
                                 targetProduct.ApplyReview(rating);
                                 products.UpdateAsync(targetProduct).GetAwaiter().GetResult();
                                 changed = true;
-                                logger.LogInformation("Reseña sembrada para {ProductName} por {AuthorName}: {Rating} estrellas ({PhotoCount} fotos) acumulada al Core",
-                                    targetProduct.Name, authorName, rating, photos.Length);
+                                if (logger.IsEnabled(LogLevel.Information))
+                                {
+                                    logger.LogInformation("Reseña sembrada para {ProductName} por {AuthorName}: {Rating} estrellas ({PhotoCount} fotos) acumulada al Core",
+                                        targetProduct.Name, authorName, rating, photos.Length);
+                                }
                             }
                         }
                     }

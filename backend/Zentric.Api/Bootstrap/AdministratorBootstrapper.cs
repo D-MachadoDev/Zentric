@@ -98,13 +98,19 @@ namespace Zentric.Api.Bootstrap
 
                         users.AddAsync(newUser).GetAwaiter().GetResult();
                         changed = true;
-                        logger.LogInformation("Usuario canonico QA creado: {Email} ({Role}) con ID {UserId}", qa.Email, qa.Role, newUser.Id);
+                        if (logger.IsEnabled(LogLevel.Information))
+                        {
+                            logger.LogInformation("Usuario canonico QA creado: {Email} ({Role}) con ID {UserId}", qa.Email, qa.Role, newUser.Id);
+                        }
                     }
                     else if (existingUser.Status == UserStatus.Blocked)
                     {
                         existingUser.Activate();
                         changed = true;
-                        logger.LogInformation("Usuario canonico QA reactivado: {Email}", qa.Email);
+                        if (logger.IsEnabled(LogLevel.Information))
+                        {
+                            logger.LogInformation("Usuario canonico QA reactivado: {Email}", qa.Email);
+                        }
                     }
                 }
             }

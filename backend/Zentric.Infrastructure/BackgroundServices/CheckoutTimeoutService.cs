@@ -106,12 +106,18 @@ namespace Zentric.Infrastructure.BackgroundServices
                         dispatcher.AddEvent(expiredEvent);
                         await dispatcher.DispatchEventsAsync(stoppingToken);
                     }
-                    _logger.LogInformation("CartExpiredDomainEvent emitted: OrderId={OrderId}, ExpiredAt={ExpiredAt}", expiredEvent.OrderId, expiredEvent.ExpiredAt);
+                    if (_logger.IsEnabled(LogLevel.Information))
+                    {
+                        _logger.LogInformation("CartExpiredDomainEvent emitted: OrderId={OrderId}, ExpiredAt={ExpiredAt}", expiredEvent.OrderId, expiredEvent.ExpiredAt);
+                    }
 
                     // Persistencia individual por pedido: un fallo en una orden aislada no anula el lote
                     await uow.SaveChangesAsync(stoppingToken);
                     processedCount++;
-                    _logger.LogInformation("CheckoutTimeoutService: Expired order {OrderId} and returned inventory to available.", order.Id);
+                    if (_logger.IsEnabled(LogLevel.Information))
+                    {
+                        _logger.LogInformation("CheckoutTimeoutService: Expired order {OrderId} and returned inventory to available.", order.Id);
+                    }
                 }
                 catch (Exception ex)
                 {

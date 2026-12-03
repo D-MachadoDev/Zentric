@@ -24,7 +24,7 @@ namespace Zentric.Infrastructure.Payments
             Money amount,
             CancellationToken cancellationToken = default)
         {
-            if (amount is null) throw new ArgumentNullException(nameof(amount));
+            ArgumentNullException.ThrowIfNull(amount);
 
             // Se simula un cobro aprobado con referencia local trazable al pedido.
             var transactionId = $"SIM-{orderId:N}";

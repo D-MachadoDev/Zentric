@@ -162,7 +162,7 @@ builder.Services.AddDbContext<ZentricDbContext>(options =>
 });
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<ZentricDbContext>(name: "database", tags: new[] { "ready" });
+    .AddDbContextCheck<ZentricDbContext>(name: "database", tags: ReadyHealthCheckTags);
 
 builder.Services.AddScoped<Zentric.Application.Common.Ports.IUnitOfWork, Zentric.Infrastructure.Persistence.UnitOfWork>();
 builder.Services.AddScoped<Zentric.Infrastructure.Persistence.IDomainEventDispatcher, Zentric.Infrastructure.Persistence.DomainEventDispatcher>();
@@ -263,8 +263,8 @@ app.UseResponseCompression();
 // Cabeceras de seguridad HTTP: proteccion contra sniffing, frames y referer.
 app.Use(async (context, next) =>
 {
-    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    context.Response.Headers.XFrameOptions = "DENY";
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
     await next();
 });
@@ -359,6 +359,7 @@ await app.RunAsync();
 // Visibilidad publica de Program para pruebas de integracion con WebApplicationFactory.
 public partial class Program
 {
+    private static readonly string[] ReadyHealthCheckTags = ["ready"];
     /// <summary>
     /// Carga variables de entorno desde un archivo .env si existe, sin sobreescribir las ya definidas.
     /// </summary>

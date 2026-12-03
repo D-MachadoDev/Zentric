@@ -26,6 +26,10 @@ namespace Zentric.Tests.Application.Catalog
     /// </summary>
     public class CatalogVisibilityTests
     {
+        private static readonly string[] ExpectedPublishedOnly = ["Publicado"];
+        private static readonly string[] ExpectedOtherVendorPublished = ["PublicadoAjeno"];
+        private static readonly string[] ExpectedOwnVendorBoth = ["PublicadoPropio", "SuspendidoPropio"];
+
         // Null Object para IInventoryRepository en tests de visibilidad (no necesitan stock real).
         private sealed class NullInventoryRepository : IInventoryRepository
         {
@@ -141,7 +145,7 @@ namespace Zentric.Tests.Application.Catalog
                 CancellationToken.None);
 
             Assert.True(result.IsSuccess);
-            Assert.Equal(new[] { "Publicado" }, result.Value.Select(p => p.Name));
+            Assert.Equal(ExpectedPublishedOnly, result.Value.Select(p => p.Name));
         }
 
         [Fact(DisplayName = "CatalogoDeOtroVendedor_TambienOcultaSusSuspendidos")]
@@ -159,7 +163,7 @@ namespace Zentric.Tests.Application.Catalog
                 CancellationToken.None);
 
             Assert.True(result.IsSuccess);
-            Assert.Equal(new[] { "PublicadoAjeno" }, result.Value.Select(p => p.Name));
+            Assert.Equal(ExpectedOtherVendorPublished, result.Value.Select(p => p.Name));
         }
 
         // Sin esta excepcion, suspender seria un callejon sin salida
@@ -180,7 +184,7 @@ namespace Zentric.Tests.Application.Catalog
 
             Assert.True(result.IsSuccess);
             Assert.Equal(
-                new[] { "PublicadoPropio", "SuspendidoPropio" },
+                ExpectedOwnVendorBoth,
                 result.Value.Select(p => p.Name));
         }
 

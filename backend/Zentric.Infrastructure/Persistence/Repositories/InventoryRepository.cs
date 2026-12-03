@@ -76,9 +76,12 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             if (!string.IsNullOrWhiteSpace(search))
             {
                 var term = search.Trim().ToLowerInvariant();
+                // EF Core IQueryable: StringComparison no se traduce a SQL; ToLower() garantiza lower() en Postgres/SQLite.
+#pragma warning disable CA1862
                 query = query.Where(x =>
                     x.Product.Name.ToLower().Contains(term) ||
                     x.Variant.Sku.ToLower().Contains(term));
+#pragma warning restore CA1862
             }
 
             // El total se cuenta con los mismos filtros y antes del Skip/Take: un

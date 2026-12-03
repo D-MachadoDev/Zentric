@@ -31,7 +31,7 @@ namespace Zentric.Tests.BackgroundServices
         private readonly Mock<ILogger<CheckoutTimeoutService>> _loggerMock = new();
         private readonly ManualClock _clock = new(new DateTimeOffset(2026, 10, 16, 12, 0, 0, TimeSpan.Zero));
 
-        private IServiceProvider CreateServiceProvider()
+        private ServiceProvider CreateServiceProvider()
         {
             var services = new ServiceCollection();
             services.AddScoped(_ => _orderRepoMock.Object);
@@ -41,7 +41,7 @@ namespace Zentric.Tests.BackgroundServices
             return services.BuildServiceProvider();
         }
 
-        private CustomerOrder CreateSampleOrder(Guid buyerId, Guid variantId, int quantity)
+        private static CustomerOrder CreateSampleOrder(Guid buyerId, Guid variantId, int quantity)
         {
             var order = new CustomerOrder(buyerId);
             order.AddItem(variantId, Guid.NewGuid(), quantity, new Money(50_000m, "COP"));

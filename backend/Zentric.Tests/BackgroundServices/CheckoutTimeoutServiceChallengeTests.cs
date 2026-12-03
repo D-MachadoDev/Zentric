@@ -32,7 +32,7 @@ namespace Zentric.Tests.BackgroundServices
         private readonly Mock<ILogger<CheckoutTimeoutService>> _loggerMock = new();
         private readonly ManualClock _clock = new(new DateTimeOffset(2026, 10, 16, 15, 0, 0, TimeSpan.Zero));
 
-        private IServiceProvider CreateServiceProvider()
+        private ServiceProvider CreateServiceProvider()
         {
             var services = new ServiceCollection();
             services.AddScoped(_ => _orderRepoMock.Object);

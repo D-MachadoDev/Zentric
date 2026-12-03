@@ -273,11 +273,13 @@ namespace Zentric.Tests.Application.Logistics
         public async Task CartExpiredConsumer_Handle_LogsInformationWithoutThrowing()
         {
             var loggerMock = new Mock<ILogger<CartExpiredConsumer>>();
+            loggerMock.Setup(x => x.IsEnabled(LogLevel.Information)).Returns(true);
             var consumer = new CartExpiredConsumer(loggerMock.Object);
             var evt = new CartExpiredDomainEvent(Guid.NewGuid(), DateTimeOffset.UtcNow);
 
             await consumer.Handle(new DomainEventNotification<CartExpiredDomainEvent>(evt), CancellationToken.None);
 
+#pragma warning disable CA1873
             loggerMock.Verify(
                 x => x.Log(
                     LogLevel.Information,
@@ -286,6 +288,7 @@ namespace Zentric.Tests.Application.Logistics
                     null,
                     It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
                 Times.Once);
+#pragma warning restore CA1873
         }
 
         [Fact]

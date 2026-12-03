@@ -13,7 +13,7 @@ namespace Zentric.Tests.Security
     /// </summary>
     public sealed class AuthorizationPoliciesMatrixTests
     {
-        private static readonly IReadOnlyDictionary<string, string[]> CanonicalSpecMatrix =
+        private static readonly Dictionary<string, string[]> CanonicalSpecMatrix =
             new Dictionary<string, string[]>
             {
                 [AuthorizationPolicies.AnyAuthenticatedUser] = Array.Empty<string>(),

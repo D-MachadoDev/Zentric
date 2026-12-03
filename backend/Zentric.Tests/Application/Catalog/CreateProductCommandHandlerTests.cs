@@ -31,7 +31,7 @@ namespace Zentric.Tests.Application.Catalog
             // Los fakes en memoria no necesitan paginar de verdad: basta con aplicar
             // Skip/Take sobre la lista completa.
             var all = GetAllAsync(vendorId, status, cancellationToken).Result;
-            return Task.FromResult<(IReadOnlyList<Zentric.Domain.Products.Product>, int)>((all.Skip(skip).Take(take).ToList(), all.Count()));
+            return Task.FromResult<(IReadOnlyList<Zentric.Domain.Products.Product>, int)>((all.Skip(skip).Take(take).ToList(), all.Count));
         }
 
         public Task AddAsync(Product product, CancellationToken cancellationToken = default)

@@ -79,7 +79,7 @@ namespace Zentric.Domain.Products
             {
                 throw new ArgumentException("El producto debe pertenecer a un vendedor.", nameof(vendorId));
             }
-            if (!Enum.IsDefined(typeof(ProductType), type))
+            if (!Enum.IsDefined(type))
             {
                 throw new ArgumentOutOfRangeException(nameof(type), "Tipo de producto inválido.");
             }
@@ -180,7 +180,7 @@ namespace Zentric.Domain.Products
 
             // Un producto fisico no puede quedarse sin variantes.
             if (Type == ProductType.Physical
-                && _variants.Count(v => !v.IsDeleted && v.Id != variantId) == 0)
+                && !_variants.Any(v => !v.IsDeleted && v.Id != variantId))
             {
                 throw new InvalidOperationException("Un producto físico debe conservar al menos una variante.");
             }
@@ -264,7 +264,7 @@ namespace Zentric.Domain.Products
                 throw new InvalidOperationException("No se puede actualizar el tipo de un producto eliminado.");
             }
 
-            if (!Enum.IsDefined(typeof(ProductType), newType))
+            if (!Enum.IsDefined(newType))
             {
                 throw new ArgumentOutOfRangeException(nameof(newType), "Tipo de producto inválido.");
             }

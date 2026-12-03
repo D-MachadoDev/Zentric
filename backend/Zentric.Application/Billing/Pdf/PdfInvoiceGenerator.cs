@@ -37,7 +37,7 @@ public sealed class PdfInvoiceGenerator
         return GenerateInvoiceInternal(order, buyerEmail, null);
     }
 
-    private byte[] GenerateInvoiceInternal(CustomerOrder order, string buyerEmail, Invoice? invoice)
+    private static byte[] GenerateInvoiceInternal(CustomerOrder order, string buyerEmail, Invoice? invoice)
     {
         EnsureFontResolver();
 

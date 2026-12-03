@@ -53,16 +53,16 @@ public sealed class OpsObservabilityAndSeamTests
         var context = new DefaultHttpContext();
         Func<HttpContext, Func<Task>, Task> middleware = async (ctx, next) =>
         {
-            ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
-            ctx.Response.Headers["X-Frame-Options"] = "DENY";
+            ctx.Response.Headers.XContentTypeOptions = "nosniff";
+            ctx.Response.Headers.XFrameOptions = "DENY";
             ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
             await next();
         };
 
         await middleware(context, () => Task.CompletedTask);
 
-        Assert.Equal("nosniff", context.Response.Headers["X-Content-Type-Options"].ToString());
-        Assert.Equal("DENY", context.Response.Headers["X-Frame-Options"].ToString());
+        Assert.Equal("nosniff", context.Response.Headers.XContentTypeOptions.ToString());
+        Assert.Equal("DENY", context.Response.Headers.XFrameOptions.ToString());
         Assert.Equal("no-referrer", context.Response.Headers["Referrer-Policy"].ToString());
     }
 

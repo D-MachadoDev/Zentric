@@ -38,9 +38,9 @@ namespace Zentric.Tests.Orders
         /// "ahora" y despues mover el reloj deja al pedido y al umbral en relojes
         /// distintos y la comparacion carece de sentido.
         /// </summary>
-        private static System.Collections.Generic.IReadOnlyList<CustomerOrder> ExpiredAsSeenBy(
+        private static System.Collections.Generic.List<CustomerOrder> ExpiredAsSeenBy(
             System.Collections.Generic.IEnumerable<CustomerOrder> orders,
-            IClock clock)
+            ManualClock clock)
         {
             DateTime threshold = clock.UtcNow.AddMinutes(-ReservationWindow.TotalMinutes).UtcDateTime;
             var result = new System.Collections.Generic.List<CustomerOrder>();

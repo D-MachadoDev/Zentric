@@ -119,7 +119,7 @@ namespace Zentric.Tests.UseCases
             {
                 // Los fakes en memoria no necesitan paginar de verdad.
                 var all = GetAllAsync(vendorId, status, cancellationToken).Result;
-                return Task.FromResult<(IReadOnlyList<Zentric.Domain.Products.Product>, int)>((all.Skip(skip).Take(take).ToList(), all.Count()));
+                return Task.FromResult<(IReadOnlyList<Zentric.Domain.Products.Product>, int)>((all.Skip(skip).Take(take).ToList(), all.Count));
             }
 
             public Task AddAsync(Zentric.Domain.Products.Product product, CancellationToken ct = default)

@@ -47,7 +47,10 @@ namespace Zentric.Api.Bootstrap
             if (updatedCount > 0)
             {
                 await db.SaveChangesAsync(cancellationToken);
-                logger.LogInformation("ReviewMetricsReconciler sincronizó {UpdatedCount} producto(s) con la tabla real de reseñas.", updatedCount);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation("ReviewMetricsReconciler sincronizó {UpdatedCount} producto(s) con la tabla real de reseñas.", updatedCount);
+                }
             }
 
             return updatedCount;
