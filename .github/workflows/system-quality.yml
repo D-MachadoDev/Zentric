@@ -62,7 +62,7 @@ jobs:
               run: pnpm install --frozen-lockfile
 
             - name: Prebuild backend API
-              run: dotnet build backend/Zentric.Api/Zentric.Api.csproj -nodeReuse:false
+              run: dotnet build backend/Zentric.Api/Zentric.Api.csproj -nodeReuse:false -p:UseSharedCompilation=false
 
             - name: Run browser tests
               working-directory: frontend

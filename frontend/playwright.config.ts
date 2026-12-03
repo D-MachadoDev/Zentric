@@ -81,7 +81,8 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command: 'pnpm dev',
+      // Se invoca vite.js directamente (sin wrapper pnpm) para que Playwright cierre el arbol de procesos y pipes sin colgar en Linux.
+      command: 'node ./node_modules/vite/bin/vite.js --port 15434',
       url: 'http://localhost:15434',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
