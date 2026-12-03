@@ -64,24 +64,38 @@ jobs:
             - name: Prebuild backend API
               run: dotnet build backend/Zentric.Api/Zentric.Api.csproj -nodeReuse:false
 
-            # Playwright's webServer config launches the API and Vite server.
-            # These values are test-only and are inherited by both processes.
+            # Pre-launch API directly from the built DLL (avoids MSBuild/VBCSCompiler orphan pipes)
+            # and Vite dev server with an explicit EXIT trap so Playwright exits cleanly.
             - name: Run browser tests
               working-directory: frontend
               env:
                   E2E_API_BASE_URL: http://localhost:15433
+                  E2E_REUSE_SERVERS: "1"
                   ConnectionStrings__DefaultConnection: Host=localhost;Port=15432;Database=ZentricDb;Username=postgres;Password=ci-postgres-password-32-chars
                   ASPNETCORE_ENVIRONMENT: Development
                   Jwt__Issuer: zentric-api
                   Jwt__Audience: zentric-client
                   Jwt__SigningKey: ci-only-signing-key-base64-abcdefghijklmnopqrstuvwxyz0123456789
-                  Bootstrap__AdministratorEmail: admin@zentric.test
+                  Bootstrap__AdministratorEmail: admin@zentric.local
                   Bootstrap__AdministratorPassword: ci-only-admin-password
-                  E2E_ADMIN_EMAIL: admin@zentric.test
+                  E2E_ADMIN_EMAIL: admin@zentric.local
                   E2E_ADMIN_PASSWORD: ci-only-admin-password
                   PLAYWRIGHT_HTML_OPEN: never
                   Cors__AllowedOrigins: http://localhost:15434
-              run: pnpm exec playwright install --with-deps chromium && pnpm exec playwright test --project=chromium --reporter=html,line
+              run: |
+                  pnpm exec playwright install --with-deps chromium
+                  (cd .. && dotnet backend/Zentric.Api/bin/Debug/net10.0/Zentric.Api.dll --urls http://localhost:15433 >/tmp/api.log 2>&1) &
+                  API_PID=$!
+                  pnpm dev >/tmp/vite.log 2>&1 &
+                  VITE_PID=$!
+                  trap 'kill $API_PID $VITE_PID 2>/dev/null || true' EXIT
+                  for i in $(seq 1 60); do
+                    if (echo >/dev/tcp/127.0.0.1/15433) 2>/dev/null && curl -fsS http://127.0.0.1:15434 >/dev/null 2>&1; then
+                      break
+                    fi
+                    sleep 1
+                  done
+                  pnpm exec playwright test --project=chromium --reporter=html,line
 
             - name: Upload Playwright report
               if: always()
@@ -128,4 +142,5 @@ jobs:
               with:
                   name: lighthouse-report
                   path: frontend/.lighthouseci
+                  include-hidden-files: true
                   retention-days: 7

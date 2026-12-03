@@ -81,7 +81,7 @@ export default defineConfig({
     {
       command: 'pnpm dev',
       url: 'http://localhost:15434',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: process.env.E2E_REUSE_SERVERS === '1' ? true : !process.env.CI,
       timeout: 120_000,
       env: {
         VITE_API_BASE_URL: API_BASE_URL,
