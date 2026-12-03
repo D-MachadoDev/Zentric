@@ -67,12 +67,14 @@ export default defineConfig({
   ],
   webServer: [
     {
-      // Proceso lanzado por Playwright para evitar fallos por caidas no detectadas.
-      command: 'dotnet run --project backend/Zentric.Api --urls http://localhost:15433',
+      // En CI usamos el binario precompilado para evitar procesos huerfanos de MSBuild/VBCSCompiler;
+      // en local dotnet run compila bajo demanda cuando hace falta.
+      command: process.env.CI
+        ? 'dotnet backend/Zentric.Api/bin/Debug/net10.0/Zentric.Api.dll --urls http://localhost:15433'
+        : 'dotnet run --project backend/Zentric.Api --urls http://localhost:15433',
       // Chequeo de puerto: /health exige token; la conexion HTTP la valida la suite.
       port: 15433,
-      // Reutiliza servidor en CI para evitar colisiones de bind en puerto 15433.
-      reuseExistingServer: true,
+      reuseExistingServer: !process.env.CI,
       timeout: 180_000,
       cwd: path.resolve(import.meta.dirname, '..'),
       stdout: 'ignore',
@@ -81,7 +83,7 @@ export default defineConfig({
     {
       command: 'pnpm dev',
       url: 'http://localhost:15434',
-      reuseExistingServer: process.env.E2E_REUSE_SERVERS === '1' ? true : !process.env.CI,
+      reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
         VITE_API_BASE_URL: API_BASE_URL,

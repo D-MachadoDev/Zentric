@@ -215,20 +215,23 @@ export function CategoryCircleRail({
 
   if (isLoading) {
     return (
-      <section aria-label="Explorar por Categorías" className="w-full pt-0 pb-1 mb-1 sm:mb-2">
-        <div className="flex items-center justify-between mb-2">
-          <Skeleton className="h-6 sm:h-7 w-44 rounded-md" />
-          <Skeleton className="h-4 w-40 rounded-md hidden sm:block" />
+      <section
+        aria-label="Explorar por Categorías"
+        className="mb-1 w-full pt-0 pb-1 sm:mb-2"
+      >
+        <div className="mb-2 flex items-center justify-between">
+          <Skeleton className="h-6 w-44 rounded-md sm:h-7" />
+          <Skeleton className="hidden h-4 w-40 rounded-md sm:block" />
         </div>
-        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-3.5 sm:gap-5 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-1">
+        <div className="no-scrollbar -mx-4 flex items-center gap-3 overflow-x-auto scroll-smooth px-4 py-1 sm:mx-0 sm:gap-4 sm:px-0 lg:gap-5">
           {Array.from({ length: 10 }).map((_, i) => (
             <div
               key={i}
               data-testid="category-circle-skeleton"
-              className="flex flex-col items-center shrink-0 p-0.5 sm:p-1"
+              className="flex shrink-0 flex-col items-center p-1"
             >
-              <Skeleton className="size-14 sm:size-16 rounded-full bg-slate-200 dark:bg-zinc-800" />
-              <Skeleton className="h-3.5 sm:h-4 w-12 sm:w-14 mt-1.5 rounded-md" />
+              <Skeleton className="size-16 rounded-full bg-slate-200 sm:size-20 dark:bg-zinc-800" />
+              <Skeleton className="mt-2 h-3.5 w-16 rounded-md sm:h-4 sm:w-20" />
             </div>
           ))}
         </div>
@@ -242,7 +245,7 @@ export function CategoryCircleRail({
     if (!singleCat) return null;
     const count = singleCat.productCount ?? 0;
     return (
-      <section aria-label="Explorar por Categorías" className="w-full pt-0 pb-1 mb-2">
+      <section aria-label="Explorar por Categorías" className="mb-2 w-full pt-0 pb-1">
         <div className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-2.5 text-xs text-zinc-900 dark:text-zinc-100">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -268,23 +271,38 @@ export function CategoryCircleRail({
       : 'Disponibilidad inmediata';
 
   const isCompactLayout = itemsToRender.length >= 2 && itemsToRender.length <= 4;
+  const hasActiveCategory = Boolean(selectedCategory && selectedCategory !== 'all');
 
   const scrollStep = (direction: -1 | 1) => {
     railRef.current?.scrollBy({ left: direction * 240, behavior: 'smooth' });
   };
 
   return (
-    <section aria-label="Explorar por Categorías" className="relative w-full pt-0 pb-1 mb-1 sm:mb-2 group/rail">
-      <div className="flex items-center justify-between mb-2">
+    <section
+      aria-label="Explorar por Categorías"
+      className="group/rail relative mb-1 w-full pt-0 pb-1 sm:mb-2"
+    >
+      <div className="mb-2 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 dark:text-white">
+          <h2 className="text-base font-bold tracking-tight text-zinc-900 sm:text-lg dark:text-white">
             Explorar por Categoría
           </h2>
           <span className="sr-only">Categorías Principales</span>
         </div>
-        <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium hidden sm:inline">
-          {subtitleText}
-        </span>
+        <div className="flex items-center gap-3">
+          {hasActiveCategory && (
+            <button
+              type="button"
+              onClick={() => (_onViewAll ? _onViewAll() : onSelectCategory('all'))}
+              className="cursor-pointer text-xs font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+            >
+              Ver todas
+            </button>
+          )}
+          <span className="hidden text-xs font-medium text-zinc-600 sm:inline dark:text-zinc-400">
+            {subtitleText}
+          </span>
+        </div>
       </div>
 
       <div className="relative">
@@ -293,7 +311,7 @@ export function CategoryCircleRail({
           <button
             type="button"
             onClick={() => scrollStep(-1)}
-            className="hidden lg:flex absolute -left-3.5 top-1/2 -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-md text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all opacity-0 group-hover/rail:opacity-100 cursor-pointer"
+            className="absolute top-9 -left-3.5 z-20 hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 opacity-0 shadow-md transition-all group-hover/rail:opacity-100 hover:bg-zinc-100 sm:top-10 lg:flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             aria-label="Desplazar categorías a la izquierda"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -304,8 +322,8 @@ export function CategoryCircleRail({
           ref={railRef}
           className={
             isCompactLayout
-              ? 'flex items-center justify-center sm:justify-start gap-4 sm:gap-6 py-1 overflow-x-auto no-scrollbar'
-              : '-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center justify-start lg:justify-center gap-3.5 sm:gap-5 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-1'
+              ? 'no-scrollbar flex items-center justify-center gap-4 overflow-x-auto py-1 sm:justify-start sm:gap-6'
+              : 'no-scrollbar -mx-4 flex items-center justify-start gap-3 overflow-x-auto scroll-smooth px-4 py-1 sm:mx-0 sm:gap-4 sm:px-0 lg:gap-5 xl:justify-center'
           }
         >
           {itemsToRender.slice(0, 10).map((cat) => {
@@ -316,29 +334,30 @@ export function CategoryCircleRail({
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => onSelectCategory(cat.id)}
-                className="group flex flex-col items-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full p-0.5 sm:p-1 transition-all"
+                aria-pressed={isSelected}
+                onClick={() => onSelectCategory(isSelected ? 'all' : cat.id)}
+                className="group flex shrink-0 cursor-pointer flex-col items-center rounded-2xl p-1 transition-all focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
                 aria-label={`Filtrar por categoría ${cat.name}`}
               >
                 <div
-                  className={`relative size-14 sm:size-16 rounded-full overflow-hidden p-1 flex items-center justify-center shadow-2xs transition-all duration-300 ${meta.bg} ${
+                  className={`relative flex size-16 items-center justify-center overflow-hidden rounded-full p-1 shadow-2xs transition-all duration-300 sm:size-20 ${meta.bg} ${
                     isSelected
-                      ? 'border-2 border-emerald-500 ring-2 ring-emerald-500/20 scale-105 shadow-sm'
-                      : 'border border-zinc-200 dark:border-zinc-800 group-hover:scale-105 group-hover:border-zinc-400 dark:group-hover:border-zinc-600'
+                      ? 'scale-105 border-2 border-emerald-500 shadow-sm ring-2 ring-emerald-500/20'
+                      : 'border border-zinc-200 group-hover:scale-105 group-hover:border-zinc-400 dark:border-zinc-800 dark:group-hover:border-zinc-600'
                   }`}
                 >
                   <img
                     src={meta.image}
                     alt={cat.name}
                     loading="lazy"
-                    className="size-full object-cover rounded-full transition-transform duration-300 group-hover:scale-105"
+                    className="size-full rounded-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <span
-                  className={`text-[11px] sm:text-xs font-medium text-center line-clamp-1 max-w-[68px] sm:max-w-[80px] mt-1.5 transition-colors ${
+                  className={`mt-2 line-clamp-2 w-20 text-center text-xs leading-tight font-medium transition-colors sm:w-24 ${
                     isSelected
-                      ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
-                      : 'text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-white'
+                      ? 'font-semibold text-emerald-600 dark:text-emerald-400'
+                      : 'text-zinc-700 group-hover:text-zinc-900 dark:text-zinc-300 dark:group-hover:text-white'
                   }`}
                 >
                   {cat.name}
@@ -353,7 +372,7 @@ export function CategoryCircleRail({
           <button
             type="button"
             onClick={() => scrollStep(1)}
-            className="hidden lg:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-20 h-8 w-8 items-center justify-center rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-md text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all opacity-0 group-hover/rail:opacity-100 cursor-pointer"
+            className="absolute top-9 -right-3.5 z-20 hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 opacity-0 shadow-md transition-all group-hover/rail:opacity-100 hover:bg-zinc-100 sm:top-10 lg:flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
             aria-label="Desplazar categorías a la derecha"
           >
             <ChevronRight className="h-4 w-4" />

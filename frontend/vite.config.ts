@@ -79,6 +79,11 @@ export default defineConfig(({ mode }) => {
                 priority: 18,
               },
               {
+                name: 'app-shell',
+                test: /[\\/]src[\\/](app|adapters)[\\/]/,
+                priority: 18,
+              },
+              {
                 name: 'portal-seller',
                 test: /[\\/]src[\\/]features[\\/]seller[\\/]/,
                 priority: 10,
