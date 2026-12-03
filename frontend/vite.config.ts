@@ -69,6 +69,16 @@ export default defineConfig(({ mode }) => {
                 priority: 20,
               },
               {
+                name: 'app-ui',
+                test: /[\\/]src[\\/]ui[\\/]/,
+                priority: 18,
+              },
+              {
+                name: 'app-core',
+                test: /[\\/]src[\\/]core[\\/]/,
+                priority: 18,
+              },
+              {
                 name: 'portal-seller',
                 test: /[\\/]src[\\/]features[\\/]seller[\\/]/,
                 priority: 10,
