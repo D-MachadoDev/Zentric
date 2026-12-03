@@ -56,9 +56,16 @@ function cssTokenIn(block: string, name: string): string | undefined {
 }
 
 /** Extrae el valor de --brand/--brand-strong de un scope [data-role] en un modo. */
-function cssRoleToken(role: string, name: string, mode: 'light' | 'dark'): string | undefined {
-  const prefix = mode === 'dark' ? `.dark [data-role='${role}']` : `[data-role='${role}']`;
-  const section = css.match(new RegExp(`${prefix.replace(/[.[\]]/g, (m) => `\\${m}`)}\\s*\\{([\\s\\S]*?)\\}`));
+function cssRoleToken(
+  role: string,
+  name: string,
+  mode: 'light' | 'dark',
+): string | undefined {
+  const prefix =
+    mode === 'dark' ? `.dark [data-role='${role}']` : `[data-role='${role}']`;
+  const section = css.match(
+    new RegExp(`${prefix.replace(/[.[\]]/g, (m) => `\\${m}`)}\\s*\\{([\\s\\S]*?)\\}`),
+  );
   if (!section) return undefined;
   const match = section[1]!.match(new RegExp(`--${name}:\\s*([^;]+);`));
   return match?.[1]?.trim();
@@ -102,7 +109,9 @@ function assertTintedBlue(label: string, hex: string): void {
   const g = Number.parseInt(clean.substring(2, 4), 16);
   const b = Number.parseInt(clean.substring(4, 6), 16);
   expect(b, `${label} (${hex}) debe tener tinte frio (B > R)`).toBeGreaterThan(r);
-  expect(r === g && g === b, `${label} (${hex}) es un gris desaturado muerto`).toBe(false);
+  expect(r === g && g === b, `${label} (${hex}) es un gris desaturado muerto`).toBe(
+    false,
+  );
 }
 
 /** Par TS↔CSS por token de paleta en un bloque (:root claro / .dark oscuro). */
@@ -155,8 +164,12 @@ describe('tokens de color y paridad con theme.css (dual theme sección 9)', () =
   it('espeja los acentos de rol [data-role] en ambos modos (sección 9.2)', () => {
     for (const [role, modes] of Object.entries(roleAccents)) {
       for (const mode of ['light', 'dark'] as const) {
-        expect(cssRoleToken(role, 'brand', mode)).toBe(modes[mode].brand);
-        expect(cssRoleToken(role, 'brand-strong', mode)).toBe(modes[mode].brandStrong);
+        expect(cssRoleToken(role, 'brand', mode)?.toLowerCase()).toBe(
+          modes[mode].brand.toLowerCase(),
+        );
+        expect(cssRoleToken(role, 'brand-strong', mode)?.toLowerCase()).toBe(
+          modes[mode].brandStrong.toLowerCase(),
+        );
       }
     }
     // El Comprador hereda :root / .dark: no existe scope propio.
@@ -220,8 +233,8 @@ describe('tokens de color y paridad con theme.css (dual theme sección 9)', () =
     expect(cssTokenIn(':root', 'card')).toBe('var(--surface)');
     expect(cssTokenIn(':root', 'muted')).toBe('var(--surface-muted)');
     expect(cssTokenIn(':root', 'destructive')).toBe('var(--danger)');
-    expect(cssTokenIn(':root', 'primary-foreground')).toBe('#FFFFFF');
-    expect(cssTokenIn('.dark', 'primary-foreground')).toBe('#09090B');
+    expect(cssTokenIn(':root', 'primary-foreground')?.toLowerCase()).toBe('#ffffff');
+    expect(cssTokenIn('.dark', 'primary-foreground')?.toLowerCase()).toBe('#09090b');
   });
 
   it('declara el esquema de color nativo de cada modo (color-scheme)', () => {
@@ -237,38 +250,70 @@ describe('accesibilidad y contraste WCAG 2.1 (AA) en AMBOS modos (sección 9.4)'
   it('modo claro: jerarquia de tinta 17.2 / 5.5:1 sobre lienzo', () => {
     expect(contrastRatio(colors.foreground, colors.background)).toBeGreaterThan(15);
     expect(contrastRatio(colors.foreground, colors.surface)).toBeGreaterThan(15);
-    expect(contrastRatio(colors.foregroundMuted, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrastRatio(colors.foregroundMuted, colors.background),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 
   it('modo oscuro: jerarquia de tinta 15.8 / 6.2 / 3.5:1 sobre lienzo', () => {
-    expect(contrastRatio(darkColors.foreground, darkColors.background)).toBeGreaterThan(15);
+    expect(contrastRatio(darkColors.foreground, darkColors.background)).toBeGreaterThan(
+      15,
+    );
     expect(contrastRatio(darkColors.foreground, darkColors.surface)).toBeGreaterThan(13);
-    expect(contrastRatio(darkColors.foregroundMuted, darkColors.background)).toBeGreaterThanOrEqual(6.0);
-    expect(contrastRatio(darkColors.foregroundSubtle, darkColors.background)).toBeGreaterThanOrEqual(3.5);
-    expect(contrastRatio(darkColors.foregroundSubtle, darkColors.surface)).toBeGreaterThanOrEqual(3.5);
+    expect(
+      contrastRatio(darkColors.foregroundMuted, darkColors.background),
+    ).toBeGreaterThanOrEqual(6.0);
+    expect(
+      contrastRatio(darkColors.foregroundSubtle, darkColors.background),
+    ).toBeGreaterThanOrEqual(3.5);
+    expect(
+      contrastRatio(darkColors.foregroundSubtle, darkColors.surface),
+    ).toBeGreaterThanOrEqual(3.5);
   });
 
   it('los 5 acentos de rol cumplen AA como texto y como relleno en modo claro', () => {
     const lightAccents: Record<string, string> = {
       buyer: colors.brand,
-      ...Object.fromEntries(Object.entries(roleAccents).map(([k, v]) => [k, v.light.brand])),
+      ...Object.fromEntries(
+        Object.entries(roleAccents).map(([k, v]) => [k, v.light.brand]),
+      ),
     };
     for (const [role, hex] of Object.entries(lightAccents)) {
-      expect(contrastRatio(hex, colors.background), `acento ${role} texto/lienzo`).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(hex, colors.surface), `acento ${role} texto/superficie`).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(onBrandLight, hex), `acento ${role} relleno/texto`).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(hex, colors.background),
+        `acento ${role} texto/lienzo`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(hex, colors.surface),
+        `acento ${role} texto/superficie`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(onBrandLight, hex),
+        `acento ${role} relleno/texto`,
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it('los 5 acentos de rol cumplen AA como texto y como relleno en modo oscuro', () => {
     const darkAccents: Record<string, string> = {
       buyer: darkColors.brand,
-      ...Object.fromEntries(Object.entries(roleAccents).map(([k, v]) => [k, v.dark.brand])),
+      ...Object.fromEntries(
+        Object.entries(roleAccents).map(([k, v]) => [k, v.dark.brand]),
+      ),
     };
     for (const [role, hex] of Object.entries(darkAccents)) {
-      expect(contrastRatio(hex, darkColors.background), `acento ${role} texto/lienzo`).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(hex, darkColors.surface), `acento ${role} texto/superficie`).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(onBrandDark, hex), `acento ${role} relleno/texto`).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(hex, darkColors.background),
+        `acento ${role} texto/lienzo`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(hex, darkColors.surface),
+        `acento ${role} texto/superficie`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(onBrandDark, hex),
+        `acento ${role} relleno/texto`,
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -279,8 +324,14 @@ describe('accesibilidad y contraste WCAG 2.1 (AA) en AMBOS modos (sección 9.4)'
       [colors.danger, 'danger claro'],
       [colors.info, 'info claro'],
     ] as const) {
-      expect(contrastRatio(hex, colors.background), `${label}/lienzo`).toBeGreaterThanOrEqual(3.0);
-      expect(contrastRatio(hex, colors.surface), `${label}/superficie`).toBeGreaterThanOrEqual(3.0);
+      expect(
+        contrastRatio(hex, colors.background),
+        `${label}/lienzo`,
+      ).toBeGreaterThanOrEqual(3.0);
+      expect(
+        contrastRatio(hex, colors.surface),
+        `${label}/superficie`,
+      ).toBeGreaterThanOrEqual(3.0);
     }
     for (const [hex, label] of [
       [darkColors.success, 'success oscuro'],
@@ -288,8 +339,14 @@ describe('accesibilidad y contraste WCAG 2.1 (AA) en AMBOS modos (sección 9.4)'
       [darkColors.danger, 'danger oscuro'],
       [darkColors.info, 'info oscuro'],
     ] as const) {
-      expect(contrastRatio(hex, darkColors.background), `${label}/lienzo`).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(hex, darkColors.surface), `${label}/superficie`).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(hex, darkColors.background),
+        `${label}/lienzo`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(hex, darkColors.surface),
+        `${label}/superficie`,
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
@@ -299,8 +356,8 @@ describe('doctrina visual anti-IA generica v2 — OLED Minimalist + Technical Em
     expect(darkColors.background.toLowerCase()).toBe('#000000');
     expect(colors.background.toLowerCase()).toBe('#ffffff');
     expect(colors.surface.toLowerCase()).toBe('#ffffff');
-    expect(cssTokenIn('.dark', 'background')).toBe('#000000');
-    expect(cssTokenIn(':root', 'background')).toBe('#FFFFFF');
+    expect(cssTokenIn('.dark', 'background')?.toLowerCase()).toBe('#000000');
+    expect(cssTokenIn(':root', 'background')?.toLowerCase()).toBe('#ffffff');
   });
 
   it('exige superficies y bordes zinc neutros en ambos modos', () => {
@@ -339,16 +396,16 @@ describe('doctrina visual anti-IA generica v2 — OLED Minimalist + Technical Em
 
     collectHexes(
       { colors, darkColors, roleAccents, neutralScale, brandScales, statusScales },
-      'colorsMod'
+      'colorsMod',
     );
 
     for (const bannedHex of banned) {
       const occurrences = allHexValues.filter(
-        (item) => item.hex === bannedHex.toUpperCase()
+        (item) => item.hex === bannedHex.toUpperCase(),
       );
       expect(
         occurrences,
-        `Color prohibido ${bannedHex} detectado en: ${occurrences.map((o) => o.path).join(', ')}`
+        `Color prohibido ${bannedHex} detectado en: ${occurrences.map((o) => o.path).join(', ')}`,
       ).toHaveLength(0);
     }
   });
@@ -361,7 +418,10 @@ describe('doctrina visual anti-IA generica v2 — OLED Minimalist + Technical Em
     for (let i = 0; i < adminSteps.length - 1; i++) {
       const current = relativeLuminance(brandScales.admin[adminSteps[i]!]);
       const next = relativeLuminance(brandScales.admin[adminSteps[i + 1]!]);
-      expect(current, `Luminancia paso ${adminSteps[i]} > ${adminSteps[i + 1]}`).toBeGreaterThan(next);
+      expect(
+        current,
+        `Luminancia paso ${adminSteps[i]} > ${adminSteps[i + 1]}`,
+      ).toBeGreaterThan(next);
     }
   });
 
@@ -381,8 +441,12 @@ describe('doctrina visual anti-IA generica v2 — OLED Minimalist + Technical Em
 
 describe('tipografia y reglas de entorno', () => {
   it('declara las dos familias tipograficas decididas en Q8-B', () => {
-    expect(normalizeFontStack(cssToken('font-sans'))).toBe(normalizeFontStack(typography.sans));
-    expect(normalizeFontStack(cssToken('font-mono'))).toBe(normalizeFontStack(typography.mono));
+    expect(normalizeFontStack(cssToken('font-sans'))).toBe(
+      normalizeFontStack(typography.sans),
+    );
+    expect(normalizeFontStack(cssToken('font-mono'))).toBe(
+      normalizeFontStack(typography.mono),
+    );
   });
 
   it('ancla el anillo de foco al acento de rol (accesibilidad, seccion 5)', () => {
@@ -411,9 +475,15 @@ describe('espaciado y forma', () => {
     for (const [stepStr, value] of Object.entries(spacing)) {
       if (value === '0px') continue;
       const px = Number.parseInt(value, 10);
-      expect(px % 2, `Token de espaciado ${stepStr} (${value}) debe respetar la retícula de medios pasos de 2px`).toBe(0);
+      expect(
+        px % 2,
+        `Token de espaciado ${stepStr} (${value}) debe respetar la retícula de medios pasos de 2px`,
+      ).toBe(0);
       if (!stepStr.includes('.')) {
-        expect(px % 4, `Paso entero ${stepStr} (${value}) debe respetar la retícula base de 4px`).toBe(0);
+        expect(
+          px % 4,
+          `Paso entero ${stepStr} (${value}) debe respetar la retícula base de 4px`,
+        ).toBe(0);
       }
     }
   });
@@ -443,10 +513,9 @@ describe('espaciado y forma', () => {
     for (const [name, px] of Object.entries(radii)) {
       const fromCss = cssToken(`radius-${name}`);
       expect(fromCss, `--radius-${name} no existe en theme.css`).toBeDefined();
-      expect(
-        fromCss,
-        `TS y CSS divergen en --radius-${name}: manda el CSS`,
-      ).toBe(`${px}px`);
+      expect(fromCss, `TS y CSS divergen en --radius-${name}: manda el CSS`).toBe(
+        `${px}px`,
+      );
     }
   });
 
@@ -505,7 +574,9 @@ describe('rupturas responsivas (breakpoints.ts y theme.css)', () => {
     expect(mediaQueries.sm).toBe('(min-width: 640px)');
     expect(mediaQueries.md).toBe('(min-width: 768px)');
     expect(mediaQueries.lg).toBe('(min-width: 1024px)');
-    expect(rangeMediaQueries.tabletOnly).toBe('(min-width: 768px) and (max-width: 1023px)');
+    expect(rangeMediaQueries.tabletOnly).toBe(
+      '(min-width: 768px) and (max-width: 1023px)',
+    );
     expect(rangeMediaQueries.desktopUp).toBe('(min-width: 1024px)');
   });
 
@@ -572,7 +643,10 @@ describe('escalas tonales 50-950 (colors.ts y theme.css)', () => {
     const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
     for (const status of statuses) {
       for (const step of steps) {
-        expect(statusScales[status][step], `statusScales.${status}.${step}`).toBeDefined();
+        expect(
+          statusScales[status][step],
+          `statusScales.${status}.${step}`,
+        ).toBeDefined();
       }
     }
   });
@@ -586,4 +660,3 @@ describe('escalas tonales 50-950 (colors.ts y theme.css)', () => {
     }
   });
 });
-
