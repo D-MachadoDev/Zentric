@@ -121,8 +121,7 @@ public sealed class GetInvoicePdfQueryHandler : IRequestHandler<GetInvoicePdfQue
             }
         }
 
-        var generator = new PdfInvoiceGenerator();
-        var pdfBytes = generator.GenerateInvoice(invoice, order, buyerEmail);
+        var pdfBytes = PdfInvoiceGenerator.GenerateInvoice(invoice, order, buyerEmail);
         var fileName = $"Factura-DIAN-{invoice.Id.ToString()[..8].ToUpperInvariant()}.pdf";
 
         return Result<InvoicePdfResult>.Success(new InvoicePdfResult(pdfBytes, fileName, "application/pdf"));

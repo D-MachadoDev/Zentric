@@ -13,7 +13,7 @@ namespace Zentric.Application.Billing.Pdf;
 /// Generador de representaciones gráficas de Factura Electrónica de Venta con certificación DIAN.
 /// Utiliza PDFsharp en memoria para emitir documentos con validez tributaria formal según la normativa colombiana.
 /// </summary>
-public sealed class PdfInvoiceGenerator
+public static class PdfInvoiceGenerator
 {
     private const double PdfPageHeight = 842; // A4 en puntos (72 dpi)
     private const double PdfPageWidth = 595;
@@ -24,7 +24,7 @@ public sealed class PdfInvoiceGenerator
     /// <summary>
     /// Genera la Factura Electrónica en PDF a partir de una orden y su factura formal de persistencia.
     /// </summary>
-    public byte[] GenerateInvoice(Invoice invoice, CustomerOrder order, string buyerEmail)
+    public static byte[] GenerateInvoice(Invoice invoice, CustomerOrder order, string buyerEmail)
     {
         return GenerateInvoiceInternal(order, buyerEmail, invoice);
     }
@@ -32,7 +32,7 @@ public sealed class PdfInvoiceGenerator
     /// <summary>
     /// Sobrecarga para generación directa desde una orden de compra (retrocompatibilidad).
     /// </summary>
-    public byte[] GenerateInvoice(CustomerOrder order, string buyerEmail)
+    public static byte[] GenerateInvoice(CustomerOrder order, string buyerEmail)
     {
         return GenerateInvoiceInternal(order, buyerEmail, null);
     }

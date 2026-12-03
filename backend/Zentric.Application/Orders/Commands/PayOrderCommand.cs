@@ -187,8 +187,7 @@ namespace Zentric.Application.Orders.Commands
 
             var (buyerEmail, buyerName) = await ResolveBuyerContactAsync(order);
 
-            var pdfGenerator = new PdfInvoiceGenerator();
-            var invoicePdf = pdfGenerator.GenerateInvoice(order, buyerEmail);
+            var invoicePdf = PdfInvoiceGenerator.GenerateInvoice(order, buyerEmail);
 
             var baseUrl = _configuration?["Frontend:BaseUrl"] ?? "http://localhost:15434";
             var invoiceUrl = $"{baseUrl.TrimEnd('/')}/buyer/orders/{order.Id}";

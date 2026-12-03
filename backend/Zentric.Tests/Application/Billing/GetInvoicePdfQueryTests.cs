@@ -257,10 +257,8 @@ namespace Zentric.Tests.Application.Billing
             var buyerId = Guid.NewGuid();
             var order = CreatePaidOrder(buyerId, out _);
             var invoice = Invoice.CreateMaster(order.Id, order.TotalAmount);
-            var generator = new PdfInvoiceGenerator();
-
             // Act
-            var pdfBytes = generator.GenerateInvoice(invoice, order, "comprador@zentric.co");
+            var pdfBytes = PdfInvoiceGenerator.GenerateInvoice(invoice, order, "comprador@zentric.co");
 
             // Assert
             Assert.NotNull(pdfBytes);
