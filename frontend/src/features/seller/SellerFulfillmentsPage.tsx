@@ -17,10 +17,7 @@ import {
   type Product,
   type ListFulfillmentsPagedParams,
 } from '../../core';
-import {
-  NOMBRES_DE_ESTADO_DE_DESPACHO,
-  TONOS_DE_ESTADO_DE_DESPACHO,
-} from '../../core';
+import { NOMBRES_DE_ESTADO_DE_DESPACHO, TONOS_DE_ESTADO_DE_DESPACHO } from '../../core';
 import {
   Button,
   Input,
@@ -48,7 +45,6 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
-
 /**
  * Cola Operativa de Despachos del Vendedor (SellerFulfillmentsPage - Frontend-Role-Modules sección 2.3).
  * Split-Frame Asimétrico (65% Cola de Despachos / 35% Estación de Empaque y Reporte de Quiebre).
@@ -64,8 +60,12 @@ export function SellerFulfillmentsPage() {
   const [selectedFulfillmentId, setSelectedFulfillmentId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [warehouseFilter, setWarehouseFilter] = useState<'All' | string>('All');
-  const [trackingFilter, setTrackingFilter] = useState<'All' | 'with-tracking' | 'pending-tracking'>('All');
-  const [sortOrder, setSortOrder] = useState<'recent' | 'oldest' | 'most-packages'>('recent');
+  const [trackingFilter, setTrackingFilter] = useState<
+    'All' | 'with-tracking' | 'pending-tracking'
+  >('All');
+  const [sortOrder, setSortOrder] = useState<'recent' | 'oldest' | 'most-packages'>(
+    'recent',
+  );
 
   // Modal / Formulario Cancel Ghost Stock
   const [showGhostModal, setShowGhostModal] = useState(false);
@@ -75,7 +75,8 @@ export function SellerFulfillmentsPage() {
   const [ghostError, setGhostError] = useState<string | null>(null);
   const [ghostSuccess, setGhostSuccess] = useState<string | null>(null);
 
-  const parsedStatus = statusFilter === 'All' ? undefined : (statusFilter as FulfillmentStatus);
+  const parsedStatus =
+    statusFilter === 'All' ? undefined : (statusFilter as FulfillmentStatus);
 
   // Pagination params for server-side pagination
   const params: ListFulfillmentsPagedParams = {
@@ -84,7 +85,14 @@ export function SellerFulfillmentsPage() {
     size: 20,
   };
 
-  const { data: pagedResult, isLoading, isError, error, refetch, isFetching } = useFulfillmentsPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useFulfillmentsPagedQuery(params);
   const fulfillments = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
@@ -103,10 +111,12 @@ export function SellerFulfillmentsPage() {
       id: v.id,
       sku: v.sku,
       productName: p.name,
-    }))
+    })),
   );
 
-  const warehouseMap = new Map<string, Warehouse>(allWarehouses.map((w: Warehouse) => [w.id, w]));
+  const warehouseMap = new Map<string, Warehouse>(
+    allWarehouses.map((w: Warehouse) => [w.id, w]),
+  );
 
   const filteredFulfillments = useMemo(() => {
     const list = allFulfillments.filter((f: FulfillmentOrder) => {
@@ -142,7 +152,14 @@ export function SellerFulfillmentsPage() {
       }
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
-  }, [allFulfillments, searchTerm, statusFilter, warehouseFilter, trackingFilter, sortOrder]);
+  }, [
+    allFulfillments,
+    searchTerm,
+    statusFilter,
+    warehouseFilter,
+    trackingFilter,
+    sortOrder,
+  ]);
 
   const activeFiltersCount =
     (searchTerm.trim() ? 1 : 0) +
@@ -220,18 +237,18 @@ export function SellerFulfillmentsPage() {
       setGhostError(
         err instanceof Error
           ? err.message
-          : 'Ocurrió un error al reportar el quiebre por stock fantasma.'
+          : 'Ocurrió un error al reportar el quiebre por stock fantasma.',
       );
     }
   };
 
   if (isLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <Skeleton className="h-8 w-48 bg-surface" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Skeleton className="lg:col-span-8 h-96 rounded-none bg-surface" />
-          <Skeleton className="lg:col-span-4 h-96 rounded-none bg-surface" />
+      <div className="w-full max-w-full space-y-8">
+        <Skeleton className="bg-surface h-8 w-48" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <Skeleton className="bg-surface h-96 rounded-none lg:col-span-8" />
+          <Skeleton className="bg-surface h-96 rounded-none lg:col-span-4" />
         </div>
       </div>
     );
@@ -239,9 +256,12 @@ export function SellerFulfillmentsPage() {
 
   if (isError) {
     return (
-      <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive rounded-none">
-          <AlertCircle className="h-5 w-5 text-destructive" />
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-6 sm:p-10">
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive rounded-none"
+        >
+          <AlertCircle className="text-destructive h-5 w-5" />
           <AlertTitle>Error al cargar despachos</AlertTitle>
           <AlertDescription>
             {error instanceof Error
@@ -255,27 +275,31 @@ export function SellerFulfillmentsPage() {
           pill
           className="border-border text-foreground hover:bg-border rounded-full"
         >
-          <RefreshCw className="h-4 w-4 mr-2" /> Reintentar
+          <RefreshCw className="mr-2 h-4 w-4" /> Reintentar
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado de Despachos ─────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Cola de Despachos Propios
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              className="border-border text-brand font-mono text-xs"
+            >
               {allFulfillments.length} Envíos
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
-            Gestión de empaque y entrega a transporte logístico. Entrega final reservada al operador.
+          <p className="text-foreground-muted text-sm">
+            Gestión de empaque y entrega a transporte logístico. Entrega final reservada
+            al operador.
           </p>
         </div>
 
@@ -286,39 +310,41 @@ export function SellerFulfillmentsPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
           Refrescar
         </Button>
       </div>
 
       {ghostSuccess && (
         <Alert className="border-brand/40 bg-brand/10 text-brand">
-          <CheckCircle2 className="h-4 w-4 text-brand" />
+          <CheckCircle2 className="text-brand h-4 w-4" />
           <AlertDescription className="text-xs">{ghostSuccess}</AlertDescription>
         </Alert>
       )}
 
       {/* ── Composición Asimétrica Split-Frame (65% / 35%) ────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Lado Izquierdo (65%): Lista de Despachos ───────────────────── */}
-        <section className="lg:col-span-8 space-y-6">
+        <section className="space-y-6 lg:col-span-8">
           {/* Filtros */}
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted" />
+              <Search className="text-foreground-muted absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
               <Input
                 type="text"
                 placeholder="Buscar por ID de despacho o pedido..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-surface border-border text-foreground placeholder:text-foreground-muted focus:border-brand"
+                className="bg-surface border-border text-foreground placeholder:text-foreground-muted focus:border-brand pl-10"
               />
             </div>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as 'All' | FulfillmentStatus)}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as 'All' | FulfillmentStatus)
+              }
               aria-label="Filtrar por estado de despacho"
-              className="bg-surface border border-border text-foreground text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-brand"
+              className="bg-surface border-border text-foreground focus:border-brand rounded-lg border px-3 py-2 text-sm focus:outline-none"
             >
               <option value="All">Todos los estados</option>
               {Object.values(FulfillmentStatus).map((status) => (
@@ -329,10 +355,10 @@ export function SellerFulfillmentsPage() {
             </select>
           </div>
 
-                    {/* Filtros Secundarios: Bodega, Tracking y Ordenamiento */}
+          {/* Filtros Secundarios: Bodega, Tracking y Ordenamiento */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 text-xs text-foreground-muted font-medium">
-              <Filter className="h-3.5 w-3.5 text-brand" />
+            <div className="text-foreground-muted flex items-center gap-2 text-xs font-medium">
+              <Filter className="text-brand h-3.5 w-3.5" />
               <span>Filtros avanzados:</span>
             </div>
 
@@ -341,7 +367,7 @@ export function SellerFulfillmentsPage() {
               value={warehouseFilter}
               onChange={(e) => setWarehouseFilter(e.target.value)}
               aria-label="Filtrar por bodega de origen"
-              className="bg-surface border border-border text-foreground text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-brand"
+              className="bg-surface border-border text-foreground focus:border-brand rounded-lg border px-2.5 py-1.5 text-xs focus:outline-none"
             >
               <option value="All">Todas las bodegas</option>
               {allWarehouses.map((w: Warehouse) => (
@@ -355,10 +381,12 @@ export function SellerFulfillmentsPage() {
             <select
               value={trackingFilter}
               onChange={(e) =>
-                setTrackingFilter(e.target.value as 'All' | 'with-tracking' | 'pending-tracking')
+                setTrackingFilter(
+                  e.target.value as 'All' | 'with-tracking' | 'pending-tracking',
+                )
               }
               aria-label="Filtrar por estado de guía"
-              className="bg-surface border border-border text-foreground text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-brand"
+              className="bg-surface border-border text-foreground focus:border-brand rounded-lg border px-2.5 py-1.5 text-xs focus:outline-none"
             >
               <option value="All">Todas las guías</option>
               <option value="with-tracking">Con guía generada</option>
@@ -372,7 +400,7 @@ export function SellerFulfillmentsPage() {
                 setSortOrder(e.target.value as 'recent' | 'oldest' | 'most-packages')
               }
               aria-label="Ordenar despachos"
-              className="bg-surface border border-border text-foreground text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-brand"
+              className="bg-surface border-border text-foreground focus:border-brand rounded-lg border px-2.5 py-1.5 text-xs focus:outline-none"
             >
               <option value="recent">Más recientes primero</option>
               <option value="oldest">Más antiguos primero</option>
@@ -385,7 +413,7 @@ export function SellerFulfillmentsPage() {
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="h-8 text-xs text-brand hover:text-brand-hover hover:bg-brand/10 gap-1.5 px-2"
+                className="text-brand hover:text-brand-hover hover:bg-brand/10 h-8 gap-1.5 px-2 text-xs"
               >
                 <RotateCcw className="h-3 w-3" />
                 Limpiar filtros ({activeFiltersCount})
@@ -404,7 +432,6 @@ export function SellerFulfillmentsPage() {
               }
             />
           ) : (
-
             <div className="space-y-3">
               {filteredFulfillments.map((f: FulfillmentOrder) => {
                 const isSelected = f.id === currentId;
@@ -422,30 +449,30 @@ export function SellerFulfillmentsPage() {
                         setSelectedFulfillmentId(f.id);
                       }
                     }}
-                    className={`rounded-none border p-5 cursor-pointer transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                    className={`focus-visible:ring-brand cursor-pointer rounded-none border p-5 transition-all focus-visible:ring-2 focus-visible:outline-none ${
                       isSelected
-                        ? 'border-brand bg-surface-muted/60 shadow-md shadow-brand/5'
+                        ? 'border-brand bg-surface-muted/60 shadow-brand/5 shadow-md'
                         : 'border-border bg-surface hover:border-brand/40 hover:bg-surface-muted/30'
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-foreground">
+                          <span className="text-foreground font-mono text-sm font-bold">
                             Despacho #{f.id.substring(0, 8)}
                           </span>
                           <StatusBadge tone={TONOS_DE_ESTADO_DE_DESPACHO[f.status]}>
                             {NOMBRES_DE_ESTADO_DE_DESPACHO[f.status]}
                           </StatusBadge>
                         </div>
-                        <div className="text-xs text-foreground-muted font-mono">
+                        <div className="text-foreground-muted font-mono text-xs">
                           Pedido: #{f.customerOrderId.substring(0, 8)} • Creado:{' '}
                           {new Date(f.createdAt).toLocaleDateString()}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-3">
-                        <div className="text-right text-xs text-foreground-muted">
+                      <div className="flex items-center justify-between gap-3 sm:justify-end">
+                        <div className="text-foreground-muted text-right text-xs">
                           {f.shipments?.length ?? 0} paquetes
                         </div>
                         <ChevronRight
@@ -468,37 +495,39 @@ export function SellerFulfillmentsPage() {
               className="mt-6"
             />
           )}
-
         </section>
 
         {/* Lado Derecho (35%): Estación de Operación Logística ───────── */}
-        <aside className="lg:col-span-4 space-y-6">
+        <aside className="space-y-6 lg:col-span-4">
           {selectedFulfillment ? (
-            <div className="rounded-none border border-border bg-surface p-6 space-y-6 shadow-2xs">
-              <div className="space-y-1 pb-4 border-b border-border">
+            <div className="border-border bg-surface space-y-6 rounded-none border p-6 shadow-2xs">
+              <div className="border-border space-y-1 border-b pb-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-foreground font-sans">
+                  <h2 className="text-foreground font-sans text-base font-bold">
                     Operación de Despacho
                   </h2>
-                  <StatusBadge tone={TONOS_DE_ESTADO_DE_DESPACHO[selectedFulfillment.status]}>
+                  <StatusBadge
+                    tone={TONOS_DE_ESTADO_DE_DESPACHO[selectedFulfillment.status]}
+                  >
                     {NOMBRES_DE_ESTADO_DE_DESPACHO[selectedFulfillment.status]}
                   </StatusBadge>
                 </div>
-                <p className="font-mono text-xs text-brand truncate">
+                <p className="text-brand truncate font-mono text-xs">
                   ID: {selectedFulfillment.id}
                 </p>
-                <p className="text-[11px] text-foreground-muted">
+                <p className="text-foreground-muted text-[11px]">
                   Pedido Asociado: {selectedFulfillment.customerOrderId}
                 </p>
               </div>
 
               {/* Guías y Paquetes de Envío */}
               <div className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground-muted">
+                <h3 className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
                   Guías de Transporte
                 </h3>
-                {(!selectedFulfillment.shipments || selectedFulfillment.shipments.length === 0) ? (
-                  <p className="text-xs text-foreground-muted italic">
+                {!selectedFulfillment.shipments ||
+                selectedFulfillment.shipments.length === 0 ? (
+                  <p className="text-foreground-muted text-xs italic">
                     Sin guías de transporte asociadas aún.
                   </p>
                 ) : (
@@ -509,12 +538,12 @@ export function SellerFulfillmentsPage() {
                       return (
                         <div
                           key={s.id}
-                          className="rounded-none border border-border bg-surface-muted/30 p-3 space-y-1 text-xs"
+                          className="border-border bg-surface-muted/30 space-y-1 rounded-none border p-3 text-xs"
                         >
-                          <div className="font-mono font-semibold text-foreground">
+                          <div className="text-foreground font-mono font-semibold">
                             Guía: {s.trackingNumber}
                           </div>
-                          <div className="text-[11px] text-foreground-muted flex items-center gap-1">
+                          <div className="text-foreground-muted flex items-center gap-1 text-[11px]">
                             <WarehouseIcon className="h-3 w-3" />
                             {warehouse?.location ?? s.warehouseId}
                           </div>
@@ -527,7 +556,7 @@ export function SellerFulfillmentsPage() {
 
               {/* Acciones Operativas según Estado */}
               <div className="space-y-3 pt-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground-muted">
+                <h3 className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
                   Transición de Estado
                 </h3>
 
@@ -536,12 +565,12 @@ export function SellerFulfillmentsPage() {
                     onClick={() => handlePack(selectedFulfillment.id)}
                     disabled={packMutation.isPending}
                     pill
-                    className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-semibold rounded-full shadow-xs"
+                    className="bg-brand text-primary-foreground hover:bg-brand/90 w-full rounded-full font-semibold shadow-xs"
                   >
                     {packMutation.isPending ? (
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
-                      <PackageCheck className="h-4 w-4 mr-2" />
+                      <PackageCheck className="mr-2 h-4 w-4" />
                     )}
                     Registrar Empaque (Packed)
                   </Button>
@@ -552,49 +581,49 @@ export function SellerFulfillmentsPage() {
                     onClick={() => handleDispatch(selectedFulfillment.id)}
                     disabled={dispatchMutation.isPending}
                     pill
-                    className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-semibold rounded-full shadow-xs"
+                    className="bg-brand text-primary-foreground hover:bg-brand/90 w-full rounded-full font-semibold shadow-xs"
                   >
                     {dispatchMutation.isPending ? (
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
-                      <Send className="h-4 w-4 mr-2" />
+                      <Send className="mr-2 h-4 w-4" />
                     )}
                     Despachar Paquete (Dispatched)
                   </Button>
                 )}
 
                 {selectedFulfillment.status === FulfillmentStatus.Dispatched && (
-                  <div className="rounded-none border border-border bg-surface-muted/30 p-4 text-center space-y-2">
-                    <Truck className="h-6 w-6 text-brand mx-auto animate-pulse" />
-                    <p className="text-xs font-medium text-foreground">
+                  <div className="border-border bg-surface-muted/30 space-y-2 rounded-none border p-4 text-center">
+                    <Truck className="text-brand mx-auto h-6 w-6 animate-pulse" />
+                    <p className="text-foreground text-xs font-medium">
                       En Tránsito hacia el Comprador
                     </p>
-                    <p className="text-[11px] text-foreground-muted">
-                      La certificación de entrega final (Delivered) corresponde exclusivamente al
-                      Operador Logístico (AuthorizationPolicies).
+                    <p className="text-foreground-muted text-[11px]">
+                      La certificación de entrega final (Delivered) corresponde
+                      exclusivamente al Operador Logístico (AuthorizationPolicies).
                     </p>
                   </div>
                 )}
 
                 {selectedFulfillment.status === FulfillmentStatus.Delivered && (
-                  <div className="rounded-none border border-brand/30 bg-brand/10 p-4 text-center space-y-1">
-                    <CheckCircle2 className="h-6 w-6 text-brand mx-auto" />
-                    <p className="text-xs font-semibold text-brand">
+                  <div className="border-brand/30 bg-brand/10 space-y-1 rounded-none border p-4 text-center">
+                    <CheckCircle2 className="text-brand mx-auto h-6 w-6" />
+                    <p className="text-brand text-xs font-semibold">
                       Entrega Certificada
                     </p>
-                    <p className="text-[11px] text-foreground-muted">
+                    <p className="text-foreground-muted text-[11px]">
                       El comprador ha recibido satisfactoriamente este envío.
                     </p>
                   </div>
                 )}
 
                 {selectedFulfillment.status === FulfillmentStatus.Cancelled && (
-                  <div className="rounded-none border border-destructive/30 bg-destructive/10 p-4 space-y-1">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-destructive">
+                  <div className="border-destructive/30 bg-destructive/10 space-y-1 rounded-none border p-4">
+                    <div className="text-destructive flex items-center gap-1.5 text-xs font-semibold">
                       <Ban className="h-4 w-4" /> Despacho Cancelado
                     </div>
                     {selectedFulfillment.cancellationReason && (
-                      <p className="text-[11px] text-foreground-muted">
+                      <p className="text-foreground-muted text-[11px]">
                         Motivo: {selectedFulfillment.cancellationReason}
                       </p>
                     )}
@@ -608,9 +637,9 @@ export function SellerFulfillmentsPage() {
                       variant="outline"
                       pill
                       onClick={() => setShowGhostModal(true)}
-                      className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive text-xs rounded-full"
+                      className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive w-full rounded-full text-xs"
                     >
-                      <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
+                      <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
                       Reportar Quiebre de Stock Fantasma
                     </Button>
                   )}
@@ -618,30 +647,38 @@ export function SellerFulfillmentsPage() {
 
               {/* Formulario / Modal para CancelGhostStock */}
               {showGhostModal && (
-                <div className="rounded-none border border-destructive/30 bg-destructive/10 p-4 space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs font-bold text-destructive uppercase tracking-wider">
+                <div className="border-destructive/30 bg-destructive/10 space-y-3 rounded-none border p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-destructive text-xs font-bold tracking-wider uppercase">
                       Reporte de Stock Fantasma
                     </span>
                     <button
                       onClick={() => setShowGhostModal(false)}
-                      className="text-xs text-foreground-muted hover:text-foreground cursor-pointer"
+                      className="text-foreground-muted hover:text-foreground cursor-pointer text-xs"
                     >
                       ✕
                     </button>
                   </div>
-                  <p className="text-[11px] text-foreground-muted leading-relaxed">
-                    Advierte que no existen unidades físicas disponibles en la bodega. Esto cancelará
-                    el despacho y devolverá el saldo al comprador (ADR-0014/ADR-0022).
+                  <p className="text-foreground-muted text-[11px] leading-relaxed">
+                    Advierte que no existen unidades físicas disponibles en la bodega.
+                    Esto cancelará el despacho y devolverá el saldo al comprador
+                    (ADR-0014/ADR-0022).
                   </p>
 
                   {ghostError && (
-                    <p className="text-xs text-destructive font-medium">{ghostError}</p>
+                    <p className="text-destructive text-xs font-medium">{ghostError}</p>
                   )}
 
-                  <form onSubmit={handleCancelGhostStock} noValidate className="space-y-3">
+                  <form
+                    onSubmit={handleCancelGhostStock}
+                    noValidate
+                    className="space-y-3"
+                  >
                     <div className="space-y-1.5">
-                      <label className="text-[11px] text-foreground-muted block">
+                      <label
+                        htmlFor="ghost-variant-id"
+                        className="text-foreground-muted block text-[11px]"
+                      >
                         ID de Variante
                       </label>
                       {sellerVariants.length > 0 && (
@@ -649,9 +686,11 @@ export function SellerFulfillmentsPage() {
                           value={ghostVariantId}
                           onChange={(e) => setGhostVariantId(e.target.value)}
                           aria-label="Seleccionar variante de producto"
-                          className="w-full bg-surface border border-destructive/30 text-foreground text-xs rounded-none px-2.5 py-1.5 focus:outline-none focus:border-destructive"
+                          className="bg-surface border-destructive/30 text-foreground focus:border-destructive w-full rounded-none border px-2.5 py-1.5 text-xs focus:outline-none"
                         >
-                          <option value="">-- Seleccionar del catálogo o ingresar UUID --</option>
+                          <option value="">
+                            -- Seleccionar del catálogo o ingresar UUID --
+                          </option>
                           {sellerVariants.map((v) => (
                             <option key={v.id} value={v.id}>
                               {v.sku} — {v.productName}
@@ -660,23 +699,28 @@ export function SellerFulfillmentsPage() {
                         </select>
                       )}
                       <Input
+                        id="ghost-variant-id"
                         type="text"
                         placeholder="UUID de la variante"
                         value={ghostVariantId}
                         onChange={(e) => setGhostVariantId(e.target.value)}
-                        className="bg-surface border-destructive/30 text-foreground font-mono text-xs focus:border-destructive rounded-none"
+                        className="bg-surface border-destructive/30 text-foreground focus:border-destructive rounded-none font-mono text-xs"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[11px] text-foreground-muted block mb-1">
+                      <label
+                        htmlFor="ghost-warehouse-id"
+                        className="text-foreground-muted mb-1 block text-[11px]"
+                      >
                         Bodega del Quiebre
                       </label>
                       <select
+                        id="ghost-warehouse-id"
                         value={ghostWarehouseId}
                         onChange={(e) => setGhostWarehouseId(e.target.value)}
                         aria-label="Seleccionar bodega física del quiebre"
-                        className="w-full bg-surface border border-destructive/30 text-foreground text-xs rounded-none px-2.5 py-2 focus:outline-none focus:border-destructive"
+                        className="bg-surface border-destructive/30 text-foreground focus:border-destructive w-full rounded-none border px-2.5 py-2 text-xs focus:outline-none"
                       >
                         <option value="">-- Seleccionar Bodega --</option>
                         {allWarehouses.map((w: Warehouse) => (
@@ -688,17 +732,21 @@ export function SellerFulfillmentsPage() {
                     </div>
 
                     <div>
-                      <label className="text-[11px] text-foreground-muted block mb-1">
+                      <label
+                        htmlFor="ghost-quantity"
+                        className="text-foreground-muted mb-1 block text-[11px]"
+                      >
                         Cantidad Faltante
                       </label>
                       <Input
+                        id="ghost-quantity"
                         type="number"
                         min={1}
                         value={ghostQuantity}
                         onChange={(e) =>
-                          setGhostQuantity(parseInt(e.target.value, 10) || 0)
+                          setGhostQuantity(Number.parseInt(e.target.value, 10) || 0)
                         }
-                        className="bg-surface border-destructive/30 text-foreground font-mono text-xs focus:border-destructive rounded-none"
+                        className="bg-surface border-destructive/30 text-foreground focus:border-destructive rounded-none font-mono text-xs"
                       />
                     </div>
 
@@ -709,7 +757,7 @@ export function SellerFulfillmentsPage() {
                         size="sm"
                         pill
                         onClick={() => setShowGhostModal(false)}
-                        className="flex-1 border-border text-foreground-muted text-xs rounded-full"
+                        className="border-border text-foreground-muted flex-1 rounded-full text-xs"
                       >
                         Cancelar
                       </Button>
@@ -718,9 +766,11 @@ export function SellerFulfillmentsPage() {
                         disabled={cancelGhostStockMutation.isPending}
                         size="sm"
                         pill
-                        className="flex-1 bg-destructive hover:bg-destructive text-foreground text-xs font-semibold rounded-full"
+                        className="bg-destructive hover:bg-destructive text-foreground flex-1 rounded-full text-xs font-semibold"
                       >
-                        {cancelGhostStockMutation.isPending ? 'Confirmando...' : 'Confirmar Quiebre'}
+                        {cancelGhostStockMutation.isPending
+                          ? 'Confirmando...'
+                          : 'Confirmar Quiebre'}
                       </Button>
                     </div>
                   </form>
@@ -728,7 +778,7 @@ export function SellerFulfillmentsPage() {
               )}
             </div>
           ) : (
-            <div className="rounded-none border border-border bg-surface p-8 text-center text-sm text-foreground-muted shadow-2xs">
+            <div className="border-border bg-surface text-foreground-muted rounded-none border p-8 text-center text-sm shadow-2xs">
               Selecciona un despacho para operar o verificar su estado.
             </div>
           )}

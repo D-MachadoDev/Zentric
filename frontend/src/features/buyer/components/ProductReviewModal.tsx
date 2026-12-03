@@ -82,7 +82,7 @@ export function ProductReviewModal({
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
     );
   };
 
@@ -154,18 +154,19 @@ export function ProductReviewModal({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-surface p-6 shadow-xl border border-border/80"
+        className="bg-surface border-border/80 max-h-[90vh] overflow-y-auto rounded-2xl border p-6 shadow-xl sm:max-w-xl"
         aria-describedby="product-review-modal-description"
       >
-        <DialogHeader className="gap-1 border-b border-border/40 pb-4">
-          <DialogTitle className="text-lg font-semibold tracking-tight text-foreground">
+        <DialogHeader className="border-border/40 gap-1 border-b pb-4">
+          <DialogTitle className="text-foreground text-lg font-semibold tracking-tight">
             Calificar Producto
           </DialogTitle>
           <DialogDescription
             id="product-review-modal-description"
-            className="text-xs text-foreground-muted"
+            className="text-foreground-muted text-xs"
           >
-            Tu opinión ayuda a miles de compradores a conocer la calidad técnica del hardware.
+            Tu opinión ayuda a miles de compradores a conocer la calidad técnica del
+            hardware.
           </DialogDescription>
         </DialogHeader>
 
@@ -175,10 +176,10 @@ export function ProductReviewModal({
             <img
               src={imageUrl}
               alt={productName}
-              className="size-12 shrink-0 rounded-lg object-cover border border-border/60 bg-surface-muted"
+              className="border-border/60 bg-surface-muted size-12 shrink-0 rounded-lg border object-cover"
             />
           ) : (
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-surface-muted text-foreground-muted">
+            <div className="border-border/60 bg-surface-muted text-foreground-muted flex size-12 shrink-0 items-center justify-center rounded-lg border">
               <Package className="size-6" />
             </div>
           )}
@@ -187,28 +188,26 @@ export function ProductReviewModal({
               {isVerifiedPurchase && (
                 <Badge
                   variant="outline"
-                  className="gap-1 border-success/40 bg-success/10 text-success text-[11px] font-medium py-0 px-1.5"
+                  className="border-success/40 bg-success/10 text-success gap-1 px-1.5 py-0 text-[11px] font-medium"
                 >
                   <ShieldCheck className="size-3" />
                   Compra verificada
                 </Badge>
               )}
               {orderId && (
-                <span className="text-[11px] text-foreground-muted">
+                <span className="text-foreground-muted text-[11px]">
                   Pedido #{orderId}
                 </span>
               )}
             </div>
             <h3
-              className="line-clamp-2 text-sm font-semibold text-foreground pt-0.5"
+              className="text-foreground line-clamp-2 pt-0.5 text-sm font-semibold"
               title={productName}
             >
               {productName}
             </h3>
             {variantName && (
-              <p className="text-xs text-foreground-muted truncate">
-                {variantName}
-              </p>
+              <p className="text-foreground-muted truncate text-xs">{variantName}</p>
             )}
           </div>
         </div>
@@ -217,14 +216,14 @@ export function ProductReviewModal({
           {/* Selector de calificación (Flota libre sobre el modal con ritmo de espacio) */}
           <div className="space-y-2">
             <div className="flex items-baseline justify-between">
-              <label
+              <span
                 id="rating-label"
-                className="text-xs font-semibold tracking-wider text-foreground uppercase"
+                className="text-foreground text-xs font-semibold tracking-wider uppercase"
               >
                 Calidad del producto *
-              </label>
+              </span>
               {rating > 0 && (
-                <span className="text-xs font-medium text-foreground-muted">
+                <span className="text-foreground-muted text-xs font-medium">
                   {rating} de 5 estrellas
                 </span>
               )}
@@ -241,10 +240,17 @@ export function ProductReviewModal({
 
           {/* Atributos del producto (Chips limpios, cero emojis) */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold tracking-wider text-foreground-muted uppercase">
+            <span
+              id="review-tags-label"
+              className="text-foreground-muted block text-xs font-semibold tracking-wider uppercase"
+            >
               Aspectos a destacar (opcional)
-            </label>
-            <div className="flex flex-wrap gap-1.5">
+            </span>
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-labelledby="review-tags-label"
+            >
               {PRODUCT_TAG_OPTIONS.map((tag) => {
                 const isSelected = selectedTags.includes(tag);
                 return (
@@ -253,10 +259,10 @@ export function ProductReviewModal({
                     type="button"
                     onClick={() => toggleTag(tag)}
                     className={cn(
-                      'rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer',
+                      'cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-all',
                       isSelected
                         ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
-                        : 'border border-border/80 bg-surface-muted/60 text-foreground hover:bg-surface-muted'
+                        : 'border-border/80 bg-surface-muted/60 text-foreground hover:bg-surface-muted border',
                     )}
                   >
                     {tag}
@@ -271,7 +277,7 @@ export function ProductReviewModal({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="proposal1-review-text"
-                className="text-xs font-semibold tracking-wider text-foreground-muted uppercase"
+                className="text-foreground-muted text-xs font-semibold tracking-wider uppercase"
               >
                 Tu opinión detallada
               </label>
@@ -280,7 +286,7 @@ export function ProductReviewModal({
                   'text-xs transition-colors',
                   isWarningCharLimit
                     ? 'font-medium text-amber-600'
-                    : 'text-foreground-muted'
+                    : 'text-foreground-muted',
                 )}
                 aria-live="polite"
               >
@@ -300,7 +306,7 @@ export function ProductReviewModal({
           {/* Subida de fotos compacta (Sustracción: trigger plano, cero dropzones gigantes) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold tracking-wider text-foreground-muted uppercase">
+              <label className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
                 Fotos reales del producto ({photos.length}/4)
               </label>
             </div>
@@ -319,7 +325,7 @@ export function ProductReviewModal({
                 variant="outline"
                 size="sm"
                 onClick={() => fileInputRef.current?.click()}
-                className="gap-1.5 text-xs font-normal text-foreground-muted hover:text-foreground"
+                className="text-foreground-muted hover:text-foreground gap-1.5 text-xs font-normal"
               >
                 <Upload className="size-3.5" />
                 Añadir fotos del producto (opcional)
@@ -331,7 +337,7 @@ export function ProductReviewModal({
                 {photos.map((url, idx) => (
                   <div
                     key={idx}
-                    className="relative size-14 overflow-hidden rounded-md border border-border"
+                    className="border-border relative size-14 overflow-hidden rounded-md border"
                   >
                     <img
                       src={url}
@@ -353,10 +359,10 @@ export function ProductReviewModal({
           </div>
 
           {/* Nota informativa de soporte para envíos */}
-          <p className="text-[11px] leading-relaxed text-foreground-muted border-t border-border/40 pt-3">
+          <p className="text-foreground-muted border-border/40 border-t pt-3 text-[11px] leading-relaxed">
             Esta calificación evalúa exclusivamente el hardware. Para reportar
-            inconvenientes con el transportista o demoras de envío, por favor
-            contacta directamente a soporte logístico.
+            inconvenientes con el transportista o demoras de envío, por favor contacta
+            directamente a soporte logístico.
           </p>
 
           {/* Acciones */}

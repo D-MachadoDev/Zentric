@@ -1,15 +1,4 @@
-const DEFAULT_BASE_URL = 'http://localhost:15433';
-
-function getApiBaseUrl(): string {
-  if (
-    typeof window !== 'undefined' &&
-    typeof (window as unknown as { __ZENTRIC_API_BASE_URL__?: string }).__ZENTRIC_API_BASE_URL__ === 'string'
-  ) {
-    return (window as unknown as { __ZENTRIC_API_BASE_URL__: string }).__ZENTRIC_API_BASE_URL__;
-  }
-  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
-  return env?.VITE_API_BASE_URL ?? DEFAULT_BASE_URL;
-}
+import { resolveApiBaseUrl } from './baseUrl';
 
 export interface ForgotPasswordResponse {
   message: string;
@@ -36,7 +25,7 @@ export async function requestPasswordReset(
   email: string,
   customBaseUrl?: string,
 ): Promise<ForgotPasswordResponse> {
-  const baseUrl = (customBaseUrl ?? getApiBaseUrl()).replace(/\/+$/u, '');
+  const baseUrl = resolveApiBaseUrl(customBaseUrl);
   const response = await fetch(`${baseUrl}/api/auth/forgot-password`, {
     method: 'POST',
     headers: {
@@ -49,12 +38,14 @@ export async function requestPasswordReset(
   if (!response.ok) {
     try {
       const errorData = await response.json();
-      throw new Error(errorData.detail ?? errorData.title ?? 'Error al solicitar recuperación');
+      throw new Error(
+        errorData.detail ?? errorData.title ?? 'Error al solicitar recuperación',
+      );
     } catch (e: unknown) {
       if (e instanceof Error && e.message !== 'Error al solicitar recuperación') {
         throw e;
       }
-      throw new Error('No se pudo procesar la solicitud en este momento.');
+      throw new Error('No se pudo procesar la solicitud en este momento.', { cause: e });
     }
   }
 
@@ -69,7 +60,7 @@ export async function validateResetToken(
   token: string,
   customBaseUrl?: string,
 ): Promise<ValidateResetTokenResponse> {
-  const baseUrl = (customBaseUrl ?? getApiBaseUrl()).replace(/\/+$/u, '');
+  const baseUrl = resolveApiBaseUrl(customBaseUrl);
   const response = await fetch(
     `${baseUrl}/api/auth/validate-reset-token?token=${encodeURIComponent(token)}`,
     {
@@ -99,7 +90,7 @@ export async function resetPassword(
     throw new Error('El token de restablecimiento es requerido.');
   }
 
-  const baseUrl = (customBaseUrl ?? getApiBaseUrl()).replace(/\/+$/u, '');
+  const baseUrl = resolveApiBaseUrl(customBaseUrl);
   const response = await fetch(`${baseUrl}/api/auth/reset-password`, {
     method: 'POST',
     headers: {
@@ -116,13 +107,20 @@ export async function resetPassword(
     try {
       const errorData = await response.json();
       throw new Error(
-        errorData.detail ?? errorData.title ?? 'El enlace de recuperación es inválido o ha expirado.',
+        errorData.detail ??
+          errorData.title ??
+          'El enlace de recuperación es inválido o ha expirado.',
       );
     } catch (e: unknown) {
       if (e instanceof Error && !e.message.includes('JSON')) {
         throw e;
       }
-      throw new Error('El enlace de recuperación es inválido o ha expirado. Solicita uno nuevo.');
+      throw new Error(
+        'El enlace de recuperación es inválido o ha expirado. Solicita uno nuevo.',
+        {
+          cause: e,
+        },
+      );
     }
   }
 

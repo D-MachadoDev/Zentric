@@ -10,30 +10,16 @@ import type {
 
 import { queryKeys } from './queryKeys';
 import { resolveApi, getDefaultSession } from './apiContext';
-
-const DEFAULT_BASE_URL = 'http://localhost:15433';
-
-/**
- * Resuelve la base URL del backend igual que el HttpClient central, para que
- * las llamadas de reseñas funcionen también fuera del proxy de desarrollo.
- */
-function resolveApiBaseUrl(): string {
-  if (
-    typeof window !== 'undefined' &&
-    typeof (window as unknown as { __ZENTRIC_API_BASE_URL__?: string }).__ZENTRIC_API_BASE_URL__ ===
-      'string'
-  ) {
-    return (window as unknown as { __ZENTRIC_API_BASE_URL__: string }).__ZENTRIC_API_BASE_URL__;
-  }
-  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
-  return (env?.VITE_API_BASE_URL ?? DEFAULT_BASE_URL).replace(/\/+$/u, '');
-}
+import { resolveApiBaseUrl } from './baseUrl';
 
 /**
  * Hook de consulta para listar productos paginados.
  * staleTime: 5 min para optimización de rendimiento y red (Sección 7).
  */
-export function useProductsPagedQuery(params?: ListProductsPagedParams, api?: ZentricApiPort) {
+export function useProductsPagedQuery(
+  params?: ListProductsPagedParams,
+  api?: ZentricApiPort,
+) {
   return useQuery({
     queryKey: queryKeys.products.paged(params),
     queryFn: ({ signal }) => resolveApi(api).listProductsPaged(params, signal),
@@ -157,7 +143,6 @@ export function useAddProductVariantMutation(api?: ZentricApiPort) {
   });
 }
 
-
 /**
  * Hook de mutación para registrar la visualización de un producto.
  * Solo para usuarios autenticados; invitados usan localStorage.
@@ -174,8 +159,13 @@ export function useTrackProductViewMutation(api?: ZentricApiPort) {
 export function useUpdateProductMutation(api?: ZentricApiPort) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ productId, input }: { productId: string; input: UpdateProductInput }) =>
-      resolveApi(api).updateProduct(productId, input),
+    mutationFn: ({
+      productId,
+      input,
+    }: {
+      productId: string;
+      input: UpdateProductInput;
+    }) => resolveApi(api).updateProduct(productId, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
     },
@@ -253,13 +243,34 @@ export function useSubmitProductReviewMutation(api?: ZentricApiPort) {
       orderId,
       buyerName,
       imageUrls,
-    }: SubmitProductReviewInput): Promise<{ rating: number; averageRating?: number; reviewsCount?: number }> => {
+    }: SubmitProductReviewInput): Promise<{
+      rating: number;
+      averageRating?: number;
+      reviewsCount?: number;
+    }> => {
       const resolvedApi = resolveApi(api);
       if (
         'submitProductReview' in resolvedApi &&
         typeof (resolvedApi as Record<string, unknown>).submitProductReview === 'function'
       ) {
-        return (resolvedApi as unknown as { submitProductReview: (id: string, data: unknown) => Promise<{ rating: number; averageRating?: number; reviewsCount?: number }> }).submitProductReview(productId, { rating, comment, orderId, buyerName, imageUrls });
+        return (
+          resolvedApi as unknown as {
+            submitProductReview: (
+              id: string,
+              data: unknown,
+            ) => Promise<{
+              rating: number;
+              averageRating?: number;
+              reviewsCount?: number;
+            }>;
+          }
+        ).submitProductReview(productId, {
+          rating,
+          comment,
+          orderId,
+          buyerName,
+          imageUrls,
+        });
       }
 
       const token = getDefaultSession()?.getAccessToken();
@@ -289,28 +300,31 @@ export function useSubmitProductReviewMutation(api?: ZentricApiPort) {
       return response.json().catch(() => ({ rating }));
     },
     onSuccess: (result, variables) => {
-      queryClient.setQueryData(queryKeys.products.detail(variables.productId), (old: any) => {
-        if (!old) return old;
-        const currentCount = old.reviewsCount ?? 0;
-        const currentAvg = old.averageRating ?? 0;
-        const newCount = currentCount + 1;
-        const newAvg = Number(((currentAvg * currentCount + variables.rating) / newCount).toFixed(1));
-        return {
-          ...old,
-          averageRating: result?.averageRating ?? newAvg,
-          reviewsCount: result?.reviewsCount ?? newCount,
-        };
-      });
+      queryClient.setQueryData(
+        queryKeys.products.detail(variables.productId),
+        (old: { averageRating?: number; reviewsCount?: number } | undefined) => {
+          if (!old) return old;
+          const currentCount = old.reviewsCount ?? 0;
+          const currentAvg = old.averageRating ?? 0;
+          const newCount = currentCount + 1;
+          const newAvg = Number(
+            ((currentAvg * currentCount + variables.rating) / newCount).toFixed(1),
+          );
+          return {
+            ...old,
+            averageRating: result?.averageRating ?? newAvg,
+            reviewsCount: result?.reviewsCount ?? newCount,
+          };
+        },
+      );
 
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.detail(variables.productId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.reviews(variables.productId) });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.products.detail(variables.productId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.products.reviews(variables.productId),
+      });
       queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
     },
   });
 }
-
-
-
-
-
-

@@ -51,8 +51,8 @@ import type {
   ZentricApiPort,
 } from '../types';
 import { toApiError } from './problemDetails';
+import { resolveApiBaseUrl } from './baseUrl';
 
-const DEFAULT_BASE_URL = 'http://localhost:15433';
 const TIMEOUT_MS = 15_000;
 /**
  * Los listados del backend paginan en servidor desde `c0d41f7` (maximo 100
@@ -73,17 +73,6 @@ export interface HttpClientOptions {
 
 export type ZentricHttpClientOptions = HttpClientOptions;
 
-function readBaseUrlFromEnv(): string {
-  if (
-    typeof window !== 'undefined' &&
-    typeof (window as unknown as { __ZENTRIC_API_BASE_URL__?: string }).__ZENTRIC_API_BASE_URL__ === 'string'
-  ) {
-    return (window as unknown as { __ZENTRIC_API_BASE_URL__: string }).__ZENTRIC_API_BASE_URL__;
-  }
-  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
-  return env?.VITE_API_BASE_URL ?? DEFAULT_BASE_URL;
-}
-
 /**
  * Cliente central de comunicación con el backend.
  *
@@ -99,7 +88,7 @@ export class HttpClient implements ZentricApiPort {
   readonly #timeoutMs: number;
 
   constructor(options: HttpClientOptions) {
-    this.#baseUrl = (options.baseUrl ?? readBaseUrlFromEnv()).replace(/\/+$/u, '');
+    this.#baseUrl = resolveApiBaseUrl(options.baseUrl);
     this.#session = options.session;
     this.#fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
     this.#timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
@@ -145,9 +134,9 @@ export class HttpClient implements ZentricApiPort {
     const externalSignal = init.signal ?? null;
     const timeoutSignal = AbortSignal.timeout(this.#timeoutMs);
     const combinedSignal = externalSignal
-      ? (typeof AbortSignal.any === 'function'
-          ? AbortSignal.any([externalSignal, timeoutSignal])
-          : timeoutSignal)
+      ? typeof AbortSignal.any === 'function'
+        ? AbortSignal.any([externalSignal, timeoutSignal])
+        : timeoutSignal
       : timeoutSignal;
 
     for (;;) {
@@ -214,10 +203,17 @@ export class HttpClient implements ZentricApiPort {
    * arreglo plano que esperan las pantallas sin paginacion. Tolera tambien el
    * arreglo directo para no romper contra backends o mocks antiguos.
    */
-  async #listItems<T>(path: string, filters?: Record<string, string>, signal?: AbortSignal): Promise<T[]> {
+  async #listItems<T>(
+    path: string,
+    filters?: Record<string, string>,
+    signal?: AbortSignal,
+  ): Promise<T[]> {
     const params = new URLSearchParams(filters);
     params.set('size', String(FLAT_LIST_SIZE));
-    const result = await this.#json<PagedResult<T> | T[]>(`${path}?${params.toString()}`, { method: 'GET', signal });
+    const result = await this.#json<PagedResult<T> | T[]>(
+      `${path}?${params.toString()}`,
+      { method: 'GET', signal },
+    );
     if (Array.isArray(result)) return result;
     return result?.items ?? [];
   }
@@ -235,15 +231,21 @@ export class HttpClient implements ZentricApiPort {
   }
 
   #post(body?: unknown): RequestInit {
-    return body === undefined ? { method: 'POST' } : { method: 'POST', body: JSON.stringify(body) };
+    return body === undefined
+      ? { method: 'POST' }
+      : { method: 'POST', body: JSON.stringify(body) };
   }
 
   #put(body?: unknown): RequestInit {
-    return body === undefined ? { method: 'PUT' } : { method: 'PUT', body: JSON.stringify(body) };
+    return body === undefined
+      ? { method: 'PUT' }
+      : { method: 'PUT', body: JSON.stringify(body) };
   }
 
   #patch(body?: unknown): RequestInit {
-    return body === undefined ? { method: 'PATCH' } : { method: 'PATCH', body: JSON.stringify(body) };
+    return body === undefined
+      ? { method: 'PATCH' }
+      : { method: 'PATCH', body: JSON.stringify(body) };
   }
 
   #delete(): RequestInit {
@@ -294,10 +296,7 @@ export class HttpClient implements ZentricApiPort {
   }
 
   listUsers(role?: UserRole): Promise<User[]> {
-    return this.#listItems<User>(
-      '/api/Users',
-      role ? { role } : undefined,
-    );
+    return this.#listItems<User>('/api/Users', role ? { role } : undefined);
   }
 
   listUsersPaged(params?: ListUsersPagedParams): Promise<PagedResult<User>> {
@@ -322,7 +321,10 @@ export class HttpClient implements ZentricApiPort {
   }
 
   activateUser(id: string): Promise<void> {
-    return this.#json<void>(`/api/Users/${encodeURIComponent(id)}/activate`, this.#post());
+    return this.#json<void>(
+      `/api/Users/${encodeURIComponent(id)}/activate`,
+      this.#post(),
+    );
   }
 
   getUserProfile(): Promise<UserProfile> {
@@ -353,17 +355,23 @@ export class HttpClient implements ZentricApiPort {
     );
   }
 
-  listWarehousesPaged(params?: ListWarehousesPagedParams): Promise<PagedResult<Warehouse>> {
+  listWarehousesPaged(
+    params?: ListWarehousesPagedParams,
+  ): Promise<PagedResult<Warehouse>> {
     const queryParams = new URLSearchParams();
     if (params?.vendorId) queryParams.set('vendorId', params.vendorId);
     if (params?.page !== undefined) queryParams.set('page', String(params.page));
     if (params?.size !== undefined) queryParams.set('size', String(params.size));
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return this.#json<PagedResult<Warehouse>>(`/api/Warehouses${query}`, { method: 'GET' });
+    return this.#json<PagedResult<Warehouse>>(`/api/Warehouses${query}`, {
+      method: 'GET',
+    });
   }
 
   getWarehouseById(id: string): Promise<Warehouse> {
-    return this.#json<Warehouse>(`/api/Warehouses/${encodeURIComponent(id)}`, { method: 'GET' });
+    return this.#json<Warehouse>(`/api/Warehouses/${encodeURIComponent(id)}`, {
+      method: 'GET',
+    });
   }
 
   // ── Módulo 3: Inventarios y Control de Stock (/api/Inventories) ─────────
@@ -376,7 +384,9 @@ export class HttpClient implements ZentricApiPort {
     return this.#listItems<Inventory>('/api/Inventories');
   }
 
-  listInventoriesPaged(params?: ListInventoriesPagedParams): Promise<PagedResult<Inventory>> {
+  listInventoriesPaged(
+    params?: ListInventoriesPagedParams,
+  ): Promise<PagedResult<Inventory>> {
     const queryParams = new URLSearchParams();
     if (params?.page !== undefined) queryParams.set('page', String(params.page));
     if (params?.size !== undefined) queryParams.set('size', String(params.size));
@@ -384,14 +394,21 @@ export class HttpClient implements ZentricApiPort {
     const search = params?.search?.trim();
     if (search) queryParams.set('search', search);
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return this.#json<PagedResult<Inventory>>(`/api/Inventories${query}`, { method: 'GET' });
+    return this.#json<PagedResult<Inventory>>(`/api/Inventories${query}`, {
+      method: 'GET',
+    });
   }
 
   listInventoryByVariant(variantId: string): Promise<Inventory[]> {
-    return this.#json<Inventory[]>(`/api/Inventories/${encodeURIComponent(variantId)}`, { method: 'GET' });
+    return this.#json<Inventory[]>(`/api/Inventories/${encodeURIComponent(variantId)}`, {
+      method: 'GET',
+    });
   }
 
-  adjustInventory(id: string, input: AdjustInventoryInput): Promise<AdjustInventoryResult> {
+  adjustInventory(
+    id: string,
+    input: AdjustInventoryInput,
+  ): Promise<AdjustInventoryResult> {
     return this.#json<AdjustInventoryResult>(
       `/api/Inventories/${encodeURIComponent(id)}/adjust`,
       this.#post(input),
@@ -408,7 +425,10 @@ export class HttpClient implements ZentricApiPort {
     return this.#json<CreatedProduct>('/api/Catalog/products', this.#post(input));
   }
 
-  addProductVariant(productId: string, input: CreateProductVariantInput): Promise<string> {
+  addProductVariant(
+    productId: string,
+    input: CreateProductVariantInput,
+  ): Promise<string> {
     return this.#guid(
       `/api/Catalog/products/${encodeURIComponent(productId)}/variants`,
       this.#post({
@@ -418,7 +438,6 @@ export class HttpClient implements ZentricApiPort {
       }),
     );
   }
-
 
   publishProduct(productId: string): Promise<void> {
     return this.#json<void>(
@@ -441,7 +460,10 @@ export class HttpClient implements ZentricApiPort {
     );
   }
 
-  listProductsPaged(params?: ListProductsPagedParams, signal?: AbortSignal): Promise<PagedResult<Product>> {
+  listProductsPaged(
+    params?: ListProductsPagedParams,
+    signal?: AbortSignal,
+  ): Promise<PagedResult<Product>> {
     const queryParams = new URLSearchParams();
     if (params?.vendorId) queryParams.set('vendorId', params.vendorId);
     if (params?.page !== undefined) queryParams.set('page', String(params.page));
@@ -453,7 +475,10 @@ export class HttpClient implements ZentricApiPort {
     if (params?.sort) queryParams.set('sort', params.sort);
     if (params?.type) queryParams.set('type', params.type);
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return this.#json<PagedResult<Product>>(`/api/Catalog/products/paged${query}`, { method: 'GET', signal });
+    return this.#json<PagedResult<Product>>(`/api/Catalog/products/paged${query}`, {
+      method: 'GET',
+      signal,
+    });
   }
 
   listCategories(signal?: AbortSignal): Promise<Category[]> {
@@ -468,15 +493,23 @@ export class HttpClient implements ZentricApiPort {
   getRecentlyViewed(maxItems?: number): Promise<Product[]> {
     const max = maxItems ?? 20;
     const clamped = Math.max(1, Math.min(50, max));
-    return this.#json<Product[]>(`/api/Catalog/products/recently-viewed?maxItems=${clamped}`, { method: 'GET' });
+    return this.#json<Product[]>(
+      `/api/Catalog/products/recently-viewed?maxItems=${clamped}`,
+      { method: 'GET' },
+    );
   }
 
   trackProductView(productId: string): Promise<void> {
-    return this.#json<void>(`/api/Catalog/products/${encodeURIComponent(productId)}/track-view`, this.#post({}));
+    return this.#json<void>(
+      `/api/Catalog/products/${encodeURIComponent(productId)}/track-view`,
+      this.#post({}),
+    );
   }
 
   getProductById(id: string): Promise<Product> {
-    return this.#json<Product>(`/api/Catalog/products/${encodeURIComponent(id)}`, { method: 'GET' });
+    return this.#json<Product>(`/api/Catalog/products/${encodeURIComponent(id)}`, {
+      method: 'GET',
+    });
   }
 
   getProduct(id: string): Promise<Product> {
@@ -500,7 +533,11 @@ export class HttpClient implements ZentricApiPort {
     );
   }
 
-  updateCartItemQuantity(orderId: string, variantId: string, quantity: number): Promise<void> {
+  updateCartItemQuantity(
+    orderId: string,
+    variantId: string,
+    quantity: number,
+  ): Promise<void> {
     return this.#json<void>(
       `/api/Orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(variantId)}/quantity`,
       this.#patch({ quantity }),
@@ -508,32 +545,57 @@ export class HttpClient implements ZentricApiPort {
   }
 
   checkoutOrder(orderId: string): Promise<void> {
-    return this.#json<void>(`/api/Orders/${encodeURIComponent(orderId)}/checkout`, this.#post());
+    return this.#json<void>(
+      `/api/Orders/${encodeURIComponent(orderId)}/checkout`,
+      this.#post(),
+    );
   }
 
   cancelOrder(orderId: string): Promise<void> {
-    return this.#json<void>(`/api/Orders/${encodeURIComponent(orderId)}/cancel`, this.#post());
+    return this.#json<void>(
+      `/api/Orders/${encodeURIComponent(orderId)}/cancel`,
+      this.#post(),
+    );
   }
 
   payOrder(orderId: string): Promise<void> {
-    return this.#json<void>(`/api/Orders/${encodeURIComponent(orderId)}/pay`, this.#post());
+    return this.#json<void>(
+      `/api/Orders/${encodeURIComponent(orderId)}/pay`,
+      this.#post(),
+    );
   }
 
-  listOrders(status?: OrderStatus | string, signal?: AbortSignal): Promise<OrderListItem[]> {
-    return this.#listItems<OrderListItem>('/api/Orders', status ? { status } : undefined, signal);
+  listOrders(
+    status?: OrderStatus | string,
+    signal?: AbortSignal,
+  ): Promise<OrderListItem[]> {
+    return this.#listItems<OrderListItem>(
+      '/api/Orders',
+      status ? { status } : undefined,
+      signal,
+    );
   }
 
-  listOrdersPaged(params?: ListOrdersPagedParams, signal?: AbortSignal): Promise<PagedResult<OrderListItem>> {
+  listOrdersPaged(
+    params?: ListOrdersPagedParams,
+    signal?: AbortSignal,
+  ): Promise<PagedResult<OrderListItem>> {
     const queryParams = new URLSearchParams();
     if (params?.status) queryParams.set('status', params.status);
     if (params?.page !== undefined) queryParams.set('page', String(params.page));
     if (params?.size !== undefined) queryParams.set('size', String(params.size));
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return this.#json<PagedResult<OrderListItem>>(`/api/Orders${query}`, { method: 'GET', signal });
+    return this.#json<PagedResult<OrderListItem>>(`/api/Orders${query}`, {
+      method: 'GET',
+      signal,
+    });
   }
 
   getOrderById(id: string, signal?: AbortSignal): Promise<Order | SellerOrderView> {
-    return this.#json<Order | SellerOrderView>(`/api/Orders/${encodeURIComponent(id)}`, { method: 'GET', signal });
+    return this.#json<Order | SellerOrderView>(`/api/Orders/${encodeURIComponent(id)}`, {
+      method: 'GET',
+      signal,
+    });
   }
 
   getOrder(id: string): Promise<Order | SellerOrderView> {
@@ -547,19 +609,31 @@ export class HttpClient implements ZentricApiPort {
   }
 
   packFulfillment(id: string): Promise<void> {
-    return this.#json<void>(`/api/Logistics/fulfillment/${encodeURIComponent(id)}/pack`, this.#post());
+    return this.#json<void>(
+      `/api/Logistics/fulfillment/${encodeURIComponent(id)}/pack`,
+      this.#post(),
+    );
   }
 
   dispatchFulfillment(id: string): Promise<void> {
-    return this.#json<void>(`/api/Logistics/fulfillment/${encodeURIComponent(id)}/dispatch`, this.#post());
+    return this.#json<void>(
+      `/api/Logistics/fulfillment/${encodeURIComponent(id)}/dispatch`,
+      this.#post(),
+    );
   }
 
   deliverFulfillment(id: string): Promise<void> {
-    return this.#json<void>(`/api/Logistics/fulfillment/${encodeURIComponent(id)}/deliver`, this.#post());
+    return this.#json<void>(
+      `/api/Logistics/fulfillment/${encodeURIComponent(id)}/deliver`,
+      this.#post(),
+    );
   }
 
   cancelGhostStock(input: CancelGhostStockInput): Promise<boolean> {
-    return this.#json<boolean>('/api/Logistics/fulfillment/cancel-ghost-stock', this.#post(input));
+    return this.#json<boolean>(
+      '/api/Logistics/fulfillment/cancel-ghost-stock',
+      this.#post(input),
+    );
   }
 
   listFulfillments(status?: FulfillmentStatus | string): Promise<FulfillmentOrder[]> {
@@ -569,17 +643,25 @@ export class HttpClient implements ZentricApiPort {
     );
   }
 
-  listFulfillmentsPaged(params?: ListFulfillmentsPagedParams): Promise<PagedResult<FulfillmentOrder>> {
+  listFulfillmentsPaged(
+    params?: ListFulfillmentsPagedParams,
+  ): Promise<PagedResult<FulfillmentOrder>> {
     const queryParams = new URLSearchParams();
     if (params?.status) queryParams.set('status', params.status);
     if (params?.page !== undefined) queryParams.set('page', String(params.page));
     if (params?.size !== undefined) queryParams.set('size', String(params.size));
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return this.#json<PagedResult<FulfillmentOrder>>(`/api/Logistics/fulfillments${query}`, { method: 'GET' });
+    return this.#json<PagedResult<FulfillmentOrder>>(
+      `/api/Logistics/fulfillments${query}`,
+      { method: 'GET' },
+    );
   }
 
   getFulfillmentById(id: string): Promise<FulfillmentOrder> {
-    return this.#json<FulfillmentOrder>(`/api/Logistics/fulfillment/${encodeURIComponent(id)}`, { method: 'GET' });
+    return this.#json<FulfillmentOrder>(
+      `/api/Logistics/fulfillment/${encodeURIComponent(id)}`,
+      { method: 'GET' },
+    );
   }
 
   getFulfillment(id: string): Promise<FulfillmentOrder> {
@@ -593,7 +675,10 @@ export class HttpClient implements ZentricApiPort {
   }
 
   inspectReturn(id: string, input: InspectReturnInput): Promise<void> {
-    return this.#json<void>(`/api/Returns/${encodeURIComponent(id)}/inspect`, this.#post(input));
+    return this.#json<void>(
+      `/api/Returns/${encodeURIComponent(id)}/inspect`,
+      this.#post(input),
+    );
   }
 
   /**
@@ -608,15 +693,24 @@ export class HttpClient implements ZentricApiPort {
   }
 
   rejectReturn(id: string): Promise<void> {
-    return this.#json<void>(`/api/Returns/${encodeURIComponent(id)}/reject`, this.#post());
+    return this.#json<void>(
+      `/api/Returns/${encodeURIComponent(id)}/reject`,
+      this.#post(),
+    );
   }
 
   refundReturn(id: string): Promise<void> {
-    return this.#json<void>(`/api/Returns/${encodeURIComponent(id)}/refund`, this.#post());
+    return this.#json<void>(
+      `/api/Returns/${encodeURIComponent(id)}/refund`,
+      this.#post(),
+    );
   }
 
   listReturns(status?: ReturnStatus | string): Promise<ReturnRequest[]> {
-    return this.#listItems<ReturnRequest>('/api/Returns', status ? { status } : undefined);
+    return this.#listItems<ReturnRequest>(
+      '/api/Returns',
+      status ? { status } : undefined,
+    );
   }
 
   listReturnsPaged(params?: ListReturnsPagedParams): Promise<PagedResult<ReturnRequest>> {
@@ -625,11 +719,15 @@ export class HttpClient implements ZentricApiPort {
     if (params?.page !== undefined) queryParams.set('page', String(params.page));
     if (params?.size !== undefined) queryParams.set('size', String(params.size));
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return this.#json<PagedResult<ReturnRequest>>(`/api/Returns${query}`, { method: 'GET' });
+    return this.#json<PagedResult<ReturnRequest>>(`/api/Returns${query}`, {
+      method: 'GET',
+    });
   }
 
   getReturnById(id: string): Promise<ReturnRequest> {
-    return this.#json<ReturnRequest>(`/api/Returns/${encodeURIComponent(id)}`, { method: 'GET' });
+    return this.#json<ReturnRequest>(`/api/Returns/${encodeURIComponent(id)}`, {
+      method: 'GET',
+    });
   }
 
   getReturn(id: string): Promise<ReturnRequest> {
@@ -661,11 +759,15 @@ export class HttpClient implements ZentricApiPort {
     if (params?.page !== undefined) queryParams.set('page', String(params.page));
     if (params?.size !== undefined) queryParams.set('size', String(params.size));
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return this.#json<PagedResult<Invoice>>(`/api/Billing/invoices${query}`, { method: 'GET' });
+    return this.#json<PagedResult<Invoice>>(`/api/Billing/invoices${query}`, {
+      method: 'GET',
+    });
   }
 
   getInvoicesByOrder(orderId: string): Promise<Invoice[]> {
-    return this.#listItems<Invoice>(`/api/Billing/invoices/order/${encodeURIComponent(orderId)}`);
+    return this.#listItems<Invoice>(
+      `/api/Billing/invoices/order/${encodeURIComponent(orderId)}`,
+    );
   }
 
   async getInvoicePdf(invoiceId: string): Promise<Blob> {
@@ -695,7 +797,6 @@ export class HttpClient implements ZentricApiPort {
       this.#delete(),
     );
   }
-
 }
 
 /** Alias para compatibilidad con código existente */

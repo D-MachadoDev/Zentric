@@ -30,7 +30,9 @@ export function RequestReturnPage() {
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as { orderId?: string };
 
-  const { data: deliveredOrders, isLoading: isLoadingOrders } = useOrdersQuery(OrderStatus.Delivered);
+  const { data: deliveredOrders, isLoading: isLoadingOrders } = useOrdersQuery(
+    OrderStatus.Delivered,
+  );
 
   const requestReturnMutation = useRequestReturnMutation();
 
@@ -38,7 +40,10 @@ export function RequestReturnPage() {
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [quantity, setQuantity] = useState<number>(1);
   const [acceptedTerms, setAcceptedTerms] = useState<boolean>(false);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   // Consultar detalle del pedido seleccionado
   const { data: selectedOrderData } = useOrderQuery(selectedOrderId);
@@ -70,7 +75,8 @@ export function RequestReturnPage() {
 
       setFeedback({
         type: 'success',
-        message: 'Solicitud de devolución registrada exitosamente. Pendiente de recepción física en bodega.',
+        message:
+          'Solicitud de devolución registrada exitosamente. Pendiente de recepción física en bodega.',
       });
 
       setTimeout(() => {
@@ -79,62 +85,85 @@ export function RequestReturnPage() {
     } catch (error: unknown) {
       setFeedback({
         type: 'error',
-        message: error instanceof Error ? error.message : 'Error al registrar la devolución.',
+        message:
+          error instanceof Error ? error.message : 'Error al registrar la devolución.',
       });
     }
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-in fade-in slide-in-from-bottom-4 mx-auto max-w-3xl space-y-6 duration-500">
       {/* Header */}
-      <div className="flex items-center gap-4 border-b border-border pb-4">
-        <Link to="/buyer/orders" className="p-2 rounded-lg hover:bg-surface-muted text-foreground-muted hover:text-foreground transition-colors">
+      <div className="border-border flex items-center gap-4 border-b pb-4">
+        <Link
+          to="/buyer/orders"
+          className="hover:bg-surface-muted text-foreground-muted hover:text-foreground rounded-lg p-2 transition-colors"
+        >
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
-            <RotateCcw className="h-6 w-6 text-brand" />
+          <h1 className="text-foreground flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <RotateCcw className="text-brand h-6 w-6" />
             Solicitud de Devolución
           </h1>
-          <p className="text-sm text-foreground-muted mt-1">
-            Proceso de devolución asistido (Garantía Legal de 30 días). Selecciona el pedido entregado y el artículo a devolver.
+          <p className="text-foreground-muted mt-1 text-sm">
+            Proceso de devolución asistido (Garantía Legal de 30 días). Selecciona el
+            pedido entregado y el artículo a devolver.
           </p>
         </div>
       </div>
 
       {feedback && (
-        <Alert variant={feedback.type === 'success' ? 'default' : 'destructive'} className="border-border bg-surface">
-          {feedback.type === 'success' ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-          <AlertTitle className="text-sm font-bold">{feedback.type === 'success' ? 'Éxito' : 'Error'}</AlertTitle>
+        <Alert
+          variant={feedback.type === 'success' ? 'default' : 'destructive'}
+          className="border-border bg-surface"
+        >
+          {feedback.type === 'success' ? (
+            <CheckCircle2 className="h-4 w-4" />
+          ) : (
+            <AlertCircle className="h-4 w-4" />
+          )}
+          <AlertTitle className="text-sm font-bold">
+            {feedback.type === 'success' ? 'Éxito' : 'Error'}
+          </AlertTitle>
           <AlertDescription className="text-xs">{feedback.message}</AlertDescription>
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6 bg-surface border border-border rounded-2xl p-6 shadow-sm">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="bg-surface border-border space-y-6 rounded-2xl border p-6 shadow-sm"
+      >
         {/* Selección de Pedido */}
         <div className="space-y-2">
-          <label className="text-xs uppercase tracking-wider font-semibold text-foreground-muted block">
+          <label
+            htmlFor="return-order-select"
+            className="text-foreground-muted block text-xs font-semibold tracking-wider uppercase"
+          >
             1. Pedido Entregado
           </label>
           {isLoadingOrders ? (
             <Skeleton className="h-10 w-full" />
           ) : (deliveredOrders ?? []).length === 0 ? (
-            <div className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-xs text-warning">
+            <div className="border-warning/30 bg-warning/10 text-warning rounded-lg border p-4 text-xs">
               No cuenta con pedidos en estado Entregado para solicitar devoluciones.
             </div>
           ) : (
             <select
+              id="return-order-select"
               value={selectedOrderId}
               onChange={(e) => {
                 setSelectedOrderId(e.target.value);
                 setSelectedVariantId('');
               }}
-              className="w-full rounded-lg border border-border bg-surface-muted px-3.5 py-2 text-sm text-foreground focus:border-brand focus:outline-none"
+              className="border-border bg-surface-muted text-foreground focus:border-brand w-full rounded-lg border px-3.5 py-2 text-sm focus:outline-none"
             >
               <option value="">-- Seleccionar Pedido --</option>
               {(deliveredOrders ?? []).map((order: OrderListItem) => (
                 <option key={order.id} value={order.id}>
-                  Orden #{order.id.slice(0, 8)} - {new Date(order.createdAt).toLocaleDateString('es-CO')}
+                  Orden #{order.id.slice(0, 8)} -{' '}
+                  {new Date(order.createdAt).toLocaleDateString('es-CO')}
                 </option>
               ))}
             </select>
@@ -143,12 +172,19 @@ export function RequestReturnPage() {
 
         {/* Selección de Variante */}
         {selectedOrder && (
-          <div className="space-y-4 animate-in fade-in">
+          <div className="animate-in fade-in space-y-4">
             <div className="space-y-2">
-              <label className="text-xs uppercase tracking-wider font-semibold text-foreground-muted block">
+              <span
+                id="return-item-label"
+                className="text-foreground-muted block text-xs font-semibold tracking-wider uppercase"
+              >
                 2. Artículo a Devolver
-              </label>
-              <div className="grid grid-cols-1 gap-3" role="radiogroup" aria-label="Artículo a devolver">
+              </span>
+              <div
+                className="grid grid-cols-1 gap-3"
+                role="radiogroup"
+                aria-labelledby="return-item-label"
+              >
                 {orderItems.map((item: OrderItem) => (
                   <button
                     type="button"
@@ -158,33 +194,42 @@ export function RequestReturnPage() {
                       setQuantity(1);
                     }}
                     aria-pressed={selectedVariantId === item.variantId}
-                    className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all ${
                       selectedVariantId === item.variantId
                         ? 'border-brand bg-brand/5'
                         : 'border-border bg-surface-muted hover:border-brand/50'
                     } text-left`}
                   >
-                    <div className="h-10 w-10 bg-surface rounded-lg flex items-center justify-center border border-border/50">
-                      <Package className="h-5 w-5 text-foreground-muted" />
+                    <div className="bg-surface border-border/50 flex h-10 w-10 items-center justify-center rounded-lg border">
+                      <Package className="text-foreground-muted h-5 w-5" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-foreground">{item.productName ?? 'Artículo de compra'}</p>
-                      <p className="text-xs text-foreground-muted">
-                        {item.sku ? `SKU: ${item.sku} · ` : ''}Cantidad comprada: {item.quantity}
+                      <p className="text-foreground text-sm font-medium">
+                        {item.productName ?? 'Artículo de compra'}
+                      </p>
+                      <p className="text-foreground-muted text-xs">
+                        {item.sku ? `SKU: ${item.sku} · ` : ''}Cantidad comprada:{' '}
+                        {item.quantity}
                       </p>
                     </div>
-                    {selectedVariantId === item.variantId && <CheckCircle2 className="h-5 w-5 text-brand" />}
+                    {selectedVariantId === item.variantId && (
+                      <CheckCircle2 className="text-brand h-5 w-5" />
+                    )}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <label className="text-xs uppercase tracking-wider font-semibold text-foreground-muted block">
+                <label
+                  htmlFor="return-quantity"
+                  className="text-foreground-muted block text-xs font-semibold tracking-wider uppercase"
+                >
                   3. Cantidad a Devolver
                 </label>
                 <Input
+                  id="return-quantity"
                   type="number"
                   min={1}
                   max={selectedItem?.quantity ?? 1}
@@ -198,18 +243,21 @@ export function RequestReturnPage() {
         )}
 
         {/* Advertencia Legal / Dominio */}
-        <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 space-y-1 text-xs">
-          <div className="flex items-center gap-2 text-warning font-semibold text-sm">
+        <div className="border-warning/30 bg-warning/10 space-y-1 rounded-xl border p-4 text-xs">
+          <div className="text-warning flex items-center gap-2 text-sm font-semibold">
             <ShieldAlert className="h-4 w-4" />
             Condiciones de Devolución (Garantía Legal)
           </div>
           <p className="text-foreground-muted leading-relaxed">
-            Tienes hasta 30 días corridos desde la entrega para solicitar la devolución. Al registrar la solicitud, un Operador Logístico inspeccionará el paquete físico en bodega. Si el dictamen es favorable, el vendedor podrá aprobar el reingreso como stock usado y se autorizará el reembolso financiero.
+            Tienes hasta 30 días corridos desde la entrega para solicitar la devolución.
+            Al registrar la solicitud, un Operador Logístico inspeccionará el paquete
+            físico en bodega. Si el dictamen es favorable, el vendedor podrá aprobar el
+            reingreso como stock usado y se autorizará el reembolso financiero.
           </p>
         </div>
 
         {/* Aceptación de términos */}
-        <label className="flex items-start gap-2 text-xs text-foreground-muted cursor-pointer">
+        <label className="text-foreground-muted flex cursor-pointer items-start gap-2 text-xs">
           <input
             type="checkbox"
             checked={acceptedTerms}
@@ -221,15 +269,21 @@ export function RequestReturnPage() {
             <Link to="/terms" className="text-brand underline">
               Términos y Condiciones
             </Link>{' '}
-            y las Políticas de Devolución de Zentric (estilo Mercado Libre: el comprador asume el envío de vuelta salvo defecto de fábrica).
+            y las Políticas de Devolución de Zentric (estilo Mercado Libre: el comprador
+            asume el envío de vuelta salvo defecto de fábrica).
           </span>
         </label>
 
         {/* Botón de Envío */}
         <Button
           type="submit"
-          disabled={!selectedOrderId || !selectedVariantId || !acceptedTerms || requestReturnMutation.isPending}
-          className="w-full h-12 bg-brand hover:bg-brand/90 text-primary-foreground font-bold text-sm shadow-lg shadow-brand/20 disabled:opacity-40"
+          disabled={
+            !selectedOrderId ||
+            !selectedVariantId ||
+            !acceptedTerms ||
+            requestReturnMutation.isPending
+          }
+          className="bg-brand hover:bg-brand/90 text-primary-foreground shadow-brand/20 h-12 w-full text-sm font-bold shadow-lg disabled:opacity-40"
         >
           {requestReturnMutation.isPending ? (
             <span className="flex items-center gap-2">

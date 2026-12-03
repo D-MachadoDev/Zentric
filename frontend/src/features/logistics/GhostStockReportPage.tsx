@@ -8,14 +8,7 @@ import {
   RefreshCw,
   Ban,
 } from 'lucide-react';
-import {
-  Button,
-  Badge,
-  Input,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-} from '@zentric/ui';
+import { Button, Badge, Input, Alert, AlertTitle, AlertDescription } from '@zentric/ui';
 import {
   useCancelGhostStockMutation,
   useProductsPagedQuery,
@@ -55,12 +48,12 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
       id: v.id,
       sku: v.sku,
       productName: p.name,
-    }))
+    })),
   );
 
   const handleFieldChange = (
     field: keyof CancelGhostStockInput,
-    value: string | number
+    value: string | number,
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     setFormErrors((prev) => {
@@ -97,68 +90,88 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
       setSuccess(true);
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : 'Error al reportar el quiebre por stock fantasma.'
+        err instanceof Error
+          ? err.message
+          : 'Error al reportar el quiebre por stock fantasma.',
       );
     }
   };
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Link
               to={id ? '/logistics/fulfillments/$id' : '/logistics/fulfillments'}
               params={id ? { id } : undefined}
-              className="text-foreground-muted hover:text-foreground transition-colors mr-1"
+              className="text-foreground-muted hover:text-foreground mr-1 transition-colors"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Reporte de Stock Fantasma
             </h1>
-            <Badge variant="outline" className="border-destructive/30 text-destructive font-mono text-xs">
+            <Badge
+              variant="outline"
+              className="border-destructive/30 text-destructive font-mono text-xs"
+            >
               ADR-0014 / ADR-0022
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
-            Notificación de discrepancia física en bodega: cancela el despacho y revierte fondos al comprador.
+          <p className="text-foreground-muted text-sm">
+            Notificación de discrepancia física en bodega: cancela el despacho y revierte
+            fondos al comprador.
           </p>
         </div>
       </div>
 
       {success ? (
-        <div className="rounded-none border border-brand/40 bg-surface p-8 space-y-6 text-center">
-          <CheckCircle className="h-10 w-10 text-brand mx-auto" />
+        <div className="border-brand/40 bg-surface space-y-6 rounded-none border p-8 text-center">
+          <CheckCircle className="text-brand mx-auto h-10 w-10" />
           <div className="space-y-2">
-            <h3 className="text-lg font-bold text-foreground font-sans">
+            <h3 className="text-foreground font-sans text-lg font-bold">
               Quiebre por Stock Fantasma Notificado
             </h3>
-            <p className="text-xs text-foreground-muted max-w-md mx-auto leading-relaxed">
-              La orden de despacho #{id.substring(0, 8)} ha sido cancelada. Las unidades no existentes han sido ajustadas en la bodega física y el pedido pasará a liquidación de saldo para el comprador.
+            <p className="text-foreground-muted mx-auto max-w-md text-xs leading-relaxed">
+              La orden de despacho #{id.substring(0, 8)} ha sido cancelada. Las unidades
+              no existentes han sido ajustadas en la bodega física y el pedido pasará a
+              liquidación de saldo para el comprador.
             </p>
           </div>
 
           <Link to="/logistics/fulfillments">
-            <Button pill={true} fillOnHover={true} className="bg-brand text-primary-foreground hover:bg-brand/90 font-semibold text-xs">
+            <Button
+              pill={true}
+              fillOnHover={true}
+              className="bg-brand text-primary-foreground hover:bg-brand/90 text-xs font-semibold"
+            >
               Volver a la Cola de Despachos
             </Button>
           </Link>
         </div>
       ) : (
-        <div className="rounded-none border border-destructive/30 bg-surface p-6 sm:p-8 space-y-6">
-          <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
-            <AlertTriangle className="h-4 w-4 text-destructive" />
+        <div className="border-destructive/30 bg-surface space-y-6 rounded-none border p-6 sm:p-8">
+          <Alert
+            variant="destructive"
+            className="border-destructive bg-destructive/10 text-destructive rounded-none"
+          >
+            <AlertTriangle className="text-destructive h-4 w-4" />
             <AlertTitle>Acción Crítica e Irreversible</AlertTitle>
             <AlertDescription className="text-xs">
-              Al reportar este quiebre, se cancelará inmediatamente el despacho físico y se desencadenará la anulación de comprobantes y devolución de dinero al cliente (ADR-0022).
+              Al reportar este quiebre, se cancelará inmediatamente el despacho físico y
+              se desencadenará la anulación de comprobantes y devolución de dinero al
+              cliente (ADR-0022).
             </AlertDescription>
           </Alert>
 
           {serverError && (
-            <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
-              <AlertCircle className="h-4 w-4 text-destructive" />
+            <Alert
+              variant="destructive"
+              className="border-destructive bg-destructive/10 text-destructive rounded-none"
+            >
+              <AlertCircle className="text-destructive h-4 w-4" />
               <AlertTitle>Error en el reporte</AlertTitle>
               <AlertDescription className="text-xs">{serverError}</AlertDescription>
             </Alert>
@@ -167,7 +180,10 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* ID de Despacho */}
             <div className="space-y-1.5">
-              <label htmlFor="fulfillment-order-id" className="text-xs font-semibold text-foreground-muted">
+              <label
+                htmlFor="fulfillment-order-id"
+                className="text-foreground-muted text-xs font-semibold"
+              >
                 ID de la Orden de Despacho (UUID)
               </label>
               <Input
@@ -177,17 +193,27 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
                 value={formData.fulfillmentOrderId}
                 onChange={(e) => handleFieldChange('fulfillmentOrderId', e.target.value)}
                 aria-invalid={Boolean(formErrors.fulfillmentOrderId)}
-                aria-describedby={formErrors.fulfillmentOrderId ? 'fulfillment-order-id-error' : undefined}
-                className="rounded-none bg-surface-muted border-border text-foreground font-mono text-xs focus:border-destructive"
+                aria-describedby={
+                  formErrors.fulfillmentOrderId ? 'fulfillment-order-id-error' : undefined
+                }
+                className="bg-surface-muted border-border text-foreground focus:border-destructive rounded-none font-mono text-xs"
               />
               {formErrors.fulfillmentOrderId && (
-                <p id="fulfillment-order-id-error" className="text-caption text-destructive">{formErrors.fulfillmentOrderId}</p>
+                <p
+                  id="fulfillment-order-id-error"
+                  className="text-caption text-destructive"
+                >
+                  {formErrors.fulfillmentOrderId}
+                </p>
               )}
             </div>
 
             {/* Variante */}
             <div className="space-y-1.5">
-              <label htmlFor="variant-id" className="text-xs font-semibold text-foreground-muted">
+              <label
+                htmlFor="variant-id"
+                className="text-foreground-muted text-xs font-semibold"
+              >
                 ID de la Variante con Quiebre Físico (UUID)
               </label>
               {catalogVariants.length > 0 && (
@@ -195,9 +221,11 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
                   value={formData.variantId}
                   onChange={(e) => handleFieldChange('variantId', e.target.value)}
                   aria-label="Seleccionar variante con quiebre"
-                  className="w-full bg-surface-muted border border-border text-foreground text-xs rounded-none px-3 py-2 outline-none focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="bg-surface-muted border-border text-foreground focus-visible:border-destructive focus-visible:ring-destructive/30 focus-visible:ring-offset-background w-full rounded-none border px-3 py-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                 >
-                  <option value="">-- Seleccionar variante del catálogo o ingresar UUID --</option>
+                  <option value="">
+                    -- Seleccionar variante del catálogo o ingresar UUID --
+                  </option>
                   {catalogVariants.map((v) => (
                     <option key={v.id} value={v.id}>
                       {v.sku} — {v.productName}
@@ -213,16 +241,21 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
                 onChange={(e) => handleFieldChange('variantId', e.target.value)}
                 aria-invalid={Boolean(formErrors.variantId)}
                 aria-describedby={formErrors.variantId ? 'variant-id-error' : undefined}
-                className="rounded-none bg-surface-muted border-border text-foreground font-mono text-xs focus:border-destructive"
+                className="bg-surface-muted border-border text-foreground focus:border-destructive rounded-none font-mono text-xs"
               />
               {formErrors.variantId && (
-                <p id="variant-id-error" className="text-caption text-destructive">{formErrors.variantId}</p>
+                <p id="variant-id-error" className="text-caption text-destructive">
+                  {formErrors.variantId}
+                </p>
               )}
             </div>
 
             {/* Bodega */}
             <div className="space-y-1.5">
-              <label htmlFor="warehouse-id" className="text-xs font-semibold text-foreground-muted">
+              <label
+                htmlFor="warehouse-id"
+                className="text-foreground-muted text-xs font-semibold"
+              >
                 ID de la Bodega Física del Quiebre (UUID)
               </label>
               {warehouses.length > 0 && (
@@ -230,9 +263,11 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
                   value={formData.warehouseId}
                   onChange={(e) => handleFieldChange('warehouseId', e.target.value)}
                   aria-label="Seleccionar bodega del quiebre"
-                  className="w-full bg-surface-muted border border-border text-foreground text-xs rounded-none px-3 py-2 outline-none focus-visible:border-destructive focus-visible:ring-2 focus-visible:ring-destructive/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="bg-surface-muted border-border text-foreground focus-visible:border-destructive focus-visible:ring-destructive/30 focus-visible:ring-offset-background w-full rounded-none border px-3 py-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                 >
-                  <option value="">-- Seleccionar bodega física o ingresar UUID --</option>
+                  <option value="">
+                    -- Seleccionar bodega física o ingresar UUID --
+                  </option>
                   {warehouses.map((w: Warehouse) => (
                     <option key={w.id} value={w.id}>
                       {w.name} — {w.location}
@@ -247,17 +282,24 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
                 value={formData.warehouseId}
                 onChange={(e) => handleFieldChange('warehouseId', e.target.value)}
                 aria-invalid={Boolean(formErrors.warehouseId)}
-                aria-describedby={formErrors.warehouseId ? 'warehouse-id-error' : undefined}
-                className="rounded-none bg-surface-muted border-border text-foreground font-mono text-xs focus:border-destructive"
+                aria-describedby={
+                  formErrors.warehouseId ? 'warehouse-id-error' : undefined
+                }
+                className="bg-surface-muted border-border text-foreground focus:border-destructive rounded-none font-mono text-xs"
               />
               {formErrors.warehouseId && (
-                <p id="warehouse-id-error" className="text-caption text-destructive">{formErrors.warehouseId}</p>
+                <p id="warehouse-id-error" className="text-caption text-destructive">
+                  {formErrors.warehouseId}
+                </p>
               )}
             </div>
 
             {/* Cantidad */}
             <div className="space-y-1.5">
-              <label htmlFor="quantity-to-cancel" className="text-xs font-semibold text-foreground-muted">
+              <label
+                htmlFor="quantity-to-cancel"
+                className="text-foreground-muted text-xs font-semibold"
+              >
                 Cantidad Faltante a Cancelar
               </label>
               <Input
@@ -266,14 +308,24 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
                 min={1}
                 value={formData.quantityToCancel}
                 onChange={(e) =>
-                  handleFieldChange('quantityToCancel', parseInt(e.target.value, 10) || 0)
+                  handleFieldChange(
+                    'quantityToCancel',
+                    Number.parseInt(e.target.value, 10) || 0,
+                  )
                 }
                 aria-invalid={Boolean(formErrors.quantityToCancel)}
-                aria-describedby={formErrors.quantityToCancel ? 'quantity-to-cancel-error' : undefined}
-                className="rounded-none bg-surface-muted border-border text-foreground font-mono text-sm focus:border-destructive"
+                aria-describedby={
+                  formErrors.quantityToCancel ? 'quantity-to-cancel-error' : undefined
+                }
+                className="bg-surface-muted border-border text-foreground focus:border-destructive rounded-none font-mono text-sm"
               />
               {formErrors.quantityToCancel && (
-                <p id="quantity-to-cancel-error" className="text-caption text-destructive">{formErrors.quantityToCancel}</p>
+                <p
+                  id="quantity-to-cancel-error"
+                  className="text-caption text-destructive"
+                >
+                  {formErrors.quantityToCancel}
+                </p>
               )}
             </div>
 
@@ -282,15 +334,16 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
               pill={true}
               fillOnHover={true}
               disabled={cancelGhostMutation.isPending}
-              className="w-full bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold text-xs mt-2 transition-all active:scale-[0.98]"
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground mt-2 w-full text-xs font-semibold transition-all active:scale-[0.98]"
             >
               {cancelGhostMutation.isPending ? (
                 <>
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> Cancelando Despacho...
+                  <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Cancelando
+                  Despacho...
                 </>
               ) : (
                 <>
-                  <Ban className="h-4 w-4 mr-2" /> Confirmar Quiebre y Cancelar Despacho
+                  <Ban className="mr-2 h-4 w-4" /> Confirmar Quiebre y Cancelar Despacho
                 </>
               )}
             </Button>

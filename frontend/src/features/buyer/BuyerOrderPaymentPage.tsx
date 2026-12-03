@@ -6,10 +6,7 @@ import {
   useCheckoutOrderMutation,
   useCancelOrderMutation,
 } from '../../core';
-import {
-  useUserProfileQuery,
-  useUpdateUserProfileMutation,
-} from '../../core';
+import { useUserProfileQuery, useUpdateUserProfileMutation } from '../../core';
 import { OrderStatus, type Order, type OrderItem } from '../../core';
 import {
   Button,
@@ -50,7 +47,13 @@ export function BuyerOrderPaymentPage() {
   const { orderId } = useParams({ strict: false }) as { orderId?: string };
   const navigate = useNavigate();
 
-  const { data: orderData, isLoading, isError, error, refetch } = useOrderQuery(orderId ?? '');
+  const {
+    data: orderData,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useOrderQuery(orderId ?? '');
   const { data: profileData } = useUserProfileQuery();
   const updateProfileMutation = useUpdateUserProfileMutation();
   const payOrderMutation = usePayOrderMutation();
@@ -109,7 +112,9 @@ export function BuyerOrderPaymentPage() {
       setSecondsRemaining((prev) => {
         let next: number;
         if (expiresAt) {
-          const serverDiff = Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000);
+          const serverDiff = Math.floor(
+            (new Date(expiresAt).getTime() - Date.now()) / 1000,
+          );
           next = Math.min(prev - 1, serverDiff);
         } else {
           next = prev - 1;
@@ -150,7 +155,9 @@ export function BuyerOrderPaymentPage() {
       setTimeout(() => setAddressSavedMessage(null), 4000);
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : 'No fue posible guardar la dirección de entrega.';
+        err instanceof Error
+          ? err.message
+          : 'No fue posible guardar la dirección de entrega.';
       setPaymentError(msg);
     }
   };
@@ -182,7 +189,8 @@ export function BuyerOrderPaymentPage() {
       await cancelOrderMutation.mutateAsync(orderId);
       navigate({ to: '/buyer/orders' });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'No fue posible cancelar el pedido.';
+      const msg =
+        err instanceof Error ? err.message : 'No fue posible cancelar el pedido.';
       setPaymentError(msg);
     }
   };
@@ -205,11 +213,11 @@ export function BuyerOrderPaymentPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 p-6 sm:p-10 max-w-5xl mx-auto w-full">
-        <Skeleton className="h-8 w-48 bg-surface" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <Skeleton className="lg:col-span-7 h-96 rounded-2xl bg-surface" />
-          <Skeleton className="lg:col-span-5 h-96 rounded-2xl bg-surface" />
+      <div className="mx-auto w-full max-w-5xl space-y-6 p-6 sm:p-10">
+        <Skeleton className="bg-surface h-8 w-48" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-7" />
+          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-5" />
         </div>
       </div>
     );
@@ -217,14 +225,21 @@ export function BuyerOrderPaymentPage() {
 
   if (isError || !orderData) {
     return (
-      <div className="p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-4">
+      <div className="mx-auto w-full max-w-4xl space-y-4 p-6 sm:p-10">
         <Link to="/buyer/orders">
-          <Button variant="outline" size="sm" className="border-border text-foreground-muted">
-            <ArrowLeft className="h-4 w-4 mr-1.5" /> Volver a Mis Pedidos
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-border text-foreground-muted"
+          >
+            <ArrowLeft className="mr-1.5 h-4 w-4" /> Volver a Mis Pedidos
           </Button>
         </Link>
-        <Alert variant="destructive" className="border-danger/30 bg-danger/10 text-danger rounded-xl">
-          <AlertCircle className="h-5 w-5 text-danger" />
+        <Alert
+          variant="destructive"
+          className="border-danger/30 bg-danger/10 text-danger rounded-xl"
+        >
+          <AlertCircle className="text-danger h-5 w-5" />
           <AlertTitle>Error al consultar el pedido para pago</AlertTitle>
           <AlertDescription>
             {error instanceof Error
@@ -240,18 +255,19 @@ export function BuyerOrderPaymentPage() {
 
   if (order.status !== OrderStatus.PendingPayment && order.status !== OrderStatus.Cart) {
     return (
-      <div className="p-6 sm:p-10 max-w-2xl mx-auto w-full space-y-6 text-center">
-        <div className="rounded-2xl border border-border bg-surface p-8 space-y-4 shadow-xs">
-          <CheckCircle2 className="h-16 w-16 text-success mx-auto" />
-          <h1 className="text-2xl font-bold text-foreground">
+      <div className="mx-auto w-full max-w-2xl space-y-6 p-6 text-center sm:p-10">
+        <div className="border-border bg-surface space-y-4 rounded-2xl border p-8 shadow-xs">
+          <CheckCircle2 className="text-success mx-auto h-16 w-16" />
+          <h1 className="text-foreground text-2xl font-bold">
             Este pedido ya fue procesado
           </h1>
-          <p className="text-sm text-foreground-muted">
+          <p className="text-foreground-muted text-sm">
             El pedido #{order.id.slice(0, 8)} se encuentra en estado{' '}
-            <strong className="text-foreground">{order.status}</strong> y no requiere pago adicional.
+            <strong className="text-foreground">{order.status}</strong> y no requiere pago
+            adicional.
           </p>
           <Link to="/buyer/orders/$orderId" params={{ orderId: order.id }}>
-            <Button className="bg-brand text-primary-foreground font-semibold rounded-full px-6">
+            <Button className="bg-brand text-primary-foreground rounded-full px-6 font-semibold">
               Ver Expediente de Pedido
             </Button>
           </Link>
@@ -264,31 +280,35 @@ export function BuyerOrderPaymentPage() {
   const hasAddressConfigured = Boolean(street.trim() && city.trim());
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
       {/* ── Encabezado Compacto ────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
+      <div className="border-border/70 flex flex-col justify-between gap-4 border-b pb-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <Link to="/buyer/orders">
             <Button
               variant="outline"
               size="sm"
               pill
-              className="border-border text-foreground-muted hover:text-foreground rounded-full size-9 p-0 flex items-center justify-center cursor-pointer"
+              className="border-border text-foreground-muted hover:text-foreground flex size-9 cursor-pointer items-center justify-center rounded-full p-0"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
                 Pasarela de Pago
               </h1>
-              <Badge variant="outline" className="border-brand/40 text-brand text-xs font-semibold px-2 py-0.5 rounded-full">
+              <Badge
+                variant="outline"
+                className="border-brand/40 text-brand rounded-full px-2 py-0.5 text-xs font-semibold"
+              >
                 Pedido #{order.id.slice(0, 8).toUpperCase()}
               </Badge>
             </div>
-            <p className="text-xs text-foreground-muted mt-0.5">
-              Transacción protegida con reserva de inventario y cifrado bancario de 256 bits.
+            <p className="text-foreground-muted mt-0.5 text-xs">
+              Transacción protegida con reserva de inventario y cifrado bancario de 256
+              bits.
             </p>
           </div>
         </div>
@@ -301,12 +321,12 @@ export function BuyerOrderPaymentPage() {
             pill
             onClick={() => void handleCancelOrder()}
             disabled={cancelOrderMutation.isPending}
-            className="text-xs text-foreground-muted hover:text-danger hover:bg-danger/10 rounded-full cursor-pointer"
+            className="text-foreground-muted hover:text-danger hover:bg-danger/10 cursor-pointer rounded-full text-xs"
           >
-            <XCircle className="h-3.5 w-3.5 mr-1 text-danger/80" />
+            <XCircle className="text-danger/80 mr-1 h-3.5 w-3.5" />
             {cancelOrderMutation.isPending ? 'Cancelando...' : 'Cancelar pedido'}
           </Button>
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-muted/50 border border-border text-xs text-foreground-muted font-medium">
+          <div className="bg-surface-muted/50 border-border text-foreground-muted hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium sm:flex">
             <Lock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Pago Seguro SSL</span>
           </div>
@@ -314,8 +334,11 @@ export function BuyerOrderPaymentPage() {
       </div>
 
       {paymentError && (
-        <Alert variant="destructive" className="border-danger/30 bg-danger/10 text-danger rounded-xl">
-          <AlertCircle className="h-5 w-5 text-danger" />
+        <Alert
+          variant="destructive"
+          className="border-danger/30 bg-danger/10 text-danger rounded-xl"
+        >
+          <AlertCircle className="text-danger h-5 w-5" />
           <AlertTitle>Fallo en la transacción</AlertTitle>
           <AlertDescription className="text-xs">{paymentError}</AlertDescription>
         </Alert>
@@ -323,28 +346,28 @@ export function BuyerOrderPaymentPage() {
 
       {renewalSuccess && (
         <Alert className="border-success/30 bg-success/10 text-success rounded-xl">
-          <CheckCircle2 className="h-5 w-5 text-success" />
+          <CheckCircle2 className="text-success h-5 w-5" />
           <AlertTitle>Reserva reactivada</AlertTitle>
           <AlertDescription className="text-xs">{renewalSuccess}</AlertDescription>
         </Alert>
       )}
 
       {/* ── Composición 2 Columnas: Above the Fold (CERO Scroll para Pagar en Desktop) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
         {/* ── COLUMNA IZQUIERDA: Domicilio y Selector de Medios de Pago (7 cols) ── */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="space-y-5 lg:col-span-7">
           {/* 1. Domicilio de entrega */}
-          <section className="rounded-2xl border border-border/80 bg-surface p-5 sm:p-6 space-y-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-3">
+          <section className="border-border/80 bg-surface space-y-4 rounded-2xl border p-5 shadow-xs sm:p-6">
+            <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <div className="bg-brand/10 text-brand flex size-8 items-center justify-center rounded-lg">
                   <MapPin className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-foreground">
+                  <h2 className="text-foreground text-sm font-bold">
                     Domicilio de Entrega
                   </h2>
-                  <p className="text-xs text-foreground-muted">
+                  <p className="text-foreground-muted text-xs">
                     Dirección física a donde se despachará tu guía trazable.
                   </p>
                 </div>
@@ -356,20 +379,23 @@ export function BuyerOrderPaymentPage() {
                 size="sm"
                 pill
                 onClick={() => setIsEditingAddress((v) => !v)}
-                className="border-border text-xs font-semibold text-foreground hover:bg-surface-muted rounded-full cursor-pointer"
+                className="border-border text-foreground hover:bg-surface-muted cursor-pointer rounded-full text-xs font-semibold"
               >
-                <Edit3 className="h-3 w-3 mr-1.5" />
+                <Edit3 className="mr-1.5 h-3 w-3" />
                 {isEditingAddress ? 'Cerrar' : 'Modificar'}
               </Button>
             </div>
 
             {hasAddressConfigured && !isEditingAddress ? (
-              <div className="rounded-xl border border-border/60 bg-surface-muted/20 p-3.5 flex items-start gap-3">
-                <Truck className="size-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
-                <div className="space-y-0.5 text-xs text-foreground leading-relaxed">
-                  <div className="font-semibold text-foreground flex items-center gap-2">
+              <div className="border-border/60 bg-surface-muted/20 flex items-start gap-3 rounded-xl border p-3.5">
+                <Truck className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <div className="text-foreground space-y-0.5 text-xs leading-relaxed">
+                  <div className="text-foreground flex items-center gap-2 font-semibold">
                     <span>{street}</span>
-                    <Badge variant="outline" className="border-emerald-500/30 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 text-[10px] px-2 py-0 rounded-full font-medium">
+                    <Badge
+                      variant="outline"
+                      className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0 text-[10px] font-medium text-emerald-700 dark:text-emerald-300"
+                    >
                       Verificado
                     </Badge>
                   </div>
@@ -395,61 +421,81 @@ export function BuyerOrderPaymentPage() {
             )}
 
             {isEditingAddress && (
-              <div className="space-y-3 rounded-xl border border-border bg-surface-muted/30 p-4">
+              <div className="border-border bg-surface-muted/30 space-y-3 rounded-xl border p-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1 sm:col-span-2">
-                    <label className="text-xs font-semibold text-foreground block">
+                    <label
+                      htmlFor="shipping-street"
+                      className="text-foreground block text-xs font-semibold"
+                    >
                       Dirección exacta (Calle, Carrera, Número, Apto/Oficina)
                     </label>
                     <Input
+                      id="shipping-street"
                       placeholder="Ej. Carrera 7 # 71-21, Apto 502"
                       value={street}
                       onChange={(e) => setStreet(e.target.value)}
-                      className="bg-surface border-border text-xs sm:text-sm text-foreground rounded-lg"
+                      className="bg-surface border-border text-foreground rounded-lg text-xs sm:text-sm"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-foreground block">
+                    <label
+                      htmlFor="shipping-city"
+                      className="text-foreground block text-xs font-semibold"
+                    >
                       Ciudad / Municipio
                     </label>
                     <Input
+                      id="shipping-city"
                       placeholder="Ej. Bogotá D.C."
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="bg-surface border-border text-xs sm:text-sm text-foreground rounded-lg"
+                      className="bg-surface border-border text-foreground rounded-lg text-xs sm:text-sm"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-foreground block">
+                    <label
+                      htmlFor="shipping-state"
+                      className="text-foreground block text-xs font-semibold"
+                    >
                       Departamento
                     </label>
                     <Input
+                      id="shipping-state"
                       placeholder="Ej. Cundinamarca"
                       value={stateRegion}
                       onChange={(e) => setStateRegion(e.target.value)}
-                      className="bg-surface border-border text-xs sm:text-sm text-foreground rounded-lg"
+                      className="bg-surface border-border text-foreground rounded-lg text-xs sm:text-sm"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-foreground block">
+                    <label
+                      htmlFor="shipping-zip"
+                      className="text-foreground block text-xs font-semibold"
+                    >
                       Código Postal
                     </label>
                     <Input
+                      id="shipping-zip"
                       placeholder="110221"
                       value={zipCode}
                       onChange={(e) => setZipCode(e.target.value)}
-                      className="bg-surface border-border text-xs sm:text-sm text-foreground rounded-lg"
+                      className="bg-surface border-border text-foreground rounded-lg text-xs sm:text-sm"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-foreground block">
+                    <label
+                      htmlFor="shipping-phone"
+                      className="text-foreground block text-xs font-semibold"
+                    >
                       Teléfono de contacto
                     </label>
                     <Input
+                      id="shipping-phone"
                       placeholder="+57 300 123 4567"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="bg-surface border-border text-xs sm:text-sm text-foreground rounded-lg"
+                      className="bg-surface border-border text-foreground rounded-lg text-xs sm:text-sm"
                     />
                   </div>
                 </div>
@@ -460,7 +506,7 @@ export function BuyerOrderPaymentPage() {
                     size="sm"
                     pill
                     onClick={() => setIsEditingAddress(false)}
-                    className="border-border text-foreground-muted text-xs rounded-full cursor-pointer"
+                    className="border-border text-foreground-muted cursor-pointer rounded-full text-xs"
                   >
                     Cancelar
                   </Button>
@@ -470,7 +516,7 @@ export function BuyerOrderPaymentPage() {
                     pill
                     onClick={() => void handleSaveAddressInline()}
                     disabled={updateProfileMutation.isPending}
-                    className="bg-brand text-primary-foreground font-semibold text-xs rounded-full cursor-pointer"
+                    className="bg-brand text-primary-foreground cursor-pointer rounded-full text-xs font-semibold"
                   >
                     {updateProfileMutation.isPending
                       ? 'Guardando domicilio...'
@@ -482,104 +528,127 @@ export function BuyerOrderPaymentPage() {
           </section>
 
           {/* 2. Selector de Métodos de Pago */}
-          <section className="rounded-2xl border border-border/80 bg-surface p-5 sm:p-6 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+          <section className="border-border/80 bg-surface space-y-4 rounded-2xl border p-5 shadow-xs sm:p-6">
+            <div className="border-border/60 flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <div className="bg-brand/10 text-brand flex size-8 items-center justify-center rounded-lg">
                   <CreditCard className="h-4 w-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-foreground">Método de Pago</h2>
-                  <p className="text-xs text-foreground-muted">Selecciona tu canal de pago preferido en Colombia</p>
+                  <h2 className="text-foreground text-sm font-bold">Método de Pago</h2>
+                  <p className="text-foreground-muted text-xs">
+                    Selecciona tu canal de pago preferido en Colombia
+                  </p>
                 </div>
               </div>
-              <Badge variant="outline" className="text-[11px] border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold rounded-full px-2 py-0.5 bg-emerald-500/10">
+              <Badge
+                variant="outline"
+                className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+              >
                 Pasarela Segura
               </Badge>
             </div>
 
             {/* Opciones de Método de Pago */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <button
                 type="button"
                 onClick={() => setPaymentMethod('pse')}
-                className={`flex flex-col justify-between p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
                   paymentMethod === 'pse'
-                    ? 'border-brand bg-brand/5 ring-1 ring-brand shadow-xs'
+                    ? 'border-brand bg-brand/5 ring-brand shadow-xs ring-1'
                     : 'border-border/80 bg-surface hover:border-brand/40 hover:bg-surface-muted/30'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <Building2 className={`size-5 ${paymentMethod === 'pse' ? 'text-brand' : 'text-foreground-muted'}`} />
-                  {paymentMethod === 'pse' && <Check className="size-4 text-brand" />}
+                  <Building2
+                    className={`size-5 ${paymentMethod === 'pse' ? 'text-brand' : 'text-foreground-muted'}`}
+                  />
+                  {paymentMethod === 'pse' && <Check className="text-brand size-4" />}
                 </div>
                 <div className="mt-3">
-                  <span className="text-xs font-bold text-foreground block">PSE</span>
-                  <span className="text-[11px] text-foreground-muted block mt-0.5">Débito bancario en línea</span>
+                  <span className="text-foreground block text-xs font-bold">PSE</span>
+                  <span className="text-foreground-muted mt-0.5 block text-[11px]">
+                    Débito bancario en línea
+                  </span>
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setPaymentMethod('card')}
-                className={`flex flex-col justify-between p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
                   paymentMethod === 'card'
-                    ? 'border-brand bg-brand/5 ring-1 ring-brand shadow-xs'
+                    ? 'border-brand bg-brand/5 ring-brand shadow-xs ring-1'
                     : 'border-border/80 bg-surface hover:border-brand/40 hover:bg-surface-muted/30'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <CreditCard className={`size-5 ${paymentMethod === 'card' ? 'text-brand' : 'text-foreground-muted'}`} />
-                  {paymentMethod === 'card' && <Check className="size-4 text-brand" />}
+                  <CreditCard
+                    className={`size-5 ${paymentMethod === 'card' ? 'text-brand' : 'text-foreground-muted'}`}
+                  />
+                  {paymentMethod === 'card' && <Check className="text-brand size-4" />}
                 </div>
                 <div className="mt-3">
-                  <span className="text-xs font-bold text-foreground block">Tarjeta Crédito / Débito</span>
-                  <span className="text-[11px] text-foreground-muted block mt-0.5">Visa, Mastercard, Amex</span>
+                  <span className="text-foreground block text-xs font-bold">
+                    Tarjeta Crédito / Débito
+                  </span>
+                  <span className="text-foreground-muted mt-0.5 block text-[11px]">
+                    Visa, Mastercard, Amex
+                  </span>
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setPaymentMethod('wallet')}
-                className={`flex flex-col justify-between p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
                   paymentMethod === 'wallet'
-                    ? 'border-brand bg-brand/5 ring-1 ring-brand shadow-xs'
+                    ? 'border-brand bg-brand/5 ring-brand shadow-xs ring-1'
                     : 'border-border/80 bg-surface hover:border-brand/40 hover:bg-surface-muted/30'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <Smartphone className={`size-5 ${paymentMethod === 'wallet' ? 'text-brand' : 'text-foreground-muted'}`} />
-                  {paymentMethod === 'wallet' && <Check className="size-4 text-brand" />}
+                  <Smartphone
+                    className={`size-5 ${paymentMethod === 'wallet' ? 'text-brand' : 'text-foreground-muted'}`}
+                  />
+                  {paymentMethod === 'wallet' && <Check className="text-brand size-4" />}
                 </div>
                 <div className="mt-3">
-                  <span className="text-xs font-bold text-foreground block">Billetera Móvil</span>
-                  <span className="text-[11px] text-foreground-muted block mt-0.5">Nequi · Daviplata</span>
+                  <span className="text-foreground block text-xs font-bold">
+                    Billetera Móvil
+                  </span>
+                  <span className="text-foreground-muted mt-0.5 block text-[11px]">
+                    Nequi · Daviplata
+                  </span>
                 </div>
               </button>
             </div>
 
             {/* Aviso de Seguridad Bancaria */}
-            <div className="rounded-xl border border-border/80 bg-surface-muted/20 p-4 space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                <ShieldCheck className="size-4 text-brand" />
+            <div className="border-border/80 bg-surface-muted/20 space-y-1 rounded-xl border p-4">
+              <div className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
+                <ShieldCheck className="text-brand size-4" />
                 <span>No ingreses datos de tarjeta</span>
               </div>
-              <p className="text-xs text-foreground-muted leading-relaxed">
-                El proceso de pago se realiza de manera segura y verificada. La confirmación del débito se transmite con cifrado extremo de extremo a extremo sin exponer credenciales bancarias.
+              <p className="text-foreground-muted text-xs leading-relaxed">
+                El proceso de pago se realiza de manera segura y verificada. La
+                confirmación del débito se transmite con cifrado extremo de extremo a
+                extremo sin exponer credenciales bancarias.
               </p>
             </div>
           </section>
         </div>
 
         {/* ── COLUMNA DERECHA (STICKY): Resumen del Pedido y Botón de Pago (5 cols) ── */}
-        <div className="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
+        <div className="space-y-4 lg:sticky lg:top-6 lg:col-span-5">
           {/* Botón de Acción de Pago — ARRIBA DESTACADO SIN SCROLL */}
-          <div className="rounded-2xl border border-border/80 bg-surface p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="border-border/80 bg-surface space-y-4 rounded-2xl border p-5 shadow-xs sm:p-6">
             <div className="flex items-center justify-between">
-              <span className="text-xs uppercase tracking-wider text-foreground-muted font-bold">
+              <span className="text-foreground-muted text-xs font-bold tracking-wider uppercase">
                 Total a Debitar
               </span>
-              <div className="font-mono text-2xl font-black text-foreground tabular-nums">
+              <div className="text-foreground font-mono text-2xl font-black tabular-nums">
                 <MoneyAmount amount={order.totalAmount} currency={order.currency} />
               </div>
             </div>
@@ -588,7 +657,7 @@ export function BuyerOrderPaymentPage() {
               onClick={handlePay}
               disabled={isExpired || !canPay || payOrderMutation.isPending}
               pill
-              className="w-full h-12 bg-brand hover:bg-brand-strong text-primary-foreground font-bold text-sm sm:text-base rounded-full shadow-md transition-all active:scale-[0.98] cursor-pointer"
+              className="bg-brand hover:bg-brand-strong text-primary-foreground h-12 w-full cursor-pointer rounded-full text-sm font-bold shadow-md transition-all active:scale-[0.98] sm:text-base"
             >
               {payOrderMutation.isPending ? (
                 <span className="flex items-center justify-center gap-2">
@@ -605,7 +674,7 @@ export function BuyerOrderPaymentPage() {
               )}
             </Button>
 
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-foreground-muted">
+            <div className="text-foreground-muted flex items-center justify-center gap-1.5 text-[11px]">
               <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Garantía de compra protegida · Despacho oficial</span>
             </div>
@@ -619,14 +688,14 @@ export function BuyerOrderPaymentPage() {
                   ? 'border-warning/50 bg-warning/10'
                   : 'border-danger/30 bg-danger/10'
                 : isUrgent
-                  ? 'border-amber-500 bg-amber-500/10 shadow-xs animate-pulse'
+                  ? 'animate-pulse border-amber-500 bg-amber-500/10 shadow-xs'
                   : 'border-border/80 bg-surface shadow-xs'
             }`}
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
-                  className={`p-2.5 rounded-xl border shrink-0 ${
+                  className={`shrink-0 rounded-xl border p-2.5 ${
                     isExpired
                       ? canStillPayWithStock
                         ? 'border-warning/60 bg-warning/20 text-warning'
@@ -639,10 +708,12 @@ export function BuyerOrderPaymentPage() {
                   <Clock className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-xs uppercase tracking-wider text-foreground-muted font-bold">
-                    {isExpired ? 'Reserva Expirada' : 'Tiempo Restante de Reserva Atómica'}
+                  <h3 className="text-foreground-muted text-xs font-bold tracking-wider uppercase">
+                    {isExpired
+                      ? 'Reserva Expirada'
+                      : 'Tiempo Restante de Reserva Atómica'}
                   </h3>
-                  <p className="text-[11px] text-foreground-muted leading-tight mt-0.5">
+                  <p className="text-foreground-muted mt-0.5 text-[11px] leading-tight">
                     {isExpired
                       ? canStillPayWithStock
                         ? 'El tiempo concluyó, pero aún hay stock disponible en bodega.'
@@ -654,10 +725,14 @@ export function BuyerOrderPaymentPage() {
                 </div>
               </div>
 
-              <div className="text-right shrink-0">
+              <div className="shrink-0 text-right">
                 <span
-                  className={`font-mono text-2xl font-black tabular-nums tracking-tight ${
-                    isExpired ? 'text-danger' : isUrgent ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'
+                  className={`font-mono text-2xl font-black tracking-tight tabular-nums ${
+                    isExpired
+                      ? 'text-danger'
+                      : isUrgent
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-foreground'
                   }`}
                 >
                   {formattedTime}
@@ -666,17 +741,17 @@ export function BuyerOrderPaymentPage() {
             </div>
 
             {isExpired && canStillPayWithStock && (
-              <div className="pt-3 border-t border-warning/30 mt-3 flex justify-end">
+              <div className="border-warning/30 mt-3 flex justify-end border-t pt-3">
                 <Button
                   type="button"
                   size="sm"
                   pill
                   onClick={() => void handleRenewReservation()}
                   disabled={renewReservationMutation.isPending}
-                  className="bg-brand hover:bg-brand-strong text-primary-foreground font-semibold text-xs rounded-full cursor-pointer"
+                  className="bg-brand hover:bg-brand-strong text-primary-foreground cursor-pointer rounded-full text-xs font-semibold"
                 >
                   <RefreshCw
-                    className={`h-3 w-3 mr-1.5 ${
+                    className={`mr-1.5 h-3 w-3 ${
                       renewReservationMutation.isPending ? 'animate-spin' : ''
                     }`}
                   />
@@ -689,41 +764,45 @@ export function BuyerOrderPaymentPage() {
           </div>
 
           {/* Resumen de Artículos con Fotos Claras */}
-          <div className="rounded-2xl border border-border/80 bg-surface p-4 sm:p-5 space-y-3 shadow-xs">
-            <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
-              <span className="text-xs font-bold text-foreground">
+          <div className="border-border/80 bg-surface space-y-3 rounded-2xl border p-4 shadow-xs sm:p-5">
+            <div className="border-border/60 flex items-center justify-between border-b pb-2.5">
+              <span className="text-foreground text-xs font-bold">
                 Artículos en el pedido ({order.items.length})
               </span>
-              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+              <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 <Truck className="size-3.5" /> Envío Gratuito
               </span>
             </div>
 
-            <div className="divide-y divide-border/60 max-h-64 overflow-y-auto pr-1 scrollbar-thin">
+            <div className="divide-border/60 max-h-64 scrollbar-thin divide-y overflow-y-auto pr-1">
               {order.items.map((item: OrderItem) => (
-                <div key={item.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-3 py-2.5 text-xs"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
                     {item.imageUrl ? (
                       <img
                         src={item.imageUrl}
                         alt={item.productName || 'Producto'}
-                        className="size-11 rounded-lg object-cover bg-surface-muted border border-border/70 shrink-0"
+                        className="bg-surface-muted border-border/70 size-11 shrink-0 rounded-lg border object-cover"
                       />
                     ) : (
-                      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-muted border border-border/70 text-foreground-subtle">
+                      <div className="bg-surface-muted border-border/70 text-foreground-subtle flex size-11 shrink-0 items-center justify-center rounded-lg border">
                         <Package className="size-5" aria-hidden="true" />
                       </div>
                     )}
                     <div className="min-w-0">
-                      <p className="font-semibold text-foreground truncate">
+                      <p className="text-foreground truncate font-semibold">
                         {item.productName || `Artículo #${item.variantId.slice(0, 8)}`}
                       </p>
-                      <p className="text-[11px] text-foreground-muted">
-                        Cant: {item.quantity} × <MoneyAmount amount={item.unitPrice} currency={order.currency} />
+                      <p className="text-foreground-muted text-[11px]">
+                        Cant: {item.quantity} ×{' '}
+                        <MoneyAmount amount={item.unitPrice} currency={order.currency} />
                       </p>
                     </div>
                   </div>
-                  <div className="font-mono font-bold text-foreground tabular-nums shrink-0">
+                  <div className="text-foreground shrink-0 font-mono font-bold tabular-nums">
                     <MoneyAmount amount={item.totalPrice} currency={order.currency} />
                   </div>
                 </div>
@@ -731,20 +810,22 @@ export function BuyerOrderPaymentPage() {
             </div>
 
             {/* Desglose Económico */}
-            <div className="border-t border-border/60 pt-3 space-y-1.5 text-xs text-foreground-muted">
+            <div className="border-border/60 text-foreground-muted space-y-1.5 border-t pt-3 text-xs">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span className="font-mono tabular-nums text-foreground">
+                <span className="text-foreground font-mono tabular-nums">
                   <MoneyAmount amount={order.totalAmount} currency={order.currency} />
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Costo de Envío Nacional</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">GRATIS</span>
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  GRATIS
+                </span>
               </div>
-              <div className="flex justify-between border-t border-border/60 pt-2 font-bold text-foreground text-sm">
+              <div className="border-border/60 text-foreground flex justify-between border-t pt-2 text-sm font-bold">
                 <span>Total</span>
-                <span className="font-mono tabular-nums text-base">
+                <span className="font-mono text-base tabular-nums">
                   <MoneyAmount amount={order.totalAmount} currency={order.currency} />
                 </span>
               </div>

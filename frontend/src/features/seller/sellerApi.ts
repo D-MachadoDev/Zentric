@@ -8,7 +8,7 @@
  * llamadas funcionen también fuera del proxy de desarrollo.
  */
 
-const DEFAULT_BASE_URL = 'http://localhost:15433';
+import { resolveApiBaseUrl } from '../../core/api/baseUrl';
 
 export interface SellerProfilePayload {
   storeName: string;
@@ -33,20 +33,12 @@ export interface BalanceMovementPayload {
   status: 'Liquidado' | 'Aplicado';
 }
 
-function resolveSellerBaseUrl(): string {
-  if (
-    typeof window !== 'undefined' &&
-    typeof (window as unknown as { __ZENTRIC_API_BASE_URL__?: string }).__ZENTRIC_API_BASE_URL__ ===
-      'string'
-  ) {
-    return (window as unknown as { __ZENTRIC_API_BASE_URL__: string }).__ZENTRIC_API_BASE_URL__;
-  }
-  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
-  return env?.VITE_API_BASE_URL ?? DEFAULT_BASE_URL;
-}
-
-async function request<T>(path: string, init: RequestInit, token: string | null): Promise<T> {
-  const baseUrl = resolveSellerBaseUrl().replace(/\/+$/u, '');
+async function request<T>(
+  path: string,
+  init: RequestInit,
+  token: string | null,
+): Promise<T> {
+  const baseUrl = resolveApiBaseUrl();
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
   if (init.body !== undefined) headers.set('Content-Type', 'application/json');
@@ -62,8 +54,14 @@ async function request<T>(path: string, init: RequestInit, token: string | null)
   return (text === '' ? undefined : JSON.parse(text)) as T;
 }
 
-export function getSellerProfile(token: string | null): Promise<SellerProfilePayload | null> {
-  return request<SellerProfilePayload | null>('/api/seller/profile', { method: 'GET' }, token);
+export function getSellerProfile(
+  token: string | null,
+): Promise<SellerProfilePayload | null> {
+  return request<SellerProfilePayload | null>(
+    '/api/seller/profile',
+    { method: 'GET' },
+    token,
+  );
 }
 
 export function updateSellerProfile(
@@ -77,10 +75,22 @@ export function updateSellerProfile(
   );
 }
 
-export function getSellerPayoutsSummary(token: string | null): Promise<PayoutSummaryPayload> {
-  return request<PayoutSummaryPayload>('/api/seller/payouts/summary', { method: 'GET' }, token);
+export function getSellerPayoutsSummary(
+  token: string | null,
+): Promise<PayoutSummaryPayload> {
+  return request<PayoutSummaryPayload>(
+    '/api/seller/payouts/summary',
+    { method: 'GET' },
+    token,
+  );
 }
 
-export function getSellerPayoutsHistory(token: string | null): Promise<BalanceMovementPayload[]> {
-  return request<BalanceMovementPayload[]>('/api/seller/payouts/history', { method: 'GET' }, token);
+export function getSellerPayoutsHistory(
+  token: string | null,
+): Promise<BalanceMovementPayload[]> {
+  return request<BalanceMovementPayload[]>(
+    '/api/seller/payouts/history',
+    { method: 'GET' },
+    token,
+  );
 }

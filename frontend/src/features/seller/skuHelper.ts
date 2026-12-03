@@ -32,7 +32,7 @@ function cleanText(text: string): string {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '') // Quitar diacríticos / tildes
-    .replace(/(\d+)\s+([a-zA-Z]+)/g, '$1$2') // Combinar número y unidad: "1 kg" -> "1kg", "500 ml" -> "500ml"
+    .replace(/(\d)\s+([a-zA-Z])/g, '$1$2') // Combinar número y unidad: "1 kg" -> "1kg", "500 ml" -> "500ml"
     .replace(/[^a-zA-Z0-9\s]/g, '') // Solo alfanumérico y espacios
     .trim();
 }
@@ -114,31 +114,36 @@ export const VARIANT_PRESETS: VariantPreset[] = [
     name: 'Variedad / Tipo',
     sampleValue: 'Eureka',
     categoryHint: 'Agro, Frutas y Alimentos',
-    exampleDescription: 'Ideal si vendes frutas, café o cosechas. Ej: Limón Eureka, Limón Taití, Café Arábica.',
+    exampleDescription:
+      'Ideal si vendes frutas, café o cosechas. Ej: Limón Eureka, Limón Taití, Café Arábica.',
   },
   {
     name: 'Presentación / Peso',
     sampleValue: '1 kg',
     categoryHint: 'Despensa y Granel',
-    exampleDescription: 'Para cantidades o empaques. Ej: 500g, 1 kg, Bulto 25kg, Pack x6 unidades.',
+    exampleDescription:
+      'Para cantidades o empaques. Ej: 500g, 1 kg, Bulto 25kg, Pack x6 unidades.',
   },
   {
     name: 'Tamaño / Calibre',
     sampleValue: 'Mediano',
     categoryHint: 'Cereales, Frutas y Verduras',
-    exampleDescription: 'Para clasificar por tamaño físico. Ej: Pequeño, Mediano, Grande, Extra.',
+    exampleDescription:
+      'Para clasificar por tamaño físico. Ej: Pequeño, Mediano, Grande, Extra.',
   },
   {
     name: 'Color',
     sampleValue: 'Verde',
     categoryHint: 'Moda y Hogar',
-    exampleDescription: 'Para ropa, accesorios o acabados. Ej: Negro, Blanco, Azul Marino, Verde.',
+    exampleDescription:
+      'Para ropa, accesorios o acabados. Ej: Negro, Blanco, Azul Marino, Verde.',
   },
   {
     name: 'Talla',
     sampleValue: 'M',
     categoryHint: 'Prendas y Calzado',
-    exampleDescription: 'Para tallaje de confección o zapatos. Ej: S, M, L, XL, 38, 40, 42.',
+    exampleDescription:
+      'Para tallaje de confección o zapatos. Ej: S, M, L, XL, 38, 40, 42.',
   },
   {
     name: 'Capacidad / Almacenamiento',

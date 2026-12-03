@@ -5,7 +5,13 @@ import { Search, X, Clock, TrendingUp, type LucideIcon } from 'lucide-react';
 export interface SearchSuggestion {
   id: string;
   label: string;
-  type: 'history' | 'suggestion' | 'category' | 'divider-history' | 'divider-suggestions' | 'divider-trending';
+  type:
+    | 'history'
+    | 'suggestion'
+    | 'category'
+    | 'divider-history'
+    | 'divider-suggestions'
+    | 'divider-trending';
   icon?: LucideIcon;
   count?: number;
 }
@@ -22,7 +28,6 @@ export interface SearchInputProps {
   showSubmitButton?: boolean;
   className?: string;
   disabled?: boolean;
-  autoFocus?: boolean;
   'aria-label'?: string;
   'aria-describedby'?: string;
 }
@@ -74,7 +79,6 @@ export function SearchInput({
   showSubmitButton = true,
   className,
   disabled = false,
-  autoFocus = false,
   'aria-label': ariaLabel = 'Buscar productos',
   'aria-describedby': ariaDescribedBy,
 }: SearchInputProps) {
@@ -159,7 +163,11 @@ export function SearchInput({
   }, [mergedRecentSearches, suggestions, showRecentSearches, value]);
 
   const handleSelectItem = (item: SearchSuggestion) => {
-    if (item.type === 'divider-history' || item.type === 'divider-suggestions' || item.type === 'divider-trending') {
+    if (
+      item.type === 'divider-history' ||
+      item.type === 'divider-suggestions' ||
+      item.type === 'divider-trending'
+    ) {
       return;
     }
     onChange(item.label);
@@ -210,10 +218,16 @@ export function SearchInput({
     }
 
     if (isFocused) {
-      inputRef.current?.addEventListener('keydown', handleKeyDown as unknown as EventListener);
+      inputRef.current?.addEventListener(
+        'keydown',
+        handleKeyDown as unknown as EventListener,
+      );
     }
     return () => {
-      inputRef.current?.removeEventListener('keydown', handleKeyDown as unknown as EventListener);
+      inputRef.current?.removeEventListener(
+        'keydown',
+        handleKeyDown as unknown as EventListener,
+      );
     };
   }, [isFocused, selectedIndex, dropdownItems, value, onSearch]);
 
@@ -270,7 +284,7 @@ export function SearchInput({
     (item) =>
       item.type !== 'divider-history' &&
       item.type !== 'divider-suggestions' &&
-      item.type !== 'divider-trending'
+      item.type !== 'divider-trending',
   );
 
   const hasSelectableItems = filteredItems.length > 0;
@@ -281,8 +295,8 @@ export function SearchInput({
       <div className="relative">
         <Search
           className={cn(
-            'absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 pointer-events-none transition-colors',
-            isFocused ? 'text-brand' : 'text-foreground-muted'
+            'pointer-events-none absolute top-1/2 left-3.5 h-4.5 w-4.5 -translate-y-1/2 transition-colors',
+            isFocused ? 'text-brand' : 'text-foreground-muted',
           )}
           aria-hidden="true"
         />
@@ -296,7 +310,6 @@ export function SearchInput({
           onKeyDown={() => {}}
           placeholder={placeholder}
           disabled={disabled}
-          autoFocus={autoFocus}
           autoComplete="off"
           spellCheck={false}
           role="combobox"
@@ -311,13 +324,13 @@ export function SearchInput({
               : undefined
           }
           className={cn(
-            'w-full rounded-lg border border-border bg-background/80 py-2.5 pl-11 text-sm text-foreground placeholder:text-foreground-muted',
+            'border-border bg-background/80 text-foreground placeholder:text-foreground-muted w-full rounded-lg border py-2.5 pl-11 text-sm',
             showSubmitButton ? 'pr-32' : 'pr-10',
-            'transition-all duration-150 ease-out-expo',
-            'focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand',
+            'ease-out-expo transition-all duration-150',
+            'focus:ring-brand/30 focus:border-brand focus:ring-2 focus:outline-none',
             'disabled:cursor-not-allowed disabled:opacity-50',
             'hover:border-border/80',
-            isFocused && 'shadow-[0_0_0_3px_var(--brand)/0.15] ring-1 ring-brand'
+            isFocused && 'ring-brand shadow-[0_0_0_3px_var(--brand)/0.15] ring-1',
           )}
         />
         {value && (
@@ -325,7 +338,7 @@ export function SearchInput({
             type="button"
             onClick={handleClear}
             className={cn(
-              'absolute top-1/2 -translate-y-1/2 rounded-full p-1 text-foreground-muted hover:text-foreground hover:bg-surface-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+              'text-foreground-muted hover:text-foreground hover:bg-surface-muted focus-visible:ring-brand focus-visible:ring-offset-background absolute top-1/2 -translate-y-1/2 rounded-full p-1 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
               showSubmitButton ? 'right-9' : 'right-2.5',
             )}
             aria-label="Limpiar búsqueda"
@@ -349,9 +362,11 @@ export function SearchInput({
             }}
             disabled={disabled || !value.trim()}
             className={cn(
-              'absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full px-3 py-1.5 text-xs font-semibold text-background transition-all duration-150',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-              value.trim() ? 'bg-brand hover:bg-brand-strong' : 'bg-surface-muted text-foreground-muted hover:bg-surface'
+              'text-background absolute top-1/2 right-1.5 -translate-y-1/2 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-150',
+              'focus-visible:ring-brand focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+              value.trim()
+                ? 'bg-brand hover:bg-brand-strong'
+                : 'bg-surface-muted text-foreground-muted hover:bg-surface',
             )}
             // WCAG 2.5.3 (Label in Name): el nombre accesible debe contener el
             // texto visible. Con el campo vacio el boton muestra "Ver" y el
@@ -370,7 +385,7 @@ export function SearchInput({
           ref={dropdownRef}
           id="search-dropdown"
           role="listbox"
-          className="absolute z-50 mt-1.5 w-full max-h-96 rounded-xl border border-border bg-surface shadow-xl overflow-hidden scrollbar-thin overscroll-contain"
+          className="border-border bg-surface absolute z-50 mt-1.5 max-h-96 w-full scrollbar-thin overflow-hidden overscroll-contain rounded-xl border shadow-xl"
         >
           {dropdownItems.map((item, index) => {
             const isDivider =
@@ -383,7 +398,7 @@ export function SearchInput({
               return (
                 <div
                   key={item.id}
-                  className="px-3 py-1.5 text-[11px] font-semibold text-foreground-muted uppercase tracking-wider bg-surface-muted border-b border-border-subtle"
+                  className="text-foreground-muted bg-surface-muted border-border-subtle border-b px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase"
                   role="separator"
                 >
                   {item.label}
@@ -404,23 +419,23 @@ export function SearchInput({
                 }}
                 onMouseEnter={() => setSelectedIndex(index)}
                 className={cn(
-                  'w-full flex items-center gap-3 px-3 py-2.5 text-left text-sm text-foreground transition-colors',
+                  'text-foreground flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors',
                   'hover:bg-brand/5 hover:text-brand',
-                  isSelected && 'bg-brand/10 text-brand outline-none'
+                  isSelected && 'bg-brand/10 text-brand outline-none',
                 )}
               >
                 {item.icon && (
                   <item.icon
                     className={cn(
                       'h-4 w-4 shrink-0',
-                      item.type === 'history' ? 'text-foreground-muted' : 'text-brand'
+                      item.type === 'history' ? 'text-foreground-muted' : 'text-brand',
                     )}
                     aria-hidden="true"
                   />
                 )}
                 <span className="flex-1 truncate">{item.label}</span>
                 {item.count !== undefined && (
-                  <span className="text-[11px] font-mono text-foreground-muted tabular-nums">
+                  <span className="text-foreground-muted font-mono text-[11px] tabular-nums">
                     {item.count} resultados
                   </span>
                 )}
@@ -435,9 +450,11 @@ export function SearchInput({
                       const filtered = history.filter((q) => q !== item.label);
                       localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
                       // Force re-render by triggering a state update
-                      window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
+                      window.dispatchEvent(
+                        new StorageEvent('storage', { key: STORAGE_KEY }),
+                      );
                     }}
-                    className="ml-2 p-0.5 rounded text-foreground-subtle hover:text-danger hover:bg-danger/10 transition-colors"
+                    className="text-foreground-subtle hover:text-danger hover:bg-danger/10 ml-2 rounded p-0.5 transition-colors"
                     aria-label={`Eliminar "${item.label}" del historial`}
                   >
                     <X className="h-3.5 w-3.5" />
@@ -452,7 +469,7 @@ export function SearchInput({
             <button
               type="button"
               onClick={handleClearHistory}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-foreground-muted hover:text-danger hover:bg-danger/5 transition-colors border-t border-border-subtle"
+              className="text-foreground-muted hover:text-danger hover:bg-danger/5 border-border-subtle flex w-full items-center justify-center gap-2 border-t px-3 py-2 text-xs font-medium transition-colors"
             >
               <X className="h-3.5 w-3.5" />
               Limpiar historial
@@ -461,7 +478,7 @@ export function SearchInput({
 
           {/* Empty state */}
           {!hasSelectableItems && (
-            <div className="px-3 py-4 text-center text-sm text-foreground-muted">
+            <div className="text-foreground-muted px-3 py-4 text-center text-sm">
               Escribe para buscar productos, categorías o marcas...
             </div>
           )}
@@ -471,7 +488,7 @@ export function SearchInput({
       {/* Focus ring for accessibility */}
       {isFocused && (
         <div
-          className="absolute inset-0 rounded-lg ring-2 ring-brand/50 ring-offset-2 ring-offset-background pointer-events-none"
+          className="ring-brand/50 ring-offset-background pointer-events-none absolute inset-0 rounded-lg ring-2 ring-offset-2"
           aria-hidden="true"
         />
       )}
