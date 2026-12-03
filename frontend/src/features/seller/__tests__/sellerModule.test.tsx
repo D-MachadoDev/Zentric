@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as sellerApi from '../sellerApi';
 import * as SellerExports from '../index';
 import {
   SellerDashboardPage,
@@ -334,30 +335,52 @@ describe('Módulo del Vendedor', () => {
     mockParams = {};
 
     // Defaults en appServices.api
-    vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({ items: [mockProduct1, mockProduct2], totalItems: 2, totalPages: 1, page: 0, size: 20 });
-    vi.spyOn(appServices.api, 'getProductById').mockResolvedValue(mockProduct1);
-    vi.spyOn(appServices.api, 'listWarehouses').mockResolvedValue([mockWarehouse1, mockWarehouse2]);
-    vi.spyOn(appServices.api, 'listInventoriesPaged').mockImplementation(async (params) => {
-      let items = [mockInventory1];
-      if (params?.warehouseId) {
-        items = items.filter((i) => i.warehouseId === params.warehouseId);
-      }
-      if (params?.search) {
-        const s = params.search.toLowerCase();
-        items = items.filter(
-          (i) => (i.productName || '').toLowerCase().includes(s) || (i.sku || '').toLowerCase().includes(s)
-        );
-      }
-      return {
-        items,
-        page: params?.page ?? 1,
-        size: params?.size ?? 20,
-        totalItems: items.length,
-        totalPages: Math.ceil(items.length / 20) || 1,
-      };
+    vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({
+      items: [mockProduct1, mockProduct2],
+      totalItems: 2,
+      totalPages: 1,
+      page: 0,
+      size: 20,
     });
-    vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([mockOrderListItem, mockOrderListItem2]);
-vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrderListItem, mockOrderListItem2], page: 0, size: 20, totalItems: 2, totalPages: 1 });
+    vi.spyOn(appServices.api, 'getProductById').mockResolvedValue(mockProduct1);
+    vi.spyOn(appServices.api, 'listWarehouses').mockResolvedValue([
+      mockWarehouse1,
+      mockWarehouse2,
+    ]);
+    vi.spyOn(appServices.api, 'listInventoriesPaged').mockImplementation(
+      async (params) => {
+        let items = [mockInventory1];
+        if (params?.warehouseId) {
+          items = items.filter((i) => i.warehouseId === params.warehouseId);
+        }
+        if (params?.search) {
+          const s = params.search.toLowerCase();
+          items = items.filter(
+            (i) =>
+              (i.productName || '').toLowerCase().includes(s) ||
+              (i.sku || '').toLowerCase().includes(s),
+          );
+        }
+        return {
+          items,
+          page: params?.page ?? 1,
+          size: params?.size ?? 20,
+          totalItems: items.length,
+          totalPages: Math.ceil(items.length / 20) || 1,
+        };
+      },
+    );
+    vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([
+      mockOrderListItem,
+      mockOrderListItem2,
+    ]);
+    vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({
+      items: [mockOrderListItem, mockOrderListItem2],
+      page: 0,
+      size: 20,
+      totalItems: 2,
+      totalPages: 1,
+    });
     vi.spyOn(appServices.api, 'getOrderById').mockResolvedValue(mockSellerOrderView);
     vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockResolvedValue({
       items: [
@@ -418,7 +441,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
     });
 
     it('renderiza el estado de error al fallar los servicios', async () => {
-      vi.spyOn(appServices.api, 'listProductsPaged').mockRejectedValue(new Error('Fallo de red'));
+      vi.spyOn(appServices.api, 'listProductsPaged').mockRejectedValue(
+        new Error('Fallo de red'),
+      );
       renderWithClient(<SellerDashboardPage />);
 
       expect(await screen.findByText('Aviso del Catálogo')).toBeInTheDocument();
@@ -429,7 +454,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       renderWithClient(<SellerDashboardPage />);
 
       expect(
-        await screen.findByText('Sin ventas registradas recientemente en su cuenta de vendedor.')
+        await screen.findByText(
+          'Sin ventas registradas recientemente en su cuenta de vendedor.',
+        ),
       ).toBeInTheDocument();
     });
   });
@@ -437,8 +464,12 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
   // ── 3. SellerProductsPage ────────────────────────────────────────────
   describe('SellerProductsPage', () => {
     it('renderiza productos en estado Published y Suspended con acciones de alternancia', async () => {
-      const suspendSpy = vi.spyOn(appServices.api, 'suspendProduct').mockResolvedValue(undefined);
-      const publishSpy = vi.spyOn(appServices.api, 'publishProduct').mockResolvedValue(undefined);
+      const suspendSpy = vi
+        .spyOn(appServices.api, 'suspendProduct')
+        .mockResolvedValue(undefined);
+      const publishSpy = vi
+        .spyOn(appServices.api, 'publishProduct')
+        .mockResolvedValue(undefined);
 
       renderWithClient(<SellerProductsPage />);
 
@@ -508,21 +539,27 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
     });
 
     it('muestra error y permite reintentar cuando falla la carga, soporta productos digitales sin descripción y catálogo vacío', async () => {
-      vi.spyOn(appServices.api, 'listProductsPaged').mockRejectedValueOnce(new Error('Fallo de catálogo'));
+      vi.spyOn(appServices.api, 'listProductsPaged').mockRejectedValueOnce(
+        new Error('Fallo de catálogo'),
+      );
       const { unmount } = renderWithClient(<SellerProductsPage />);
 
-      expect(await screen.findByText('Error al cargar catálogo propio')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Error al cargar catálogo propio'),
+      ).toBeInTheDocument();
       expect(screen.getByText('Fallo de catálogo')).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);
 
       unmount();
       vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValueOnce({
-        items: [{
-          ...mockProduct1,
-          type: ProductType.Digital,
-          description: '',
-        }],
+        items: [
+          {
+            ...mockProduct1,
+            type: ProductType.Digital,
+            description: '',
+          },
+        ],
         totalItems: 1,
         totalPages: 1,
         page: 0,
@@ -534,15 +571,51 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.click(screen.getByRole('button', { name: /Refrescar/i }));
 
       unmount2();
-      vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValueOnce({ items: [], totalItems: 0, totalPages: 0, page: 0, size: 20 });
+      vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValueOnce({
+        items: [],
+        totalItems: 0,
+        totalPages: 0,
+        page: 0,
+        size: 20,
+      });
       renderWithClient(<SellerProductsPage />);
       expect(
-        await screen.findByText('Aún no tiene productos registrados en su catálogo de vendedor.')
+        await screen.findByText(
+          'Aún no tiene productos registrados en su catálogo de vendedor.',
+        ),
       ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Crear Producto' }));
     });
-  });
 
+    it('ordena alfabéticamente en español las categorías con tildes (localeCompare) y filtra por categoría', async () => {
+      vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValueOnce({
+        items: [
+          { ...mockProduct1, id: 'cat-z', name: 'Tenis Urbanos', category: 'Zapatos' },
+          { ...mockProduct1, id: 'cat-a', name: 'Parlante Estudio', category: 'Áudio' },
+          { ...mockProduct1, id: 'cat-b', name: 'Sérum Facial', category: 'Belleza' },
+        ],
+        totalItems: 3,
+        totalPages: 1,
+        page: 0,
+        size: 20,
+      });
+
+      renderWithClient(<SellerProductsPage />);
+      expect(await screen.findByText('Tenis Urbanos')).toBeInTheDocument();
+
+      const categorySelect = screen.getByLabelText(
+        'Filtrar por categoría',
+      ) as HTMLSelectElement;
+      const optionLabels = Array.from(categorySelect.options).map(
+        (opt) => opt.textContent,
+      );
+      expect(optionLabels).toEqual(['Categoría: Todas', 'Áudio', 'Belleza', 'Zapatos']);
+
+      fireEvent.change(categorySelect, { target: { value: 'Áudio' } });
+      expect(screen.getByText('Parlante Estudio')).toBeInTheDocument();
+      expect(screen.queryByText('Tenis Urbanos')).not.toBeInTheDocument();
+    });
+  });
 
   // ── 4. CreateProductPage ─────────────────────────────────────────────
   describe('CreateProductPage', () => {
@@ -552,17 +625,23 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       expect(screen.getByText('Dar de Alta Nuevo Producto')).toBeInTheDocument();
 
       // Enviar sin nombre ni precio
-      const submitBtn = screen.getByRole('button', { name: /Publicar en Catálogo del Vendedor/i });
+      const submitBtn = screen.getByRole('button', {
+        name: /Publicar en Catálogo del Vendedor/i,
+      });
       fireEvent.click(submitBtn);
 
-      expect(await screen.findByText('El nombre del producto es obligatorio.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('El nombre del producto es obligatorio.'),
+      ).toBeInTheDocument();
 
       // Completar nombre
       const nameInput = screen.getByPlaceholderText(/Ej\. Monitor Curvo/i);
       fireEvent.change(nameInput, { target: { value: 'Monitor 4K HDR' } });
       fireEvent.click(submitBtn);
 
-      expect(await screen.findByText('El precio base debe ser un valor positivo.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('El precio base debe ser un valor positivo.'),
+      ).toBeInTheDocument();
 
       // Completar precio pero sin SKU en la variante
       const priceInput = screen.getByPlaceholderText('0.00');
@@ -570,7 +649,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.click(submitBtn);
 
       expect(
-        await screen.findByText(/Los productos físicos deben contener al menos una variante con SKU/i)
+        await screen.findByText(
+          /Los productos físicos deben contener al menos una variante con SKU/i,
+        ),
       ).toBeInTheDocument();
     });
 
@@ -591,7 +672,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.change(attrValueInputs[1]!, { target: { value: '3840x2160' } });
 
       // Eliminar la variante 2
-      const removeButtons = screen.getAllByRole('button').filter((b) => b.querySelector('svg.lucide-trash-2'));
+      const removeButtons = screen
+        .getAllByRole('button')
+        .filter((b) => b.querySelector('svg.lucide-trash-2'));
       if (removeButtons.length > 0 && removeButtons[0]) {
         fireEvent.click(removeButtons[0]);
       }
@@ -616,7 +699,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         target: { value: 'MON-4K-01' },
       });
 
-      const submitBtn = screen.getByRole('button', { name: /Publicar en Catálogo del Vendedor/i });
+      const submitBtn = screen.getByRole('button', {
+        name: /Publicar en Catálogo del Vendedor/i,
+      });
       fireEvent.click(submitBtn);
 
       await waitFor(() => {
@@ -626,11 +711,13 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
             priceAmount: 1500000,
             type: ProductType.Physical,
             category: 'tecnologia',
-          })
+          }),
         );
       });
 
-      expect(await screen.findByText('¡Producto Registrado con Éxito!')).toBeInTheDocument();
+      expect(
+        await screen.findByText('¡Producto Registrado con Éxito!'),
+      ).toBeInTheDocument();
       expect(screen.getByText(/prod-9999-9999/)).toBeInTheDocument();
     });
 
@@ -645,9 +732,12 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.change(screen.getByPlaceholderText(/Ej\. Monitor Curvo/i), {
         target: { value: 'Audífonos Noise Cancelling' },
       });
-      fireEvent.change(screen.getByRole('combobox', { name: /Categoría del Producto/i }), {
-        target: { value: 'audio' },
-      });
+      fireEvent.change(
+        screen.getByRole('combobox', { name: /Categoría del Producto/i }),
+        {
+          target: { value: 'audio' },
+        },
+      );
       fireEvent.change(screen.getByPlaceholderText('0.00'), {
         target: { value: '800000' },
       });
@@ -655,7 +745,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         target: { value: 'AUD-NC-01' },
       });
 
-      const submitBtn = screen.getByRole('button', { name: /Publicar en Catálogo del Vendedor/i });
+      const submitBtn = screen.getByRole('button', {
+        name: /Publicar en Catálogo del Vendedor/i,
+      });
       fireEvent.click(submitBtn);
 
       await waitFor(() => {
@@ -664,7 +756,7 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
             name: 'Audífonos Noise Cancelling',
             category: 'audio',
             priceAmount: 800000,
-          })
+          }),
         );
       });
     });
@@ -688,7 +780,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         target: { value: '250000' },
       });
 
-      const submitBtn = screen.getByRole('button', { name: /Publicar en Catálogo del Vendedor/i });
+      const submitBtn = screen.getByRole('button', {
+        name: /Publicar en Catálogo del Vendedor/i,
+      });
       fireEvent.click(submitBtn);
 
       await waitFor(() => {
@@ -696,15 +790,19 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
           expect.objectContaining({
             name: 'Licencia Software Pro',
             type: ProductType.Digital,
-          })
+          }),
         );
       });
 
-      expect(await screen.findByText('¡Producto Registrado con Éxito!')).toBeInTheDocument();
+      expect(
+        await screen.findByText('¡Producto Registrado con Éxito!'),
+      ).toBeInTheDocument();
     });
 
     it('muestra alerta cuando la mutación createProduct falla', async () => {
-      vi.spyOn(appServices.api, 'createProduct').mockRejectedValue(new Error('SKU duplicado en base de datos'));
+      vi.spyOn(appServices.api, 'createProduct').mockRejectedValue(
+        new Error('SKU duplicado en base de datos'),
+      );
       renderWithClient(<CreateProductPage />);
 
       fireEvent.change(screen.getByPlaceholderText(/Ej\. Monitor Curvo/i), {
@@ -717,19 +815,24 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         target: { value: 'MON-4K-01' },
       });
 
-      const submitBtn = screen.getByRole('button', { name: /Publicar en Catálogo del Vendedor/i });
+      const submitBtn = screen.getByRole('button', {
+        name: /Publicar en Catálogo del Vendedor/i,
+      });
       fireEvent.click(submitBtn);
 
-      expect(await screen.findByText('SKU duplicado en base de datos')).toBeInTheDocument();
+      expect(
+        await screen.findByText('SKU duplicado en base de datos'),
+      ).toBeInTheDocument();
     });
   });
-
 
   // ── 5. SellerProductDetailPage ───────────────────────────────────────
   describe('SellerProductDetailPage', () => {
     it('muestra ficha técnica y tabla de variantes del producto y permite suspender', async () => {
       mockParams = { productId: 'prod-1111-1111' };
-      const suspendSpy = vi.spyOn(appServices.api, 'suspendProduct').mockResolvedValue(undefined);
+      const suspendSpy = vi
+        .spyOn(appServices.api, 'suspendProduct')
+        .mockResolvedValue(undefined);
       renderWithClient(<SellerProductDetailPage />);
 
       expect(await screen.findByText('Teclado Mecánico RGB')).toBeInTheDocument();
@@ -751,7 +854,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         description: '',
         variants: [],
       });
-      const publishSpy = vi.spyOn(appServices.api, 'publishProduct').mockResolvedValue(undefined);
+      const publishSpy = vi
+        .spyOn(appServices.api, 'publishProduct')
+        .mockResolvedValue(undefined);
 
       renderWithClient(<SellerProductDetailPage />);
 
@@ -767,7 +872,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
 
     it('muestra alerta de error si el producto no se encuentra', async () => {
       mockParams = { productId: 'prod-inexistente' };
-      vi.spyOn(appServices.api, 'getProductById').mockRejectedValue(new Error('No encontrado'));
+      vi.spyOn(appServices.api, 'getProductById').mockRejectedValue(
+        new Error('No encontrado'),
+      );
 
       renderWithClient(<SellerProductDetailPage />);
 
@@ -797,11 +904,15 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       const warehouseSelect = screen.getByLabelText(/Filtrar por bodega/i);
       fireEvent.change(warehouseSelect, { target: { value: 'wh-2222-2222' } });
 
-      expect(await screen.findByText('No hay existencias registradas')).toBeInTheDocument();
+      expect(
+        await screen.findByText('No hay existencias registradas'),
+      ).toBeInTheDocument();
     });
 
     it('permite abastecer stock en bodega validando cantidad mayor a cero', async () => {
-      const addStockSpy = vi.spyOn(appServices.api, 'addStock').mockResolvedValue('inv-new');
+      const addStockSpy = vi
+        .spyOn(appServices.api, 'addStock')
+        .mockResolvedValue('inv-new');
       renderWithClient(<SellerInventoryPage />);
 
       expect(await screen.findByText('Ingreso de Stock')).toBeInTheDocument();
@@ -827,7 +938,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         });
       });
 
-      expect(await screen.findByText(/Ingreso de 25 unidades registrado/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Ingreso de 25 unidades registrado/i),
+      ).toBeInTheDocument();
     });
 
     it('filtra inventario por término de búsqueda y bodega, y permite refrescar', async () => {
@@ -853,12 +966,14 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
     it('muestra error de validación cuando falta variante, bodega o cantidad es inválida', async () => {
       renderWithClient(<SellerInventoryPage />);
 
-      const submitBtn = await screen.findByRole('button', { name: /Ingresar Existencias/i });
+      const submitBtn = await screen.findByRole('button', {
+        name: /Ingresar Existencias/i,
+      });
 
       // 1. Sin variante
       fireEvent.click(submitBtn);
       expect(
-        await screen.findByText('Debe especificar el identificador de la variante.')
+        await screen.findByText('Debe especificar el identificador de la variante.'),
       ).toBeInTheDocument();
 
       // 2. Con variante pero sin bodega
@@ -866,7 +981,7 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.change(customVariantInput, { target: { value: 'var-9999-9999' } });
       fireEvent.click(submitBtn);
       expect(
-        await screen.findByText('Debe seleccionar una bodega de destino.')
+        await screen.findByText('Debe seleccionar una bodega de destino.'),
       ).toBeInTheDocument();
 
       // 3. Con bodega pero cantidad menor o igual a cero
@@ -877,46 +992,56 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.change(qtyInput, { target: { value: '0' } });
       fireEvent.click(submitBtn);
       expect(
-        await screen.findByText('La cantidad a ingresar debe ser mayor que cero (INV-01).')
+        await screen.findByText(
+          'La cantidad a ingresar debe ser mayor que cero (INV-01).',
+        ),
       ).toBeInTheDocument();
     });
 
     it('muestra error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listInventoriesPaged').mockRejectedValue(new Error('Fallo de inventario'));
+      vi.spyOn(appServices.api, 'listInventoriesPaged').mockRejectedValue(
+        new Error('Fallo de inventario'),
+      );
       renderWithClient(<SellerInventoryPage />);
 
-      expect(await screen.findByText('Error al cargar el inventario')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Error al cargar el inventario'),
+      ).toBeInTheDocument();
       expect(screen.getByText('Fallo de inventario')).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       expect(retryBtn).toBeInTheDocument();
     });
 
     it('muestra alerta cuando la mutación addStock falla y cubre filtros, estados vacíos y fallbacks de mapeo', async () => {
-      vi.spyOn(appServices.api, 'listInventoriesPaged').mockImplementation(async (params) => {
-        if (params?.search === 'Inexistente') {
-          return { items: [], page: 1, size: 20, totalItems: 0, totalPages: 1 };
-        }
-        return {
-          items: [
-            {
-              id: 'inv-unknown-1',
-              variantId: 'var-unknown-9999',
-              warehouseId: 'wh-unknown-9999',
-              availableQuantity: 10,
-              reservedQuantity: 0,
-              usedQuantity: 0,
-              damagedQuantity: 0,
-              productName: '',
-              sku: 'SKU-HUERFANO',
-            },
-          ],
-          page: 1,
-          size: 20,
-          totalItems: 1,
-          totalPages: 1,
-        };
-      });
-      vi.spyOn(appServices.api, 'addStock').mockRejectedValue(new ApiError(400, 'Capacidad excedida en bodega'));
+      vi.spyOn(appServices.api, 'listInventoriesPaged').mockImplementation(
+        async (params) => {
+          if (params?.search === 'Inexistente') {
+            return { items: [], page: 1, size: 20, totalItems: 0, totalPages: 1 };
+          }
+          return {
+            items: [
+              {
+                id: 'inv-unknown-1',
+                variantId: 'var-unknown-9999',
+                warehouseId: 'wh-unknown-9999',
+                availableQuantity: 10,
+                reservedQuantity: 0,
+                usedQuantity: 0,
+                damagedQuantity: 0,
+                productName: '',
+                sku: 'SKU-HUERFANO',
+              },
+            ],
+            page: 1,
+            size: 20,
+            totalItems: 1,
+            totalPages: 1,
+          };
+        },
+      );
+      vi.spyOn(appServices.api, 'addStock').mockRejectedValue(
+        new ApiError(400, 'Capacidad excedida en bodega'),
+      );
       renderWithClient(<SellerInventoryPage />);
 
       expect(await screen.findByText('Variante Registrada')).toBeInTheDocument();
@@ -939,20 +1064,31 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.change(screen.getByPlaceholderText(/Buscar.*producto.*SKU/i), {
         target: { value: 'Inexistente' },
       });
-      expect(await screen.findByText('No hay inventarios que coincidan con los filtros aplicados.')).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          'No hay inventarios que coincidan con los filtros aplicados.',
+        ),
+      ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Refrescar/i }));
     });
 
     it('muestra mensaje vacío inicial cuando no existen posiciones de inventario', async () => {
-      vi.spyOn(appServices.api, 'listInventoriesPaged').mockResolvedValue({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 });
+      vi.spyOn(appServices.api, 'listInventoriesPaged').mockResolvedValue({
+        items: [],
+        page: 0,
+        size: 20,
+        totalItems: 0,
+        totalPages: 0,
+      });
       renderWithClient(<SellerInventoryPage />);
 
       expect(
-        await screen.findByText('Aún no has registrado existencias de tus variantes en ninguna bodega física.')
+        await screen.findByText(
+          'Aún no has registrado existencias de tus variantes en ninguna bodega física.',
+        ),
       ).toBeInTheDocument();
     });
   });
-
 
   // ── 7. SellerOrdersPage ──────────────────────────────────────────────
   describe('SellerOrdersPage', () => {
@@ -985,7 +1121,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       const secondOrderCard = screen.getByText(/#order-22/i);
       fireEvent.click(secondOrderCard);
 
-      expect(await screen.findByText('Sin líneas de variantes especificadas.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Sin líneas de variantes especificadas.'),
+      ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Refrescar/i }));
     });
 
@@ -1002,18 +1140,30 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.change(filterSelect, { target: { value: OrderStatus.Cancelled } });
 
       expect(await screen.findByText('No hay pedidos registrados')).toBeInTheDocument();
-      expect(screen.getByText('Selecciona un pedido para inspeccionar su liquidación.')).toBeInTheDocument();
+      expect(
+        screen.getByText('Selecciona un pedido para inspeccionar su liquidación.'),
+      ).toBeInTheDocument();
 
       unmount();
-      vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 });
+      vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({
+        items: [],
+        page: 0,
+        size: 20,
+        totalItems: 0,
+        totalPages: 0,
+      });
       renderWithClient(<SellerOrdersPage />);
       expect(
-        await screen.findByText('Aún no se han recibido compras que contengan productos de tu catálogo.')
+        await screen.findByText(
+          'Aún no se han recibido compras que contengan productos de tu catálogo.',
+        ),
       ).toBeInTheDocument();
     });
 
     it('muestra error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listOrdersPaged').mockRejectedValue(new Error('Fallo de pedidos'));
+      vi.spyOn(appServices.api, 'listOrdersPaged').mockRejectedValue(
+        new Error('Fallo de pedidos'),
+      );
       renderWithClient(<SellerOrdersPage />);
 
       expect(await screen.findByText('Error al cargar pedidos')).toBeInTheDocument();
@@ -1023,12 +1173,15 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
     });
   });
 
-
   // ── 8. SellerFulfillmentsPage ────────────────────────────────────────
   describe('SellerFulfillmentsPage', () => {
     it('muestra cola de despachos, permite empacar y despachar, y oculta la entrega', async () => {
-      const packSpy = vi.spyOn(appServices.api, 'packFulfillment').mockResolvedValue(undefined);
-      const dispatchSpy = vi.spyOn(appServices.api, 'dispatchFulfillment').mockResolvedValue(undefined);
+      const packSpy = vi
+        .spyOn(appServices.api, 'packFulfillment')
+        .mockResolvedValue(undefined);
+      const dispatchSpy = vi
+        .spyOn(appServices.api, 'dispatchFulfillment')
+        .mockResolvedValue(undefined);
 
       renderWithClient(<SellerFulfillmentsPage />);
 
@@ -1046,7 +1199,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       const packedOrder = screen.getByText(/Despacho #ful-2222/i);
       fireEvent.click(packedOrder);
 
-      const dispatchBtn = await screen.findByRole('button', { name: /Despachar Paquete/i });
+      const dispatchBtn = await screen.findByRole('button', {
+        name: /Despachar Paquete/i,
+      });
       fireEvent.click(dispatchBtn);
       await waitFor(() => {
         expect(dispatchSpy).toHaveBeenCalledWith('ful-2222-2222');
@@ -1056,7 +1211,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       const dispatchedOrder = screen.getByText(/Despacho #ful-3333/i);
       fireEvent.click(dispatchedOrder);
 
-      expect(await screen.findByText('En Tránsito hacia el Comprador')).toBeInTheDocument();
+      expect(
+        await screen.findByText('En Tránsito hacia el Comprador'),
+      ).toBeInTheDocument();
 
       // Cuarto despacho en Delivered
       const deliveredOrder = screen.getByText(/Despacho #ful-4444/i);
@@ -1070,16 +1227,22 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
 
       // Invariante de seguridad: NO debe existir botón para certificar entrega
       expect(screen.queryByRole('button', { name: /Entregar/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Certificar Entrega/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /Certificar Entrega/i }),
+      ).not.toBeInTheDocument();
     });
 
     it('permite reportar quiebre por stock fantasma (cancel-ghost-stock)', async () => {
-      const ghostSpy = vi.spyOn(appServices.api, 'cancelGhostStock').mockResolvedValue(true);
+      const ghostSpy = vi
+        .spyOn(appServices.api, 'cancelGhostStock')
+        .mockResolvedValue(true);
       renderWithClient(<SellerFulfillmentsPage />);
 
       expect(await screen.findByText('Cola de Despachos Propios')).toBeInTheDocument();
 
-      const openGhostBtn = await screen.findByRole('button', { name: /Reportar Quiebre de Stock Fantasma/i });
+      const openGhostBtn = await screen.findByRole('button', {
+        name: /Reportar Quiebre de Stock Fantasma/i,
+      });
       fireEvent.click(openGhostBtn);
 
       expect(screen.getByText('Reporte de Stock Fantasma')).toBeInTheDocument();
@@ -1088,7 +1251,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       const variantInput = screen.getByPlaceholderText(/UUID de la variante/i);
       fireEvent.change(variantInput, { target: { value: 'var-1111-1111' } });
 
-      const warehouseSelect = screen.getByLabelText(/Seleccionar bodega física del quiebre/i);
+      const warehouseSelect = screen.getByLabelText(
+        /Seleccionar bodega física del quiebre/i,
+      );
       fireEvent.change(warehouseSelect, { target: { value: 'wh-1111-1111' } });
 
       const confirmBtn = screen.getByRole('button', { name: /Confirmar Quiebre/i });
@@ -1103,7 +1268,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         });
       });
 
-      expect(await screen.findByText(/Quiebre de stock fantasma reportado/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Quiebre de stock fantasma reportado/i),
+      ).toBeInTheDocument();
     });
 
     it('valida campos obligatorios y permite cancelar el modal de stock fantasma', async () => {
@@ -1112,7 +1279,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       expect(await screen.findByText('Cola de Despachos Propios')).toBeInTheDocument();
 
       // Abrir modal
-      const openGhostBtn = await screen.findByRole('button', { name: /Reportar Quiebre de Stock Fantasma/i });
+      const openGhostBtn = await screen.findByRole('button', {
+        name: /Reportar Quiebre de Stock Fantasma/i,
+      });
       fireEvent.click(openGhostBtn);
       expect(screen.getByText('Reporte de Stock Fantasma')).toBeInTheDocument();
 
@@ -1122,17 +1291,23 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       expect(screen.queryByText('Reporte de Stock Fantasma')).not.toBeInTheDocument();
 
       // Reabrir modal y cerrar mediante el boton de cierre
-      fireEvent.click(screen.getByRole('button', { name: /Reportar Quiebre de Stock Fantasma/i }));
+      fireEvent.click(
+        screen.getByRole('button', { name: /Reportar Quiebre de Stock Fantasma/i }),
+      );
       const closeBtn = screen.getByRole('button', { name: '✕' });
       fireEvent.click(closeBtn);
       expect(screen.queryByText('Reporte de Stock Fantasma')).not.toBeInTheDocument();
 
       // Abrir de nuevo y enviar sin variante
-      fireEvent.click(screen.getByRole('button', { name: /Reportar Quiebre de Stock Fantasma/i }));
+      fireEvent.click(
+        screen.getByRole('button', { name: /Reportar Quiebre de Stock Fantasma/i }),
+      );
       const confirmBtn = screen.getByRole('button', { name: /Confirmar Quiebre/i });
       fireEvent.click(confirmBtn);
       expect(
-        await screen.findByText('Debe especificar la variante que presenta quiebre de stock.')
+        await screen.findByText(
+          'Debe especificar la variante que presenta quiebre de stock.',
+        ),
       ).toBeInTheDocument();
 
       // Completar variante pero sin bodega
@@ -1140,59 +1315,86 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.change(variantInput, { target: { value: 'var-1111-1111' } });
       fireEvent.click(confirmBtn);
       expect(
-        await screen.findByText('Debe especificar la bodega física del quiebre.')
+        await screen.findByText('Debe especificar la bodega física del quiebre.'),
       ).toBeInTheDocument();
 
       // Seleccionar bodega pero cantidad 0
-      const warehouseSelect = screen.getByLabelText(/Seleccionar bodega física del quiebre/i);
+      const warehouseSelect = screen.getByLabelText(
+        /Seleccionar bodega física del quiebre/i,
+      );
       fireEvent.change(warehouseSelect, { target: { value: 'wh-1111-1111' } });
       const qtyInput = screen.getByDisplayValue('1');
       fireEvent.change(qtyInput, { target: { value: '0' } });
       fireEvent.click(confirmBtn);
       expect(
-        await screen.findByText('La cantidad a cancelar debe ser mayor que cero.')
+        await screen.findByText('La cantidad a cancelar debe ser mayor que cero.'),
       ).toBeInTheDocument();
 
       // Filtrar por texto y estado para cubrir estados vacíos y sin selección
-      fireEvent.change(screen.getByPlaceholderText(/Buscar por ID de despacho o pedido/i), {
-        target: { value: 'Inexistente' },
-      });
+      fireEvent.change(
+        screen.getByPlaceholderText(/Buscar por ID de despacho o pedido/i),
+        {
+          target: { value: 'Inexistente' },
+        },
+      );
       fireEvent.change(screen.getByLabelText(/Filtrar por estado de despacho/i), {
         target: { value: FulfillmentStatus.Packed },
       });
-      expect(await screen.findByText('No hay despachos que coincidan con los filtros aplicados.')).toBeInTheDocument();
-      expect(screen.getByText('Selecciona un despacho para operar o verificar su estado.')).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          'No hay despachos que coincidan con los filtros aplicados.',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('Selecciona un despacho para operar o verificar su estado.'),
+      ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Refrescar/i }));
     });
 
     it('maneja error cuando la API falla al reportar stock fantasma y lista vacía inicial', async () => {
-      vi.spyOn(appServices.api, 'cancelGhostStock').mockRejectedValue(new Error('Fallo al cancelar por quiebre'));
+      vi.spyOn(appServices.api, 'cancelGhostStock').mockRejectedValue(
+        new Error('Fallo al cancelar por quiebre'),
+      );
       const { unmount } = renderWithClient(<SellerFulfillmentsPage />);
 
-      const openGhostBtn = await screen.findByRole('button', { name: /Reportar Quiebre de Stock Fantasma/i });
+      const openGhostBtn = await screen.findByRole('button', {
+        name: /Reportar Quiebre de Stock Fantasma/i,
+      });
       fireEvent.click(openGhostBtn);
 
       const variantInput = screen.getByPlaceholderText(/UUID de la variante/i);
       fireEvent.change(variantInput, { target: { value: 'var-1111-1111' } });
 
-      const warehouseSelect = screen.getByLabelText(/Seleccionar bodega física del quiebre/i);
+      const warehouseSelect = screen.getByLabelText(
+        /Seleccionar bodega física del quiebre/i,
+      );
       fireEvent.change(warehouseSelect, { target: { value: 'wh-1111-1111' } });
 
       const confirmBtn = screen.getByRole('button', { name: /Confirmar Quiebre/i });
       fireEvent.click(confirmBtn);
 
-      expect(await screen.findByText('Fallo al cancelar por quiebre')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Fallo al cancelar por quiebre'),
+      ).toBeInTheDocument();
 
       unmount();
-      vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockResolvedValue({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 });
+      vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockResolvedValue({
+        items: [],
+        page: 0,
+        size: 20,
+        totalItems: 0,
+        totalPages: 0,
+      });
       renderWithClient(<SellerFulfillmentsPage />);
       expect(
-        await screen.findByText('No tienes órdenes de despacho activas en este momento.')
+        await screen.findByText('No tienes órdenes de despacho activas en este momento.'),
       ).toBeInTheDocument();
     });
 
     it('muestra error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockRejectedValue(new Error('Fallo de logística'));
+      vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockRejectedValue(
+        new Error('Fallo de logística'),
+      );
       renderWithClient(<SellerFulfillmentsPage />);
 
       expect(await screen.findByText('Error al cargar despachos')).toBeInTheDocument();
@@ -1202,16 +1404,23 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
     });
   });
 
-
   // ── 9. SellerReturnsPage ─────────────────────────────────────────────
   describe('SellerReturnsPage', () => {
     it('muestra devoluciones con dictamen físico y permite aprobar (ADR-0006) o rechazar', async () => {
-      const approveSpy = vi.spyOn(appServices.api, 'approveReturn').mockResolvedValue(undefined);
+      const approveSpy = vi
+        .spyOn(appServices.api, 'approveReturn')
+        .mockResolvedValue(undefined);
       renderWithClient(<SellerReturnsPage />);
 
-      expect(await screen.findByText('Resolución de Devoluciones', {}, { timeout: 5000 })).toBeInTheDocument();
-      expect(await screen.findByText('Dictamen Favorable', {}, { timeout: 5000 })).toBeInTheDocument();
-      expect((await screen.findAllByText(/ADR-0006/i, {}, { timeout: 5000 })).length).toBeGreaterThanOrEqual(1);
+      expect(
+        await screen.findByText('Resolución de Devoluciones', {}, { timeout: 5000 }),
+      ).toBeInTheDocument();
+      expect(
+        await screen.findByText('Dictamen Favorable', {}, { timeout: 5000 }),
+      ).toBeInTheDocument();
+      expect(
+        (await screen.findAllByText(/ADR-0006/i, {}, { timeout: 5000 })).length,
+      ).toBeGreaterThanOrEqual(1);
 
       // Botón aprobar
       const approveBtn = screen.getByRole('button', { name: /Aprobar Devolución/i });
@@ -1221,20 +1430,28 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         expect(approveSpy).toHaveBeenCalledWith('ret-1111-1111');
       });
 
-      expect(await screen.findByText(/Devolución aprobada exitosamente/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Devolución aprobada exitosamente/i),
+      ).toBeInTheDocument();
     });
 
     it('permite seleccionar una devolución con dictamen desfavorable y rechazarla comercialmente', async () => {
-      const rejectSpy = vi.spyOn(appServices.api, 'rejectReturn').mockResolvedValue(undefined);
+      const rejectSpy = vi
+        .spyOn(appServices.api, 'rejectReturn')
+        .mockResolvedValue(undefined);
       renderWithClient(<SellerReturnsPage />);
 
-      expect(await screen.findByText('Resolución de Devoluciones', {}, { timeout: 5000 })).toBeInTheDocument();
+      expect(
+        await screen.findByText('Resolución de Devoluciones', {}, { timeout: 5000 }),
+      ).toBeInTheDocument();
 
       // Seleccionar la segunda devolución
       const secondReturnCard = screen.getByText(/Devolución #ret-2222/i);
       fireEvent.click(secondReturnCard);
 
-      expect(await screen.findByText('Dictamen Desfavorable', {}, { timeout: 5000 })).toBeInTheDocument();
+      expect(
+        await screen.findByText('Dictamen Desfavorable', {}, { timeout: 5000 }),
+      ).toBeInTheDocument();
 
       const rejectBtn = screen.getByRole('button', { name: /Rechazar Devolución/i });
       fireEvent.click(rejectBtn);
@@ -1243,7 +1460,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
         expect(rejectSpy).toHaveBeenCalledWith('ret-2222-2222');
       });
 
-      expect(await screen.findByText(/Solicitud de devolución rechazada comercialmente/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Solicitud de devolución rechazada comercialmente/i),
+      ).toBeInTheDocument();
     });
 
     it('exhibe estados aprobados, reembolsados, rechazados, filtros y bandeja vacía', async () => {
@@ -1273,20 +1492,38 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       fireEvent.change(screen.getByLabelText(/Filtrar por estado de devolución/i), {
         target: { value: ReturnStatus.Approved },
       });
-      expect(await screen.findByText('No hay solicitudes de devolución que coincidan con los filtros aplicados.')).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          'No hay solicitudes de devolución que coincidan con los filtros aplicados.',
+        ),
+      ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Refrescar/i }));
 
       unmount();
-      vi.spyOn(appServices.api, 'listReturnsPaged').mockResolvedValue({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 });
+      vi.spyOn(appServices.api, 'listReturnsPaged').mockResolvedValue({
+        items: [],
+        page: 0,
+        size: 20,
+        totalItems: 0,
+        totalPages: 0,
+      });
       renderWithClient(<SellerReturnsPage />);
       expect(
-        await screen.findByText('Ningún comprador ha solicitado devolución para tus productos.')
+        await screen.findByText(
+          'Ningún comprador ha solicitado devolución para tus productos.',
+        ),
       ).toBeInTheDocument();
-      expect(screen.getByText('Selecciona una solicitud para dictaminar su aprobación o rechazo.')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Selecciona una solicitud para dictaminar su aprobación o rechazo.',
+        ),
+      ).toBeInTheDocument();
     });
 
     it('muestra error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listReturnsPaged').mockRejectedValue(new Error('Fallo de devoluciones'));
+      vi.spyOn(appServices.api, 'listReturnsPaged').mockRejectedValue(
+        new Error('Fallo de devoluciones'),
+      );
       renderWithClient(<SellerReturnsPage />);
 
       expect(await screen.findByText('Error al cargar devoluciones')).toBeInTheDocument();
@@ -1305,23 +1542,37 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
     it('renderiza formulario minimalista con avatar circular, badge de verificación y nombre comercial', async () => {
       renderWithClient(<SellerProfilePage />);
 
-      expect(await screen.findByRole('heading', { name: /Mi Tienda y Marca/i })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: /Mi Tienda y Marca/i }),
+      ).toBeInTheDocument();
       expect(screen.getByText(/Sin Verificar/i)).toBeInTheDocument();
-      expect(screen.getByLabelText(/Nombre Comercial Oficial de la Tienda/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Guardar Cambios de Tienda/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Cambiar foto o logotipo de la tienda/i })).toBeInTheDocument();
+      expect(
+        screen.getByLabelText(/Nombre Comercial Oficial de la Tienda/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Guardar Cambios de Tienda/i }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Cambiar foto o logotipo de la tienda/i }),
+      ).toBeInTheDocument();
     });
 
     it('permite actualizar el nombre comercial de la tienda y persiste los cambios', async () => {
       renderWithClient(<SellerProfilePage />);
 
-      const inputName = await screen.findByLabelText(/Nombre Comercial Oficial de la Tienda/i);
+      const inputName = await screen.findByLabelText(
+        /Nombre Comercial Oficial de la Tienda/i,
+      );
       fireEvent.change(inputName, { target: { value: 'Zentric MegaStore Colombia' } });
 
-      const submitBtn = screen.getByRole('button', { name: /Guardar Cambios de Tienda/i });
+      const submitBtn = screen.getByRole('button', {
+        name: /Guardar Cambios de Tienda/i,
+      });
       fireEvent.click(submitBtn);
 
-      expect(await screen.findByText(/¡Perfil de tienda y marca actualizado exitosamente!/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/¡Perfil de tienda y marca actualizado exitosamente!/i),
+      ).toBeInTheDocument();
     });
   });
 
@@ -1334,7 +1585,9 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
     it('renderiza tarjetas de saldo con crédito a favor Zentric, tabla de movimientos y sin formularios bancarios externos', async () => {
       renderWithClient(<SellerPayoutsPage />);
 
-      expect(await screen.findByRole('heading', { name: /Saldo y Billetera Comercial/i })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: /Saldo y Billetera Comercial/i }),
+      ).toBeInTheDocument();
       expect(screen.getByText(/Crédito a Favor Zentric/i)).toBeInTheDocument();
       expect(screen.getByText(/Ventas Netas Liquidadas/i)).toBeInTheDocument();
       expect(screen.getByText(/Crédito Aplicado a Compras/i)).toBeInTheDocument();
@@ -1345,8 +1598,40 @@ vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [mockOrd
       expect(screen.queryByLabelText(/Bancolombia/i)).not.toBeInTheDocument();
       expect(screen.queryByLabelText(/Nequi/i)).not.toBeInTheDocument();
     });
+
+    it('muestra alerta si falla la sincronización remota y limpia el error al reintentar con éxito', async () => {
+      const summarySpy = vi
+        .spyOn(sellerApi, 'getSellerPayoutsSummary')
+        .mockRejectedValueOnce(new Error('503'))
+        .mockResolvedValueOnce({
+          availableBalance: 250000,
+          totalSettledSales: 300000,
+          totalConvertedToCredit: 50000,
+          currency: 'COP',
+        });
+      const historySpy = vi
+        .spyOn(sellerApi, 'getSellerPayoutsHistory')
+        .mockRejectedValueOnce(new Error('503'))
+        .mockResolvedValueOnce([]);
+
+      try {
+        renderWithClient(<SellerPayoutsPage />);
+
+        expect(
+          await screen.findByText('No se pudo sincronizar tu saldo'),
+        ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: /Reintentar/i }));
+
+        await waitFor(() => {
+          expect(
+            screen.queryByText('No se pudo sincronizar tu saldo'),
+          ).not.toBeInTheDocument();
+        });
+        expect(screen.getByText(/250\.000|250,000/)).toBeInTheDocument();
+      } finally {
+        summarySpy.mockRestore();
+        historySpy.mockRestore();
+      }
+    });
   });
 });
-
-
-
