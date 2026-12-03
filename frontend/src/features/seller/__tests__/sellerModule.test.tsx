@@ -267,7 +267,7 @@ const mockReturn1: ReturnRequest = {
   status: ReturnStatus.Requested,
   isGoodCondition: true,
   vendorApproved: false,
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-10-05T12:00:00.000Z',
 };
 
 const mockReturn2: ReturnRequest = {
@@ -279,7 +279,7 @@ const mockReturn2: ReturnRequest = {
   status: ReturnStatus.Requested,
   isGoodCondition: false,
   vendorApproved: false,
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-10-04T12:00:00.000Z',
 };
 
 const mockReturnApproved: ReturnRequest = {
@@ -291,7 +291,7 @@ const mockReturnApproved: ReturnRequest = {
   status: ReturnStatus.Approved,
   isGoodCondition: true,
   vendorApproved: true,
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-10-03T12:00:00.000Z',
 };
 
 const mockReturnRefunded: ReturnRequest = {
@@ -303,7 +303,7 @@ const mockReturnRefunded: ReturnRequest = {
   status: ReturnStatus.Refunded,
   isGoodCondition: true,
   vendorApproved: true,
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-10-02T12:00:00.000Z',
 };
 
 const mockReturnRejected: ReturnRequest = {
@@ -315,7 +315,7 @@ const mockReturnRejected: ReturnRequest = {
   status: ReturnStatus.Rejected,
   isGoodCondition: false,
   vendorApproved: false,
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-10-01T12:00:00.000Z',
 };
 
 const mockVendorInvoice: Invoice = {
