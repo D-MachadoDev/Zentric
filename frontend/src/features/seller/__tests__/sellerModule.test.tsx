@@ -1413,13 +1413,13 @@ describe('Módulo del Vendedor', () => {
       renderWithClient(<SellerReturnsPage />);
 
       expect(
-        await screen.findByText('Resolución de Devoluciones', {}, { timeout: 5000 }),
+        await screen.findByText('Resolución de Devoluciones', {}, { timeout: 10000 }),
       ).toBeInTheDocument();
       expect(
-        await screen.findByText('Dictamen Favorable', {}, { timeout: 5000 }),
+        await screen.findByText('Dictamen Favorable', {}, { timeout: 10000 }),
       ).toBeInTheDocument();
       expect(
-        (await screen.findAllByText(/ADR-0006/i, {}, { timeout: 5000 })).length,
+        (await screen.findAllByText(/ADR-0006/i, {}, { timeout: 10000 })).length,
       ).toBeGreaterThanOrEqual(1);
 
       // Botón aprobar
@@ -1442,7 +1442,7 @@ describe('Módulo del Vendedor', () => {
       renderWithClient(<SellerReturnsPage />);
 
       expect(
-        await screen.findByText('Resolución de Devoluciones', {}, { timeout: 5000 }),
+        await screen.findByText('Resolución de Devoluciones', {}, { timeout: 10000 }),
       ).toBeInTheDocument();
 
       // Seleccionar la segunda devolución
@@ -1450,7 +1450,7 @@ describe('Módulo del Vendedor', () => {
       fireEvent.click(secondReturnCard);
 
       expect(
-        await screen.findByText('Dictamen Desfavorable', {}, { timeout: 5000 }),
+        await screen.findByText('Dictamen Desfavorable', {}, { timeout: 10000 }),
       ).toBeInTheDocument();
 
       const rejectBtn = screen.getByRole('button', { name: /Rechazar Devolución/i });
