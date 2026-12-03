@@ -187,7 +187,7 @@ export function BuyerOrderPaymentPage() {
     setPaymentError(null);
     try {
       await cancelOrderMutation.mutateAsync(orderId);
-      navigate({ to: '/buyer/orders' });
+      await navigate({ to: '/buyer/orders' });
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : 'No fue posible cancelar el pedido.';
@@ -201,7 +201,7 @@ export function BuyerOrderPaymentPage() {
 
     try {
       await payOrderMutation.mutateAsync(orderId);
-      navigate({
+      await navigate({
         to: '/buyer/orders/$orderId',
         params: { orderId },
       });

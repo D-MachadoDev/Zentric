@@ -15,15 +15,17 @@ const adminAnchor: NavItem[] = [
 const adminGroups: NavGroup[] = [
   {
     label: 'GOBERNANZA',
-    items: [
-      { href: '/admin/users', label: 'Directorio de Usuarios', icon: Users },
-    ],
+    items: [{ href: '/admin/users', label: 'Directorio de Usuarios', icon: Users }],
   },
   {
     label: 'INFRAESTRUCTURA',
     items: [
       { href: '/admin/warehouses', label: 'Red de Bodegas', icon: Boxes },
-      { href: '/admin/inventory-adjustments', label: 'Ajustes de Inventario', icon: Sliders },
+      {
+        href: '/admin/inventory-adjustments',
+        label: 'Ajustes de Inventario',
+        icon: Sliders,
+      },
     ],
   },
   {
@@ -64,7 +66,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     const token = session.getAccessToken();
     const userRole = session.getRole();
     if (token === null || userRole === null || userRole !== UserRole.Administrator) {
-      navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+      void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
     }
   }, [session, navigate]);
 
@@ -75,7 +77,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         const token = session.getAccessToken();
         const userRole = session.getRole();
         if (token === null || userRole === null || userRole !== UserRole.Administrator) {
-          navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+          void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
         }
       }
     };
@@ -84,7 +86,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   }, [session, navigate]);
 
   return (
-    <div data-role="admin" className="flex min-h-screen bg-background text-foreground">
+    <div data-role="admin" className="bg-background text-foreground flex min-h-screen">
       {/* Barra lateral persistente de administración central con navegación agrupada */}
       <LayoutSidebar
         items={adminAnchor}
@@ -94,13 +96,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         onClose={() => setSidebarOpen(false)}
       />
 
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <LayoutHeader
           title="Administración Central"
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         />
 
-        <main className="flex-1 overflow-y-auto bg-background p-4 sm:p-6 lg:p-8 w-full max-w-none">
+        <main className="bg-background w-full max-w-none flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
 

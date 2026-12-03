@@ -57,7 +57,8 @@ import { ProductCard } from './components/ProductCard';
 export function BuyerCartPage() {
   const navigate = useNavigate();
   const session = getDefaultSession();
-  const isTestEnvironment = typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
+  const isTestEnvironment =
+    typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
   const hasActiveSession = Boolean(session && session.getAccessToken() !== null);
   const isGuestMode = !isTestEnvironment && !hasActiveSession;
 
@@ -73,10 +74,11 @@ export function BuyerCartPage() {
   const { data: userProfile } = useUserProfileQuery();
 
   // Consulta de complementos recomendados del catálogo real (Sección 11 de PLAN.md)
-  const { data: recommendationsData, isLoading: isLoadingRecommendations } = useProductsPagedQuery({
-    page: 1,
-    size: 4,
-  });
+  const { data: recommendationsData, isLoading: isLoadingRecommendations } =
+    useProductsPagedQuery({
+      page: 1,
+      size: 4,
+    });
 
   const checkoutMutation = useCheckoutOrderMutation();
   const removeCartItemMutation = useRemoveCartItemMutation();
@@ -109,7 +111,10 @@ export function BuyerCartPage() {
       if (quantity < 1) return;
       if (isGuestMode) {
         updateGuestCartItemQuantity(variantId, quantity);
-        setQuantityFeedback({ type: 'success', message: 'Cantidad actualizada en tu carrito' });
+        setQuantityFeedback({
+          type: 'success',
+          message: 'Cantidad actualizada en tu carrito',
+        });
         setTimeout(() => setQuantityFeedback(null), 2500);
         return;
       }
@@ -131,7 +136,10 @@ export function BuyerCartPage() {
         id: 'guest-cart',
         status: 'Cart' as OrderListItem['status'],
         currency: guestItems[0]?.currency ?? 'COP',
-        totalAmount: guestItems.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0),
+        totalAmount: guestItems.reduce(
+          (acc, item) => acc + item.unitPrice * item.quantity,
+          0,
+        ),
         itemCount: guestItems.length,
         buyerId: null,
         createdAt: new Date().toISOString(),
@@ -154,9 +162,10 @@ export function BuyerCartPage() {
   const hasItems = items.length > 0;
 
   // Filtrar productos recomendados para evitar duplicar lo que ya está en el carrito
-  const recommendedProducts = recommendationsData?.items
-    ?.filter((p) => !items.some((item) => item.productId === p.id))
-    ?.slice(0, 4) ?? recommendationsData?.items?.slice(0, 4);
+  const recommendedProducts =
+    recommendationsData?.items
+      ?.filter((p) => !items.some((item) => item.productId === p.id))
+      ?.slice(0, 4) ?? recommendationsData?.items?.slice(0, 4);
 
   const handleCheckout = async () => {
     if (!activeCart || !hasItems) return;
@@ -164,7 +173,7 @@ export function BuyerCartPage() {
 
     if (isGuestMode) {
       setPendingGuestCheckout(true);
-      navigate({
+      void navigate({
         to: '/login',
         search: {
           redirect: '/buyer/cart',
@@ -176,7 +185,7 @@ export function BuyerCartPage() {
 
     try {
       await checkoutMutation.mutateAsync(activeCart.id);
-      navigate({
+      await navigate({
         to: '/buyer/orders/$orderId/pay',
         params: { orderId: activeCart.id },
       });
@@ -188,11 +197,11 @@ export function BuyerCartPage() {
 
   if (!isGuestMode && isLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <Skeleton className="h-9 w-64 rounded-lg bg-surface" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Skeleton className="lg:col-span-8 h-96 rounded-xl bg-surface" />
-          <Skeleton className="lg:col-span-4 h-96 rounded-xl bg-surface" />
+      <div className="w-full max-w-full space-y-8">
+        <Skeleton className="bg-surface h-9 w-64 rounded-lg" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <Skeleton className="bg-surface h-96 rounded-xl lg:col-span-8" />
+          <Skeleton className="bg-surface h-96 rounded-xl lg:col-span-4" />
         </div>
       </div>
     );
@@ -200,9 +209,12 @@ export function BuyerCartPage() {
 
   if (!isGuestMode && isError) {
     return (
-      <div className="p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-4">
-        <Alert variant="destructive" className="border-danger/30 bg-danger/10 text-danger">
-          <AlertCircle className="h-5 w-5 text-danger" />
+      <div className="mx-auto w-full max-w-4xl space-y-4 p-6 sm:p-10">
+        <Alert
+          variant="destructive"
+          className="border-danger/30 bg-danger/10 text-danger"
+        >
+          <AlertCircle className="text-danger h-5 w-5" />
           <AlertTitle>Error al cargar el carrito</AlertTitle>
           <AlertDescription>
             {error instanceof Error
@@ -216,54 +228,66 @@ export function BuyerCartPage() {
           onClick={() => refetch()}
           className="border-border text-foreground-muted"
         >
-          <RefreshCw className="h-4 w-4 mr-1.5" /> Reintentar
+          <RefreshCw className="mr-1.5 h-4 w-4" /> Reintentar
         </Button>
       </div>
     );
   }
 
   const shippingAddress = userProfile?.address;
-  const hasSavedAddress = Boolean(shippingAddress?.street?.trim() && shippingAddress?.city?.trim());
+  const hasSavedAddress = Boolean(
+    shippingAddress?.street?.trim() && shippingAddress?.city?.trim(),
+  );
 
   return (
-    <div className="space-y-8 sm:space-y-10 w-full max-w-full pb-12">
+    <div className="w-full max-w-full space-y-8 pb-12 sm:space-y-10">
       {/* ── 1. Encabezado y Navegación Editorial ────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border/80">
+      <div className="border-border/80 flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end">
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-foreground-muted">
-            <ShoppingBag className="size-3.5 text-brand" />
+          <div className="text-foreground-muted flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
+            <ShoppingBag className="text-brand size-3.5" />
             <span>Carrito de Compras · Transacción Segura</span>
             {isGuestMode && (
-              <Badge variant="outline" className="border-brand/40 bg-brand/10 text-brand text-[10px] font-bold tracking-wider uppercase">
+              <Badge
+                variant="outline"
+                className="border-brand/40 bg-brand/10 text-brand text-[10px] font-bold tracking-wider uppercase"
+              >
                 Modo Invitado
               </Badge>
             )}
           </div>
           <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            <h1 className="text-foreground text-2xl font-extrabold tracking-tight sm:text-3xl">
               Orden de Compra ({items.length} {items.length === 1 ? 'ítem' : 'ítems'})
             </h1>
-            <Badge variant="outline" className="border-border/80 text-foreground text-xs font-semibold">
+            <Badge
+              variant="outline"
+              className="border-border/80 text-foreground text-xs font-semibold"
+            >
               {items.length} {items.length === 1 ? 'línea' : 'líneas'}
             </Badge>
           </div>
-          <p className="text-xs sm:text-sm text-foreground-muted max-w-2xl">
-            Revisa tus artículos antes de continuar al pago seguro con reserva de stock en bodega central.
+          <p className="text-foreground-muted max-w-2xl text-xs sm:text-sm">
+            Revisa tus artículos antes de continuar al pago seguro con reserva de stock en
+            bodega central.
           </p>
         </div>
 
         <Link
           to="/buyer/catalog"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-foreground-muted hover:text-foreground transition-colors group shrink-0"
+          className="text-foreground-muted hover:text-foreground group inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold transition-colors sm:text-sm"
         >
-          <ChevronLeft className="size-4 group-hover:-translate-x-0.5 transition-transform" />
+          <ChevronLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
           <span>Regresar al Catálogo</span>
         </Link>
       </div>
 
       {checkoutError && (
-        <Alert variant="destructive" className="border-danger/30 bg-danger/10 text-danger">
-          <AlertCircle className="h-5 w-5 text-danger" />
+        <Alert
+          variant="destructive"
+          className="border-danger/30 bg-danger/10 text-danger"
+        >
+          <AlertCircle className="text-danger h-5 w-5" />
           <AlertTitle>No se pudo iniciar el pago</AlertTitle>
           <AlertDescription className="text-xs">{checkoutError}</AlertDescription>
         </Alert>
@@ -281,11 +305,11 @@ export function BuyerCartPage() {
           }}
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* ── 2. Tarjetas de Artículos Desacopladas (Lado Izquierdo) ── */}
-          <div className="lg:col-span-8 space-y-4">
-            <div className="flex items-center justify-between px-1 text-xs text-foreground-muted">
-              <span className="uppercase tracking-wider font-bold">
+          <div className="space-y-4 lg:col-span-8">
+            <div className="text-foreground-muted flex items-center justify-between px-1 text-xs">
+              <span className="font-bold tracking-wider uppercase">
                 Artículos asignados ({items.length})
               </span>
               <span>
@@ -295,53 +319,53 @@ export function BuyerCartPage() {
               </span>
             </div>
 
-            <div className="divide-y divide-border/60 border-y border-border/60">
+            <div className="divide-border/60 border-border/60 divide-y border-y">
               {items.map((item: OrderItem) => (
                 <article
                   key={item.id}
-                  className="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors group"
+                  className="group flex flex-col justify-between gap-4 py-4 transition-colors sm:flex-row sm:items-center sm:py-5"
                 >
                   {/* Miniatura en marco limpio sin doble recuadro */}
-                  <div className="flex items-center gap-4 flex-1 min-w-0">
-                    <div className="size-18 sm:size-22 rounded-xl bg-zinc-100 dark:bg-zinc-900 overflow-hidden shrink-0 flex items-center justify-center p-0">
+                  <div className="flex min-w-0 flex-1 items-center gap-4">
+                    <div className="flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-100 p-0 sm:size-22 dark:bg-zinc-900">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
                           alt={item.productName || 'Producto Zentric'}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex size-full items-center justify-center text-foreground-subtle">
+                        <div className="text-foreground-subtle flex size-full items-center justify-center">
                           <Package className="size-7" />
                         </div>
                       )}
                     </div>
 
                     {/* Columna central de especificación */}
-                    <div className="space-y-1.5 min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       {item.productId ? (
                         <Link
                           to="/buyer/catalog/$productId"
                           params={{ productId: item.productId }}
-                          className="text-sm sm:text-base font-bold text-foreground hover:text-brand line-clamp-1 transition-colors block"
+                          className="text-foreground hover:text-brand line-clamp-1 block text-sm font-bold transition-colors sm:text-base"
                         >
                           {item.productName || 'Producto Zentric'}
                         </Link>
                       ) : (
-                        <h2 className="text-sm sm:text-base font-bold text-foreground line-clamp-1">
+                        <h2 className="text-foreground line-clamp-1 text-sm font-bold sm:text-base">
                           {item.productName || 'Producto Zentric'}
                         </h2>
                       )}
 
                       {/* Señal de inventario: Punto verde 'Bodega Central · Despacho Confirmado' */}
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                        <span className="size-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
+                        <span className="size-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
                         <span>Bodega Central · Despacho Confirmado</span>
                       </div>
 
                       {/* Detalle técnico/legal / SKU */}
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-foreground-muted">
-                        <span className="font-medium text-foreground-muted">
+                      <div className="text-foreground-muted flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+                        <span className="text-foreground-muted font-medium">
                           Variante SKU: {item.sku || item.variantId.slice(0, 8)}
                         </span>
                         <span>·</span>
@@ -359,16 +383,16 @@ export function BuyerCartPage() {
                   </div>
 
                   {/* Columna derecha de liquidación */}
-                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 sm:gap-2 shrink-0 border-t sm:border-t-0 border-border/40 pt-3 sm:pt-0">
+                  <div className="border-border/40 flex shrink-0 items-center justify-between gap-3 border-t pt-3 sm:flex-col sm:items-end sm:justify-center sm:gap-2 sm:border-t-0 sm:pt-0">
                     <div className="text-left sm:text-right">
-                      <div className="text-lg sm:text-xl font-bold text-foreground tabular-nums">
+                      <div className="text-foreground text-lg font-bold tabular-nums sm:text-xl">
                         <MoneyAmount
                           amount={item.totalPrice}
                           currency={activeCart?.currency ?? 'COP'}
                         />
                       </div>
                       {item.quantity > 1 && (
-                        <div className="text-[11px] text-foreground-muted tabular-nums">
+                        <div className="text-foreground-muted text-[11px] tabular-nums">
                           <MoneyAmount
                             amount={item.unitPrice}
                             currency={activeCart?.currency ?? 'COP'}
@@ -380,20 +404,26 @@ export function BuyerCartPage() {
 
                     {/* Selector de cantidad píldora y enlace Eliminar */}
                     <div className="flex items-center gap-3">
-                      <div className="inline-flex items-center rounded-full border border-border/70 bg-surface px-2.5 py-1 text-xs font-semibold gap-3 shadow-2xs">
+                      <div className="border-border/70 bg-surface inline-flex items-center gap-3 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-2xs">
                         <button
                           type="button"
                           onClick={() =>
-                            handleUpdateQuantity(activeCart!.id, item.variantId, item.quantity - 1)
+                            handleUpdateQuantity(
+                              activeCart!.id,
+                              item.variantId,
+                              item.quantity - 1,
+                            )
                           }
-                          disabled={updateQuantityMutation.isPending || item.quantity <= 1}
+                          disabled={
+                            updateQuantityMutation.isPending || item.quantity <= 1
+                          }
                           aria-label={`Disminuir cantidad de ${item.productName || 'producto'}`}
-                          className="size-5 rounded-full flex items-center justify-center text-foreground-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                          className="text-foreground-muted hover:text-foreground flex size-5 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30"
                         >
                           <Minus className="size-3" />
                         </button>
                         <span
-                          className="w-5 text-center text-xs font-bold text-foreground tabular-nums select-none"
+                          className="text-foreground w-5 text-center text-xs font-bold tabular-nums select-none"
                           aria-label={`Cantidad ${item.quantity}`}
                         >
                           {item.quantity}
@@ -401,11 +431,15 @@ export function BuyerCartPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            handleUpdateQuantity(activeCart!.id, item.variantId, item.quantity + 1)
+                            handleUpdateQuantity(
+                              activeCart!.id,
+                              item.variantId,
+                              item.quantity + 1,
+                            )
                           }
                           disabled={updateQuantityMutation.isPending}
                           aria-label={`Aumentar cantidad de ${item.productName || 'producto'}`}
-                          className="size-5 rounded-full flex items-center justify-center text-foreground-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                          className="text-foreground-muted hover:text-foreground flex size-5 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-30"
                         >
                           <Plus className="size-3" />
                         </button>
@@ -423,7 +457,7 @@ export function BuyerCartPage() {
                         }
                         aria-label={`Eliminar ${item.productName || 'Producto Zentric'}`}
                         disabled={removeCartItemMutation.isPending}
-                        className="text-xs text-foreground-muted hover:text-rose-600 dark:hover:text-rose-400 font-medium transition-colors cursor-pointer flex items-center gap-1 py-1"
+                        className="text-foreground-muted flex cursor-pointer items-center gap-1 py-1 text-xs font-medium transition-colors hover:text-rose-600 dark:hover:text-rose-400"
                       >
                         <Trash2 className="size-3.5" />
                         <span>Eliminar</span>
@@ -436,28 +470,26 @@ export function BuyerCartPage() {
           </div>
 
           {/* ── 3. Tarjeta de Resumen de Orden (Sticky Summary Card) ── */}
-          <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-24 self-start">
-            <div className="rounded-xl border border-border/80 bg-surface p-6 shadow-xs space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-border/60">
-                <h2 className="text-lg font-bold text-foreground">
-                  Resumen de Orden
-                </h2>
-                <span className="text-xs font-semibold text-foreground-muted uppercase tracking-wider">
+          <div className="space-y-4 self-start lg:sticky lg:top-24 lg:col-span-4">
+            <div className="border-border/80 bg-surface space-y-5 rounded-xl border p-6 shadow-xs">
+              <div className="border-border/60 flex items-center justify-between border-b pb-3">
+                <h2 className="text-foreground text-lg font-bold">Resumen de Orden</h2>
+                <span className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
                   Liquidación
                 </span>
               </div>
 
               {/* Domicilio de entrega */}
-              <div className="rounded-xl bg-surface-muted/40 p-3.5 space-y-1 text-xs">
+              <div className="bg-surface-muted/40 space-y-1 rounded-xl p-3.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 font-semibold text-foreground">
-                    <MapPin className="size-3.5 text-brand" />
+                  <span className="text-foreground flex items-center gap-1.5 font-semibold">
+                    <MapPin className="text-brand size-3.5" />
                     Enviar a domicilio
                   </span>
                   {!isGuestMode && (
                     <Link
                       to="/buyer/profile"
-                      className="text-[11px] font-semibold text-brand hover:underline"
+                      className="text-brand text-[11px] font-semibold hover:underline"
                     >
                       {hasSavedAddress ? 'Modificar' : 'Configurar'}
                     </Link>
@@ -469,9 +501,12 @@ export function BuyerCartPage() {
                   </p>
                 ) : hasSavedAddress ? (
                   <div className="text-foreground-muted text-[11px]">
-                    <p className="font-medium text-foreground">{shippingAddress?.street}</p>
+                    <p className="text-foreground font-medium">
+                      {shippingAddress?.street}
+                    </p>
                     <p>
-                      {shippingAddress?.city}, {shippingAddress?.state} ({shippingAddress?.country})
+                      {shippingAddress?.city}, {shippingAddress?.state} (
+                      {shippingAddress?.country})
                     </p>
                   </div>
                 ) : (
@@ -483,9 +518,12 @@ export function BuyerCartPage() {
 
               {/* Desglose de importes */}
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between text-foreground-muted">
-                  <span>Subtotal Mercancía ({items.length} {items.length === 1 ? 'ítem' : 'ítems'})</span>
-                  <span className="font-semibold text-foreground tabular-nums">
+                <div className="text-foreground-muted flex justify-between">
+                  <span>
+                    Subtotal Mercancía ({items.length}{' '}
+                    {items.length === 1 ? 'ítem' : 'ítems'})
+                  </span>
+                  <span className="text-foreground font-semibold tabular-nums">
                     <MoneyAmount
                       amount={activeCart?.totalAmount ?? 0}
                       currency={activeCart?.currency ?? 'COP'}
@@ -493,20 +531,20 @@ export function BuyerCartPage() {
                   </span>
                 </div>
 
-                <div className="flex justify-between items-center text-foreground-muted">
+                <div className="text-foreground-muted flex items-center justify-between">
                   <span>Envío asegurado con guía:</span>
-                  <span className="text-emerald-700 dark:text-emerald-400 font-bold text-xs uppercase tracking-wider bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                  <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-400">
                     100% GRATUITO
                   </span>
                 </div>
 
                 {/* Separador hairline */}
-                <div className="border-t border-border/60 pt-3">
-                  <div className="flex justify-between items-baseline">
-                    <span className="text-sm font-semibold text-foreground">
+                <div className="border-border/60 border-t pt-3">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-foreground text-sm font-semibold">
                       Total Liquidado:
                     </span>
-                    <div className="text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
+                    <div className="text-foreground text-2xl font-black tracking-tight tabular-nums sm:text-3xl">
                       <MoneyAmount
                         amount={activeCart?.totalAmount ?? 0}
                         currency={activeCart?.currency ?? 'COP'}
@@ -521,7 +559,7 @@ export function BuyerCartPage() {
                 type="button"
                 onClick={handleCheckout}
                 disabled={checkoutMutation.isPending}
-                className="w-full rounded-xl bg-brand hover:bg-brand-strong text-primary-foreground py-3.5 px-4 text-sm font-black tracking-wider uppercase shadow-md transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-brand hover:bg-brand-strong text-primary-foreground group flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-black tracking-wider uppercase shadow-md transition-all hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {checkoutMutation.isPending ? (
                   <span className="flex items-center gap-2">
@@ -533,21 +571,21 @@ export function BuyerCartPage() {
                     <LogIn className="size-4" />
                     <span>PROCEDER A LA TRANSACCIÓN</span>
                     <span className="sr-only">Continuar compra · Pagar ahora</span>
-                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
                     <span>PROCEDER A LA TRANSACCIÓN</span>
                     <span className="sr-only">Continuar compra · Pagar ahora</span>
-                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 )}
               </button>
 
               {/* Credenciales de seguridad al pie */}
               <div className="space-y-3 pt-2">
-                <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 flex items-start gap-2.5 text-xs text-emerald-800 dark:text-emerald-300">
-                  <ShieldCheck className="size-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-emerald-800 dark:text-emerald-300">
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
                   <div className="space-y-0.5 leading-relaxed">
                     <p className="font-bold">Transacción Certificada por Red Zentric</p>
                     <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
@@ -556,9 +594,9 @@ export function BuyerCartPage() {
                   </div>
                 </div>
 
-                <div className="pt-2 text-center text-[11px] text-foreground-muted border-t border-border/50">
+                <div className="text-foreground-muted border-border/50 border-t pt-2 text-center text-[11px]">
                   <p className="font-medium">Medios de pago autorizados:</p>
-                  <p className="mt-0.5 text-foreground-muted font-semibold tracking-wide">
+                  <p className="text-foreground-muted mt-0.5 font-semibold tracking-wide">
                     PSE · Bancolombia · Tarjetas Corporativas
                   </p>
                 </div>
@@ -570,22 +608,23 @@ export function BuyerCartPage() {
 
       {/* ── 4. Sección Inferior: Complementos Recomendados para tu Orden ── */}
       {hasItems && (
-        <section className="pt-8 border-t border-border/80 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <section className="border-border/80 space-y-6 border-t pt-8">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-brand">
+              <span className="text-brand text-xs font-semibold tracking-wider uppercase">
                 Catálogo Vinculado
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+              <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
                 Complementos Recomendados para tu Orden
               </h2>
-              <p className="text-xs sm:text-sm text-foreground-muted mt-1">
-                Artículos certificados con existencia inmediata en bodega compatibles con tu compra actual.
+              <p className="text-foreground-muted mt-1 text-xs sm:text-sm">
+                Artículos certificados con existencia inmediata en bodega compatibles con
+                tu compra actual.
               </p>
             </div>
             <Link
               to="/buyer/catalog"
-              className="text-xs font-semibold text-brand hover:underline inline-flex items-center gap-1 shrink-0"
+              className="text-brand inline-flex shrink-0 items-center gap-1 text-xs font-semibold hover:underline"
             >
               <span>Explorar catálogo completo</span>
               <ArrowRight className="size-3.5" />
@@ -593,9 +632,12 @@ export function BuyerCartPage() {
           </div>
 
           {isLoadingRecommendations ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
               {Array.from({ length: 4 }).map((_, idx) => (
-                <div key={idx} className="rounded-xl border border-border/80 bg-surface p-3.5 space-y-3">
+                <div
+                  key={idx}
+                  className="border-border/80 bg-surface space-y-3 rounded-xl border p-3.5"
+                >
                   <Skeleton className="aspect-square w-full rounded-lg" />
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-4 w-1/2" />
@@ -603,13 +645,9 @@ export function BuyerCartPage() {
               ))}
             </div>
           ) : recommendedProducts && recommendedProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
               {recommendedProducts.map((recProduct) => (
-                <ProductCard
-                  key={recProduct.id}
-                  product={recProduct}
-                  variant="grid"
-                />
+                <ProductCard key={recProduct.id} product={recProduct} variant="grid" />
               ))}
             </div>
           ) : null}
@@ -622,26 +660,31 @@ export function BuyerCartPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md bg-surface rounded-xl border border-border p-6 shadow-2xl space-y-4 animate-in fade-in-0 zoom-in-95 duration-150">
+          <div className="bg-surface border-border animate-in fade-in-0 zoom-in-95 w-full max-w-md space-y-4 rounded-xl border p-6 shadow-2xl duration-150">
             <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
-              <div className="size-10 rounded-full bg-rose-500/10 flex items-center justify-center shrink-0">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rose-500/10">
                 <Trash2 className="size-5" />
               </div>
               <div>
-                <h3 id="delete-dialog-title" className="text-base font-bold text-foreground">
+                <h3
+                  id="delete-dialog-title"
+                  className="text-foreground text-base font-bold"
+                >
                   ¿Eliminar del carrito?
                 </h3>
-                <p className="text-xs text-foreground-muted">
+                <p className="text-foreground-muted text-xs">
                   Se liberará la reserva del artículo en bodega.
                 </p>
               </div>
             </div>
-            <p className="text-sm text-foreground-muted leading-relaxed">
-              Se quitará &quot;<strong className="text-foreground">{itemToDelete.productName}</strong>&quot; de tu lista de compra.
+            <p className="text-foreground-muted text-sm leading-relaxed">
+              Se quitará &quot;
+              <strong className="text-foreground">{itemToDelete.productName}</strong>
+              &quot; de tu lista de compra.
             </p>
-            <div className="flex gap-2.5 justify-end pt-2 border-t border-border/60">
+            <div className="border-border/60 flex justify-end gap-2.5 border-t pt-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -660,7 +703,10 @@ export function BuyerCartPage() {
                   if (isGuestMode) {
                     removeGuestCartItem(itemToDelete.variantId);
                     setItemToDelete(null);
-                    setDeleteFeedback({ type: 'success', message: 'Ítem eliminado del carrito' });
+                    setDeleteFeedback({
+                      type: 'success',
+                      message: 'Ítem eliminado del carrito',
+                    });
                     setTimeout(() => setDeleteFeedback(null), 3000);
                     return;
                   }
@@ -670,11 +716,15 @@ export function BuyerCartPage() {
                       variantId: itemToDelete.variantId,
                     });
                     setItemToDelete(null);
-                    setDeleteFeedback({ type: 'success', message: 'Ítem eliminado del carrito' });
+                    setDeleteFeedback({
+                      type: 'success',
+                      message: 'Ítem eliminado del carrito',
+                    });
                     setTimeout(() => setDeleteFeedback(null), 3000);
                   } catch (err) {
                     setItemToDelete(null);
-                    const msg = err instanceof Error ? err.message : 'Error al eliminar el ítem';
+                    const msg =
+                      err instanceof Error ? err.message : 'Error al eliminar el ítem';
                     setDeleteFeedback({ type: 'error', message: msg });
                     setTimeout(() => setDeleteFeedback(null), 5000);
                   }
@@ -692,37 +742,41 @@ export function BuyerCartPage() {
       {deleteFeedback && (
         <Alert
           variant={deleteFeedback.type === 'success' ? 'success' : 'destructive'}
-          className="fixed bottom-4 right-4 z-50 w-full max-w-sm shadow-xl"
+          className="fixed right-4 bottom-4 z-50 w-full max-w-sm shadow-xl"
           role="alert"
         >
           <AlertTitle className="flex items-center gap-2">
             {deleteFeedback.type === 'success' ? (
-              <ShieldCheck className="h-4 w-4 text-success" />
+              <ShieldCheck className="text-success h-4 w-4" />
             ) : (
-              <AlertCircle className="h-4 w-4 text-danger" />
+              <AlertCircle className="text-danger h-4 w-4" />
             )}
             {deleteFeedback.type === 'success' ? 'Éxito' : 'Error'}
           </AlertTitle>
-          <AlertDescription className="text-xs">{deleteFeedback.message}</AlertDescription>
+          <AlertDescription className="text-xs">
+            {deleteFeedback.message}
+          </AlertDescription>
         </Alert>
       )}
 
       {quantityFeedback && (
         <Alert
           variant={quantityFeedback.type === 'success' ? 'success' : 'destructive'}
-          className="fixed bottom-4 right-4 z-50 w-full max-w-sm shadow-xl"
+          className="fixed right-4 bottom-4 z-50 w-full max-w-sm shadow-xl"
           role="alert"
           style={{ bottom: deleteFeedback ? '5.5rem' : '1rem' }}
         >
           <AlertTitle className="flex items-center gap-2">
             {quantityFeedback.type === 'success' ? (
-              <ShieldCheck className="h-4 w-4 text-success" />
+              <ShieldCheck className="text-success h-4 w-4" />
             ) : (
-              <AlertCircle className="h-4 w-4 text-danger" />
+              <AlertCircle className="text-danger h-4 w-4" />
             )}
             {quantityFeedback.type === 'success' ? 'Éxito' : 'Error'}
           </AlertTitle>
-          <AlertDescription className="text-xs">{quantityFeedback.message}</AlertDescription>
+          <AlertDescription className="text-xs">
+            {quantityFeedback.message}
+          </AlertDescription>
         </Alert>
       )}
     </div>

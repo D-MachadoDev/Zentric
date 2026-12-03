@@ -58,8 +58,10 @@ export function useAddStockMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (input: AddStockInput) => resolveApi(api).addStock(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.products.all }),
+      ]);
     },
   });
 }
@@ -71,10 +73,15 @@ export function useAdjustInventoryMutation(api?: ZentricApiPort) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: AdjustInventoryInput }): Promise<AdjustInventoryResult> =>
-      resolveApi(api).adjustInventory(id, input),
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: AdjustInventoryInput;
+    }): Promise<AdjustInventoryResult> => resolveApi(api).adjustInventory(id, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
     },
   });
 }
@@ -89,7 +96,7 @@ export function useDeleteInventoryMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string): Promise<void> => resolveApi(api).deleteInventory(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
     },
   });
 }

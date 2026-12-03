@@ -42,7 +42,7 @@ export function useAddFavoriteMutation(api?: ZentricApiPort) {
       return client.addFavorite(productId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all });
     },
   });
 }
@@ -63,7 +63,7 @@ export function useRemoveFavoriteMutation(api?: ZentricApiPort) {
       return client.removeFavorite(productId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all });
     },
   });
 }
@@ -88,7 +88,7 @@ export function useClearFavoritesMutation(api?: ZentricApiPort) {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.favorites.all });
     },
   });
 }

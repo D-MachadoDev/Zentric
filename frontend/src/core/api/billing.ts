@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AnnulInvoiceInput, Invoice, ListInvoicesPagedParams, ZentricApiPort } from '../types';
+import type {
+  AnnulInvoiceInput,
+  Invoice,
+  ListInvoicesPagedParams,
+  ZentricApiPort,
+} from '../types';
 import { queryKeys } from './queryKeys';
 import { resolveApi } from './apiContext';
 
@@ -50,8 +55,10 @@ export function useGenerateInvoicesMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (orderId: string) => resolveApi(api).generateInvoices(orderId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -67,7 +74,7 @@ export function useAnnulInvoicesMutation(api?: ZentricApiPort) {
     mutationFn: ({ orderId, input }: { orderId: string; input: AnnulInvoiceInput }) =>
       resolveApi(api).annulInvoices(orderId, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
     },
   });
 }

@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CreateWarehouseInput, ListWarehousesPagedParams, UpdateWarehouseInput, Warehouse, ZentricApiPort } from '../types';
+import type {
+  CreateWarehouseInput,
+  ListWarehousesPagedParams,
+  UpdateWarehouseInput,
+  Warehouse,
+  ZentricApiPort,
+} from '../types';
 import { queryKeys } from './queryKeys';
 import { resolveApi } from './apiContext';
 
@@ -49,7 +55,7 @@ export function useCreateWarehouseMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (input: CreateWarehouseInput) => resolveApi(api).createWarehouse(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.warehouses.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.warehouses.all });
     },
   });
 }
@@ -64,7 +70,7 @@ export function useUpdateWarehouseMutation(api?: ZentricApiPort) {
     mutationFn: ({ id, input }: { id: string; input: UpdateWarehouseInput }) =>
       resolveApi(api).updateWarehouse(id, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.warehouses.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.warehouses.all });
     },
   });
 }

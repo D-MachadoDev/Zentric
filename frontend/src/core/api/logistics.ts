@@ -13,7 +13,10 @@ import { resolveApi } from './apiContext';
 /**
  * Hook de consulta para listar órdenes de fulfillment (sin paginar - legacy).
  */
-export function useFulfillmentsQuery(status?: FulfillmentStatus | string, api?: ZentricApiPort) {
+export function useFulfillmentsQuery(
+  status?: FulfillmentStatus | string,
+  api?: ZentricApiPort,
+) {
   return useQuery({
     queryKey: queryKeys.fulfillments.list({ status }),
     queryFn: () => resolveApi(api).listFulfillments(status),
@@ -54,9 +57,10 @@ export function useCreateFulfillmentMutation(api?: ZentricApiPort) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: CreateFulfillmentInput) => resolveApi(api).createFulfillment(input),
+    mutationFn: (input: CreateFulfillmentInput) =>
+      resolveApi(api).createFulfillment(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
     },
   });
 }
@@ -70,7 +74,7 @@ export function usePackFulfillmentMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string) => resolveApi(api).packFulfillment(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
     },
   });
 }
@@ -85,9 +89,11 @@ export function useDispatchFulfillmentMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string) => resolveApi(api).dispatchFulfillment(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all }),
+      ]);
     },
   });
 }
@@ -102,8 +108,10 @@ export function useDeliverFulfillmentMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string) => resolveApi(api).deliverFulfillment(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -118,10 +126,12 @@ export function useCancelGhostStockMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (input: CancelGhostStockInput) => resolveApi(api).cancelGhostStock(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.returns.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.returns.all }),
+      ]);
     },
   });
 }

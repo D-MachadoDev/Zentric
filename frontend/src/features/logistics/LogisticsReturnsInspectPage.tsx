@@ -109,7 +109,7 @@ export function LogisticsReturnsInspectPage() {
       setActionSuccess(
         `Dictamen técnico (${isGoodCondition ? 'Favorable' : 'Desfavorable'}) registrado exitosamente.`,
       );
-      refetch();
+      void refetch();
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : 'Error al registrar la inspección física.',

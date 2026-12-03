@@ -42,8 +42,12 @@ export function LogisticsLayout({ children }: LogisticsLayoutProps) {
   useEffect(() => {
     const token = session.getAccessToken();
     const userRole = session.getRole();
-    if (token === null || userRole === null || (userRole !== UserRole.LogisticsOperator && userRole !== UserRole.Administrator)) {
-      navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+    if (
+      token === null ||
+      userRole === null ||
+      (userRole !== UserRole.LogisticsOperator && userRole !== UserRole.Administrator)
+    ) {
+      void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
     }
   }, [session, navigate]);
 
@@ -53,8 +57,12 @@ export function LogisticsLayout({ children }: LogisticsLayoutProps) {
       if (event.persisted) {
         const token = session.getAccessToken();
         const userRole = session.getRole();
-        if (token === null || userRole === null || (userRole !== UserRole.LogisticsOperator && userRole !== UserRole.Administrator)) {
-          navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+        if (
+          token === null ||
+          userRole === null ||
+          (userRole !== UserRole.LogisticsOperator && userRole !== UserRole.Administrator)
+        ) {
+          void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
         }
       }
     };
@@ -63,7 +71,10 @@ export function LogisticsLayout({ children }: LogisticsLayoutProps) {
   }, [session, navigate]);
 
   return (
-    <div data-role="logistics" className="flex min-h-screen flex-col bg-background text-foreground">
+    <div
+      data-role="logistics"
+      className="bg-background text-foreground flex min-h-screen flex-col"
+    >
       <LayoutHeader
         title="Operaciones Logísticas"
         dense
@@ -73,7 +84,7 @@ export function LogisticsLayout({ children }: LogisticsLayoutProps) {
       {/* Franja de colas: pestañas mono-caps tipo terminal de despacho. */}
       <nav
         aria-label="Colas operativas"
-        className="hidden border-b border-border bg-surface/95 px-4 py-2 sm:px-6 md:block"
+        className="border-border bg-surface/95 hidden border-b px-4 py-2 sm:px-6 md:block"
       >
         <div className="flex items-center gap-2 overflow-x-auto">
           {logisticsNavItems.map((item) => {
@@ -111,9 +122,7 @@ export function LogisticsLayout({ children }: LogisticsLayoutProps) {
       />
 
       {/* Densidad operativa: padding reducido para máxima filas visibles. */}
-      <main className="flex-1 overflow-y-auto bg-background p-4 lg:p-6">
-        {children}
-      </main>
+      <main className="bg-background flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
 
       <OperationalFooter roleLabel="Fulfillment & Logística de Bodegas" />
     </div>

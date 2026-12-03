@@ -80,7 +80,7 @@ export function RequestReturnPage() {
       });
 
       setTimeout(() => {
-        navigate({ to: '/buyer/orders' });
+        void navigate({ to: '/buyer/orders' });
       }, 2000);
     } catch (error: unknown) {
       setFeedback({

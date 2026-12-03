@@ -104,7 +104,7 @@ export function useCreateProductMutation(api?: ZentricApiPort) {
     mutationFn: (input: CreateProductInput): Promise<CreatedProduct> =>
       resolveApi(api).createProduct(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
     },
   });
 }
@@ -118,7 +118,7 @@ export function usePublishProductMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (productId: string) => resolveApi(api).publishProduct(productId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
     },
   });
 }
@@ -138,7 +138,7 @@ export function useAddProductVariantMutation(api?: ZentricApiPort) {
       input: CreateProductVariantInput;
     }): Promise<string> => resolveApi(api).addProductVariant(productId, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
     },
   });
 }
@@ -167,7 +167,7 @@ export function useUpdateProductMutation(api?: ZentricApiPort) {
       input: UpdateProductInput;
     }) => resolveApi(api).updateProduct(productId, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
     },
   });
 }
@@ -180,7 +180,7 @@ export function useSuspendProductMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (productId: string) => resolveApi(api).suspendProduct(productId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
     },
   });
 }
@@ -318,13 +318,15 @@ export function useSubmitProductReviewMutation(api?: ZentricApiPort) {
         },
       );
 
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.products.detail(variables.productId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.products.reviews(variables.productId),
-      });
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.products.detail(variables.productId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.products.reviews(variables.productId),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.products.all }),
+      ]);
     },
   });
 }

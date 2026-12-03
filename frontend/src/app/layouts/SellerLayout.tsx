@@ -75,8 +75,12 @@ export function SellerLayout({ children }: SellerLayoutProps) {
   useEffect(() => {
     const token = session.getAccessToken();
     const userRole = session.getRole();
-    if (token === null || userRole === null || (userRole !== UserRole.Seller && userRole !== UserRole.Administrator)) {
-      navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+    if (
+      token === null ||
+      userRole === null ||
+      (userRole !== UserRole.Seller && userRole !== UserRole.Administrator)
+    ) {
+      void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
     }
   }, [session, navigate]);
 
@@ -86,8 +90,12 @@ export function SellerLayout({ children }: SellerLayoutProps) {
       if (event.persisted) {
         const token = session.getAccessToken();
         const userRole = session.getRole();
-        if (token === null || userRole === null || (userRole !== UserRole.Seller && userRole !== UserRole.Administrator)) {
-          navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+        if (
+          token === null ||
+          userRole === null ||
+          (userRole !== UserRole.Seller && userRole !== UserRole.Administrator)
+        ) {
+          void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
         }
       }
     };
@@ -96,7 +104,7 @@ export function SellerLayout({ children }: SellerLayoutProps) {
   }, [session, navigate]);
 
   return (
-    <div data-role="seller" className="flex min-h-screen bg-background text-foreground">
+    <div data-role="seller" className="bg-background text-foreground flex min-h-screen">
       <LayoutSidebar
         items={sellerAnchor}
         groups={sellerGroups}
@@ -111,7 +119,7 @@ export function SellerLayout({ children }: SellerLayoutProps) {
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         />
 
-        <main className="flex-1 overflow-y-auto bg-background p-4 sm:p-6 lg:p-8">
+        <main className="bg-background flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           {children}
         </main>
 

@@ -145,7 +145,7 @@ export function useCreateUserMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (input: CreateUserInput) => resolveApi(api).createUser(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
     },
   });
 }
@@ -159,7 +159,7 @@ export function useBlockUserMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string) => resolveApi(api).blockUser(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
     },
   });
 }
@@ -173,7 +173,7 @@ export function useActivateUserMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string) => resolveApi(api).activateUser(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
     },
   });
 }
@@ -200,11 +200,14 @@ export function useUpdateUserProfileMutation(api?: ZentricApiPort) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: UpdateUserProfileInput) => resolveApi(api).updateUserProfile(input),
+    mutationFn: (input: UpdateUserProfileInput) =>
+      resolveApi(api).updateUserProfile(input),
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.users.profile(), updated);
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.profile() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.users.profile() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() }),
+      ]);
     },
   });
 }
@@ -265,7 +268,6 @@ export class RestaurarSesionService {
     return user;
   }
 }
-
 
 export class CerrarSesionService {
   constructor(private readonly session: SessionPort) {}

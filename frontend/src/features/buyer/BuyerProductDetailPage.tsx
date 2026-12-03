@@ -315,7 +315,7 @@ export function BuyerProductDetailPage() {
           imageUrl: getProductImageUrl(product),
         });
         setPendingGuestCheckout(true);
-        navigate({
+        void navigate({
           to: '/login',
           search: {
             redirect: '/buyer/cart',
@@ -336,7 +336,7 @@ export function BuyerProductDetailPage() {
         quantity,
       });
 
-      navigate({ to: '/buyer/cart' });
+      await navigate({ to: '/buyer/cart' });
     } catch (err: unknown) {
       const errorMsg =
         err instanceof Error ? err.message : 'No fue posible procesar la compra directa.';

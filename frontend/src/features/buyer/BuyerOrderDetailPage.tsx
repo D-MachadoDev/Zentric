@@ -70,7 +70,7 @@ export function BuyerOrderDetailPage() {
   const handleCopyOrderId = () => {
     if (!orderId) return;
     try {
-      navigator.clipboard?.writeText(orderId);
+      void navigator.clipboard?.writeText(orderId);
       setCopiedId(true);
       setTimeout(() => setCopiedId(false), 2500);
     } catch {
@@ -80,7 +80,7 @@ export function BuyerOrderDetailPage() {
 
   const handleCopyTracking = (trk: string) => {
     try {
-      navigator.clipboard?.writeText(trk);
+      void navigator.clipboard?.writeText(trk);
       setCopiedTracking(trk);
       setTimeout(() => setCopiedTracking(null), 2500);
     } catch {
@@ -88,13 +88,19 @@ export function BuyerOrderDetailPage() {
     }
   };
 
-  const { data: orderData, isLoading: isLoadingOrder, isError: isErrorOrder, error: orderError } =
-    useOrderQuery(orderId ?? '');
+  const {
+    data: orderData,
+    isLoading: isLoadingOrder,
+    isError: isErrorOrder,
+    error: orderError,
+  } = useOrderQuery(orderId ?? '');
   const { data: productsResult } = useProductsPagedQuery();
   const products = productsResult?.items ?? [];
   const cancelOrderMutation = useCancelOrderMutation();
 
-  const { data: invoices, isLoading: isLoadingInvoices } = useInvoicesByOrderQuery(orderId ?? '');
+  const { data: invoices, isLoading: isLoadingInvoices } = useInvoicesByOrderQuery(
+    orderId ?? '',
+  );
   const { data: fulfillments } = useFulfillmentsQuery();
   const { data: returns } = useReturnsQuery();
 
@@ -102,21 +108,21 @@ export function BuyerOrderDetailPage() {
     if (!orderId) return;
     try {
       await cancelOrderMutation.mutateAsync(orderId);
-      navigate({ to: '/buyer/orders' });
+      await navigate({ to: '/buyer/orders' });
     } catch {
       // Error manejado por estado
     }
   };
 
   const orderFulfillments: FulfillmentOrder[] = (fulfillments ?? []).filter(
-    (f: FulfillmentOrder) => f.customerOrderId === orderId
+    (f: FulfillmentOrder) => f.customerOrderId === orderId,
   );
   const orderReturns: ReturnRequest[] = (returns ?? []).filter(
-    (r: ReturnRequest) => r.customerOrderId === orderId
+    (r: ReturnRequest) => r.customerOrderId === orderId,
   );
 
   const masterInvoice: Invoice | undefined = (invoices ?? []).find(
-    (inv: Invoice) => inv.type === InvoiceType.Master
+    (inv: Invoice) => inv.type === InvoiceType.Master,
   );
 
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -145,11 +151,11 @@ export function BuyerOrderDetailPage() {
 
   if (isLoadingOrder) {
     return (
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <Skeleton className="h-8 w-48 bg-surface rounded-lg" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <Skeleton className="lg:col-span-8 h-96 rounded-2xl bg-surface" />
-          <Skeleton className="lg:col-span-4 h-96 rounded-2xl bg-surface" />
+      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <Skeleton className="bg-surface h-8 w-48 rounded-lg" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-8" />
+          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-4" />
         </div>
       </div>
     );
@@ -157,17 +163,26 @@ export function BuyerOrderDetailPage() {
 
   if (isErrorOrder || !orderData) {
     return (
-      <div className="p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-4">
+      <div className="mx-auto w-full max-w-4xl space-y-4 p-6 sm:p-10">
         <Link to="/buyer/orders">
-          <Button variant="outline" size="sm" className="border-border text-foreground-muted rounded-full">
-            <ArrowLeft className="h-4 w-4 mr-1.5" /> Volver a Mis Pedidos
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-border text-foreground-muted rounded-full"
+          >
+            <ArrowLeft className="mr-1.5 h-4 w-4" /> Volver a Mis Pedidos
           </Button>
         </Link>
-        <Alert variant="destructive" className="border-danger/30 bg-danger/10 text-danger rounded-xl">
-          <AlertCircle className="h-5 w-5 text-danger" />
+        <Alert
+          variant="destructive"
+          className="border-danger/30 bg-danger/10 text-danger rounded-xl"
+        >
+          <AlertCircle className="text-danger h-5 w-5" />
           <AlertTitle>Error al cargar el pedido</AlertTitle>
           <AlertDescription>
-            {orderError instanceof Error ? orderError.message : 'El pedido solicitado no fue encontrado.'}
+            {orderError instanceof Error
+              ? orderError.message
+              : 'El pedido solicitado no fue encontrado.'}
           </AlertDescription>
         </Alert>
       </div>
@@ -188,9 +203,9 @@ export function BuyerOrderDetailPage() {
   });
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
       {/* ── Encabezado Principal y Acciones ───────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/70">
+      <div className="border-border/70 flex flex-col justify-between gap-4 border-b pb-4 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <Link to="/buyer/orders">
@@ -198,25 +213,25 @@ export function BuyerOrderDetailPage() {
                 variant="outline"
                 size="sm"
                 pill
-                className="border-border text-foreground-muted hover:text-foreground rounded-full size-9 p-0 flex items-center justify-center cursor-pointer"
+                className="border-border text-foreground-muted hover:text-foreground flex size-9 cursor-pointer items-center justify-center rounded-full p-0"
               >
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             </Link>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-xl font-bold tracking-tight sm:text-2xl">
               Pedido #{order.id.slice(0, 8).toUpperCase()}
             </h1>
             <button
               type="button"
               onClick={handleCopyOrderId}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs text-foreground-muted hover:bg-surface-muted hover:text-foreground transition-colors border border-border/80 cursor-pointer"
+              className="text-foreground-muted hover:bg-surface-muted hover:text-foreground border-border/80 inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors"
               title="Copiar ID del pedido"
               aria-label="Copiar ID del pedido"
             >
               {copiedId ? (
                 <>
-                  <Check className="h-3 w-3 text-brand" />
-                  <span className="text-brand font-semibold text-[11px]">¡Copiado!</span>
+                  <Check className="text-brand h-3 w-3" />
+                  <span className="text-brand text-[11px] font-semibold">¡Copiado!</span>
                 </>
               ) : (
                 <>
@@ -229,13 +244,18 @@ export function BuyerOrderDetailPage() {
               {NOMBRES_DE_ESTADO_DE_PEDIDO[order.status]}
             </StatusBadge>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-muted pt-0.5">
+          <div className="text-foreground-muted flex flex-wrap items-center gap-2 pt-0.5 text-xs">
             <span className="flex items-center gap-1">
-              <Calendar className="size-3.5 text-foreground-muted/80" />
-              Realizado el {orderDate.toLocaleDateString('es-CO', { year: 'numeric', month: 'short', day: 'numeric' })}
+              <Calendar className="text-foreground-muted/80 size-3.5" />
+              Realizado el{' '}
+              {orderDate.toLocaleDateString('es-CO', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              })}
             </span>
             <span>•</span>
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+            <span className="font-medium text-emerald-600 dark:text-emerald-400">
               Entrega estimada: {estimatedDeliveryText}
             </span>
           </div>
@@ -251,18 +271,18 @@ export function BuyerOrderDetailPage() {
               pill
               onClick={() => void handleCancelOrder()}
               disabled={cancelOrderMutation.isPending}
-              className="border border-danger/30 text-danger hover:bg-danger/10 text-xs rounded-full cursor-pointer"
+              className="border-danger/30 text-danger hover:bg-danger/10 cursor-pointer rounded-full border text-xs"
             >
-              <XCircle className="h-3.5 w-3.5 mr-1.5" />
+              <XCircle className="mr-1.5 h-3.5 w-3.5" />
               {cancelOrderMutation.isPending ? 'Cancelando...' : 'Cancelar pedido'}
             </Button>
 
             <Link to="/buyer/orders/$orderId/pay" params={{ orderId: order.id }}>
               <Button
                 pill
-                className="bg-brand hover:bg-brand-strong text-primary-foreground font-bold text-xs sm:text-sm px-5 py-2 rounded-full shadow-sm cursor-pointer"
+                className="bg-brand hover:bg-brand-strong text-primary-foreground cursor-pointer rounded-full px-5 py-2 text-xs font-bold shadow-sm sm:text-sm"
               >
-                <CreditCard className="h-4 w-4 mr-2" />
+                <CreditCard className="mr-2 h-4 w-4" />
                 Pagar Pedido (15 min)
               </Button>
             </Link>
@@ -271,30 +291,30 @@ export function BuyerOrderDetailPage() {
       </div>
 
       {/* ── Composición 2 Columnas: Detalle de Compra y Línea de Tiempo ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Columna Izquierda (8 cols): Productos, Despacho y Facturación */}
-        <div className="lg:col-span-8 space-y-5">
+        <div className="space-y-5 lg:col-span-8">
           {/* 1. Lista de Productos Comprados */}
-          <div className="rounded-2xl border border-border/80 bg-surface overflow-hidden shadow-xs">
-            <div className="p-4 sm:p-5 border-b border-border/60 bg-surface-muted/30 flex items-center justify-between">
+          <div className="border-border/80 bg-surface overflow-hidden rounded-2xl border shadow-xs">
+            <div className="border-border/60 bg-surface-muted/30 flex items-center justify-between border-b p-4 sm:p-5">
               <div className="flex items-center gap-2">
-                <PackageCheck className="size-4 text-brand" />
-                <h2 className="text-xs uppercase tracking-wider text-foreground font-bold">
+                <PackageCheck className="text-brand size-4" />
+                <h2 className="text-foreground text-xs font-bold tracking-wider uppercase">
                   Artículos del Pedido ({order.items.length})
                 </h2>
               </div>
-              <span className="text-xs text-foreground font-bold">
+              <span className="text-foreground text-xs font-bold">
                 Total:{' '}
-                <span className="font-mono tabular-nums text-sm">
+                <span className="font-mono text-sm tabular-nums">
                   <MoneyAmount amount={order.totalAmount} currency={order.currency} />
                 </span>
               </span>
             </div>
 
-            <div className="divide-y divide-border/60">
+            <div className="divide-border/60 divide-y">
               {order.items.map((item: OrderItem) => {
                 const matchedProduct = products?.find((p) =>
-                  p.variants?.some((v) => v.id === item.variantId)
+                  p.variants?.some((v) => v.id === item.variantId),
                 );
                 const productName =
                   item.productName ||
@@ -303,30 +323,31 @@ export function BuyerOrderDetailPage() {
                 const sku = item.sku || item.variantId.slice(0, 8);
                 const imageUrl =
                   item.imageUrl ||
-                  (matchedProduct
-                    ? getProductImageUrl(matchedProduct)
-                    : '');
+                  (matchedProduct ? getProductImageUrl(matchedProduct) : '');
                 const vendorName = item.vendorName;
                 const targetProductId = item.productId || matchedProduct?.id;
 
                 return (
-                  <div key={item.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    key={item.id}
+                    className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
+                  >
+                    <div className="flex min-w-0 items-center gap-3.5">
                       {targetProductId ? (
                         <Link
                           to="/buyer/catalog/$productId"
                           params={{ productId: targetProductId }}
-                          className="shrink-0 group"
+                          className="group shrink-0"
                         >
                           {imageUrl ? (
                             <img
                               src={imageUrl}
                               alt={productName}
-                              className="size-16 sm:size-20 rounded-xl object-cover bg-surface-muted border border-border/80 group-hover:border-brand transition-colors"
+                              className="bg-surface-muted border-border/80 group-hover:border-brand size-16 rounded-xl border object-cover transition-colors sm:size-20"
                               loading="lazy"
                             />
                           ) : (
-                            <div className="flex size-16 sm:size-20 items-center justify-center rounded-xl bg-surface-muted border border-border/80 text-foreground-subtle">
+                            <div className="bg-surface-muted border-border/80 text-foreground-subtle flex size-16 items-center justify-center rounded-xl border sm:size-20">
                               <Package className="h-6 w-6" aria-hidden="true" />
                             </div>
                           )}
@@ -335,11 +356,11 @@ export function BuyerOrderDetailPage() {
                         <img
                           src={imageUrl}
                           alt={productName}
-                          className="size-16 sm:size-20 rounded-xl object-cover bg-surface-muted border border-border/80 shrink-0"
+                          className="bg-surface-muted border-border/80 size-16 shrink-0 rounded-xl border object-cover sm:size-20"
                           loading="lazy"
                         />
                       ) : (
-                        <div className="flex size-16 sm:size-20 shrink-0 items-center justify-center rounded-xl bg-surface-muted border border-border/80 text-foreground-subtle">
+                        <div className="bg-surface-muted border-border/80 text-foreground-subtle flex size-16 shrink-0 items-center justify-center rounded-xl border sm:size-20">
                           <Package className="h-6 w-6" aria-hidden="true" />
                         </div>
                       )}
@@ -349,12 +370,12 @@ export function BuyerOrderDetailPage() {
                             <Link
                               to="/buyer/catalog/$productId"
                               params={{ productId: targetProductId }}
-                              className="text-sm font-semibold text-foreground hover:text-brand transition-colors truncate"
+                              className="text-foreground hover:text-brand truncate text-sm font-semibold transition-colors"
                             >
                               {productName}
                             </Link>
                           ) : (
-                            <h3 className="text-sm font-semibold text-foreground truncate">
+                            <h3 className="text-foreground truncate text-sm font-semibold">
                               {productName}
                             </h3>
                           )}
@@ -363,34 +384,52 @@ export function BuyerOrderDetailPage() {
                         {/* Metadatos limpios */}
                         <div className="flex flex-wrap items-center gap-2 pt-0.5">
                           {vendorName && (
-                            <Badge variant="outline" className="text-[11px] border-border text-foreground-muted px-2 py-0.5 rounded-full font-medium">
+                            <Badge
+                              variant="outline"
+                              className="border-border text-foreground-muted rounded-full px-2 py-0.5 text-[11px] font-medium"
+                            >
                               Vendedor: {vendorName}
                             </Badge>
                           )}
-                          <Badge variant="outline" className="text-[11px] border-brand/30 text-brand px-2 py-0.5 rounded-full font-medium font-mono">
+                          <Badge
+                            variant="outline"
+                            className="border-brand/30 text-brand rounded-full px-2 py-0.5 font-mono text-[11px] font-medium"
+                          >
                             SKU: {sku}
                           </Badge>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-5 text-right shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-border/50">
+                    <div className="border-border/50 flex shrink-0 items-center justify-between gap-5 border-t pt-2 text-right sm:justify-end sm:border-t-0 sm:pt-0">
                       <div>
-                        <span className="text-[11px] uppercase tracking-wider text-foreground-muted block">Cantidad</span>
-                        <span className="text-xs font-bold text-foreground tabular-nums">
+                        <span className="text-foreground-muted block text-[11px] tracking-wider uppercase">
+                          Cantidad
+                        </span>
+                        <span className="text-foreground text-xs font-bold tabular-nums">
                           {item.quantity} ud(s)
                         </span>
                       </div>
                       <div>
-                        <span className="text-[11px] uppercase tracking-wider text-foreground-muted block">Unitario</span>
-                        <div className="font-mono text-xs text-foreground-muted tabular-nums">
-                          <MoneyAmount amount={item.unitPrice} currency={order.currency} />
+                        <span className="text-foreground-muted block text-[11px] tracking-wider uppercase">
+                          Unitario
+                        </span>
+                        <div className="text-foreground-muted font-mono text-xs tabular-nums">
+                          <MoneyAmount
+                            amount={item.unitPrice}
+                            currency={order.currency}
+                          />
                         </div>
                       </div>
                       <div>
-                        <span className="text-[11px] uppercase tracking-wider text-foreground-muted block">Subtotal</span>
-                        <div className="font-mono text-sm font-bold text-foreground tabular-nums">
-                          <MoneyAmount amount={item.totalPrice} currency={order.currency} />
+                        <span className="text-foreground-muted block text-[11px] tracking-wider uppercase">
+                          Subtotal
+                        </span>
+                        <div className="text-foreground font-mono text-sm font-bold tabular-nums">
+                          <MoneyAmount
+                            amount={item.totalPrice}
+                            currency={order.currency}
+                          />
                         </div>
                       </div>
                     </div>
@@ -401,21 +440,26 @@ export function BuyerOrderDetailPage() {
           </div>
 
           {/* 2. Despachos y Guías de Envío */}
-          <div className="rounded-2xl border border-border/80 bg-surface p-5 sm:p-6 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+          <div className="border-border/80 bg-surface space-y-4 rounded-2xl border p-5 shadow-xs sm:p-6">
+            <div className="border-border/60 flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <Truck className="h-4 w-4 text-brand" />
-                <h2 className="text-sm font-bold text-foreground">
+                <Truck className="text-brand h-4 w-4" />
+                <h2 className="text-foreground text-sm font-bold">
                   Guías de Despacho y Envío
                 </h2>
               </div>
-              <Badge variant="outline" className="text-xs border-border/80 text-foreground-muted rounded-full">
-                {orderFulfillments.length === 1 ? '1 paquete' : `${orderFulfillments.length} paquetes`}
+              <Badge
+                variant="outline"
+                className="border-border/80 text-foreground-muted rounded-full text-xs"
+              >
+                {orderFulfillments.length === 1
+                  ? '1 paquete'
+                  : `${orderFulfillments.length} paquetes`}
               </Badge>
             </div>
 
             {orderFulfillments.length === 0 ? (
-              <p className="text-xs text-foreground-muted py-2 leading-relaxed">
+              <p className="text-foreground-muted py-2 text-xs leading-relaxed">
                 {isPendingPayment
                   ? 'Las guías y paquetes de despacho se generan automáticamente tras acreditar el pago.'
                   : 'Tu pedido está siendo procesado para embalaje en bodega. La guía se asignará en breve.'}
@@ -423,13 +467,16 @@ export function BuyerOrderDetailPage() {
             ) : (
               <div className="space-y-3">
                 {orderFulfillments.map((ful: FulfillmentOrder) => (
-                  <div key={ful.id} className="p-4 rounded-xl border border-border/70 bg-surface-muted/20 space-y-3">
+                  <div
+                    key={ful.id}
+                    className="border-border/70 bg-surface-muted/20 space-y-3 rounded-xl border p-4"
+                  >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-foreground">
+                        <span className="text-foreground text-xs font-bold">
                           Paquete #{ful.id.slice(0, 8).toUpperCase()}
                         </span>
-                        <span className="text-[11px] text-foreground-muted">
+                        <span className="text-foreground-muted text-[11px]">
                           · Centro de Distribución
                         </span>
                       </div>
@@ -439,25 +486,28 @@ export function BuyerOrderDetailPage() {
                     </div>
 
                     {ful.shipments && ful.shipments.length > 0 && (
-                      <div className="space-y-2 pt-1 border-t border-border/60">
+                      <div className="border-border/60 space-y-2 border-t pt-1">
                         {ful.shipments.map((s) => (
-                          <div key={s.id} className="text-xs flex flex-wrap items-center justify-between gap-2">
+                          <div
+                            key={s.id}
+                            className="flex flex-wrap items-center justify-between gap-2 text-xs"
+                          >
                             <span className="text-foreground-muted flex items-center gap-1.5">
                               <Truck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                               <span>Transportadora Nacional Aliada</span>
                             </span>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-bold text-brand bg-brand/10 px-2 py-0.5 rounded-md">
+                              <span className="text-brand bg-brand/10 rounded-md px-2 py-0.5 font-mono font-bold">
                                 TRK-{s.trackingNumber.replace(/^TRK-/, '')}
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleCopyTracking(s.trackingNumber)}
-                                className="inline-flex items-center gap-1 text-[11px] text-foreground-muted hover:text-foreground transition-colors p-1 rounded-md border border-border cursor-pointer"
+                                className="text-foreground-muted hover:text-foreground border-border inline-flex cursor-pointer items-center gap-1 rounded-md border p-1 text-[11px] transition-colors"
                                 title="Copiar número de guía"
                               >
                                 {copiedTracking === s.trackingNumber ? (
-                                  <Check className="size-3 text-brand" />
+                                  <Check className="text-brand size-3" />
                                 ) : (
                                   <Copy className="size-3" />
                                 )}
@@ -474,41 +524,57 @@ export function BuyerOrderDetailPage() {
           </div>
 
           {/* 3. Factura Electrónica Tributaria */}
-          <div className="rounded-2xl border border-border/80 bg-surface p-5 sm:p-6 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-border/60 pb-3">
+          <div className="border-border/80 bg-surface space-y-4 rounded-2xl border p-5 shadow-xs sm:p-6">
+            <div className="border-border/60 flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-brand" />
-                <h2 className="text-sm font-bold text-foreground">
+                <FileText className="text-brand h-4 w-4" />
+                <h2 className="text-foreground text-sm font-bold">
                   Facturación Electrónica DIAN
                 </h2>
               </div>
-              <Badge variant="outline" className="text-xs border-brand/30 text-brand bg-brand/5 rounded-full px-2 py-0.5">
+              <Badge
+                variant="outline"
+                className="border-brand/30 text-brand bg-brand/5 rounded-full px-2 py-0.5 text-xs"
+              >
                 Factura Maestra
               </Badge>
             </div>
 
             {isLoadingInvoices ? (
-              <Skeleton className="h-16 w-full bg-surface-muted rounded-xl" />
+              <Skeleton className="bg-surface-muted h-16 w-full rounded-xl" />
             ) : masterInvoice ? (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-border/70 bg-surface-muted/20">
+              <div className="border-border/70 bg-surface-muted/20 flex flex-col justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-foreground">
+                    <span className="text-foreground text-xs font-bold">
                       Factura #{masterInvoice.id.slice(0, 8).toUpperCase()}
                     </span>
-                    <Badge variant="outline" className="border-emerald-500/30 text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 text-[10px] px-2 py-0 rounded-full font-medium">
+                    <Badge
+                      variant="outline"
+                      className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0 text-[10px] font-medium text-emerald-700 dark:text-emerald-300"
+                    >
                       Validez Tributaria
                     </Badge>
                   </div>
-                  <p className="text-xs text-foreground-muted">
-                    Emitida el {new Date(masterInvoice.issuedAt).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  <p className="text-foreground-muted text-xs">
+                    Emitida el{' '}
+                    {new Date(masterInvoice.issuedAt).toLocaleDateString('es-CO', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <span className="text-[11px] uppercase tracking-wider text-foreground-muted block">Total Facturado</span>
-                    <div className="font-mono text-sm font-bold text-brand tabular-nums">
-                      <MoneyAmount amount={masterInvoice.totalAmount} currency={masterInvoice.currency} />
+                    <span className="text-foreground-muted block text-[11px] tracking-wider uppercase">
+                      Total Facturado
+                    </span>
+                    <div className="text-brand font-mono text-sm font-bold tabular-nums">
+                      <MoneyAmount
+                        amount={masterInvoice.totalAmount}
+                        currency={masterInvoice.currency}
+                      />
                     </div>
                   </div>
                   <Button
@@ -517,7 +583,7 @@ export function BuyerOrderDetailPage() {
                     pill
                     onClick={handleDownloadInvoice}
                     disabled={isDownloadingPdf}
-                    className="border-border text-foreground text-xs rounded-full cursor-pointer flex items-center gap-1.5"
+                    className="border-border text-foreground flex cursor-pointer items-center gap-1.5 rounded-full text-xs"
                   >
                     {isDownloadingPdf ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -529,7 +595,7 @@ export function BuyerOrderDetailPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-foreground-muted py-2 leading-relaxed">
+              <p className="text-foreground-muted py-2 text-xs leading-relaxed">
                 {isPendingPayment
                   ? 'La Factura Maestra se emitirá automáticamente una vez se complete el pago.'
                   : 'Generando comprobante fiscal electrónico certificado por la DIAN.'}
@@ -539,13 +605,13 @@ export function BuyerOrderDetailPage() {
         </div>
 
         {/* Columna Derecha (4 cols): Línea de Tiempo y Garantía */}
-        <div className="lg:col-span-4 space-y-5">
-          <div className="rounded-2xl border border-border/80 bg-surface p-5 sm:p-6 space-y-6 shadow-xs lg:sticky lg:top-6">
-            <div className="border-b border-border/60 pb-3">
-              <h2 className="text-xs uppercase tracking-wider text-foreground font-bold">
+        <div className="space-y-5 lg:col-span-4">
+          <div className="border-border/80 bg-surface space-y-6 rounded-2xl border p-5 shadow-xs sm:p-6 lg:sticky lg:top-6">
+            <div className="border-border/60 border-b pb-3">
+              <h2 className="text-foreground text-xs font-bold tracking-wider uppercase">
                 Trazabilidad del Pedido
               </h2>
-              <p className="text-xs text-foreground-muted mt-0.5">
+              <p className="text-foreground-muted mt-0.5 text-xs">
                 Seguimiento en vivo desde la confirmación hasta la entrega.
               </p>
             </div>
@@ -554,28 +620,32 @@ export function BuyerOrderDetailPage() {
 
             {/* Expedientes de Devolución si existen */}
             {orderReturns.length > 0 && (
-              <div className="border-t border-border/60 pt-4 space-y-3">
-                <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <RotateCcw className="h-3.5 w-3.5 text-brand" />
+              <div className="border-border/60 space-y-3 border-t pt-4">
+                <span className="text-foreground flex items-center gap-1.5 text-xs font-bold">
+                  <RotateCcw className="text-brand h-3.5 w-3.5" />
                   Expedientes de Devolución ({orderReturns.length})
                 </span>
                 <div className="space-y-2">
                   {orderReturns.map((ret: ReturnRequest) => (
                     <div
                       key={ret.id}
-                      className="rounded-xl border border-border/70 bg-surface-muted/30 p-3 space-y-1.5 text-xs"
+                      className="border-border/70 bg-surface-muted/30 space-y-1.5 rounded-xl border p-3 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-foreground">
+                        <span className="text-foreground font-bold">
                           #{ret.id.slice(0, 8).toUpperCase()}
                         </span>
                         <StatusBadge tone={TONOS_DE_ESTADO_DE_DEVOLUCION[ret.status]}>
                           {NOMBRES_DE_ESTADO_DE_DEVOLUCION[ret.status]}
                         </StatusBadge>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-foreground-muted">
+                      <div className="text-foreground-muted flex items-center justify-between text-[11px]">
                         <span>Cantidad: {ret.quantity} ud(s)</span>
-                        <span>{ret.isGoodCondition ? 'Físico: Intacto' : 'Físico: En revisión'}</span>
+                        <span>
+                          {ret.isGoodCondition
+                            ? 'Físico: Intacto'
+                            : 'Físico: En revisión'}
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -585,14 +655,15 @@ export function BuyerOrderDetailPage() {
 
             {/* Opción de Devolución si el pedido ya fue entregado */}
             {isDelivered && (
-              <div className="border-t border-border/60 pt-4 space-y-2.5">
+              <div className="border-border/60 space-y-2.5 border-t pt-4">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                    <RotateCcw className="h-3.5 w-3.5 text-brand" />
+                  <span className="text-foreground flex items-center gap-1.5 text-xs font-bold">
+                    <RotateCcw className="text-brand h-3.5 w-3.5" />
                     Devolución de Producto
                   </span>
-                  <p className="text-xs text-foreground-muted leading-relaxed">
-                    ¿Algún problema con tu producto físico recibido? Cuentas con 30 días de cobertura para iniciar devolución con reembolso asegurado.
+                  <p className="text-foreground-muted text-xs leading-relaxed">
+                    ¿Algún problema con tu producto físico recibido? Cuentas con 30 días
+                    de cobertura para iniciar devolución con reembolso asegurado.
                   </p>
                 </div>
 
@@ -602,7 +673,7 @@ export function BuyerOrderDetailPage() {
                     size="sm"
                     pill
                     disabled
-                    className="w-full border-border text-foreground-muted text-xs font-semibold rounded-full opacity-60"
+                    className="border-border text-foreground-muted w-full rounded-full text-xs font-semibold opacity-60"
                   >
                     Devolución ya solicitada
                   </Button>
@@ -612,7 +683,7 @@ export function BuyerOrderDetailPage() {
                       variant="outline"
                       size="sm"
                       pill
-                      className="w-full border-brand/40 text-brand hover:bg-brand/10 text-xs font-semibold rounded-full cursor-pointer"
+                      className="border-brand/40 text-brand hover:bg-brand/10 w-full cursor-pointer rounded-full text-xs font-semibold"
                     >
                       Solicitar Devolución
                     </Button>
@@ -622,13 +693,14 @@ export function BuyerOrderDetailPage() {
             )}
 
             {/* Sello de Garantía Zentric */}
-            <div className="rounded-xl border border-border/70 bg-surface-muted/20 p-4 space-y-1.5 text-xs">
-              <div className="flex items-center gap-1.5 text-brand font-bold">
+            <div className="border-border/70 bg-surface-muted/20 space-y-1.5 rounded-xl border p-4 text-xs">
+              <div className="text-brand flex items-center gap-1.5 font-bold">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Garantía Oficial Zentric</span>
               </div>
-              <p className="text-foreground-muted leading-relaxed text-[11px]">
-                Despacho con embalaje certificado, póliza de transporte asegurado y política de satisfacción directa.
+              <p className="text-foreground-muted text-[11px] leading-relaxed">
+                Despacho con embalaje certificado, póliza de transporte asegurado y
+                política de satisfacción directa.
               </p>
             </div>
           </div>

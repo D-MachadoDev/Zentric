@@ -34,7 +34,9 @@ interface FulfillmentOperationsPageProps {
   fulfillmentId?: string;
 }
 
-export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperationsPageProps) {
+export function FulfillmentOperationsPage({
+  fulfillmentId,
+}: FulfillmentOperationsPageProps) {
   const params = useParams({ strict: false });
   const id = fulfillmentId ?? (params as Record<string, string>)?.id ?? '';
 
@@ -60,7 +62,7 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
     try {
       await packMutation.mutateAsync(id);
       setActionSuccess('Paquete empacado y verificado en bodega exitosamente.');
-      refetch();
+      void refetch();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Error al registrar empaque.');
     }
@@ -72,7 +74,7 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
     try {
       await dispatchMutation.mutateAsync(id);
       setActionSuccess('Paquete despachado con guía asignada en ruta.');
-      refetch();
+      void refetch();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Error al registrar despacho.');
     }
@@ -84,7 +86,7 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
     try {
       await deliverMutation.mutateAsync(id);
       setActionSuccess('Entrega certificada exitosamente al comprador final.');
-      refetch();
+      void refetch();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Error al certificar entrega.');
     }
@@ -92,11 +94,11 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
 
   if (isLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <Skeleton className="h-10 w-64 bg-surface rounded-none" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Skeleton className="lg:col-span-7 h-96 rounded-none border border-border bg-surface" />
-          <Skeleton className="lg:col-span-5 h-96 rounded-none border border-border bg-surface" />
+      <div className="w-full max-w-full space-y-8">
+        <Skeleton className="bg-surface h-10 w-64 rounded-none" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <Skeleton className="border-border bg-surface h-96 rounded-none border lg:col-span-7" />
+          <Skeleton className="border-border bg-surface h-96 rounded-none border lg:col-span-5" />
         </div>
       </div>
     );
@@ -104,17 +106,25 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
 
   if (isError || !fulfillment) {
     return (
-      <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive">
-          <AlertCircle className="h-5 w-5 text-destructive" />
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-6 sm:p-10">
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive"
+        >
+          <AlertCircle className="text-destructive h-5 w-5" />
           <AlertTitle>Error al cargar el despacho</AlertTitle>
           <AlertDescription>
-            {error instanceof Error ? error.message : 'No se encontró el despacho solicitado.'}
+            {error instanceof Error
+              ? error.message
+              : 'No se encontró el despacho solicitado.'}
           </AlertDescription>
         </Alert>
         <Link to="/logistics/fulfillments">
-          <Button variant="outline" className="border-border text-foreground hover:bg-border">
-            <ArrowLeft className="h-4 w-4 mr-2" /> Volver a Despachos
+          <Button
+            variant="outline"
+            className="border-border text-foreground hover:bg-border"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" /> Volver a Despachos
           </Button>
         </Link>
       </div>
@@ -128,26 +138,30 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
   const isCancelled = fulfillment.status === FulfillmentStatus.Cancelled;
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Link
               to="/logistics/fulfillments"
-              className="text-foreground-muted hover:text-foreground transition-colors mr-1"
+              className="text-foreground-muted hover:text-foreground mr-1 transition-colors"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Estación Operativa de Despacho
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              className="border-border text-brand font-mono text-xs"
+            >
               #{fulfillment.id.substring(0, 8)}
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
-            Transición secuencial de empaque, despacho y entrega de paquetes en la red Zentric.
+          <p className="text-foreground-muted text-sm">
+            Transición secuencial de empaque, despacho y entrega de paquetes en la red
+            Zentric.
           </p>
         </div>
 
@@ -159,37 +173,42 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
           Refrescar
         </Button>
       </div>
 
       {/* ── Feedback de Operación ────────────────────────────────────────── */}
       {actionSuccess && (
-        <Alert className="rounded-none border-brand/40 bg-brand/10 text-brand">
-          <CheckCircle className="h-4 w-4 text-brand" />
+        <Alert className="border-brand/40 bg-brand/10 text-brand rounded-none">
+          <CheckCircle className="text-brand h-4 w-4" />
           <AlertTitle>Operación Exitosa</AlertTitle>
           <AlertDescription className="text-xs">{actionSuccess}</AlertDescription>
         </Alert>
       )}
 
       {actionError && (
-        <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
-          <AlertCircle className="h-4 w-4 text-destructive" />
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive rounded-none"
+        >
+          <AlertCircle className="text-destructive h-4 w-4" />
           <AlertTitle>Error en la Operación</AlertTitle>
           <AlertDescription className="text-xs">{actionError}</AlertDescription>
         </Alert>
       )}
 
       {/* ── Split-Frame (60% / 40%) ─────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Lado Izquierdo (60%): Expediente de Despacho y Guías ──────────── */}
-        <section className="lg:col-span-7 space-y-6">
-          <div className="rounded-none border border-border bg-surface p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between border-b border-border pb-4">
+        <section className="space-y-6 lg:col-span-7">
+          <div className="border-border bg-surface space-y-6 rounded-none border p-6 sm:p-8">
+            <div className="border-border flex items-center justify-between border-b pb-4">
               <div>
-                <span className="text-[11px] font-mono text-foreground-muted block">ORDEN DE ENVÍO</span>
-                <h3 className="text-lg font-bold text-foreground mt-0.5">
+                <span className="text-foreground-muted block font-mono text-[11px]">
+                  ORDEN DE ENVÍO
+                </span>
+                <h3 className="text-foreground mt-0.5 text-lg font-bold">
                   Despacho #{fulfillment.id}
                 </h3>
               </div>
@@ -198,11 +217,12 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
                 className={`font-mono text-xs ${
                   fulfillment.status === FulfillmentStatus.PendingPack
                     ? 'border-warning/40 text-warning bg-warning/10'
-                    : fulfillment.status === FulfillmentStatus.Packed || fulfillment.status === FulfillmentStatus.Dispatched
-                    ? 'border-brand/40 text-brand bg-brand/10'
-                    : fulfillment.status === FulfillmentStatus.Delivered
-                    ? 'border-success/40 text-success bg-success/10'
-                    : 'border-destructive/30 text-destructive bg-destructive/10'
+                    : fulfillment.status === FulfillmentStatus.Packed ||
+                        fulfillment.status === FulfillmentStatus.Dispatched
+                      ? 'border-brand/40 text-brand bg-brand/10'
+                      : fulfillment.status === FulfillmentStatus.Delivered
+                        ? 'border-success/40 text-success bg-success/10'
+                        : 'border-destructive/30 text-destructive bg-destructive/10'
                 }`}
               >
                 {NOMBRES_DE_ESTADO_DE_DESPACHO[fulfillment.status] ?? fulfillment.status}
@@ -210,17 +230,23 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-xs">
-              <div className="p-3.5 rounded-none bg-surface-muted/60 border border-border">
-                <span className="text-foreground-muted block text-[11px] font-sans">Pedido Relacionado</span>
-                <span className="text-foreground mt-1 block font-mono font-semibold">#{fulfillment.customerOrderId}</span>
+              <div className="bg-surface-muted/60 border-border rounded-none border p-3.5">
+                <span className="text-foreground-muted block font-sans text-[11px]">
+                  Pedido Relacionado
+                </span>
+                <span className="text-foreground mt-1 block font-mono font-semibold">
+                  #{fulfillment.customerOrderId}
+                </span>
               </div>
 
-              <div className="p-3.5 rounded-none bg-surface-muted/60 border border-border">
-                <span className="text-foreground-muted block text-[11px] font-sans">Vendedor Titular</span>
+              <div className="bg-surface-muted/60 border-border rounded-none border p-3.5">
+                <span className="text-foreground-muted block font-sans text-[11px]">
+                  Vendedor Titular
+                </span>
                 <span className="text-brand mt-1 block font-semibold">
                   Vendedor #{fulfillment.vendorId.substring(0, 8)}
                 </span>
-                <span className="text-2xs font-mono text-foreground-muted block mt-0.5">
+                <span className="text-2xs text-foreground-muted mt-0.5 block font-mono">
                   ID: {fulfillment.vendorId}
                 </span>
               </div>
@@ -228,29 +254,37 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
 
             {/* Guías y Envíos Físicos */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-foreground-muted font-sans flex items-center gap-2">
-                <Truck className="h-4 w-4 text-brand" />
+              <h4 className="text-foreground-muted flex items-center gap-2 font-sans text-xs font-bold tracking-wider uppercase">
+                <Truck className="text-brand h-4 w-4" />
                 Envíos y Guías de Transporte
               </h4>
 
               {fulfillment.shipments && fulfillment.shipments.length > 0 ? (
-                <div className="divide-y divide-border rounded-none border border-border overflow-hidden">
+                <div className="divide-border border-border divide-y overflow-hidden rounded-none border">
                   {fulfillment.shipments.map((s, idx) => (
-                    <div key={s.id || idx} className="p-3 bg-surface-muted/40 flex justify-between items-center text-xs">
+                    <div
+                      key={s.id || idx}
+                      className="bg-surface-muted/40 flex items-center justify-between p-3 text-xs"
+                    >
                       <div>
-                        <span className="text-foreground font-mono">Guía: {s.trackingNumber}</span>
-                        <span className="text-[11px] text-foreground-muted block font-mono">
+                        <span className="text-foreground font-mono">
+                          Guía: {s.trackingNumber}
+                        </span>
+                        <span className="text-foreground-muted block font-mono text-[11px]">
                           Bodega: #{s.warehouseId.substring(0, 8)}
                         </span>
                       </div>
-                      <Badge variant="outline" className="border-border text-brand text-[10px] font-mono">
+                      <Badge
+                        variant="outline"
+                        className="border-border text-brand font-mono text-[10px]"
+                      >
                         Asignada
                       </Badge>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-4 rounded-none bg-surface-muted/40 border border-border text-xs text-foreground-muted">
+                <div className="bg-surface-muted/40 border-border text-foreground-muted rounded-none border p-4 text-xs">
                   Guías de transporte pendientes de generación por transportadora.
                 </div>
               )}
@@ -259,27 +293,28 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
         </section>
 
         {/* Lado Derecho (40%): Estación de Transición Secuencial ─────────── */}
-        <section className="lg:col-span-5 space-y-6">
-          <div className="rounded-none border border-border bg-surface p-6 space-y-5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground font-sans flex items-center gap-2">
-              <Package className="h-4 w-4 text-brand" />
+        <section className="space-y-6 lg:col-span-5">
+          <div className="border-border bg-surface space-y-5 rounded-none border p-6">
+            <h3 className="text-foreground flex items-center gap-2 font-sans text-xs font-bold tracking-wider uppercase">
+              <Package className="text-brand h-4 w-4" />
               Transición de Estado
             </h3>
 
             {/* Botón de Empaque */}
             {isPendingPack && (
               <div className="space-y-3">
-                <p className="text-xs text-foreground-muted leading-relaxed">
-                  El paquete se encuentra en cola de empaque. Verifique unidades físicas en bodega antes de sellar.
+                <p className="text-foreground-muted text-xs leading-relaxed">
+                  El paquete se encuentra en cola de empaque. Verifique unidades físicas
+                  en bodega antes de sellar.
                 </p>
                 <Button
                   onClick={handlePack}
                   pill={true}
                   fillOnHover={true}
                   disabled={packMutation.isPending}
-                  className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-semibold text-xs transition-all active:scale-[0.98]"
+                  className="bg-brand text-primary-foreground hover:bg-brand/90 w-full text-xs font-semibold transition-all active:scale-[0.98]"
                 >
-                  <Package className="h-4 w-4 mr-2" />
+                  <Package className="mr-2 h-4 w-4" />
                   {packMutation.isPending ? 'Empacando...' : 'Registrar Empaque'}
                 </Button>
               </div>
@@ -288,17 +323,18 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
             {/* Botón de Despacho */}
             {isPacked && (
               <div className="space-y-3">
-                <p className="text-xs text-foreground-muted leading-relaxed">
-                  El paquete está sellado y listo en muelle de carga. Registre la salida con la transportadora.
+                <p className="text-foreground-muted text-xs leading-relaxed">
+                  El paquete está sellado y listo en muelle de carga. Registre la salida
+                  con la transportadora.
                 </p>
                 <Button
                   onClick={handleDispatch}
                   pill={true}
                   fillOnHover={true}
                   disabled={dispatchMutation.isPending}
-                  className="w-full bg-warning text-primary-foreground hover:bg-warning/90 font-semibold text-xs transition-all active:scale-[0.98]"
+                  className="bg-warning text-primary-foreground hover:bg-warning/90 w-full text-xs font-semibold transition-all active:scale-[0.98]"
                 >
-                  <Send className="h-4 w-4 mr-2" />
+                  <Send className="mr-2 h-4 w-4" />
                   {dispatchMutation.isPending ? 'Despachando...' : 'Despachar Paquete'}
                 </Button>
               </div>
@@ -307,42 +343,46 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
             {/* Botón Exclusivo de Entrega */}
             {isDispatched && (
               <div className="space-y-3">
-                <p className="text-xs text-foreground-muted leading-relaxed">
-                  El paquete se encuentra en tránsito. Certifique la entrega efectiva en el domicilio del comprador.
+                <p className="text-foreground-muted text-xs leading-relaxed">
+                  El paquete se encuentra en tránsito. Certifique la entrega efectiva en
+                  el domicilio del comprador.
                 </p>
                 <Button
                   onClick={handleDeliver}
                   pill={true}
                   fillOnHover={true}
                   disabled={deliverMutation.isPending}
-                  className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-bold text-xs transition-all active:scale-[0.98]"
+                  className="bg-brand text-primary-foreground hover:bg-brand/90 w-full text-xs font-bold transition-all active:scale-[0.98]"
                 >
-                  <CheckCheck className="h-4 w-4 mr-2" />
-                  {deliverMutation.isPending ? 'Certificando...' : 'Certificar Entrega al Comprador'}
+                  <CheckCheck className="mr-2 h-4 w-4" />
+                  {deliverMutation.isPending
+                    ? 'Certificando...'
+                    : 'Certificar Entrega al Comprador'}
                 </Button>
               </div>
             )}
 
             {isDelivered && (
-              <div className="p-4 rounded-none bg-brand/10 border border-brand/30 text-center space-y-1">
-                <CheckCircle className="h-6 w-6 text-brand mx-auto" />
-                <h4 className="text-xs font-bold text-brand uppercase tracking-wider">
+              <div className="bg-brand/10 border-brand/30 space-y-1 rounded-none border p-4 text-center">
+                <CheckCircle className="text-brand mx-auto h-6 w-6" />
+                <h4 className="text-brand text-xs font-bold tracking-wider uppercase">
                   Entrega Certificada
                 </h4>
-                <p className="text-[11px] text-foreground-muted">
-                  Ciclo de despacho cerrado exitosamente. El comprador ha recibido el producto.
+                <p className="text-foreground-muted text-[11px]">
+                  Ciclo de despacho cerrado exitosamente. El comprador ha recibido el
+                  producto.
                 </p>
               </div>
             )}
 
             {isCancelled && (
-              <div className="p-4 rounded-none bg-destructive/10 border border-destructive/30 text-center space-y-1">
-                <Ban className="h-6 w-6 text-destructive mx-auto" />
-                <h4 className="text-xs font-bold text-destructive uppercase tracking-wider">
+              <div className="bg-destructive/10 border-destructive/30 space-y-1 rounded-none border p-4 text-center">
+                <Ban className="text-destructive mx-auto h-6 w-6" />
+                <h4 className="text-destructive text-xs font-bold tracking-wider uppercase">
                   Despacho Cancelado
                 </h4>
                 {fulfillment.cancellationReason && (
-                  <p className="text-[11px] text-destructive font-mono">
+                  <p className="text-destructive font-mono text-[11px]">
                     {fulfillment.cancellationReason}
                   </p>
                 )}
@@ -351,7 +391,7 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
 
             {/* Acción de Quiebre por Stock Fantasma (AD) */}
             {!isDelivered && !isCancelled && (
-              <div className="pt-3 border-t border-border">
+              <div className="border-border border-t pt-3">
                 <Link
                   to="/logistics/fulfillments/$id/ghost-stock"
                   params={{ id: fulfillment.id }}
@@ -359,9 +399,9 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
                   <Button
                     variant="outline"
                     pill={true}
-                    className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive text-xs"
+                    className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive w-full text-xs"
                   >
-                    <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
+                    <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
                     Reportar Quiebre de Stock Fantasma
                   </Button>
                 </Link>
@@ -369,13 +409,15 @@ export function FulfillmentOperationsPage({ fulfillmentId }: FulfillmentOperatio
             )}
           </div>
 
-          <div className="rounded-none border border-border bg-surface p-5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-brand">
+          <div className="border-border bg-surface space-y-2 rounded-none border p-5">
+            <div className="text-brand flex items-center gap-2 text-xs font-semibold">
               <ShieldCheck className="h-4 w-4" />
               <span>Potestad Exclusiva de Entrega</span>
             </div>
-            <p className="text-[11px] text-foreground-muted leading-relaxed">
-              La certificación de entrega es potestad exclusiva del Operador Logístico. El Vendedor no puede ejecutar esta acción, para prevenir fraudes en la liquidación de fondos.
+            <p className="text-foreground-muted text-[11px] leading-relaxed">
+              La certificación de entrega es potestad exclusiva del Operador Logístico. El
+              Vendedor no puede ejecutar esta acción, para prevenir fraudes en la
+              liquidación de fondos.
             </p>
           </div>
         </section>

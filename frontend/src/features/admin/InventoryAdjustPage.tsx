@@ -117,7 +117,7 @@ export function InventoryAdjustPage() {
       });
 
       setAdjustmentResult(res);
-      refetch();
+      void refetch();
     } catch (err) {
       setServerError(
         err instanceof Error

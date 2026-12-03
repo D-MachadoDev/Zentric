@@ -26,7 +26,13 @@ const supervisorGroups: NavGroup[] = [
   },
   {
     label: 'Inventario',
-    items: [{ href: '/supervisor/inventory-audit', label: 'Auditoría Conteo Físico', icon: Sliders }],
+    items: [
+      {
+        href: '/supervisor/inventory-audit',
+        label: 'Auditoría Conteo Físico',
+        icon: Sliders,
+      },
+    ],
   },
 ];
 
@@ -57,8 +63,12 @@ export function SupervisorLayout({ children }: SupervisorLayoutProps) {
   useEffect(() => {
     const token = session.getAccessToken();
     const userRole = session.getRole();
-    if (token === null || userRole === null || (userRole !== UserRole.Supervisor && userRole !== UserRole.Administrator)) {
-      navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+    if (
+      token === null ||
+      userRole === null ||
+      (userRole !== UserRole.Supervisor && userRole !== UserRole.Administrator)
+    ) {
+      void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
     }
   }, [session, navigate]);
 
@@ -68,8 +78,12 @@ export function SupervisorLayout({ children }: SupervisorLayoutProps) {
       if (event.persisted) {
         const token = session.getAccessToken();
         const userRole = session.getRole();
-        if (token === null || userRole === null || (userRole !== UserRole.Supervisor && userRole !== UserRole.Administrator)) {
-          navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+        if (
+          token === null ||
+          userRole === null ||
+          (userRole !== UserRole.Supervisor && userRole !== UserRole.Administrator)
+        ) {
+          void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
         }
       }
     };
@@ -78,7 +92,10 @@ export function SupervisorLayout({ children }: SupervisorLayoutProps) {
   }, [session, navigate]);
 
   return (
-    <div data-role="supervisor" className="flex min-h-screen bg-background text-foreground">
+    <div
+      data-role="supervisor"
+      className="bg-background text-foreground flex min-h-screen"
+    >
       <LayoutSidebar
         variant="persistent"
         width="narrow"
@@ -94,10 +111,10 @@ export function SupervisorLayout({ children }: SupervisorLayoutProps) {
           onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         />
 
-        <main className="flex-1 overflow-y-auto bg-background p-4 sm:p-6">
+        <main className="bg-background flex-1 overflow-y-auto p-4 sm:p-6">
           {/* Hoja de libro mayor: el contenido vive en un documento continuo
               delimitado por hairline, no en tarjetas dispersas (sección 9.6). */}
-          <div className="mx-auto max-w-[1440px] rounded-none border border-border bg-surface shadow-xs">
+          <div className="border-border bg-surface mx-auto max-w-[1440px] rounded-none border shadow-xs">
             {children}
           </div>
         </main>

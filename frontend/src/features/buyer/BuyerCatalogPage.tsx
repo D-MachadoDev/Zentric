@@ -18,12 +18,13 @@ import {
   StateView,
   useDebounce,
 } from '@zentric/ui';
-import {
-  Package,
-  RefreshCw,
-} from 'lucide-react';
+import { Package, RefreshCw } from 'lucide-react';
 import { RecentlyViewedCarousel } from './components/RecentlyViewedCarousel';
-import { CatalogFilters, type CatalogSort, type CatalogTypeFilter } from './components/CatalogFilters';
+import {
+  CatalogFilters,
+  type CatalogSort,
+  type CatalogTypeFilter,
+} from './components/CatalogFilters';
 import { CatalogHero } from './components/CatalogHero';
 import { CatalogPagination } from './components/CatalogPagination';
 import { CatalogTrustStrip } from './components/CatalogTrustStrip';
@@ -48,7 +49,8 @@ type CatalogSearch = {
 };
 
 function readPageParam(value: string | number | undefined): number {
-  const parsed = typeof value === 'number' ? value : Number.parseInt(String(value ?? ''), 10);
+  const parsed =
+    typeof value === 'number' ? value : Number.parseInt(String(value ?? ''), 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
 }
 
@@ -56,7 +58,9 @@ function resolveScrollBehavior(): ScrollBehavior {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return 'smooth';
   }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth';
 }
 
 /**
@@ -76,7 +80,9 @@ export function BuyerCatalogPage() {
   const [page, setPage] = useState(() => readPageParam(search?.page));
   const [searchInput, setSearchInput] = useState(search?.q ?? '');
   const [typeFilter, setTypeFilter] = useState<CatalogTypeFilter>('Todos');
-  const [selectedCategory, setSelectedCategory] = useState<string>(search?.cat ?? ALL_CATEGORIES);
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    search?.cat ?? ALL_CATEGORIES,
+  );
   const [sort, setSort] = useState<CatalogSort>('relevance');
 
   const urlCategory = search?.cat;
@@ -126,14 +132,13 @@ export function BuyerCatalogPage() {
     category: selectedCategory !== ALL_CATEGORIES ? selectedCategory : undefined,
     search: debouncedSearch !== '' ? debouncedSearch : undefined,
     sort,
-    type: typeFilter !== 'Todos' ? typeFilter : undefined as ProductType | undefined,
+    type: typeFilter !== 'Todos' ? typeFilter : (undefined as ProductType | undefined),
   });
 
   const pagedItems = pagedData?.items;
   const products: Product[] = useMemo(() => pagedItems ?? [], [pagedItems]);
   const totalItems = pagedData?.totalItems ?? 0;
   const totalPages = pagedData?.totalPages ?? 0;
-
 
   const popularProducts = useMemo(
     () =>
@@ -145,14 +150,20 @@ export function BuyerCatalogPage() {
 
   const selectedCategoryName = useMemo(() => {
     if (selectedCategory === ALL_CATEGORIES) return null;
-    return categories?.find((category) => category.id === selectedCategory)?.name ?? selectedCategory;
+    return (
+      categories?.find((category) => category.id === selectedCategory)?.name ??
+      selectedCategory
+    );
   }, [categories, selectedCategory]);
 
   const hasActiveFilters =
-    searchInput.trim() !== '' || typeFilter !== 'Todos' || selectedCategory !== ALL_CATEGORIES;
+    searchInput.trim() !== '' ||
+    typeFilter !== 'Todos' ||
+    selectedCategory !== ALL_CATEGORIES;
 
   const scrollToProductGrid = useCallback(() => {
-    const target = document.getElementById('catalogo') ?? document.getElementById('product-grid');
+    const target =
+      document.getElementById('catalogo') ?? document.getElementById('product-grid');
     if (target) {
       const topOffset = target.getBoundingClientRect().top + window.scrollY - 80;
       window.scrollTo({
@@ -188,7 +199,7 @@ export function BuyerCatalogPage() {
     (categoryId: string) => {
       setSelectedCategory(categoryId);
       setPage(1);
-      navigate({
+      void navigate({
         search: buildSearchParams({
           cat: categoryId === ALL_CATEGORIES ? null : categoryId,
           page: null,
@@ -203,7 +214,7 @@ export function BuyerCatalogPage() {
   const handlePageChange = useCallback(
     (nextPage: number) => {
       setPage(nextPage);
-      navigate({
+      void navigate({
         search: buildSearchParams({ page: nextPage }) as never,
         resetScroll: false,
       });
@@ -218,7 +229,7 @@ export function BuyerCatalogPage() {
     setSelectedCategory(ALL_CATEGORIES);
     setSort('relevance');
     setPage(1);
-    navigate({
+    void navigate({
       search: buildSearchParams({ cat: null, page: null, q: null }) as never,
       resetScroll: false,
     });
@@ -235,7 +246,8 @@ export function BuyerCatalogPage() {
 
       const variantId = matchedVariant?.id ?? product.variants?.[0]?.id ?? product.id;
       const sku = matchedVariant?.sku ?? product.variants?.[0]?.sku ?? product.id;
-      const unitPrice = matchedVariant?.price ?? product.variants?.[0]?.price ?? product.price;
+      const unitPrice =
+        matchedVariant?.price ?? product.variants?.[0]?.price ?? product.price;
 
       if (!hasActiveSession) {
         addGuestCartItem({
@@ -262,16 +274,11 @@ export function BuyerCatalogPage() {
         quantity: 1,
       });
     },
-    [
-      addCartItemMutation,
-      cartOrders,
-      createCartMutation,
-      hasActiveSession,
-    ],
+    [addCartItemMutation, cartOrders, createCartMutation, hasActiveSession],
   );
 
   return (
-    <div className="space-y-3 sm:space-y-4 pt-0 pb-1 sm:pb-2">
+    <div className="space-y-3 pt-0 pb-1 sm:space-y-4 sm:pb-2">
       <SlowWakeNotice isLoading={isLoading} />
 
       {/* ── 1. Bento Hero Showcase (Dual Bento 8 cols + 4 cols - Prototipo v2) ── */}
@@ -293,11 +300,11 @@ export function BuyerCatalogPage() {
       <section
         id="catalogo"
         aria-label="Catálogo de productos"
-        className="space-y-4 border-t border-zinc-200 dark:border-zinc-800 pt-4 sm:pt-6"
+        className="space-y-4 border-t border-zinc-200 pt-4 sm:pt-6 dark:border-zinc-800"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">
               Catálogo de Productos
             </h1>
             <p className="text-xs text-zinc-500 sm:text-sm">
@@ -355,19 +362,31 @@ export function BuyerCatalogPage() {
           <Alert variant="destructive">
             <AlertTitle>Error al cargar el catálogo</AlertTitle>
             <AlertDescription className="space-y-2">
-              <p>{error instanceof Error ? error.message : 'No fue posible consultar los productos.'}</p>
-              <Button size="sm" variant="outline" onClick={() => refetch()} className="text-xs">
+              <p>
+                {error instanceof Error
+                  ? error.message
+                  : 'No fue posible consultar los productos.'}
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => refetch()}
+                className="text-xs"
+              >
                 Refrescar
               </Button>
             </AlertDescription>
           </Alert>
         ) : isLoading ? (
           <div
-            className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-5 lg:gap-6"
+            className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 2xl:grid-cols-5"
             aria-busy="true"
           >
             {Array.from({ length: 8 }).map((_, index) => (
-              <div key={index} className="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-3 sm:p-4">
+              <div
+                key={index}
+                className="space-y-3 rounded-xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/50"
+              >
                 <Skeleton className="aspect-square w-full rounded-lg" />
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
@@ -378,15 +397,18 @@ export function BuyerCatalogPage() {
         ) : products.length === 0 ? (
           selectedCategory !== ALL_CATEGORIES ? (
             <div className="space-y-6">
-              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/40 p-6 sm:p-8 text-center space-y-3">
+              <div className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-6 text-center sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/40">
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                   <Package className="h-5 w-5" />
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                  Inventario en preparación para {selectedCategoryName ?? 'esta categoría'}
+                <h2 className="text-lg font-bold tracking-tight text-zinc-900 sm:text-xl dark:text-white">
+                  Inventario en preparación para{' '}
+                  {selectedCategoryName ?? 'esta categoría'}
                 </h2>
-                <p className="mx-auto max-w-xl text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Estamos abasteciendo nuevas referencias en esta categoría. Mientras tanto, te sugerimos estos artículos destacados de alta demanda con despacho garantizado:
+                <p className="mx-auto max-w-xl text-xs leading-relaxed text-zinc-600 sm:text-sm dark:text-zinc-400">
+                  Estamos abasteciendo nuevas referencias en esta categoría. Mientras
+                  tanto, te sugerimos estos artículos destacados de alta demanda con
+                  despacho garantizado:
                 </p>
                 <div className="pt-2">
                   <Button
@@ -407,9 +429,13 @@ export function BuyerCatalogPage() {
                   <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
                     Artículos sugeridos con disponibilidad inmediata:
                   </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-5 lg:gap-6">
+                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 2xl:grid-cols-5">
                     {popularProducts.slice(0, 5).map((product) => (
-                      <ProductCard key={`suggested-${product.id}`} product={product} onAddToCart={handleAddToCart} />
+                      <ProductCard
+                        key={`suggested-${product.id}`}
+                        product={product}
+                        onAddToCart={handleAddToCart}
+                      />
                     ))}
                   </div>
                 </div>
@@ -434,10 +460,14 @@ export function BuyerCatalogPage() {
         ) : (
           <div
             id="product-grid"
-            className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-5 lg:gap-6"
+            className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 2xl:grid-cols-5"
           >
             {products.map((product) => (
-              <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={handleAddToCart}
+              />
             ))}
           </div>
         )}

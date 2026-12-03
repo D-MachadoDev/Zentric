@@ -65,7 +65,7 @@ export function useCreateCartMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: () => resolveApi(api).createCart(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
     },
   });
 }
@@ -79,8 +79,12 @@ export function useAddCartItemMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (input: AddCartItemInput) => resolveApi(api).addCartItem(input),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.detail(variables.orderId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.orders.detail(variables.orderId),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -96,8 +100,12 @@ export function useRemoveCartItemMutation(api?: ZentricApiPort) {
     mutationFn: ({ orderId, variantId }: { orderId: string; variantId: string }) =>
       resolveApi(api).removeCartItem(orderId, variantId),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.detail(variables.orderId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.orders.detail(variables.orderId),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -111,10 +119,18 @@ export function useUpdateCartItemQuantityMutation(api?: ZentricApiPort) {
 
   return useMutation({
     mutationFn: (input: UpdateCartItemQuantityInput) =>
-      resolveApi(api).updateCartItemQuantity(input.orderId, input.variantId, input.quantity),
+      resolveApi(api).updateCartItemQuantity(
+        input.orderId,
+        input.variantId,
+        input.quantity,
+      ),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.detail(variables.orderId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.orders.detail(variables.orderId),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -129,9 +145,11 @@ export function useCheckoutOrderMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (orderId: string) => resolveApi(api).checkoutOrder(orderId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all }),
+      ]);
     },
   });
 }
@@ -151,9 +169,11 @@ export function useCancelOrderMutation(api?: ZentricApiPort) {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.products.all }),
+      ]);
     },
   });
 }
@@ -168,9 +188,11 @@ export function usePayOrderMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (orderId: string) => resolveApi(api).payOrder(orderId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.fulfillments.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all }),
+      ]);
     },
   });
 }
@@ -186,7 +208,6 @@ export class CrearCarritoService {
 }
 
 export { CrearCarritoService as AbrirCarritoService };
-
 
 export class AgregarLineaCarritoService {
   constructor(private readonly api: ZentricApiPort) {}

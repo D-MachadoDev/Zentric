@@ -35,7 +35,11 @@ import {
 } from '../../core';
 import { CreateFulfillmentSchema } from '../../core';
 import { NOMBRES_DE_ESTADO_DE_DESPACHO } from '../../core';
-import type { CreateFulfillmentInput, FulfillmentOrder, ListFulfillmentsPagedParams } from '../../core';
+import type {
+  CreateFulfillmentInput,
+  FulfillmentOrder,
+  ListFulfillmentsPagedParams,
+} from '../../core';
 import { FulfillmentStatus } from '../../core';
 
 /**
@@ -61,7 +65,8 @@ export function LogisticsFulfillmentsPage() {
   const [createSuccess, setCreateSuccess] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
 
-  const parsedStatus = statusFilter === 'All' ? undefined : (statusFilter as FulfillmentStatus);
+  const parsedStatus =
+    statusFilter === 'All' ? undefined : (statusFilter as FulfillmentStatus);
 
   // Pagination params for server-side pagination
   const params: ListFulfillmentsPagedParams = {
@@ -70,7 +75,14 @@ export function LogisticsFulfillmentsPage() {
     size: 20,
   };
 
-  const { data: pagedResult, isLoading, isError, error, refetch, isFetching } = useFulfillmentsPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useFulfillmentsPagedQuery(params);
   const fulfillments = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
@@ -81,16 +93,16 @@ export function LogisticsFulfillmentsPage() {
   const deliverMutation = useDeliverFulfillmentMutation();
 
   const pendingPackTotal = fulfillments.filter(
-    (f: FulfillmentOrder) => f.status === FulfillmentStatus.PendingPack
+    (f: FulfillmentOrder) => f.status === FulfillmentStatus.PendingPack,
   ).length;
   const packedTotal = fulfillments.filter(
-    (f: FulfillmentOrder) => f.status === FulfillmentStatus.Packed
+    (f: FulfillmentOrder) => f.status === FulfillmentStatus.Packed,
   ).length;
   const dispatchedTotal = fulfillments.filter(
-    (f: FulfillmentOrder) => f.status === FulfillmentStatus.Dispatched
+    (f: FulfillmentOrder) => f.status === FulfillmentStatus.Dispatched,
   ).length;
   const deliveredTotal = fulfillments.filter(
-    (f: FulfillmentOrder) => f.status === FulfillmentStatus.Delivered
+    (f: FulfillmentOrder) => f.status === FulfillmentStatus.Delivered,
   ).length;
 
   const handleQuickPack = async (id: string) => {
@@ -127,8 +139,7 @@ export function LogisticsFulfillmentsPage() {
       ful.customerOrderId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       ful.vendorId.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesStatus =
-      statusFilter === 'All' || ful.status === statusFilter;
+    const matchesStatus = statusFilter === 'All' || ful.status === statusFilter;
 
     return matchesSearch && matchesStatus;
   });
@@ -155,21 +166,21 @@ export function LogisticsFulfillmentsPage() {
       const newId = await createMutation.mutateAsync(validation.data);
       setCreateSuccess(`Orden de despacho creada con ID #${newId.substring(0, 8)}...`);
       setFormData({ customerOrderId: '', vendorId: '' });
-      refetch();
+      void refetch();
     } catch (err) {
       setCreateError(
-        err instanceof Error ? err.message : 'Error al registrar orden de despacho.'
+        err instanceof Error ? err.message : 'Error al registrar orden de despacho.',
       );
     }
   };
 
   if (isLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <Skeleton className="h-10 w-64 bg-surface rounded-none" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Skeleton className="lg:col-span-8 h-96 rounded-none border border-border bg-surface" />
-          <Skeleton className="lg:col-span-4 h-96 rounded-none border border-border bg-surface" />
+      <div className="w-full max-w-full space-y-8">
+        <Skeleton className="bg-surface h-10 w-64 rounded-none" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <Skeleton className="border-border bg-surface h-96 rounded-none border lg:col-span-8" />
+          <Skeleton className="border-border bg-surface h-96 rounded-none border lg:col-span-4" />
         </div>
       </div>
     );
@@ -177,9 +188,12 @@ export function LogisticsFulfillmentsPage() {
 
   if (isError) {
     return (
-      <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive">
-          <AlertCircle className="h-5 w-5 text-destructive" />
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-6 sm:p-10">
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive"
+        >
+          <AlertCircle className="text-destructive h-5 w-5" />
           <AlertTitle>Error al cargar despachos</AlertTitle>
           <AlertDescription>
             {error instanceof Error ? error.message : 'Ocurrió un error inesperado.'}
@@ -190,27 +204,31 @@ export function LogisticsFulfillmentsPage() {
           variant="outline"
           className="border-border text-foreground hover:bg-border"
         >
-          <RefreshCw className="h-4 w-4 mr-2" /> Reintentar
+          <RefreshCw className="mr-2 h-4 w-4" /> Reintentar
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Cola de Despachos y Operaciones Logísticas
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              className="border-border text-brand font-mono text-xs"
+            >
               {fulfillments.length} Envíos
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
-            Monitoreo y ejecución de empaque, despacho y entrega de paquetes en la red logística.
+          <p className="text-foreground-muted text-sm">
+            Monitoreo y ejecución de empaque, despacho y entrega de paquetes en la red
+            logística.
           </p>
         </div>
 
@@ -222,18 +240,20 @@ export function LogisticsFulfillmentsPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
           Refrescar
         </Button>
       </div>
 
       {/* ── Cinta KPI de Muelle y Transporte (Filtro 1-clic) ────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <button
           type="button"
           onClick={() =>
             setStatusFilter(
-              statusFilter === FulfillmentStatus.PendingPack ? 'All' : FulfillmentStatus.PendingPack
+              statusFilter === FulfillmentStatus.PendingPack
+                ? 'All'
+                : FulfillmentStatus.PendingPack,
             )
           }
           className={`rounded-none border p-4 text-left transition-colors ${
@@ -242,20 +262,24 @@ export function LogisticsFulfillmentsPage() {
               : 'border-border bg-surface hover:border-warning/50'
           }`}
         >
-          <span className="text-[11px] font-mono uppercase tracking-wider text-foreground-muted block">
+          <span className="text-foreground-muted block font-mono text-[11px] tracking-wider uppercase">
             1. Por Empacar
           </span>
-          <span className="mt-1 text-2xl font-bold font-mono text-warning tabular-nums block">
+          <span className="text-warning mt-1 block font-mono text-2xl font-bold tabular-nums">
             {pendingPackTotal}
           </span>
-          <span className="text-[10px] font-mono text-foreground-muted">En cola de preparación</span>
+          <span className="text-foreground-muted font-mono text-[10px]">
+            En cola de preparación
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() =>
             setStatusFilter(
-              statusFilter === FulfillmentStatus.Packed ? 'All' : FulfillmentStatus.Packed
+              statusFilter === FulfillmentStatus.Packed
+                ? 'All'
+                : FulfillmentStatus.Packed,
             )
           }
           className={`rounded-none border p-4 text-left transition-colors ${
@@ -264,20 +288,24 @@ export function LogisticsFulfillmentsPage() {
               : 'border-border bg-surface hover:border-brand/50'
           }`}
         >
-          <span className="text-[11px] font-mono uppercase tracking-wider text-foreground-muted block">
+          <span className="text-foreground-muted block font-mono text-[11px] tracking-wider uppercase">
             2. En Muelle
           </span>
-          <span className="mt-1 text-2xl font-bold font-mono text-brand tabular-nums block">
+          <span className="text-brand mt-1 block font-mono text-2xl font-bold tabular-nums">
             {packedTotal}
           </span>
-          <span className="text-[10px] font-mono text-foreground-muted">Listos para despacho</span>
+          <span className="text-foreground-muted font-mono text-[10px]">
+            Listos para despacho
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() =>
             setStatusFilter(
-              statusFilter === FulfillmentStatus.Dispatched ? 'All' : FulfillmentStatus.Dispatched
+              statusFilter === FulfillmentStatus.Dispatched
+                ? 'All'
+                : FulfillmentStatus.Dispatched,
             )
           }
           className={`rounded-none border p-4 text-left transition-colors ${
@@ -286,20 +314,24 @@ export function LogisticsFulfillmentsPage() {
               : 'border-border bg-surface hover:border-brand/50'
           }`}
         >
-          <span className="text-[11px] font-mono uppercase tracking-wider text-foreground-muted block">
+          <span className="text-foreground-muted block font-mono text-[11px] tracking-wider uppercase">
             3. En Tránsito
           </span>
-          <span className="mt-1 text-2xl font-bold font-mono text-foreground tabular-nums block">
+          <span className="text-foreground mt-1 block font-mono text-2xl font-bold tabular-nums">
             {dispatchedTotal}
           </span>
-          <span className="text-[10px] font-mono text-foreground-muted">Con guía de transporte</span>
+          <span className="text-foreground-muted font-mono text-[10px]">
+            Con guía de transporte
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() =>
             setStatusFilter(
-              statusFilter === FulfillmentStatus.Delivered ? 'All' : FulfillmentStatus.Delivered
+              statusFilter === FulfillmentStatus.Delivered
+                ? 'All'
+                : FulfillmentStatus.Delivered,
             )
           }
           className={`rounded-none border p-4 text-left transition-colors ${
@@ -308,30 +340,32 @@ export function LogisticsFulfillmentsPage() {
               : 'border-border bg-surface hover:border-success/40'
           }`}
         >
-          <span className="text-[11px] font-mono uppercase tracking-wider text-foreground-muted block">
+          <span className="text-foreground-muted block font-mono text-[11px] tracking-wider uppercase">
             4. Entregados
           </span>
-          <span className="mt-1 text-2xl font-bold font-mono text-success tabular-nums block">
+          <span className="text-success mt-1 block font-mono text-2xl font-bold tabular-nums">
             {deliveredTotal}
           </span>
-          <span className="text-[10px] font-mono text-foreground-muted">Entrega certificada</span>
+          <span className="text-foreground-muted font-mono text-[10px]">
+            Entrega certificada
+          </span>
         </button>
       </div>
 
       {/* ── Split-Frame (70% / 30%) ─────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Lado Izquierdo (70%): Tabla de Despachos ─────────────────────── */}
-        <section className="lg:col-span-8 space-y-6">
+        <section className="space-y-6 lg:col-span-8">
           {/* Controles de Búsqueda y Pestañas de Estado */}
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted" />
+              <Search className="text-foreground-muted absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
               <Input
                 type="text"
                 placeholder="Buscar por ID despacho, pedido o vendedor..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 rounded-none bg-surface border-border text-foreground placeholder:text-foreground-muted focus:border-brand"
+                className="bg-surface border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-none pl-10"
               />
             </div>
 
@@ -339,7 +373,7 @@ export function LogisticsFulfillmentsPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filtrar por estado de despacho"
-              className="bg-surface border border-border text-foreground text-sm rounded-none px-3 py-2 outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="bg-surface border-border text-foreground focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-offset-background rounded-none border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             >
               <option value="All">Todos los Estados</option>
               <option value={FulfillmentStatus.PendingPack}>Por Empacar</option>
@@ -351,28 +385,33 @@ export function LogisticsFulfillmentsPage() {
           </div>
 
           {filteredFulfillments.length === 0 ? (
-            <div className="rounded-none border border-border bg-surface p-12 text-center">
-              <Truck className="h-10 w-10 text-foreground-muted mx-auto mb-3" />
-              <h3 className="text-sm font-semibold text-foreground">No se encontraron despachos</h3>
-              <p className="text-xs text-foreground-muted mt-1">
+            <div className="border-border bg-surface rounded-none border p-12 text-center">
+              <Truck className="text-foreground-muted mx-auto mb-3 h-10 w-10" />
+              <h3 className="text-foreground text-sm font-semibold">
+                No se encontraron despachos
+              </h3>
+              <p className="text-foreground-muted mt-1 text-xs">
                 No hay órdenes de envío que coincidan con los filtros seleccionados.
               </p>
             </div>
           ) : (
-            <div className="rounded-none border border-border bg-surface overflow-hidden">
+            <div className="border-border bg-surface overflow-hidden rounded-none border">
               <Table density="compact" aria-label="Cola de despachos">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="py-3 px-4">Despacho</TableHead>
-                    <TableHead className="py-3 px-4">Pedido Original</TableHead>
-                    <TableHead className="py-3 px-4">Vendedor</TableHead>
-                    <TableHead className="py-3 px-4">Estado</TableHead>
-                    <TableHead numeric className="py-3 px-4">Acción</TableHead>
+                    <TableHead className="px-4 py-3">Despacho</TableHead>
+                    <TableHead className="px-4 py-3">Pedido Original</TableHead>
+                    <TableHead className="px-4 py-3">Vendedor</TableHead>
+                    <TableHead className="px-4 py-3">Estado</TableHead>
+                    <TableHead numeric className="px-4 py-3">
+                      Acción
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredFulfillments.map((ful: FulfillmentOrder) => {
-                    const statusName = NOMBRES_DE_ESTADO_DE_DESPACHO[ful.status] ?? ful.status;
+                    const statusName =
+                      NOMBRES_DE_ESTADO_DE_DESPACHO[ful.status] ?? ful.status;
                     const vendorLabel = `Vendedor #${ful.vendorId.substring(0, 8)}`;
                     const vendorSub = ful.vendorId;
 
@@ -382,50 +421,57 @@ export function LogisticsFulfillmentsPage() {
                       <TableRow
                         key={ful.id}
                         className={
-                          isPendingPack
-                            ? 'bg-warning/5 hover:bg-warning/10'
-                            : undefined
+                          isPendingPack ? 'bg-warning/5 hover:bg-warning/10' : undefined
                         }
                       >
-                        <TableCell className="py-4 px-4 font-mono font-semibold text-foreground">
+                        <TableCell className="text-foreground px-4 py-4 font-mono font-semibold">
                           <div>#{ful.id.substring(0, 8)}</div>
-                          <div className="text-[10px] text-foreground-muted font-mono">Despacho</div>
+                          <div className="text-foreground-muted font-mono text-[10px]">
+                            Despacho
+                          </div>
                         </TableCell>
-                        <TableCell className="py-4 px-4 font-mono text-foreground-muted">
+                        <TableCell className="text-foreground-muted px-4 py-4 font-mono">
                           <div>#{ful.customerOrderId.substring(0, 8)}</div>
-                          <div className="text-[10px] text-foreground-muted font-sans">Pedido Comercial</div>
+                          <div className="text-foreground-muted font-sans text-[10px]">
+                            Pedido Comercial
+                          </div>
                         </TableCell>
-                        <TableCell className="py-4 px-4">
-                          <div className="font-semibold text-foreground text-xs">{vendorLabel}</div>
-                          <div className="text-[11px] font-mono text-foreground-muted">{vendorSub}</div>
+                        <TableCell className="px-4 py-4">
+                          <div className="text-foreground text-xs font-semibold">
+                            {vendorLabel}
+                          </div>
+                          <div className="text-foreground-muted font-mono text-[11px]">
+                            {vendorSub}
+                          </div>
                         </TableCell>
-                        <TableCell className="py-4 px-4">
+                        <TableCell className="px-4 py-4">
                           <Badge
                             variant="outline"
-                            className={`text-[11px] font-mono ${
+                            className={`font-mono text-[11px] ${
                               ful.status === FulfillmentStatus.PendingPack
                                 ? 'border-warning/50 text-warning bg-warning/15 font-semibold'
-                                : ful.status === FulfillmentStatus.Packed || ful.status === FulfillmentStatus.Dispatched
-                                ? 'border-brand/40 text-brand bg-brand/10'
-                                : ful.status === FulfillmentStatus.Delivered
-                                ? 'border-success/40 text-success bg-success/10'
-                                : 'border-destructive/30 text-destructive bg-destructive/10'
+                                : ful.status === FulfillmentStatus.Packed ||
+                                    ful.status === FulfillmentStatus.Dispatched
+                                  ? 'border-brand/40 text-brand bg-brand/10'
+                                  : ful.status === FulfillmentStatus.Delivered
+                                    ? 'border-success/40 text-success bg-success/10'
+                                    : 'border-destructive/30 text-destructive bg-destructive/10'
                             }`}
                           >
                             {isPendingPack && (
-                              <span className="inline-block h-1.5 w-1.5 rounded-full bg-warning animate-pulse mr-1" />
+                              <span className="bg-warning mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full" />
                             )}
                             {statusName}
                           </Badge>
                         </TableCell>
-                        <TableCell numeric className="py-4 px-4">
+                        <TableCell numeric className="px-4 py-4">
                           <div className="inline-flex items-center justify-end gap-2">
                             {ful.status === FulfillmentStatus.PendingPack && (
                               <button
                                 type="button"
                                 onClick={() => void handleQuickPack(ful.id)}
                                 disabled={packMutation.isPending}
-                                className="rounded-full border border-warning/40 bg-warning/10 px-3 py-1.5 min-h-7 font-mono text-2xs font-semibold text-warning hover:bg-warning hover:text-primary-foreground transition-colors"
+                                className="border-warning/40 bg-warning/10 text-2xs text-warning hover:bg-warning hover:text-primary-foreground min-h-7 rounded-full border px-3 py-1.5 font-mono font-semibold transition-colors"
                               >
                                 Empacar
                               </button>
@@ -435,7 +481,7 @@ export function LogisticsFulfillmentsPage() {
                                 type="button"
                                 onClick={() => void handleQuickDispatch(ful.id)}
                                 disabled={dispatchMutation.isPending}
-                                className="rounded-full border border-brand/40 bg-brand/10 px-3 py-1.5 min-h-7 font-mono text-2xs font-semibold text-brand hover:bg-brand hover:text-primary-foreground transition-colors"
+                                className="border-brand/40 bg-brand/10 text-2xs text-brand hover:bg-brand hover:text-primary-foreground min-h-7 rounded-full border px-3 py-1.5 font-mono font-semibold transition-colors"
                               >
                                 Despachar
                               </button>
@@ -445,7 +491,7 @@ export function LogisticsFulfillmentsPage() {
                                 type="button"
                                 onClick={() => void handleQuickDeliver(ful.id)}
                                 disabled={deliverMutation.isPending}
-                                className="rounded-full border border-success/40 bg-success/10 px-3 py-1.5 min-h-7 font-mono text-2xs font-semibold text-success hover:bg-success hover:text-primary-foreground transition-colors"
+                                className="border-success/40 bg-success/10 text-2xs text-success hover:bg-success hover:text-primary-foreground min-h-7 rounded-full border px-3 py-1.5 font-mono font-semibold transition-colors"
                               >
                                 Certificar Entrega
                               </button>
@@ -453,7 +499,7 @@ export function LogisticsFulfillmentsPage() {
                             <Link
                               to="/logistics/fulfillments/$id"
                               params={{ id: ful.id }}
-                              className="inline-flex items-center gap-1 text-brand hover:text-brand/80 font-semibold"
+                              className="text-brand hover:text-brand/80 inline-flex items-center gap-1 font-semibold"
                             >
                               Operar <ArrowUpRight className="h-3.5 w-3.5" />
                             </Link>
@@ -476,34 +522,41 @@ export function LogisticsFulfillmentsPage() {
               className="mt-6"
             />
           )}
-
         </section>
 
         {/* Lado Derecho (30%): Alta Manual de Despacho ──────────────────── */}
-        <section className="lg:col-span-4 space-y-6">
-          <div className="rounded-none border border-border bg-surface p-6 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground font-sans flex items-center gap-2">
-              <Plus className="h-4 w-4 text-brand" />
+        <section className="space-y-6 lg:col-span-4">
+          <div className="border-border bg-surface space-y-4 rounded-none border p-6">
+            <h3 className="text-foreground flex items-center gap-2 font-sans text-xs font-bold tracking-wider uppercase">
+              <Plus className="text-brand h-4 w-4" />
               Crear Orden de Despacho
             </h3>
 
             {createSuccess && (
-              <Alert className="rounded-none border-brand/40 bg-brand/10 text-brand">
-                <CheckCircle className="h-4 w-4 text-brand" />
+              <Alert className="border-brand/40 bg-brand/10 text-brand rounded-none">
+                <CheckCircle className="text-brand h-4 w-4" />
                 <AlertDescription className="text-xs">{createSuccess}</AlertDescription>
               </Alert>
             )}
 
             {createError && (
-              <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
-                <AlertCircle className="h-4 w-4 text-destructive" />
+              <Alert
+                variant="destructive"
+                className="border-destructive bg-destructive/10 text-destructive rounded-none"
+              >
+                <AlertCircle className="text-destructive h-4 w-4" />
                 <AlertDescription className="text-xs">{createError}</AlertDescription>
               </Alert>
             )}
 
             <form onSubmit={handleCreateSubmit} className="space-y-3 text-xs">
               <div>
-                <label htmlFor="customer-order-id" className="text-foreground-muted block mb-1">ID del Pedido Pagado (UUID)</label>
+                <label
+                  htmlFor="customer-order-id"
+                  className="text-foreground-muted mb-1 block"
+                >
+                  ID del Pedido Pagado (UUID)
+                </label>
                 <Input
                   id="customer-order-id"
                   type="text"
@@ -513,16 +566,25 @@ export function LogisticsFulfillmentsPage() {
                     setFormData((prev) => ({ ...prev, customerOrderId: e.target.value }))
                   }
                   aria-invalid={Boolean(formErrors.customerOrderId)}
-                  aria-describedby={formErrors.customerOrderId ? 'customer-order-id-error' : undefined}
-                  className="rounded-none bg-surface-muted border-border text-foreground font-mono text-xs focus:border-brand"
+                  aria-describedby={
+                    formErrors.customerOrderId ? 'customer-order-id-error' : undefined
+                  }
+                  className="bg-surface-muted border-border text-foreground focus:border-brand rounded-none font-mono text-xs"
                 />
                 {formErrors.customerOrderId && (
-                  <p id="customer-order-id-error" className="text-caption text-destructive mt-1">{formErrors.customerOrderId}</p>
+                  <p
+                    id="customer-order-id-error"
+                    className="text-caption text-destructive mt-1"
+                  >
+                    {formErrors.customerOrderId}
+                  </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="vendor-id" className="text-foreground-muted block mb-1">ID del Vendedor Titular (UUID)</label>
+                <label htmlFor="vendor-id" className="text-foreground-muted mb-1 block">
+                  ID del Vendedor Titular (UUID)
+                </label>
                 <Input
                   id="vendor-id"
                   type="text"
@@ -533,10 +595,12 @@ export function LogisticsFulfillmentsPage() {
                   }
                   aria-invalid={Boolean(formErrors.vendorId)}
                   aria-describedby={formErrors.vendorId ? 'vendor-id-error' : undefined}
-                  className="rounded-none bg-surface-muted border-border text-foreground font-mono text-xs focus:border-brand"
+                  className="bg-surface-muted border-border text-foreground focus:border-brand rounded-none font-mono text-xs"
                 />
                 {formErrors.vendorId && (
-                  <p id="vendor-id-error" className="text-caption text-destructive mt-1">{formErrors.vendorId}</p>
+                  <p id="vendor-id-error" className="text-caption text-destructive mt-1">
+                    {formErrors.vendorId}
+                  </p>
                 )}
               </div>
 
@@ -545,20 +609,22 @@ export function LogisticsFulfillmentsPage() {
                 pill={true}
                 fillOnHover={true}
                 disabled={createMutation.isPending}
-                className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-semibold text-xs mt-2"
+                className="bg-brand text-primary-foreground hover:bg-brand/90 mt-2 w-full text-xs font-semibold"
               >
                 {createMutation.isPending ? 'Creando...' : 'Crear Despacho'}
               </Button>
             </form>
           </div>
 
-          <div className="rounded-none border border-border bg-surface p-5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-brand">
+          <div className="border-border bg-surface space-y-2 rounded-none border p-5">
+            <div className="text-brand flex items-center gap-2 text-xs font-semibold">
               <PackageCheck className="h-4 w-4" />
               <span>Flujo Logístico Canónico</span>
             </div>
-            <p className="text-[11px] text-foreground-muted leading-relaxed">
-              Las órdenes de despacho avanzan en orden: por empacar, en muelle, en tránsito y entregado. La certificación de entrega es potestad exclusiva del Operador Logístico.
+            <p className="text-foreground-muted text-[11px] leading-relaxed">
+              Las órdenes de despacho avanzan en orden: por empacar, en muelle, en
+              tránsito y entregado. La certificación de entrega es potestad exclusiva del
+              Operador Logístico.
             </p>
           </div>
         </section>

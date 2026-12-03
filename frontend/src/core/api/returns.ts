@@ -57,8 +57,10 @@ export function useRequestReturnMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (input: RequestReturnInput) => resolveApi(api).requestReturn(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.returns.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.returns.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -74,7 +76,7 @@ export function useInspectReturnMutation(api?: ZentricApiPort) {
     mutationFn: ({ id, input }: { id: string; input: InspectReturnInput }) =>
       resolveApi(api).inspectReturn(id, input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.returns.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.returns.all });
     },
   });
 }
@@ -89,8 +91,10 @@ export function useApproveReturnMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string) => resolveApi(api).approveReturn(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.returns.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.returns.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.inventories.all }),
+      ]);
     },
   });
 }
@@ -105,7 +109,7 @@ export function useRejectReturnMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string) => resolveApi(api).rejectReturn(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.returns.all });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.returns.all });
     },
   });
 }
@@ -120,8 +124,10 @@ export function useRefundReturnMutation(api?: ZentricApiPort) {
   return useMutation({
     mutationFn: (id: string) => resolveApi(api).refundReturn(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.returns.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.returns.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -159,7 +165,6 @@ export class ConsultarDevolucionesService {
     return status !== undefined ? this.api.listReturns(status) : this.api.listReturns();
   }
 }
-
 
 export class ConsultarDevolucionService {
   constructor(private readonly api: ZentricApiPort) {}

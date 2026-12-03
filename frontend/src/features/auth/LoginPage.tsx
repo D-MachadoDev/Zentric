@@ -102,7 +102,10 @@ export function LoginPage() {
       } catch (syncError) {
         // Blocker D1: Si falla la sincronización con el backend, no abortamos el login.
         // Se preserva la sesión y se mantiene el flag en almacenamiento para reintento.
-        console.warn('Fallo no bloqueante al sincronizar carrito de invitado tras login:', syncError);
+        console.warn(
+          'Fallo no bloqueante al sincronizar carrito de invitado tras login:',
+          syncError,
+        );
       }
 
       try {
@@ -110,18 +113,21 @@ export function LoginPage() {
       } catch (syncError) {
         // No bloqueante: la migración de favoritos ya ignora errores por ítem,
         // este catch solo protege el flujo ante cualquier excepción inesperada.
-        console.warn('Fallo no bloqueante al sincronizar favoritos de invitado tras login:', syncError);
+        console.warn(
+          'Fallo no bloqueante al sincronizar favoritos de invitado tras login:',
+          syncError,
+        );
       }
 
       // Blocker D2: Si el usuario tenía un checkout pendiente, se prioriza ir a /buyer/cart
       if (hadPendingCheckout) {
-        navigate({ to: '/buyer/cart' });
+        void navigate({ to: '/buyer/cart' });
         return;
       }
     }
     const safeRedirect = sanitizeRedirect(search.redirect);
     const targetPath = safeRedirect ?? getRoleHomePath(role);
-    navigate({ to: targetPath });
+    void navigate({ to: targetPath });
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -181,7 +187,9 @@ export function LoginPage() {
           <Clock className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div className="leading-snug">
             <span className="font-semibold">Sesión Expirada. </span>
-            <span>Por tu seguridad la sesión ha caducado. Ingresa nuevamente tus datos.</span>
+            <span>
+              Por tu seguridad la sesión ha caducado. Ingresa nuevamente tus datos.
+            </span>
           </div>
         </div>
       );
@@ -201,14 +209,17 @@ export function LoginPage() {
   };
 
   return (
-    <div data-role="buyer" className="w-full max-w-[420px] mx-auto py-2 sm:py-3">
-      <Card surface="secondary" className="p-6 sm:p-7 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs gap-0">
-        <CardHeader className="p-0 pb-4 space-y-1.5">
+    <div data-role="buyer" className="mx-auto w-full max-w-[420px] py-2 sm:py-3">
+      <Card
+        surface="secondary"
+        className="gap-0 rounded-xl border border-zinc-200/80 p-6 shadow-xs sm:p-7 dark:border-zinc-800/80"
+      >
+        <CardHeader className="space-y-1.5 p-0 pb-4">
           {guestItemCount > 0 && (
             <div className="mb-2">
               <Link
                 to="/buyer/cart"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/30 bg-teal-500/5 px-2.5 py-1 text-xs font-medium text-teal-600 dark:text-teal-400 hover:border-teal-500/50 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/30 bg-teal-500/5 px-2.5 py-1 text-xs font-medium text-teal-600 transition-colors hover:border-teal-500/50 dark:text-teal-400"
               >
                 <ShoppingBag className="size-3.5 text-teal-600 dark:text-teal-400" />
                 <span>{guestItemCount} ítem(s) en tu carrito</span>
@@ -217,16 +228,16 @@ export function LoginPage() {
           )}
 
           <CardTitle className="p-0">
-            <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground leading-tight">
+            <h1 className="font-heading text-foreground text-2xl leading-tight font-bold tracking-tight">
               Iniciar sesión
             </h1>
           </CardTitle>
-          <CardDescription className="text-sm text-foreground-muted leading-relaxed pt-0.5">
+          <CardDescription className="text-foreground-muted pt-0.5 text-sm leading-relaxed">
             Ingresa a tu cuenta para gestionar tus compras y pedidos.
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="p-0 flex flex-col gap-3.5">
+        <CardContent className="flex flex-col gap-3.5 p-0">
           {interceptedBoundary && (
             <BoundaryNoticeCard
               targetPortal="corporate"
@@ -241,23 +252,28 @@ export function LoginPage() {
           {submitError && (
             <div
               role="alert"
-              className="flex items-center gap-2.5 rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-xs text-destructive dark:text-red-400"
+              className="border-destructive/25 bg-destructive/10 text-destructive flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs dark:text-red-400"
             >
               <AlertCircle className="size-4 shrink-0" />
               <span className="leading-snug">{submitError}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3.5" noValidate aria-busy={loginMutation.isPending}>
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-3.5"
+            noValidate
+            aria-busy={loginMutation.isPending}
+          >
             <div className="space-y-1.5">
               <Label
                 htmlFor="email"
-                className="text-xs font-medium text-foreground tracking-wide"
+                className="text-foreground text-xs font-medium tracking-wide"
               >
                 Correo electrónico
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted pointer-events-none" />
+                <Mail className="text-foreground-muted pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
                 <Input
                   id="email"
                   name="email"
@@ -274,11 +290,11 @@ export function LoginPage() {
                   disabled={loginMutation.isPending}
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                  className="pl-10 h-10 rounded-lg border border-border bg-surface text-sm text-foreground placeholder:text-foreground-muted transition-colors focus:border-teal-600 dark:focus:border-teal-400 focus:ring-1 focus:ring-teal-500/20 focus:outline-none"
+                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted h-10 rounded-lg border pl-10 text-sm transition-colors focus:border-teal-600 focus:ring-1 focus:ring-teal-500/20 focus:outline-none dark:focus:border-teal-400"
                 />
               </div>
               {fieldErrors.email && (
-                <p id="email-error" className="text-[11px] font-medium text-destructive">
+                <p id="email-error" className="text-destructive text-[11px] font-medium">
                   {fieldErrors.email}
                 </p>
               )}
@@ -287,7 +303,7 @@ export function LoginPage() {
             <div className="space-y-1.5">
               <Label
                 htmlFor="password"
-                className="text-xs font-medium text-foreground tracking-wide"
+                className="text-foreground text-xs font-medium tracking-wide"
               >
                 Contraseña
               </Label>
@@ -309,7 +325,10 @@ export function LoginPage() {
                 aria-describedby={fieldErrors.password ? 'password-error' : undefined}
               />
               {fieldErrors.password && (
-                <p id="password-error" className="text-[11px] font-medium text-destructive">
+                <p
+                  id="password-error"
+                  className="text-destructive text-[11px] font-medium"
+                >
                   {fieldErrors.password}
                 </p>
               )}
@@ -324,7 +343,7 @@ export function LoginPage() {
                 />
                 <Label
                   htmlFor="rememberMe"
-                  className="text-xs text-foreground-muted cursor-pointer select-none hover:text-foreground"
+                  className="text-foreground-muted hover:text-foreground cursor-pointer text-xs select-none"
                 >
                   Recordarme
                 </Label>
@@ -333,7 +352,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => navigate({ to: '/recuperar-contrasena' })}
-                className="text-xs font-medium text-foreground-muted hover:text-teal-600 dark:hover:text-teal-400 hover:underline cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/30 rounded-xs"
+                className="text-foreground-muted cursor-pointer rounded-xs text-xs font-medium transition-colors hover:text-teal-600 hover:underline focus-visible:ring-2 focus-visible:ring-teal-500/30 focus-visible:outline-none dark:hover:text-teal-400"
               >
                 ¿Olvidaste tu contraseña?
               </button>
@@ -343,7 +362,7 @@ export function LoginPage() {
               type="submit"
               disabled={loginMutation.isPending}
               size="lg"
-              className="w-full h-10 rounded-lg bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-100 dark:text-zinc-900 font-semibold text-sm transition-colors cursor-pointer shadow-xs active:scale-[0.99] mt-1.5 focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-zinc-100 focus-visible:ring-offset-2"
+              className="mt-1.5 h-10 w-full cursor-pointer rounded-lg bg-zinc-900 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 dark:focus-visible:ring-zinc-100"
             >
               {loginMutation.isPending ? (
                 <span className="flex items-center justify-center gap-2">
@@ -358,18 +377,20 @@ export function LoginPage() {
               )}
             </Button>
 
-            <div className="flex flex-wrap items-center justify-center gap-1.5 text-center text-[11px] text-foreground-muted pt-1 [text-wrap:balance]">
+            <div className="text-foreground-muted flex flex-wrap items-center justify-center gap-1.5 pt-1 text-center text-[11px] [text-wrap:balance]">
               <span>Al continuar, aceptas nuestros</span>
               <Link
                 to="/terms"
-                className="font-medium text-foreground underline underline-offset-2 hover:text-teal-600 transition-colors"
+                className="text-foreground font-medium underline underline-offset-2 transition-colors hover:text-teal-600"
               >
                 Términos de Servicio
               </Link>
-              <span className="text-border" aria-hidden="true">·</span>
+              <span className="text-border" aria-hidden="true">
+                ·
+              </span>
               <Link
                 to="/privacy"
-                className="font-medium text-foreground underline underline-offset-2 hover:text-teal-600 transition-colors"
+                className="text-foreground font-medium underline underline-offset-2 transition-colors hover:text-teal-600"
               >
                 Política de Privacidad
               </Link>
@@ -379,15 +400,15 @@ export function LoginPage() {
 
           <div className="relative my-3">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
+              <div className="border-border w-full border-t" />
             </div>
           </div>
 
-          <div className="text-center text-xs text-foreground-muted">
+          <div className="text-foreground-muted text-center text-xs">
             <span>¿No tienes cuenta? </span>
             <Link
               to="/register"
-              className="font-semibold text-foreground hover:underline transition-colors"
+              className="text-foreground font-semibold transition-colors hover:underline"
             >
               Regístrate gratis
             </Link>
@@ -395,12 +416,12 @@ export function LoginPage() {
         </CardContent>
       </Card>
 
-      <div className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-foreground-muted">
-        <Store className="size-3.5 text-foreground-muted shrink-0" />
+      <div className="text-foreground-muted mt-3 flex items-center justify-center gap-2 text-center text-xs">
+        <Store className="text-foreground-muted size-3.5 shrink-0" />
         <span>¿Eres vendedor? </span>
         <Link
           to="/acceso-corporativo"
-          className="font-medium text-foreground hover:underline transition-colors"
+          className="text-foreground font-medium transition-colors hover:underline"
         >
           Portal Corporativo →
         </Link>

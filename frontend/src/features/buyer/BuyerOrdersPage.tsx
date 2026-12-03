@@ -49,7 +49,14 @@ export function BuyerOrdersPage() {
   const [selectedStatus, setSelectedStatus] = useState<string>('All');
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
   const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
-  const { data: orders, isLoading, isError, error, refetch, isFetching } = useOrdersQuery();
+  const {
+    data: orders,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useOrdersQuery();
   const { data: productsResult } = useProductsPagedQuery();
   const products = productsResult?.items ?? [];
   const { data: returns } = useReturnsQuery();
@@ -58,7 +65,7 @@ export function BuyerOrdersPage() {
 
   const handleCopyOrderId = (id: string) => {
     try {
-      navigator.clipboard?.writeText(id);
+      void navigator.clipboard?.writeText(id);
       setCopiedOrderId(id);
       setTimeout(() => setCopiedOrderId(null), 2500);
     } catch {
@@ -100,11 +107,11 @@ export function BuyerOrdersPage() {
     isPendingPaymentActive(o),
   );
   const deliveredOrders = nonCartOrders.filter(
-    (o: OrderListItem) => o.status === OrderStatus.Delivered
+    (o: OrderListItem) => o.status === OrderStatus.Delivered,
   );
   const paidOrDispatchedOrders = nonCartOrders.filter(
     (o: OrderListItem) =>
-      o.status === OrderStatus.Paid || o.status === OrderStatus.Dispatched
+      o.status === OrderStatus.Paid || o.status === OrderStatus.Dispatched,
   );
 
   // Filtrado de lista por estado
@@ -115,25 +122,30 @@ export function BuyerOrdersPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <Skeleton className="h-8 w-48 bg-surface" />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <Skeleton className="h-28 rounded-2xl bg-surface" />
-          <Skeleton className="h-28 rounded-2xl bg-surface" />
-          <Skeleton className="h-28 rounded-2xl bg-surface" />
+      <div className="w-full max-w-full space-y-8">
+        <Skeleton className="bg-surface h-8 w-48" />
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+          <Skeleton className="bg-surface h-28 rounded-2xl" />
+          <Skeleton className="bg-surface h-28 rounded-2xl" />
+          <Skeleton className="bg-surface h-28 rounded-2xl" />
         </div>
-        <Skeleton className="h-80 rounded-2xl bg-surface" />
+        <Skeleton className="bg-surface h-80 rounded-2xl" />
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="p-6 sm:p-10 max-w-4xl mx-auto w-full space-y-4">
-        <Alert variant="destructive" className="border-danger/30 bg-danger/10 text-danger">
+      <div className="mx-auto w-full max-w-4xl space-y-4 p-6 sm:p-10">
+        <Alert
+          variant="destructive"
+          className="border-danger/30 bg-danger/10 text-danger"
+        >
           <AlertTitle>Error al cargar el historial de pedidos</AlertTitle>
           <AlertDescription>
-            {error instanceof Error ? error.message : 'No fue posible consultar sus compras.'}
+            {error instanceof Error
+              ? error.message
+              : 'No fue posible consultar sus compras.'}
           </AlertDescription>
         </Alert>
         <Button
@@ -142,27 +154,31 @@ export function BuyerOrdersPage() {
           onClick={() => refetch()}
           className="border-border text-foreground-muted transition-all active:scale-[0.98]"
         >
-          <RefreshCw className="h-4 w-4 mr-1.5" /> Reintentar
+          <RefreshCw className="mr-1.5 h-4 w-4" /> Reintentar
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Mis Pedidos
             </h1>
-            <Badge variant="outline" className="border-border/80 text-foreground text-xs font-semibold">
+            <Badge
+              variant="outline"
+              className="border-border/80 text-foreground text-xs font-semibold"
+            >
               {nonCartOrders.length} totales
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
-            Historial de transacciones, estado de despachos y facturas tributarias de la plataforma.
+          <p className="text-foreground-muted text-sm">
+            Historial de transacciones, estado de despachos y facturas tributarias de la
+            plataforma.
           </p>
         </div>
 
@@ -174,20 +190,26 @@ export function BuyerOrdersPage() {
             disabled={isFetching}
             className="border-border text-foreground-muted hover:text-foreground"
           >
-            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
+            />
             Refrescar
           </Button>
 
           <Link to="/buyer/cart">
-            <Button variant="secondary" size="sm" className="bg-surface border border-border text-brand">
-              <ShoppingBag className="h-4 w-4 mr-1.5" /> Ver Carrito
+            <Button
+              variant="secondary"
+              size="sm"
+              className="bg-surface border-border text-brand border"
+            >
+              <ShoppingBag className="mr-1.5 h-4 w-4" /> Ver Carrito
             </Button>
           </Link>
         </div>
       </div>
 
       {/* ── Hero KPI Strip Asimétrico ───────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <StatCard
           title="Pendientes de Pago (15 min)"
           value={pendingPaymentOrders.length.toString()}
@@ -216,40 +238,47 @@ export function BuyerOrdersPage() {
 
       {/* ── Seguimiento de Devoluciones y Garantías Activas (Clicables) ── */}
       {buyerReturns.length > 0 && (
-        <div className="rounded-none border border-border bg-surface p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <div className="border-border bg-surface space-y-3 rounded-none border p-5">
+          <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <div className="flex items-center gap-2">
-              <RotateCcw className="h-4 w-4 text-brand" />
-              <h2 className="text-sm font-bold text-foreground font-sans">
+              <RotateCcw className="text-brand h-4 w-4" />
+              <h2 className="text-foreground font-sans text-sm font-bold">
                 Mis Solicitudes de Devolución y Garantía
               </h2>
             </div>
-            <Badge variant="outline" className="border-border text-foreground text-xs font-semibold rounded-full">
-              {buyerReturns.length} {buyerReturns.length === 1 ? 'expediente' : 'expedientes'}
+            <Badge
+              variant="outline"
+              className="border-border text-foreground rounded-full text-xs font-semibold"
+            >
+              {buyerReturns.length}{' '}
+              {buyerReturns.length === 1 ? 'expediente' : 'expedientes'}
             </Badge>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {buyerReturns.map((ret: ReturnRequest) => (
               <Link
                 key={ret.id}
                 to="/buyer/orders/$orderId"
                 params={{ orderId: ret.customerOrderId }}
-                className="flex items-center justify-between gap-3 rounded-none border border-border bg-surface-muted/30 p-3.5 text-xs transition-colors hover:border-brand/50 hover:bg-surface-muted"
+                className="border-border bg-surface-muted/30 hover:border-brand/50 hover:bg-surface-muted flex items-center justify-between gap-3 rounded-none border p-3.5 text-xs transition-colors"
               >
                 <div className="space-y-0.5">
-                  <div className="font-bold text-foreground hover:text-brand">
+                  <div className="text-foreground hover:text-brand font-bold">
                     Devolución #{ret.id.slice(0, 8).toUpperCase()}
                   </div>
-                  <div className="text-xs text-foreground-muted">
-                    Pedido #{ret.customerOrderId.slice(0, 8).toUpperCase()} · Cant: {ret.quantity} ud(s)
+                  <div className="text-foreground-muted text-xs">
+                    Pedido #{ret.customerOrderId.slice(0, 8).toUpperCase()} · Cant:{' '}
+                    {ret.quantity} ud(s)
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <StatusBadge tone={TONOS_DE_ESTADO_DE_DEVOLUCION[ret.status]}>
                     {NOMBRES_DE_ESTADO_DE_DEVOLUCION[ret.status]}
                   </StatusBadge>
-                  <span className="text-xs text-foreground-muted">
-                    {ret.isGoodCondition ? 'Inspección: Intacto' : 'Inspección física en proceso'}
+                  <span className="text-foreground-muted text-xs">
+                    {ret.isGoodCondition
+                      ? 'Inspección: Intacto'
+                      : 'Inspección física en proceso'}
                   </span>
                 </div>
               </Link>
@@ -259,7 +288,7 @@ export function BuyerOrdersPage() {
       )}
 
       {/* ── Filtros por Estado (Pills) ── */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex scrollbar-none items-center gap-2 overflow-x-auto pb-2">
         {[
           { id: 'All', label: 'Todos' },
           { id: OrderStatus.PendingPayment, label: 'Pendientes de Pago' },
@@ -272,10 +301,10 @@ export function BuyerOrdersPage() {
             key={f.id}
             type="button"
             onClick={() => setSelectedStatus(f.id)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap ${
+            className={`rounded-full px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
               selectedStatus === f.id
                 ? 'bg-brand text-primary-foreground font-semibold'
-                : 'bg-surface text-foreground-muted hover:text-foreground hover:bg-surface-muted border border-border'
+                : 'bg-surface text-foreground-muted hover:text-foreground hover:bg-surface-muted border-border border'
             }`}
           >
             {f.label}
@@ -314,34 +343,36 @@ export function BuyerOrdersPage() {
             return (
               <div
                 key={order.id}
-                className={`rounded-none border bg-surface transition-all overflow-hidden ${
+                className={`bg-surface overflow-hidden rounded-none border transition-all ${
                   isPendingPayment
-                    ? 'border-warning/50 shadow-md shadow-warning/5'
+                    ? 'border-warning/50 shadow-warning/5 shadow-md'
                     : 'border-border hover:border-brand/40 shadow-2xs'
                 }`}
               >
                 {/* ── Cabecera del Pedido ── */}
-                <div className="border-b border-border bg-surface-muted/30 p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+                <div className="border-border bg-surface-muted/30 flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:px-6">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-1.5">
                       <Link
                         to="/buyer/orders/$orderId"
                         params={{ orderId: order.id }}
-                        className="text-sm font-bold text-foreground hover:text-brand transition-colors"
+                        className="text-foreground hover:text-brand text-sm font-bold transition-colors"
                       >
                         Pedido #{order.id.slice(0, 8).toUpperCase()}
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleCopyOrderId(order.id)}
-                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-foreground-muted hover:bg-surface-muted hover:text-foreground transition-colors border border-border"
+                        className="text-foreground-muted hover:bg-surface-muted hover:text-foreground border-border inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors"
                         title="Copiar ID completo del pedido"
                         aria-label="Copiar ID del pedido"
                       >
                         {copiedOrderId === order.id ? (
                           <>
-                            <Check className="h-3 w-3 text-brand" />
-                            <span className="text-xs text-brand font-semibold">¡Copiado!</span>
+                            <Check className="text-brand h-3 w-3" />
+                            <span className="text-brand text-xs font-semibold">
+                              ¡Copiado!
+                            </span>
                           </>
                         ) : (
                           <>
@@ -355,14 +386,14 @@ export function BuyerOrdersPage() {
                       {NOMBRES_DE_ESTADO_DE_PEDIDO[order.status]}
                     </StatusBadge>
                     {isPendingPayment && (
-                      <Badge className="bg-warning/20 text-warning border-warning/30 text-xs font-medium rounded-full">
-                        <Clock className="h-3 w-3 mr-1 inline" />
+                      <Badge className="bg-warning/20 text-warning border-warning/30 rounded-full text-xs font-medium">
+                        <Clock className="mr-1 inline h-3 w-3" />
                         Reserva activa (15 min)
                       </Badge>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-foreground-muted">
+                  <div className="text-foreground-muted flex items-center gap-3 text-xs">
                     <span>
                       {new Date(order.createdAt).toLocaleDateString('es-CO', {
                         year: 'numeric',
@@ -378,29 +409,30 @@ export function BuyerOrdersPage() {
                 </div>
 
                 {/* ── Desglose de Artículos del Pedido (100% Clicable) ── */}
-                <div className="p-4 sm:p-6 divide-y divide-border/50">
+                <div className="divide-border/50 divide-y p-4 sm:p-6">
                   {order.items && order.items.length > 0 ? (
                     order.items.map((item) => {
                       const matchedProduct = products?.find((p) =>
-                        p.variants?.some((v) => v.id === item.variantId)
+                        p.variants?.some((v) => v.id === item.variantId),
                       );
                       const matchedVariant = matchedProduct?.variants?.find(
-                        (v) => v.id === item.variantId
+                        (v) => v.id === item.variantId,
                       );
-                      const productName = item.productName || matchedProduct?.name || 'Artículo de compra';
+                      const productName =
+                        item.productName || matchedProduct?.name || 'Artículo de compra';
                       const sku = item.sku || matchedVariant?.sku;
-                      const imageUrl = item.imageUrl || (matchedProduct
-                        ? getProductImageUrl(matchedProduct)
-                        : '');
+                      const imageUrl =
+                        item.imageUrl ||
+                        (matchedProduct ? getProductImageUrl(matchedProduct) : '');
                       const vendorName = item.vendorName;
                       const targetProductId = item.productId || matchedProduct?.id;
 
                       return (
                         <div
                           key={item.id}
-                          className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
+                          className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                         >
-                          <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex min-w-0 items-center gap-3">
                             {targetProductId ? (
                               <Link
                                 to="/buyer/catalog/$productId"
@@ -411,11 +443,11 @@ export function BuyerOrdersPage() {
                                   <img
                                     src={imageUrl}
                                     alt={productName}
-                                    className="h-12 w-12 rounded-none object-cover bg-surface-muted border border-border hover:border-brand transition-colors"
+                                    className="bg-surface-muted border-border hover:border-brand h-12 w-12 rounded-none border object-cover transition-colors"
                                     loading="lazy"
                                   />
                                 ) : (
-                                  <div className="flex h-12 w-12 items-center justify-center bg-surface-muted border border-border text-foreground-subtle">
+                                  <div className="bg-surface-muted border-border text-foreground-subtle flex h-12 w-12 items-center justify-center border">
                                     <Package className="h-5 w-5" aria-hidden="true" />
                                   </div>
                                 )}
@@ -430,11 +462,11 @@ export function BuyerOrdersPage() {
                                   <img
                                     src={imageUrl}
                                     alt={productName}
-                                    className="h-12 w-12 rounded-none object-cover bg-surface-muted border border-border hover:border-brand transition-colors"
+                                    className="bg-surface-muted border-border hover:border-brand h-12 w-12 rounded-none border object-cover transition-colors"
                                     loading="lazy"
                                   />
                                 ) : (
-                                  <div className="flex h-12 w-12 items-center justify-center bg-surface-muted border border-border text-foreground-subtle">
+                                  <div className="bg-surface-muted border-border text-foreground-subtle flex h-12 w-12 items-center justify-center border">
                                     <Package className="h-5 w-5" aria-hidden="true" />
                                   </div>
                                 )}
@@ -446,7 +478,7 @@ export function BuyerOrdersPage() {
                                   <Link
                                     to="/buyer/catalog/$productId"
                                     params={{ productId: targetProductId }}
-                                    className="text-sm font-semibold text-foreground hover:text-brand transition-colors truncate"
+                                    className="text-foreground hover:text-brand truncate text-sm font-semibold transition-colors"
                                   >
                                     {productName}
                                   </Link>
@@ -454,20 +486,23 @@ export function BuyerOrdersPage() {
                                   <Link
                                     to="/buyer/orders/$orderId"
                                     params={{ orderId: order.id }}
-                                    className="text-sm font-semibold text-foreground hover:text-brand transition-colors truncate"
+                                    className="text-foreground hover:text-brand truncate text-sm font-semibold transition-colors"
                                   >
                                     {productName}
                                   </Link>
                                 )}
                                 {vendorName && (
-                                  <Badge variant="outline" className="text-xs font-medium border-border text-foreground-muted px-1.5 py-0 shrink-0">
+                                  <Badge
+                                    variant="outline"
+                                    className="border-border text-foreground-muted shrink-0 px-1.5 py-0 text-xs font-medium"
+                                  >
                                     {vendorName}
                                   </Badge>
                                 )}
                               </div>
-                              <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-muted">
+                              <div className="text-foreground-muted flex flex-wrap items-center gap-2 text-xs">
                                 {sku && (
-                                  <span className="text-xs text-brand font-medium">
+                                  <span className="text-brand text-xs font-medium">
                                     SKU: {sku}
                                   </span>
                                 )}
@@ -475,17 +510,24 @@ export function BuyerOrdersPage() {
                                 <span>Cant: {item.quantity}</span>
                                 <span>•</span>
                                 <span>
-                                  ${item.unitPrice.toLocaleString('es-CO', { minimumFractionDigits: 0 })} c/u
+                                  $
+                                  {item.unitPrice.toLocaleString('es-CO', {
+                                    minimumFractionDigits: 0,
+                                  })}{' '}
+                                  c/u
                                 </span>
                               </div>
                             </div>
                           </div>
 
-                          <div className="text-right shrink-0">
-                            <span className="block text-sm font-bold text-foreground tabular-nums">
-                              ${item.totalPrice.toLocaleString('es-CO', { minimumFractionDigits: 0 })}
+                          <div className="shrink-0 text-right">
+                            <span className="text-foreground block text-sm font-bold tabular-nums">
+                              $
+                              {item.totalPrice.toLocaleString('es-CO', {
+                                minimumFractionDigits: 0,
+                              })}
                             </span>
-                            <span className="text-xs text-foreground-muted">
+                            <span className="text-foreground-muted text-xs">
                               {order.currency || 'COP'}
                             </span>
                           </div>
@@ -496,21 +538,24 @@ export function BuyerOrdersPage() {
                     <Link
                       to="/buyer/orders/$orderId"
                       params={{ orderId: order.id }}
-                      className="py-2 text-xs text-foreground-muted hover:text-brand flex items-center gap-2 transition-colors"
+                      className="text-foreground-muted hover:text-brand flex items-center gap-2 py-2 text-xs transition-colors"
                     >
-                      <Package className="h-4 w-4 text-brand" />
-                      <span>{order.itemCount} artículo(s) procesados en esta orden. Ver desglose →</span>
+                      <Package className="text-brand h-4 w-4" />
+                      <span>
+                        {order.itemCount} artículo(s) procesados en esta orden. Ver
+                        desglose →
+                      </span>
                     </Link>
                   )}
                 </div>
 
                 {/* ── Pie del Pedido con Total y Acciones ── */}
-                <div className="border-t border-border/70 bg-surface-muted/20 p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="border-border/70 bg-surface-muted/20 flex flex-col justify-between gap-4 border-t p-4 sm:flex-row sm:items-center sm:px-6">
                   <div>
-                    <span className="text-xs uppercase tracking-wider font-semibold text-foreground-muted block">
+                    <span className="text-foreground-muted block text-xs font-semibold tracking-wider uppercase">
                       Importe Total
                     </span>
-                    <div className="text-xl font-bold text-foreground tabular-nums">
+                    <div className="text-foreground text-xl font-bold tabular-nums">
                       <MoneyAmount amount={order.totalAmount} currency={order.currency} />
                     </div>
                   </div>
@@ -524,59 +569,68 @@ export function BuyerOrdersPage() {
                           size="sm"
                           pill
                           onClick={() => void handleCancelPendingOrder(order.id)}
-                          disabled={cancellingOrderId === order.id || cancelOrderMutation.isPending}
-                          className="border-danger/40 text-danger hover:bg-danger/10 text-xs font-medium rounded-full"
+                          disabled={
+                            cancellingOrderId === order.id ||
+                            cancelOrderMutation.isPending
+                          }
+                          className="border-danger/40 text-danger hover:bg-danger/10 rounded-full text-xs font-medium"
                         >
-                          <XCircle className="h-3.5 w-3.5 mr-1.5" />
-                          {cancellingOrderId === order.id ? 'Cancelando...' : 'Cancelar pedido'}
+                          <XCircle className="mr-1.5 h-3.5 w-3.5" />
+                          {cancellingOrderId === order.id
+                            ? 'Cancelando...'
+                            : 'Cancelar pedido'}
                         </Button>
 
-                        <Link to="/buyer/orders/$orderId/pay" params={{ orderId: order.id }}>
+                        <Link
+                          to="/buyer/orders/$orderId/pay"
+                          params={{ orderId: order.id }}
+                        >
                           <Button
                             size="sm"
                             pill
-                            className="bg-warning hover:bg-warning/90 text-primary-foreground font-bold text-xs rounded-full shadow-md shadow-warning/20"
+                            className="bg-warning hover:bg-warning/90 text-primary-foreground shadow-warning/20 rounded-full text-xs font-bold shadow-md"
                           >
-                            <CreditCard className="h-3.5 w-3.5 mr-1.5" />
+                            <CreditCard className="mr-1.5 h-3.5 w-3.5" />
                             Pagar Pedido
                           </Button>
                         </Link>
                       </>
                     )}
 
-                    {isDelivered && (buyerReturns.some((r) => r.customerOrderId === order.id) ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        pill
-                        disabled
-                        className="border-border text-foreground-muted text-xs rounded-full opacity-60"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                        Devolución solicitada
-                      </Button>
-                    ) : (
-                      <Link to="/buyer/returns/new" search={{ orderId: order.id }}>
+                    {isDelivered &&
+                      (buyerReturns.some((r) => r.customerOrderId === order.id) ? (
                         <Button
                           variant="outline"
                           size="sm"
                           pill
-                          className="border-border text-foreground-muted hover:text-foreground text-xs rounded-full"
+                          disabled
+                          className="border-border text-foreground-muted rounded-full text-xs opacity-60"
                         >
-                          <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                          Devolución
+                          <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                          Devolución solicitada
                         </Button>
-                      </Link>
-                    ))}
+                      ) : (
+                        <Link to="/buyer/returns/new" search={{ orderId: order.id }}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            pill
+                            className="border-border text-foreground-muted hover:text-foreground rounded-full text-xs"
+                          >
+                            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                            Devolución
+                          </Button>
+                        </Link>
+                      ))}
 
                     <Link to="/buyer/orders/$orderId" params={{ orderId: order.id }}>
                       <Button
                         variant="outline"
                         size="sm"
                         pill
-                        className="border-border text-foreground-muted hover:text-foreground hover:bg-surface-muted text-xs rounded-full"
+                        className="border-border text-foreground-muted hover:text-foreground hover:bg-surface-muted rounded-full text-xs"
                       >
-                        <Eye className="h-3.5 w-3.5 mr-1.5" />
+                        <Eye className="mr-1.5 h-3.5 w-3.5" />
                         Ver Detalle
                       </Button>
                     </Link>

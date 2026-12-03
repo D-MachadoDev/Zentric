@@ -1,12 +1,22 @@
 import { useState, useMemo } from 'react';
 import { alertAdapter } from '../../app/providers/alertAdapter';
 import { useSearch } from '@tanstack/react-router';
-import { useInventoriesPagedQuery, useAddStockMutation, useDeleteInventoryMutation } from '../../core';
+import {
+  useInventoriesPagedQuery,
+  useAddStockMutation,
+  useDeleteInventoryMutation,
+} from '../../core';
 import { useWarehousesQuery } from '../../core';
 import { useProductsPagedQuery } from '../../core';
 import { getDefaultSession } from '../../core';
 import { mensajeDeError } from '../../core';
-import type { Inventory, Warehouse, Product, ProductVariant, ListInventoriesPagedParams } from '../../core';
+import type {
+  Inventory,
+  Warehouse,
+  Product,
+  ProductVariant,
+  ListInventoriesPagedParams,
+} from '../../core';
 import {
   Button,
   Input,
@@ -41,19 +51,21 @@ import {
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
 
-
 /**
  * Gestión de Inventario del Vendedor (SellerInventoryPage - Frontend-Role-Modules sección 2.3).
  * Split-Frame Asimétrico (65% Tabla de Posiciones / 35% Carga de Stock).
  * Muestra existencias divididas en available, reserved, used y damaged en Geist Mono tabular-nums.
  * Paginación server-side: el backend filtra, pagina y ordena; el frontend solo renderiza.
  */
+type StockLevelFilter =
+  'All' | 'available' | 'low-stock' | 'out-of-stock' | 'reserved' | 'damaged';
+
 export function SellerInventoryPage() {
   const search = useSearch({ strict: false }) as { variantId?: string };
 
   const [searchInput, setSearchInput] = useState('');
   const [selectedWarehouseId, setSelectedWarehouseId] = useState<string>('All');
-  const [stockLevelFilter, setStockLevelFilter] = useState<'All' | 'available' | 'low-stock' | 'out-of-stock' | 'reserved' | 'damaged'>('All');
+  const [stockLevelFilter, setStockLevelFilter] = useState<StockLevelFilter>('All');
   const [page, setPage] = useState(1);
 
   // Formulario AddStock: desacoplado del URL fallback para permitir limpiar sin atrapar
@@ -86,14 +98,24 @@ export function SellerInventoryPage() {
     search: debouncedSearch || undefined,
   };
 
-  const { data: pagedResult, isLoading: isLoadingInventories, isError: isErrorInventories, error: errorInventories, refetch: refetchInventories, isFetching: isFetchingInventories } = useInventoriesPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading: isLoadingInventories,
+    isError: isErrorInventories,
+    error: errorInventories,
+    refetch: refetchInventories,
+    isFetching: isFetchingInventories,
+  } = useInventoriesPagedQuery(params);
   const inventories = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
 
   const { data: warehouses, isLoading: isLoadingWarehouses } = useWarehousesQuery();
   const vendorId = getDefaultSession()?.getUserId() ?? undefined;
-  const { data: productsResult } = useProductsPagedQuery({ vendorId: vendorId || undefined, size: 100 });
+  const { data: productsResult } = useProductsPagedQuery({
+    vendorId: vendorId || undefined,
+    size: 100,
+  });
   const products = useMemo(() => productsResult?.items ?? [], [productsResult?.items]);
 
   const addStockMutation = useAddStockMutation();
@@ -101,9 +123,7 @@ export function SellerInventoryPage() {
 
   const allWarehouses = useMemo(() => warehouses ?? [], [warehouses]);
   const hasFilters =
-    debouncedSearch !== '' ||
-    selectedWarehouseId !== 'All' ||
-    stockLevelFilter !== 'All';
+    debouncedSearch !== '' || selectedWarehouseId !== 'All' || stockLevelFilter !== 'All';
 
   const handleResetFilters = () => {
     setSearchInput('');
@@ -157,7 +177,11 @@ export function SellerInventoryPage() {
       }
 
       if (stockLevelFilter === 'available' && inv.availableQuantity <= 0) return false;
-      if (stockLevelFilter === 'low-stock' && (inv.availableQuantity <= 0 || inv.availableQuantity > 5)) return false;
+      if (
+        stockLevelFilter === 'low-stock' &&
+        (inv.availableQuantity <= 0 || inv.availableQuantity > 5)
+      )
+        return false;
       if (stockLevelFilter === 'out-of-stock' && inv.availableQuantity > 0) return false;
       if (stockLevelFilter === 'reserved' && inv.reservedQuantity <= 0) return false;
       if (stockLevelFilter === 'damaged' && inv.damagedQuantity <= 0) return false;
@@ -295,7 +319,9 @@ export function SellerInventoryPage() {
 
     try {
       await deleteInventoryMutation.mutateAsync(inv.id);
-      setTableSuccess(`Registro de inventario de "${inv.productName || 'producto'}" eliminado.`);
+      setTableSuccess(
+        `Registro de inventario de "${inv.productName || 'producto'}" eliminado.`,
+      );
       if (inventories.length === 1 && page > 1) {
         setPage(page - 1);
       }
@@ -306,11 +332,11 @@ export function SellerInventoryPage() {
 
   if ((isLoadingInventories && !pagedResult) || (isLoadingWarehouses && !warehouses)) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <Skeleton className="h-8 w-48 bg-surface" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Skeleton className="lg:col-span-8 h-96 rounded-none bg-surface" />
-          <Skeleton className="lg:col-span-4 h-96 rounded-none bg-surface" />
+      <div className="w-full max-w-full space-y-8">
+        <Skeleton className="bg-surface h-8 w-48" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <Skeleton className="bg-surface h-96 rounded-none lg:col-span-8" />
+          <Skeleton className="bg-surface h-96 rounded-none lg:col-span-4" />
         </div>
       </div>
     );
@@ -318,9 +344,12 @@ export function SellerInventoryPage() {
 
   if (isErrorInventories) {
     return (
-      <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive rounded-none">
-          <AlertCircle className="h-5 w-5 text-destructive" />
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-6 sm:p-10">
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive rounded-none"
+        >
+          <AlertCircle className="text-destructive h-5 w-5" />
           <AlertTitle>Error al cargar el inventario</AlertTitle>
           <AlertDescription>
             {errorInventories instanceof Error
@@ -334,27 +363,31 @@ export function SellerInventoryPage() {
           pill
           className="border-border text-foreground hover:bg-border rounded-full"
         >
-          <RefreshCw className="h-4 w-4 mr-2" /> Reintentar
+          <RefreshCw className="mr-2 h-4 w-4" /> Reintentar
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado de Inventario ─────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Existencias y Abastecimiento
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-mono text-xs rounded-full">
+            <Badge
+              variant="outline"
+              className="border-border text-brand rounded-full font-mono text-xs"
+            >
               {totalItems} Posiciones
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
-            Auditoría de existencias por bodega y carga atómica de stock nuevo para variantes propias.
+          <p className="text-foreground-muted text-sm">
+            Auditoría de existencias por bodega y carga atómica de stock nuevo para
+            variantes propias.
           </p>
         </div>
 
@@ -366,35 +399,40 @@ export function SellerInventoryPage() {
           disabled={isFetchingInventories}
           className="border-border text-foreground-muted hover:text-foreground rounded-full"
         >
-          <RefreshCw className={`h-4 w-4 mr-2 ${isFetchingInventories ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetchingInventories ? 'animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
 
       {/* ── Composición Asimétrica Split-Frame (65% / 35%) ────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Lado Izquierdo (65%): Posiciones de Stock ───────────────────── */}
-        <section className="lg:col-span-8 space-y-6">
+        <section className="space-y-6 lg:col-span-8">
           {/* Notificaciones contextuales para la tabla y acciones destructivas */}
           {tableError && (
-            <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive rounded-none">
-              <AlertCircle className="h-4 w-4 text-destructive shrink-0" />
+            <Alert
+              variant="destructive"
+              className="border-destructive bg-destructive/10 text-destructive rounded-none"
+            >
+              <AlertCircle className="text-destructive h-4 w-4 shrink-0" />
               <AlertDescription className="text-xs">{tableError}</AlertDescription>
             </Alert>
           )}
 
           {tableSuccess && (
             <Alert className="border-success/40 bg-success/10 text-success rounded-none">
-              <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
+              <CheckCircle2 className="text-success h-4 w-4 shrink-0" />
               <AlertDescription className="text-xs">{tableSuccess}</AlertDescription>
             </Alert>
           )}
 
           {/* Controles de Búsqueda y Filtrado Minimalistas */}
-          <div className="rounded-none border border-border bg-surface p-4 sm:p-5 shadow-2xs space-y-3.5">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div className="border-border bg-surface space-y-3.5 rounded-none border p-4 shadow-2xs sm:p-5">
+            <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-12">
               <div className="relative md:col-span-6">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted" />
+                <Search className="text-foreground-muted absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
                 <Input
                   id="inventory-search-input"
                   type="text"
@@ -405,7 +443,7 @@ export function SellerInventoryPage() {
                     setSearchInput(e.target.value);
                     setPage(1);
                   }}
-                  className="pl-10 pr-8 h-10 bg-surface-muted/50 border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-full text-sm"
+                  className="bg-surface-muted/50 border-border text-foreground placeholder:text-foreground-muted focus:border-brand h-10 rounded-full pr-8 pl-10 text-sm"
                 />
                 {searchInput && (
                   <button
@@ -414,7 +452,7 @@ export function SellerInventoryPage() {
                       setSearchInput('');
                       setPage(1);
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-foreground-muted hover:text-foreground font-mono"
+                    className="text-foreground-muted hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 font-mono text-xs"
                     aria-label="Borrar búsqueda"
                   >
                     ✕
@@ -431,26 +469,28 @@ export function SellerInventoryPage() {
                     setPage(1);
                   }}
                   aria-label="Filtrar por bodega"
-                  className="w-full bg-surface-muted/50 border border-border text-foreground text-xs sm:text-sm rounded-full px-3.5 py-2 focus:outline-none focus:border-brand transition-colors truncate"
+                  className="bg-surface-muted/50 border-border text-foreground focus:border-brand w-full truncate rounded-full border px-3.5 py-2 text-xs transition-colors focus:outline-none sm:text-sm"
                 >
                   <option value="All">Todas las bodegas</option>
                   {allWarehouses.map((w: Warehouse) => (
                     <option key={w.id} value={w.id}>
-                      {w.name && w.location && w.name !== w.location ? `${w.name} (${w.location})` : (w.name || w.location)}
+                      {w.name && w.location && w.name !== w.location
+                        ? `${w.name} (${w.location})`
+                        : w.name || w.location}
                     </option>
                   ))}
                 </select>
               </div>
 
-              <div className="md:col-span-3 flex items-center gap-2">
+              <div className="flex items-center gap-2 md:col-span-3">
                 <select
                   aria-label="Filtrar por nivel de stock"
                   value={stockLevelFilter}
                   onChange={(e) => {
-                    setStockLevelFilter(e.target.value as any);
+                    setStockLevelFilter(e.target.value as StockLevelFilter);
                     setPage(1);
                   }}
-                  className="w-full bg-surface-muted/50 border border-border text-foreground text-xs sm:text-sm rounded-full px-3.5 py-2 focus:outline-none focus:border-brand transition-colors truncate"
+                  className="bg-surface-muted/50 border-border text-foreground focus:border-brand w-full truncate rounded-full border px-3.5 py-2 text-xs transition-colors focus:outline-none sm:text-sm"
                 >
                   <option value="All">Stock: Todos</option>
                   <option value="available">Con stock (&gt; 0)</option>
@@ -467,7 +507,7 @@ export function SellerInventoryPage() {
                     size="sm"
                     pill
                     onClick={handleResetFilters}
-                    className="text-xs text-foreground-muted hover:text-destructive h-9 px-3 shrink-0 rounded-full"
+                    className="text-foreground-muted hover:text-destructive h-9 shrink-0 rounded-full px-3 text-xs"
                   >
                     Limpiar
                   </Button>
@@ -496,131 +536,183 @@ export function SellerInventoryPage() {
               }
             />
           ) : (
-            <div className="rounded-none border border-border bg-surface shadow-2xs overflow-hidden">
+            <div className="border-border bg-surface overflow-hidden rounded-none border shadow-2xs">
               <div className="max-h-[calc(100vh-270px)] min-h-[340px] overflow-y-auto">
-              {/* Tabla responsive: columnas secundarias (Bodega, Reservado, Usado, Dañado) se
+                {/* Tabla responsive: columnas secundarias (Bodega, Reservado, Usado, Dañado) se
                   ocultan progresivamente en pantallas pequeñas y el contenedor permite scroll
                   horizontal. Siempre permanecen visibles: Variante/SKU, Disponible y Acciones. */}
-              <Table aria-label="Inventario de productos por almacén" className="w-full text-left text-sm text-foreground font-sans">
-                <TableHeader className="sticky top-0 z-10 bg-surface-muted/80 backdrop-blur-xs text-xs font-bold text-foreground-muted uppercase tracking-wider border-b border-border shadow-2xs">
-                  <TableRow>
-                    <TableHead scope="col" className="py-3 px-3.5 min-w-[200px]">Variante / SKU</TableHead>
-                    <TableHead scope="col" className="py-3 px-3 hidden md:table-cell">Bodega</TableHead>
-                    <TableHead scope="col" className="py-3 px-2 text-right">Disponible</TableHead>
-                    <TableHead scope="col" className="py-3 px-2 text-right hidden sm:table-cell">Reservado</TableHead>
-                    <TableHead scope="col" className="py-3 px-2 text-right hidden lg:table-cell">Usado</TableHead>
-                    <TableHead scope="col" className="py-3 px-2 text-right hidden lg:table-cell">Dañado</TableHead>
-                    <TableHead scope="col" className="py-3 px-3 text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-border/60">
-                  {displayedInventories.map((inv: Inventory) => {
-                    const warehouse = warehouseMap.get(inv.warehouseId);
-                    const isPresence = Boolean(presenceVariantId) && inv.variantId === presenceVariantId;
-                    const physicalStock =
-                      inv.availableQuantity +
-                      inv.reservedQuantity +
-                      inv.damagedQuantity +
-                      (inv.usedQuantity ?? 0);
-                    const hasPhysicalStock = physicalStock > 0;
-                    const warehouseName = warehouse
-                      ? (warehouse.name && warehouse.location && warehouse.name !== warehouse.location
-                          ? `${warehouse.name} (${warehouse.location})`
-                          : (warehouse.name || warehouse.location))
-                      : 'Bodega Física';
-
-                    return (
-                      <TableRow
-                        key={inv.id}
-                        tabIndex={0}
-                        role="row"
-                        onClick={() => handleSelectInventory(inv)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            handleSelectInventory(inv);
-                          }
-                        }}
-                        aria-selected={isPresence}
-                        className={
-                          isPresence
-                            ? 'bg-brand/10 border-l-4 border-brand hover:bg-brand/15 transition-colors cursor-pointer'
-                            : 'hover:bg-surface-muted/40 transition-colors cursor-pointer'
-                        }
+                <Table
+                  aria-label="Inventario de productos por almacén"
+                  className="text-foreground w-full text-left font-sans text-sm"
+                >
+                  <TableHeader className="bg-surface-muted/80 text-foreground-muted border-border sticky top-0 z-10 border-b text-xs font-bold tracking-wider uppercase shadow-2xs backdrop-blur-xs">
+                    <TableRow>
+                      <TableHead scope="col" className="min-w-[200px] px-3.5 py-3">
+                        Variante / SKU
+                      </TableHead>
+                      <TableHead scope="col" className="hidden px-3 py-3 md:table-cell">
+                        Bodega
+                      </TableHead>
+                      <TableHead scope="col" className="px-2 py-3 text-right">
+                        Disponible
+                      </TableHead>
+                      <TableHead
+                        scope="col"
+                        className="hidden px-2 py-3 text-right sm:table-cell"
                       >
-                        <TableCell className="py-3 px-3.5 min-w-[200px]">
-                          <div className="font-bold text-foreground text-sm truncate" title={inv.productName || inv.variantId}>
-                            {inv.productName || 'Variante Registrada'}
-                          </div>
-                          <div className="flex items-center gap-2 mt-1 flex-wrap">
-                            <span className="text-xs font-mono text-brand font-semibold shrink-0">
-                              SKU: {inv.sku || '—'}
-                            </span>
-                            {isPresence && (
-                              <StatusBadge tone="info" className="scale-90 origin-left">
-                                ↑ Presencia
-                              </StatusBadge>
-                            )}
-                            {inv.availableQuantity === 0 ? (
-                              <StatusBadge tone="danger" className="scale-90 origin-left">Agotado</StatusBadge>
-                            ) : inv.availableQuantity <= 5 ? (
-                              <StatusBadge tone="warning" className="scale-90 origin-left">Bajo Stock</StatusBadge>
-                            ) : (
-                              <StatusBadge tone="success" className="scale-90 origin-left">En Stock</StatusBadge>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell className="py-3 px-3 min-w-0 hidden md:table-cell">
-                          <div className="font-medium text-foreground text-xs sm:text-sm flex items-center gap-1.5 truncate" title={warehouseName}>
-                            <WarehouseIcon className="h-3.5 w-3.5 text-foreground-muted shrink-0" />
-                            <span className="truncate">{warehouseName}</span>
-                          </div>
-                          <div className="text-xs text-foreground-muted font-mono truncate mt-0.5">
-                            Tipo: {warehouse?.type ?? 'Marketplace'}
-                          </div>
-                        </TableCell>
-                        <TableCell className="py-3 px-2 text-right font-mono font-bold text-foreground tabular-nums text-sm sm:text-base">
-                          {inv.availableQuantity}
-                        </TableCell>
-                        <TableCell className="py-3 px-2 text-right font-mono font-semibold text-warning tabular-nums text-sm sm:text-base hidden sm:table-cell">
-                          {inv.reservedQuantity}
-                        </TableCell>
-                        <TableCell className="py-3 px-2 text-right font-mono text-foreground-muted tabular-nums text-sm sm:text-base hidden lg:table-cell">
-                          {inv.usedQuantity ?? 0}
-                        </TableCell>
-                        <TableCell className="py-3 px-2 text-right font-mono text-destructive tabular-nums text-sm sm:text-base hidden lg:table-cell">
-                          {inv.damagedQuantity}
-                        </TableCell>
-                        <TableCell className="py-3 px-3 text-right">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteInventory(inv);
-                            }}
-                            disabled={deleteInventoryMutation.isPending || hasPhysicalStock}
-                            className={
-                              hasPhysicalStock
-                                ? 'border-border/40 text-foreground-muted/40 cursor-not-allowed h-8 w-8 p-0 inline-flex items-center justify-center rounded-lg'
-                                : 'border-destructive/40 text-destructive hover:bg-destructive/10 h-8 w-8 p-0 inline-flex items-center justify-center rounded-lg'
+                        Reservado
+                      </TableHead>
+                      <TableHead
+                        scope="col"
+                        className="hidden px-2 py-3 text-right lg:table-cell"
+                      >
+                        Usado
+                      </TableHead>
+                      <TableHead
+                        scope="col"
+                        className="hidden px-2 py-3 text-right lg:table-cell"
+                      >
+                        Dañado
+                      </TableHead>
+                      <TableHead scope="col" className="px-3 py-3 text-right">
+                        Acciones
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-border/60 divide-y">
+                    {displayedInventories.map((inv: Inventory) => {
+                      const warehouse = warehouseMap.get(inv.warehouseId);
+                      const isPresence =
+                        Boolean(presenceVariantId) && inv.variantId === presenceVariantId;
+                      const physicalStock =
+                        inv.availableQuantity +
+                        inv.reservedQuantity +
+                        inv.damagedQuantity +
+                        (inv.usedQuantity ?? 0);
+                      const hasPhysicalStock = physicalStock > 0;
+                      const warehouseName = warehouse
+                        ? warehouse.name &&
+                          warehouse.location &&
+                          warehouse.name !== warehouse.location
+                          ? `${warehouse.name} (${warehouse.location})`
+                          : warehouse.name || warehouse.location
+                        : 'Bodega Física';
+
+                      return (
+                        <TableRow
+                          key={inv.id}
+                          tabIndex={0}
+                          role="row"
+                          onClick={() => handleSelectInventory(inv)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleSelectInventory(inv);
                             }
-                            title={
-                              hasPhysicalStock
-                                ? 'No se puede eliminar: el registro tiene existencias físicas activas (deben ajustarse a 0 primero)'
-                                : `Eliminar inventario de ${inv.productName || 'producto'} en almacén ${warehouseName}`
-                            }
-                            aria-label={`Eliminar inventario de ${inv.productName || 'producto'} en almacén ${warehouseName}`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                          }}
+                          aria-selected={isPresence}
+                          className={
+                            isPresence
+                              ? 'bg-brand/10 border-brand hover:bg-brand/15 cursor-pointer border-l-4 transition-colors'
+                              : 'hover:bg-surface-muted/40 cursor-pointer transition-colors'
+                          }
+                        >
+                          <TableCell className="min-w-[200px] px-3.5 py-3">
+                            <div
+                              className="text-foreground truncate text-sm font-bold"
+                              title={inv.productName || inv.variantId}
+                            >
+                              {inv.productName || 'Variante Registrada'}
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-2">
+                              <span className="text-brand shrink-0 font-mono text-xs font-semibold">
+                                SKU: {inv.sku || '—'}
+                              </span>
+                              {isPresence && (
+                                <StatusBadge tone="info" className="origin-left scale-90">
+                                  ↑ Presencia
+                                </StatusBadge>
+                              )}
+                              {inv.availableQuantity === 0 ? (
+                                <StatusBadge
+                                  tone="danger"
+                                  className="origin-left scale-90"
+                                >
+                                  Agotado
+                                </StatusBadge>
+                              ) : inv.availableQuantity <= 5 ? (
+                                <StatusBadge
+                                  tone="warning"
+                                  className="origin-left scale-90"
+                                >
+                                  Bajo Stock
+                                </StatusBadge>
+                              ) : (
+                                <StatusBadge
+                                  tone="success"
+                                  className="origin-left scale-90"
+                                >
+                                  En Stock
+                                </StatusBadge>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden min-w-0 px-3 py-3 md:table-cell">
+                            <div
+                              className="text-foreground flex items-center gap-1.5 truncate text-xs font-medium sm:text-sm"
+                              title={warehouseName}
+                            >
+                              <WarehouseIcon className="text-foreground-muted h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">{warehouseName}</span>
+                            </div>
+                            <div className="text-foreground-muted mt-0.5 truncate font-mono text-xs">
+                              Tipo: {warehouse?.type ?? 'Marketplace'}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-foreground px-2 py-3 text-right font-mono text-sm font-bold tabular-nums sm:text-base">
+                            {inv.availableQuantity}
+                          </TableCell>
+                          <TableCell className="text-warning hidden px-2 py-3 text-right font-mono text-sm font-semibold tabular-nums sm:table-cell sm:text-base">
+                            {inv.reservedQuantity}
+                          </TableCell>
+                          <TableCell className="text-foreground-muted hidden px-2 py-3 text-right font-mono text-sm tabular-nums sm:text-base lg:table-cell">
+                            {inv.usedQuantity ?? 0}
+                          </TableCell>
+                          <TableCell className="text-destructive hidden px-2 py-3 text-right font-mono text-sm tabular-nums sm:text-base lg:table-cell">
+                            {inv.damagedQuantity}
+                          </TableCell>
+                          <TableCell className="px-3 py-3 text-right">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void handleDeleteInventory(inv);
+                              }}
+                              disabled={
+                                deleteInventoryMutation.isPending || hasPhysicalStock
+                              }
+                              className={
+                                hasPhysicalStock
+                                  ? 'border-border/40 text-foreground-muted/40 inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg p-0'
+                                  : 'border-destructive/40 text-destructive hover:bg-destructive/10 inline-flex h-8 w-8 items-center justify-center rounded-lg p-0'
+                              }
+                              title={
+                                hasPhysicalStock
+                                  ? 'No se puede eliminar: el registro tiene existencias físicas activas (deben ajustarse a 0 primero)'
+                                  : `Eliminar inventario de ${inv.productName || 'producto'} en almacén ${warehouseName}`
+                              }
+                              aria-label={`Eliminar inventario de ${inv.productName || 'producto'} en almacén ${warehouseName}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               </div>
             </div>
           )}
@@ -634,41 +726,50 @@ export function SellerInventoryPage() {
               className="mt-6"
             />
           )}
-
         </section>
 
         {/* Lado Derecho (35%): Panel de Carga de Stock ────────────────── */}
-        <aside className="lg:col-span-4 space-y-6">
-          <div className="rounded-none border border-border bg-surface p-5 sm:p-6 space-y-6 shadow-2xs">
+        <aside className="space-y-6 lg:col-span-4">
+          <div className="border-border bg-surface space-y-6 rounded-none border p-5 shadow-2xs sm:p-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <PlusCircle className="h-5 w-5 text-brand" />
-                <h2 className="text-lg sm:text-xl font-bold text-foreground font-sans">
+                <PlusCircle className="text-brand h-5 w-5" />
+                <h2 className="text-foreground font-sans text-lg font-bold sm:text-xl">
                   Ingreso de Stock
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-foreground-muted">
+              <p className="text-foreground-muted text-xs sm:text-sm">
                 Abastece unidades de una variante en una bodega física de la red.
               </p>
             </div>
 
             {formError && (
-              <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive rounded-none">
-                <AlertCircle className="h-4 w-4 text-destructive" />
-                <AlertDescription className="text-xs sm:text-sm">{formError}</AlertDescription>
+              <Alert
+                variant="destructive"
+                className="border-destructive bg-destructive/10 text-destructive rounded-none"
+              >
+                <AlertCircle className="text-destructive h-4 w-4" />
+                <AlertDescription className="text-xs sm:text-sm">
+                  {formError}
+                </AlertDescription>
               </Alert>
             )}
 
             {formSuccess && (
               <Alert className="border-success/40 bg-success/10 text-success rounded-none">
-                <CheckCircle2 className="h-4 w-4 text-success" />
-                <AlertDescription className="text-xs sm:text-sm">{formSuccess}</AlertDescription>
+                <CheckCircle2 className="text-success h-4 w-4" />
+                <AlertDescription className="text-xs sm:text-sm">
+                  {formSuccess}
+                </AlertDescription>
               </Alert>
             )}
 
             <form onSubmit={handleAddStock} noValidate className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="target-variant-select" className="text-xs sm:text-sm font-semibold text-foreground">
+                <Label
+                  htmlFor="target-variant-select"
+                  className="text-foreground text-xs font-semibold sm:text-sm"
+                >
                   Variante a Abastecer
                 </Label>
                 <select
@@ -676,7 +777,7 @@ export function SellerInventoryPage() {
                   value={effectiveVariantId}
                   onChange={(e) => setTargetVariantId(e.target.value)}
                   aria-label="Seleccionar variante de producto"
-                  className="w-full bg-surface-muted/50 border border-border text-foreground text-xs sm:text-sm rounded-none px-3 py-2.5 h-11 focus:outline-none focus:border-brand"
+                  className="bg-surface-muted/50 border-border text-foreground focus:border-brand h-11 w-full rounded-none border px-3 py-2.5 text-xs focus:outline-none sm:text-sm"
                 >
                   <option value="">-- Seleccionar Variante --</option>
                   {allProductVariants.map((item) => (
@@ -689,7 +790,10 @@ export function SellerInventoryPage() {
                       <option value={effectiveVariantId}>{effectiveVariantId}</option>
                     )}
                 </select>
-                <Label htmlFor="target-variant-id" className="text-xs text-foreground-muted font-normal block">
+                <Label
+                  htmlFor="target-variant-id"
+                  className="text-foreground-muted block text-xs font-normal"
+                >
                   O ingresa el ID si no aparece en el listado:
                 </Label>
                 <Input
@@ -698,12 +802,15 @@ export function SellerInventoryPage() {
                   placeholder="ID de Variante (UUID)"
                   value={effectiveVariantId}
                   onChange={(e) => setTargetVariantId(e.target.value)}
-                  className="bg-surface-muted/50 border-border text-foreground font-mono text-xs sm:text-sm h-11 rounded-none placeholder:text-foreground-muted focus:border-brand"
+                  className="bg-surface-muted/50 border-border text-foreground placeholder:text-foreground-muted focus:border-brand h-11 rounded-none font-mono text-xs sm:text-sm"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="target-warehouse-select" className="text-xs sm:text-sm font-semibold text-foreground">
+                <Label
+                  htmlFor="target-warehouse-select"
+                  className="text-foreground text-xs font-semibold sm:text-sm"
+                >
                   Bodega de Recepción
                 </Label>
                 <select
@@ -711,19 +818,25 @@ export function SellerInventoryPage() {
                   value={effectiveWarehouseId}
                   onChange={(e) => setTargetWarehouseId(e.target.value)}
                   aria-label="Seleccionar bodega de recepción"
-                  className="w-full bg-surface-muted/50 border border-border text-foreground text-xs sm:text-sm rounded-none px-3 py-2.5 h-11 focus:outline-none focus:border-brand"
+                  className="bg-surface-muted/50 border-border text-foreground focus:border-brand h-11 w-full rounded-none border px-3 py-2.5 text-xs focus:outline-none sm:text-sm"
                 >
                   <option value="">-- Seleccionar Bodega --</option>
                   {activeWarehouses.map((w: Warehouse) => (
                     <option key={w.id} value={w.id}>
-                      {w.name ? `${w.name} (${w.location})` : w.location} — {w.type === 'Marketplace' ? '⚡ Centro Fulfillment Zentric' : '📦 Bodega Propia'}
+                      {w.name ? `${w.name} (${w.location})` : w.location} —{' '}
+                      {w.type === 'Marketplace'
+                        ? '⚡ Centro Fulfillment Zentric'
+                        : '📦 Bodega Propia'}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="stock-quantity" className="text-xs sm:text-sm font-semibold text-foreground">
+                <Label
+                  htmlFor="stock-quantity"
+                  className="text-foreground text-xs font-semibold sm:text-sm"
+                >
                   Cantidad de Unidades
                 </Label>
                 <Input
@@ -733,10 +846,10 @@ export function SellerInventoryPage() {
                   step="1"
                   value={stockQuantity}
                   onChange={(e) => setStockQuantity(e.target.value)}
-                  className="bg-surface-muted/50 border-border text-foreground font-mono text-sm h-11 rounded-none focus:border-brand"
+                  className="bg-surface-muted/50 border-border text-foreground focus:border-brand h-11 rounded-none font-mono text-sm"
                   aria-label="Cantidad de unidades a ingresar"
                 />
-                <p className="text-xs text-foreground-muted">
+                <p className="text-foreground-muted text-xs">
                   Debe ser un entero mayor a cero (INV-01).
                 </p>
               </div>
@@ -748,7 +861,7 @@ export function SellerInventoryPage() {
                   pill
                   onClick={clearForm}
                   disabled={addStockMutation.isPending}
-                  className="w-1/3 font-semibold h-11 text-sm rounded-full border-border text-foreground hover:bg-surface-muted"
+                  className="border-border text-foreground hover:bg-surface-muted h-11 w-1/3 rounded-full text-sm font-semibold"
                   title="Limpiar campos del formulario"
                 >
                   Limpiar
@@ -757,16 +870,16 @@ export function SellerInventoryPage() {
                   type="submit"
                   pill
                   disabled={addStockMutation.isPending}
-                  className="w-2/3 bg-brand text-primary-foreground hover:bg-brand/90 font-bold h-11 text-sm rounded-full shadow-xs"
+                  className="bg-brand text-primary-foreground hover:bg-brand/90 h-11 w-2/3 rounded-full text-sm font-bold shadow-xs"
                   title="Ingresar existencias en la bodega seleccionada"
                 >
                   {addStockMutation.isPending ? (
                     <>
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> Registrando...
+                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Registrando...
                     </>
                   ) : (
                     <>
-                      <ArrowUpRight className="h-4 w-4 mr-2" /> Ingresar Existencias
+                      <ArrowUpRight className="mr-2 h-4 w-4" /> Ingresar Existencias
                     </>
                   )}
                 </Button>
@@ -774,14 +887,14 @@ export function SellerInventoryPage() {
             </form>
           </div>
 
-          <div className="rounded-none border border-border bg-surface p-5 space-y-2.5 shadow-2xs">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground-muted font-sans">
+          <div className="border-border bg-surface space-y-2.5 rounded-none border p-5 shadow-2xs">
+            <h3 className="text-foreground-muted font-sans text-xs font-bold tracking-wider uppercase">
               Regla de Stock Cero-Negativos
             </h3>
-            <p className="text-xs text-foreground-muted leading-relaxed">
-              Zentric garantiza existencias consistentes bajo concurrencia extrema. Las existencias
-              disponibles ingresadas son reservadas atómicamente por compradores durante el checkout
-              de 15 minutos (ADR-0020).
+            <p className="text-foreground-muted text-xs leading-relaxed">
+              Zentric garantiza existencias consistentes bajo concurrencia extrema. Las
+              existencias disponibles ingresadas son reservadas atómicamente por
+              compradores durante el checkout de 15 minutos (ADR-0020).
             </p>
           </div>
         </aside>

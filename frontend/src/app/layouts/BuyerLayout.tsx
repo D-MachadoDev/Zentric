@@ -39,7 +39,8 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
   const token = session.getAccessToken();
   const effectiveRole = user?.role ?? session.getRole();
   const isAuthenticatedBuyer =
-    token !== null && (effectiveRole === UserRole.Buyer || effectiveRole === UserRole.Administrator);
+    token !== null &&
+    (effectiveRole === UserRole.Buyer || effectiveRole === UserRole.Administrator);
   const isProtectedBuyerSubroute =
     currentPath.startsWith('/buyer/orders') ||
     currentPath.startsWith('/buyer/profile') ||
@@ -88,7 +89,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
         currentRole === null ||
         (currentRole !== UserRole.Buyer && currentRole !== UserRole.Administrator)
       ) {
-        navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+        void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
       }
     }
   }, [session, navigate, isProtectedBuyerSubroute]);
@@ -103,7 +104,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
           currentRole === null ||
           (currentRole !== UserRole.Buyer && currentRole !== UserRole.Administrator)
         ) {
-          navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
+          void navigate({ to: '/login', search: { aviso: 'sin-sesion' } as never });
         }
       }
     };
@@ -134,11 +135,12 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
   // S1: las categorias salen de la misma fuente real que los chips
   // del catalogo (`GET api/catalog/categories`) para el search context hint.
   const { data: categories } = useCategoriesQuery();
-  const activeCategoryId = (routerState.location.search as { cat?: string } | undefined)?.cat;
+  const activeCategoryId = (routerState.location.search as { cat?: string } | undefined)
+    ?.cat;
 
   const handleHeaderSearch = (value: string) => {
     if (!value.trim()) return;
-    navigate({
+    void navigate({
       to: '/buyer' as never,
       hash: 'catalogo',
       resetScroll: false,
@@ -157,21 +159,26 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
   };
 
   return (
-    <div data-role="buyer" className="flex min-h-screen flex-col bg-background text-foreground">
+    <div
+      data-role="buyer"
+      className="bg-background text-foreground flex min-h-screen flex-col"
+    >
       {/* ── 0. Franja Superior Institucional (alto contraste en móvil y desktop) ── */}
-      <div className="w-full bg-emerald-50 dark:bg-emerald-950 border-b border-emerald-200 dark:border-emerald-800/80 text-emerald-950 dark:text-emerald-100 px-3 sm:px-4 py-2 text-xs font-medium">
-        <div className="mx-auto flex max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between gap-3">
-          <div className="flex items-center gap-2 mx-auto sm:mx-0 text-center sm:text-left">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0 animate-pulse" />
+      <div className="w-full border-b border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-950 sm:px-4 dark:border-emerald-800/80 dark:bg-emerald-950 dark:text-emerald-100">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 2xl:max-w-[1600px]">
+          <div className="mx-auto flex items-center gap-2 text-center sm:mx-0 sm:text-left">
+            <span className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-600 dark:bg-emerald-400" />
             <span className="font-semibold text-emerald-900 dark:text-emerald-200">
               Envíos 100% gratuitos a nivel nacional en todas tus compras
             </span>
-            <span className="hidden md:inline text-emerald-700/60 dark:text-emerald-400/60">·</span>
-            <span className="hidden md:inline text-emerald-800 dark:text-emerald-300">
+            <span className="hidden text-emerald-700/60 md:inline dark:text-emerald-400/60">
+              ·
+            </span>
+            <span className="hidden text-emerald-800 md:inline dark:text-emerald-300">
               Despacho en 24h con seguro de carga y tracking directo
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-4 text-xs text-emerald-800 dark:text-emerald-200 shrink-0">
+          <div className="hidden shrink-0 items-center gap-4 text-xs text-emerald-800 sm:flex dark:text-emerald-200">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
               Garantía y Devolución Fácil
@@ -185,20 +192,26 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
         <div
           role="region"
           aria-label="Reserva de stock activa"
-          className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-xs text-foreground"
+          className="border-warning/30 bg-warning/10 text-foreground border-b px-4 py-2 text-xs"
         >
-          <div className="mx-auto flex max-w-[1440px] 2xl:max-w-[1600px] flex-wrap items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 2xl:max-w-[1600px]">
             <div className="flex items-center gap-2 font-mono text-xs">
-              <Clock className="h-3.5 w-3.5 text-warning animate-pulse shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-warning">Reserva Atómica 15 min Activa:</span>
+              <Clock
+                className="text-warning h-3.5 w-3.5 shrink-0 animate-pulse"
+                aria-hidden="true"
+              />
+              <span className="text-warning font-semibold">
+                Reserva Atómica 15 min Activa:
+              </span>
               <span className="text-foreground">
-                Pedido #{activePendingOrder.id.slice(0, 8).toUpperCase()} con stock apartado en bodega.
+                Pedido #{activePendingOrder.id.slice(0, 8).toUpperCase()} con stock
+                apartado en bodega.
               </span>
             </div>
             <Link
               to="/buyer/orders/$orderId/pay"
               params={{ orderId: activePendingOrder.id }}
-              className="inline-flex items-center gap-1.5 rounded-md bg-warning px-3 py-1 font-mono text-xs font-bold text-primary-foreground transition-colors hover:bg-warning/90"
+              className="bg-warning text-primary-foreground hover:bg-warning/90 inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-mono text-xs font-bold transition-colors"
             >
               Completar Pago Ahora →
             </Link>
@@ -207,22 +220,25 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
       )}
 
       {/* ── 2. Cabecera Comercial Principal (Mercado Libre / Amazon Mobile Pattern: Fila 1 acciones + Fila 2 buscador fijo) ── */}
-      <header className="sticky top-0 z-50 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md transition-colors">
+      <header className="sticky top-0 z-50 w-full border-b border-zinc-200 bg-white/95 backdrop-blur-md transition-colors dark:border-zinc-800 dark:bg-zinc-950/95">
         {/* Fila 1: Logo a la izquierda + Buscador central (desktop) + Acciones a la derecha */}
-        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between px-3 sm:px-6 lg:px-8 gap-2 sm:gap-4">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-8 2xl:max-w-[1600px]">
           {/* Logo de Marca: zentric. con punto verde esmeralda */}
           <Link
             to="/buyer"
-            className="flex shrink-0 items-center focus:outline-none focus:ring-2 focus:ring-zinc-400 rounded-md py-1"
+            className="flex shrink-0 items-center rounded-md py-1 focus:ring-2 focus:ring-zinc-400 focus:outline-none"
             aria-label="Zentric Marketplace - Inicio"
           >
-            <span className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
+            <span className="text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl dark:text-white">
               zentric<span className="text-emerald-500">.</span>
             </span>
           </Link>
 
           {/* Búsqueda central amplia — Estilo Polaris Utilitarian Minimalism con atajo visual ⌘K (solo desktop) */}
-          <div ref={searchInputContainerRef} className="hidden sm:flex flex-1 max-w-md mx-4 md:mx-6">
+          <div
+            ref={searchInputContainerRef}
+            className="mx-4 hidden max-w-md flex-1 sm:flex md:mx-6"
+          >
             <div className="relative w-full">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
                 <Search className="h-4 w-4 text-zinc-400" />
@@ -241,11 +257,11 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                     ? `Buscar en ${(categories ?? []).find((c) => c.id === activeCategoryId)?.name ?? activeCategoryId}...`
                     : 'Buscar por producto, marca o referencia...'
                 }
-                className="w-full h-10 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 pl-10 pr-12 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:border-zinc-400 dark:focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:focus:ring-zinc-500 transition-colors"
+                className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pr-12 pl-10 text-sm text-zinc-900 placeholder-zinc-400 transition-colors focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-500 dark:focus:ring-zinc-500"
                 aria-label="Buscar en todo el marketplace"
               />
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                <kbd className="rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-1.5 py-0.5 text-[10px] font-mono font-medium text-zinc-600 dark:text-zinc-300">
+                <kbd className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
                   ⌘K
                 </kbd>
               </div>
@@ -257,14 +273,17 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
             <ThemeToggle />
 
             {/* Navegación accesible del comprador (Catálogo, Mis Pedidos, Carrito) */}
-            <nav aria-label="Navegación del comprador" className="flex items-center gap-1 sm:gap-2">
+            <nav
+              aria-label="Navegación del comprador"
+              className="flex items-center gap-1 sm:gap-2"
+            >
               {/* Enlace al Catálogo (visible en tablet/desktop para no saturar móvil) */}
               <Link
                 to="/buyer"
-                className={`touch-target hidden md:flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                className={`touch-target hidden items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:flex ${
                   currentPath === '/buyer'
-                    ? 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-white font-semibold'
-                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900'
+                    ? 'bg-zinc-100 font-semibold text-zinc-900 dark:bg-zinc-900 dark:text-white'
+                    : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900'
                 }`}
               >
                 <span>Catálogo</span>
@@ -273,10 +292,10 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
               {/* Mis Pedidos (visible en tablet/desktop) */}
               <Link
                 to="/buyer/orders"
-                className={`touch-target hidden md:flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                className={`touch-target hidden items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:flex ${
                   currentPath.startsWith('/buyer/orders')
-                    ? 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-white font-semibold'
-                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900'
+                    ? 'bg-zinc-100 font-semibold text-zinc-900 dark:bg-zinc-900 dark:text-white'
+                    : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900'
                 }`}
               >
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -287,7 +306,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
               <Link
                 to="/buyer/cart"
                 id="nav-cart-btn"
-                className="touch-target flex h-9 sm:h-auto items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors text-xs font-semibold shadow-sm cursor-pointer"
+                className="touch-target flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 sm:h-auto sm:gap-2 sm:px-4 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Carrito</span>
@@ -312,10 +331,10 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
               <div className="flex items-center gap-1">
                 <Link
                   to="/buyer/profile"
-                  className={`touch-target flex h-9 w-9 sm:w-auto items-center justify-center gap-1.5 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  className={`touch-target flex h-9 w-9 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-medium transition-colors sm:w-auto sm:px-3 ${
                     currentPath === '/buyer/profile'
-                      ? 'bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-white font-semibold'
-                      : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900'
+                      ? 'bg-zinc-100 font-semibold text-zinc-900 dark:bg-zinc-900 dark:text-white'
+                      : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900'
                   }`}
                   title="Mi Cuenta"
                 >
@@ -330,7 +349,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                   size="sm"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
-                  className="h-8 w-8 p-0 rounded-full text-zinc-400 hover:bg-danger/10 hover:text-danger transition-colors"
+                  className="hover:bg-danger/10 hover:text-danger h-8 w-8 rounded-full p-0 text-zinc-400 transition-colors"
                   title="Cerrar sesión"
                   aria-label="Cerrar sesión"
                 >
@@ -342,7 +361,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                 {/* Acceso móvil: botón pill Registrarse visible */}
                 <Link
                   to="/login"
-                  className="sm:hidden touch-target inline-flex items-center justify-center px-3 py-1 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-xs"
+                  className="touch-target inline-flex items-center justify-center rounded-full bg-zinc-900 px-3 py-1 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 sm:hidden dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                   aria-label="Registrarse o iniciar sesión"
                 >
                   Registrarse
@@ -351,13 +370,13 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                 {/* Acceso desktop: Iniciar Sesión + Botón Pill Registrarse */}
                 <Link
                   to="/login"
-                  className="hidden sm:inline-flex items-center justify-center px-3 py-1.5 rounded-full text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+                  className="hidden items-center justify-center rounded-full px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 sm:inline-flex dark:text-zinc-300 dark:hover:bg-zinc-900"
                 >
                   Iniciar Sesión
                 </Link>
                 <Link
                   to="/login"
-                  className="hidden sm:inline-flex items-center justify-center px-3.5 py-1.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-xs"
+                  className="hidden items-center justify-center rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 sm:inline-flex dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                 >
                   Registrarse
                 </Link>
@@ -367,7 +386,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
         </div>
 
         {/* Fila 2: Barra de búsqueda visible fija a todo el ancho en móvil (< 640px) */}
-        <div className="sm:hidden px-4 pb-2.5 pt-0.5">
+        <div className="px-4 pt-0.5 pb-2.5 sm:hidden">
           <div className="relative w-full">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
               <Search className="h-4 w-4 text-zinc-400" />
@@ -382,7 +401,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                 }
               }}
               placeholder="Buscar por producto, marca o referencia..."
-              className="w-full h-10 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 pl-10 pr-4 text-xs text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-400 transition-colors"
+              className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pr-4 pl-10 text-xs text-zinc-900 placeholder-zinc-400 transition-colors focus:ring-1 focus:ring-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
               aria-label="Buscar en todo el marketplace"
             />
           </div>
@@ -391,7 +410,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
 
       {/* ── 3. Contenido Principal del Marketplace (Above the fold optimizado) ── */}
       <main className="flex-1">
-        <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] min-h-[85dvh] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-10">
+        <div className="mx-auto min-h-[85dvh] max-w-[1440px] px-4 pt-4 pb-10 sm:px-6 sm:pt-6 lg:px-8 2xl:max-w-[1600px]">
           {children}
         </div>
       </main>
