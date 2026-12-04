@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
+import {
+  createMemoryHistory,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { ApiError, UserRole } from '../../core';
 import { AppQueryClientProvider } from '../providers/AppQueryClientProvider';
@@ -104,7 +108,9 @@ describe('Layouts de Rol y Componentes de Shell', () => {
     authAs(UserRole.Buyer);
     renderAppAt('/buyer');
 
-    expect(await screen.findByLabelText('Zentric Marketplace - Inicio')).toBeInTheDocument();
+    expect(
+      await screen.findByLabelText('Zentric Marketplace - Inicio'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getAllByText('Catálogo').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Carrito').length).toBeGreaterThanOrEqual(1);
@@ -211,7 +217,9 @@ describe('Layouts de Rol y Componentes de Shell', () => {
       </AuthProvider>,
     );
 
-    expect(await screen.findByText('Tu sesión ha caducado. Vuelve a entrar.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Tu sesión ha caducado. Vuelve a entrar.'),
+    ).toBeInTheDocument();
     expect(appServices.session.getAccessToken()).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar Aviso' }));
@@ -233,5 +241,34 @@ describe('Layouts de Rol y Componentes de Shell', () => {
       'useAuth() requiere <AuthProvider> en el árbol.',
     );
   });
-});
 
+  it.each([
+    { route: '/admin', role: UserRole.Administrator, marker: 'Administración Central' },
+    { route: '/seller', role: UserRole.Seller, marker: 'Consola del Vendedor' },
+    {
+      route: '/logistics',
+      role: UserRole.LogisticsOperator,
+      marker: 'Operaciones Logísticas',
+    },
+    {
+      route: '/supervisor',
+      role: UserRole.Supervisor,
+      marker: 'Auditoría y Fiscalización',
+    },
+    { route: '/buyer/orders', role: UserRole.Buyer, marker: 'Mis Pedidos' },
+  ])(
+    'redirecciona a /login si se restaura desde bfcache (pageshow persisted) sin sesión en $route',
+    async ({ route, role, marker }) => {
+      authAs(role);
+      renderAppAt(route);
+
+      expect((await screen.findAllByText(marker)).length).toBeGreaterThanOrEqual(1);
+
+      appServices.session.clear();
+      const evt = Object.assign(new Event('pageshow'), { persisted: true });
+      window.dispatchEvent(evt);
+
+      expect(await screen.findByLabelText('Zentric - Inicio')).toBeInTheDocument();
+    },
+  );
+});

@@ -881,6 +881,103 @@ describe('Módulo del Vendedor', () => {
       expect(await screen.findByText('Error al cargar el producto')).toBeInTheDocument();
       expect(screen.getByText('No encontrado')).toBeInTheDocument();
     });
+
+    it('permite editar el producto validando campos y guardar cambios', async () => {
+      mockParams = { productId: 'prod-1111-1111' };
+      const updateSpy = vi
+        .spyOn(appServices.api, 'updateProduct')
+        .mockResolvedValue(undefined);
+
+      renderWithClient(<SellerProductDetailPage />);
+      expect(await screen.findByText('Teclado Mecánico RGB')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Editar/i }));
+
+      const nameInput = screen.getByLabelText(/Nombre/i);
+      fireEvent.change(nameInput, { target: { value: '   ' } });
+      fireEvent.click(screen.getByRole('button', { name: /Guardar Cambios/i }));
+      expect(
+        await screen.findByText('El nombre del producto es obligatorio.'),
+      ).toBeInTheDocument();
+
+      fireEvent.change(nameInput, { target: { value: 'Teclado Pro V2' } });
+      fireEvent.change(screen.getByLabelText(/Precio base \(COP\)/i), {
+        target: { value: '0' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Guardar Cambios/i }));
+      expect(
+        await screen.findByText('El precio debe ser un valor positivo.'),
+      ).toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText(/Precio base \(COP\)/i), {
+        target: { value: '390000' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Guardar Cambios/i }));
+
+      await waitFor(() => {
+        expect(updateSpy).toHaveBeenCalledWith(
+          'prod-1111-1111',
+          expect.objectContaining({
+            name: 'Teclado Pro V2',
+            priceAmount: 390000,
+          }),
+        );
+      });
+    });
+
+    it('permite agregar una nueva variante validando SKU duplicado y atributos', async () => {
+      mockParams = { productId: 'prod-1111-1111' };
+      const addVarSpy = vi
+        .spyOn(appServices.api, 'addProductVariant')
+        .mockResolvedValue('var-new-1');
+
+      renderWithClient(<SellerProductDetailPage />);
+      expect(await screen.findByText('Teclado Mecánico RGB')).toBeInTheDocument();
+
+      const submitBtn = screen.getByRole('button', {
+        name: /Crear Variante con Precio/i,
+      });
+
+      // SKU duplicado existente (KB-RGB-01)
+      fireEvent.change(screen.getByLabelText(/Código SKU/i), {
+        target: { value: 'KB-RGB-01' },
+      });
+      fireEvent.click(submitBtn);
+      expect(
+        await screen.findByText(/Ya existe una variante con el SKU "KB-RGB-01"/i),
+      ).toBeInTheDocument();
+
+      // Atributos obligatorios
+      fireEvent.change(screen.getByLabelText(/Código SKU/i), {
+        target: { value: 'KB-RGB-99' },
+      });
+      fireEvent.click(submitBtn);
+      expect(
+        await screen.findByText(/Debe definir al menos un atributo/i),
+      ).toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText(/Atributo/i), {
+        target: { value: 'Switch' },
+      });
+      fireEvent.change(screen.getByLabelText(/Valor/i), {
+        target: { value: 'Tactile Brown' },
+      });
+      fireEvent.change(screen.getByLabelText(/Código SKU/i), {
+        target: { value: 'KB-RGB-99' },
+      });
+      fireEvent.change(screen.getByLabelText(/Precio SKU/i), {
+        target: { value: '375000' },
+      });
+      fireEvent.click(submitBtn);
+
+      await waitFor(() => {
+        expect(addVarSpy).toHaveBeenCalledWith('prod-1111-1111', {
+          sku: 'KB-RGB-99',
+          attributes: [{ name: 'Switch', value: 'Tactile Brown' }],
+          priceAmount: 375000,
+        });
+      });
+    });
   });
 
   // ── 6. SellerInventoryPage ───────────────────────────────────────────
