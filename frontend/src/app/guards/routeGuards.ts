@@ -50,15 +50,15 @@ export function getRoleHomePath(role: UserRole | null): string {
  * Exige sesión activa en memoria RAM.
  * Redirige a `/login` (o `/entrar`) con aviso si no existe token ni rol.
  */
-export function exigirSesion(context: RouterContext, targetPath: string = '/login'): void {
+export function exigirSesion(
+  context: RouterContext,
+  targetPath: string = '/login',
+): void {
   const token = context.session.getAccessToken();
   const role = context.session.getRole();
 
   if (token === null || role === null) {
-    throw redirect({
-      to: targetPath,
-      search: { aviso: 'sin-sesion' },
-    } as never);
+    throw redirect({ to: targetPath, search: { aviso: 'sin-sesion' } });
   }
 }
 
@@ -67,7 +67,11 @@ export function exigirSesion(context: RouterContext, targetPath: string = '/logi
  * Si no hay sesión -> redirige a login.
  * Si el rol no coincide -> lanza RolNoAutorizadoError (403) preservando la sesión.
  */
-export function exigirRol(context: RouterContext, rol: UserRole, targetPath: string = '/login'): void {
+export function exigirRol(
+  context: RouterContext,
+  rol: UserRole,
+  targetPath: string = '/login',
+): void {
   exigirSesion(context, targetPath);
   if (context.session.getRole() !== rol) {
     throw new RolNoAutorizadoError(rol);

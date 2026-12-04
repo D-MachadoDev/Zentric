@@ -27,10 +27,10 @@ export function RouteErrorComponent({ error, reset }: ErrorComponentProps) {
   if (error instanceof RolNoAutorizadoError) {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-12">
-        <p className="text-sm font-semibold tracking-wide text-warning">403</p>
+        <p className="text-warning text-sm font-semibold tracking-wide">403</p>
         <h1 className="text-3xl font-semibold">Sección reservada</h1>
         <p className="text-foreground/70">{error.message}</p>
-        <p className="text-sm text-foreground/60">
+        <p className="text-foreground/60 text-sm">
           Tu sesión sigue iniciada: sólo esta sección no corresponde a tu rol.
         </p>
         <div>
