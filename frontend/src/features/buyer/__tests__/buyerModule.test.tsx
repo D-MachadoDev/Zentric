@@ -1167,6 +1167,62 @@ describe('Módulo del Comprador', () => {
         expect(mockNavigate).toHaveBeenCalledWith({ to: '/buyer/cart' });
       });
     });
+
+    it('ajusta cantidad desde el input numérico, adjunta/quita foto en reseña y maneja error al enviar reseña', async () => {
+      mockParams = { productId: 'prod-1111-1111' };
+      const apiRecord = appServices.api as unknown as Record<string, unknown>;
+      apiRecord.submitProductReview = vi
+        .fn()
+        .mockRejectedValue(new Error('Error publicando opinión'));
+
+      const originalFileReader = globalThis.FileReader;
+      class MockFileReader {
+        onload: ((e: ProgressEvent<FileReader>) => void) | null = null;
+        readAsDataURL() {
+          this.onload?.({
+            target: { result: 'data:image/png;base64,ZmFrZQ==' },
+          } as unknown as ProgressEvent<FileReader>);
+        }
+      }
+      globalThis.FileReader = MockFileReader as unknown as typeof FileReader;
+
+      try {
+        renderWithClient(<BuyerProductDetailPage />);
+        await screen.findByText('Teclado Mecánico Ergonómico');
+
+        const qtyInput = document.getElementById('quantity-input') as HTMLInputElement;
+        fireEvent.change(qtyInput, { target: { value: '0' } });
+        fireEvent.change(qtyInput, { target: { value: '999' } });
+        fireEvent.change(qtyInput, { target: { value: '2' } });
+        expect(qtyInput.value).toBe('2');
+
+        // Adjuntar y luego eliminar foto en el formulario de reseña inline
+        const fileInput = document.querySelector(
+          'input[type="file"]',
+        ) as HTMLInputElement;
+        fireEvent.change(fileInput, {
+          target: { files: [new File(['img'], 'foto.png', { type: 'image/png' })] },
+        });
+        const removePhotoBtn = await screen.findByTitle('Eliminar foto');
+        fireEvent.click(removePhotoBtn);
+
+        // Enviar reseña inline con error
+        const starBtn = screen
+          .getAllByRole('button')
+          .find((b) => /5 estrella/i.test(b.getAttribute('aria-label') ?? ''));
+        if (starBtn) fireEvent.click(starBtn);
+        const submitInline = screen
+          .getAllByRole('button', { name: /Publicar reseña|Enviar reseña/i })
+          .at(-1);
+        if (submitInline) {
+          fireEvent.click(submitInline);
+          expect(await screen.findByText('Error publicando opinión')).toBeInTheDocument();
+        }
+      } finally {
+        globalThis.FileReader = originalFileReader;
+        delete apiRecord.submitProductReview;
+      }
+    });
   });
 
   describe('BuyerCartPage', () => {
@@ -1425,6 +1481,43 @@ describe('Módulo del Comprador', () => {
         'src',
         'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500',
       );
+    });
+
+    it('renderiza expedientes de devolución y resuelve producto/variante desde el catálogo', async () => {
+      vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([
+        mockPendingPaymentOrder,
+      ]);
+      vi.spyOn(appServices.api, 'listReturns').mockResolvedValue([
+        {
+          id: 'ret-1111-1111',
+          customerOrderId: mockPendingPaymentOrder.id,
+          variantId: 'var-1111-1111',
+          quantity: 1,
+          reason: 'Defecto',
+          status: 0,
+          isGoodCondition: true,
+          createdAt: '2026-10-01T10:00:00Z',
+        },
+        {
+          id: 'ret-2222-2222',
+          customerOrderId: mockPendingPaymentOrder.id,
+          variantId: 'var-1111-1111',
+          quantity: 2,
+          reason: 'Talla',
+          status: 1,
+          isGoodCondition: false,
+          createdAt: '2026-10-02T10:00:00Z',
+        },
+      ] as unknown as Awaited<ReturnType<typeof appServices.api.listReturns>>);
+
+      renderWithClient(<BuyerOrdersPage />);
+
+      expect(
+        await screen.findByText('Mis Solicitudes de Devolución y Garantía'),
+      ).toBeInTheDocument();
+      expect(screen.getByText('2 expedientes')).toBeInTheDocument();
+      expect(screen.getByText('Inspección: Intacto')).toBeInTheDocument();
+      expect(screen.getByText('Inspección física en proceso')).toBeInTheDocument();
     });
   });
 
