@@ -978,6 +978,49 @@ describe('Módulo del Vendedor', () => {
         });
       });
     });
+
+    it('cubre campos opcionales, cancelación, regeneración de SKU y errores de API', async () => {
+      mockParams = { productId: 'prod-1111-1111' };
+      vi.spyOn(appServices.api, 'updateProduct').mockRejectedValue(
+        new Error('Error actualizando producto'),
+      );
+      vi.spyOn(appServices.api, 'addProductVariant').mockRejectedValue(
+        Object.assign(new Error('Fallo variante'), {
+          userMessage: 'SKU rechazado por backend',
+        }),
+      );
+
+      renderWithClient(<SellerProductDetailPage />);
+      expect(await screen.findByText('Teclado Mecánico RGB')).toBeInTheDocument();
+
+      // Edición: cambiar descripción, imagen, categoría, guardar (falla) y cancelar
+      fireEvent.click(screen.getByRole('button', { name: /Editar/i }));
+      fireEvent.change(screen.getByLabelText(/Descripción/i), {
+        target: { value: 'Nueva descripción' },
+      });
+      fireEvent.change(screen.getByLabelText(/Imagen URL/i), {
+        target: { value: 'https://cdn.test/kb.jpg' },
+      });
+      fireEvent.change(screen.getByLabelText(/Categoría/i), {
+        target: { value: 'Periféricos' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Guardar Cambios/i }));
+      expect(await screen.findByText('Error actualizando producto')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Cancelar/i }));
+
+      // Variante: regenerar SKU y manejar error de API
+      fireEvent.change(screen.getByLabelText(/Atributo/i), {
+        target: { value: 'Color' },
+      });
+      fireEvent.change(screen.getByLabelText(/Valor/i), { target: { value: 'Negro' } });
+      const regenBtn = screen.queryByRole('button', { name: /Regenerar|Auto/i });
+      if (regenBtn) fireEvent.click(regenBtn);
+      fireEvent.change(screen.getByLabelText(/Código SKU/i), {
+        target: { value: 'KB-ERR-01' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Crear Variante con Precio/i }));
+      expect(await screen.findByText('SKU rechazado por backend')).toBeInTheDocument();
+    });
   });
 
   // ── 6. SellerInventoryPage ───────────────────────────────────────────

@@ -1255,6 +1255,91 @@ describe('Módulo del Comprador', () => {
 
       expect(await screen.findByText(/Reserva bloqueada/i)).toBeInTheDocument();
     });
+
+    it('permite ajustar cantidad y eliminar un ítem desde el diálogo (éxito y error)', async () => {
+      vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([
+        {
+          ...mockCartOrder,
+          items: [{ ...mockCartOrder.items[0]!, quantity: 2 }],
+        },
+      ]);
+      const updateQtySpy = vi
+        .spyOn(appServices.api, 'updateCartItemQuantity')
+        .mockResolvedValue();
+      const removeSpy = vi
+        .spyOn(appServices.api, 'removeCartItem')
+        .mockRejectedValueOnce(new Error('No se pudo quitar'))
+        .mockResolvedValueOnce();
+
+      renderWithClient(<BuyerCartPage />);
+      expect(await screen.findByText(/Carrito de Compras/i)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Aumentar cantidad/i }));
+      await waitFor(() => {
+        expect(updateQtySpy).toHaveBeenCalledWith(mockCartOrder.id, 'var-1111-1111', 3);
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: /Disminuir cantidad/i }));
+      await waitFor(() => {
+        expect(updateQtySpy).toHaveBeenCalledWith(mockCartOrder.id, 'var-1111-1111', 1);
+      });
+
+      // Primer intento de eliminación falla -> muestra feedback de error
+      fireEvent.click(screen.getByRole('button', { name: /Eliminar/i }));
+      const dialog = await screen.findByRole('dialog');
+      fireEvent.click(within(dialog).getByRole('button', { name: /^Eliminar$/i }));
+      expect(await screen.findByText('No se pudo quitar')).toBeInTheDocument();
+
+      // Segundo intento tiene éxito
+      fireEvent.click(screen.getByRole('button', { name: /Eliminar/i }));
+      const dialog2 = await screen.findByRole('dialog');
+      fireEvent.click(within(dialog2).getByRole('button', { name: /^Eliminar$/i }));
+      await waitFor(() => {
+        expect(removeSpy).toHaveBeenCalledTimes(2);
+      });
+      expect(await screen.findByText('Ítem eliminado del carrito')).toBeInTheDocument();
+    });
+
+    it('en modo invitado permite actualizar cantidad y redirige a /login al hacer checkout', async () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      appServices.session.clear();
+      localStorage.setItem(
+        'zentric_guest_cart_v1',
+        JSON.stringify([
+          {
+            variantId: 'var-guest-1',
+            productId: 'prod-guest-1',
+            productName: 'Monitor Curvo Guest',
+            sku: 'MON-01',
+            quantity: 1,
+            unitPrice: 800000,
+            currency: 'COP',
+            vendorName: 'Zentric Store',
+          },
+        ]),
+      );
+
+      try {
+        renderWithClient(<BuyerCartPage />);
+        expect(await screen.findByText('Monitor Curvo Guest')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: /Aumentar cantidad/i }));
+        expect(
+          await screen.findByText('Cantidad actualizada en tu carrito'),
+        ).toBeInTheDocument();
+
+        fireEvent.click(
+          screen.getByRole('button', { name: /Continuar compra · Pagar ahora/i }),
+        );
+        expect(mockNavigate).toHaveBeenCalledWith({
+          to: '/login',
+          search: { redirect: '/buyer/cart', aviso: 'confirmar-compra' },
+        });
+      } finally {
+        vi.unstubAllEnvs();
+        localStorage.removeItem('zentric_guest_cart_v1');
+      }
+    });
   });
 
   describe('BuyerOrdersPage', () => {

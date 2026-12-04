@@ -50,13 +50,21 @@ function crearFetch(responder: (registro: Registro) => Response | Promise<Respon
   return { impl, llamadas };
 }
 
-function clienteCon(impl: typeof fetch, token: string | null = 'tok-1'): ZentricHttpClient {
-  return new ZentricHttpClient({ session: sesionCon(token), baseUrl: BASE_URL, fetchImpl: impl });
+function clienteCon(
+  impl: typeof fetch,
+  token: string | null = 'tok-1',
+): ZentricHttpClient {
+  return new ZentricHttpClient({
+    session: sesionCon(token),
+    baseUrl: BASE_URL,
+    fetchImpl: impl,
+  });
 }
 
 function primera(llamadas: Registro[]): Registro {
   const registro = llamadas[0];
-  if (registro === undefined) throw new Error('El adaptador no llegó a hacer ninguna petición.');
+  if (registro === undefined)
+    throw new Error('El adaptador no llegó a hacer ninguna petición.');
   return registro;
 }
 
@@ -70,12 +78,21 @@ describe('ZentricHttpClient — cabeceras (sección 1)', () => {
 
     await clienteCon(impl).listUsers();
 
-    expect(new Headers(primera(llamadas).init.headers).get('Authorization')).toBe('Bearer tok-1');
+    expect(new Headers(primera(llamadas).init.headers).get('Authorization')).toBe(
+      'Bearer tok-1',
+    );
   });
 
   it('login no lleva Authorization, ni siquiera con un token viejo en memoria', async () => {
     const { impl, llamadas } = crearFetch(() =>
-      json({ token: 'nuevo', expiresAt: 'x', userId: 'u', email: 'e', fullName: 'f', role: 'Buyer' }),
+      json({
+        token: 'nuevo',
+        expiresAt: 'x',
+        userId: 'u',
+        email: 'e',
+        fullName: 'f',
+        role: 'Buyer',
+      }),
     );
 
     await clienteCon(impl, 'token-caducado').login({ email: 'a', password: 'b' });
@@ -102,7 +119,9 @@ describe('ZentricHttpClient — cabeceras (sección 1)', () => {
   });
 
   it('pasa el vendorId opcional como query string', async () => {
-    const { impl, llamadas } = crearFetch(() => json({ items: [], totalItems: 0, totalPages: 0, page: 0, size: 20 }));
+    const { impl, llamadas } = crearFetch(() =>
+      json({ items: [], totalItems: 0, totalPages: 0, page: 0, size: 20 }),
+    );
 
     await clienteCon(impl).listProductsPaged({ vendorId: 'vendedor 1' });
 
@@ -114,11 +133,15 @@ describe('ZentricHttpClient — desenvoltura de respuestas (sección 3.1, CAT-01
   it('desenvuelve el Guid serializado como cadena en los endpoints de creación', async () => {
     const { impl } = crearFetch(() => json('3de3d5d4-0000-0000-0000-000000000000'));
 
-    await expect(clienteCon(impl).createCart()).resolves.toBe('3de3d5d4-0000-0000-0000-000000000000');
+    await expect(clienteCon(impl).createCart()).resolves.toBe(
+      '3de3d5d4-0000-0000-0000-000000000000',
+    );
   });
 
   it('createProduct desenvuelve el objeto, no un Guid crudo (CAT-01)', async () => {
-    const { impl } = crearFetch(() => json({ productId: 'p-1', variantIds: ['v-1', 'v-2'] }));
+    const { impl } = crearFetch(() =>
+      json({ productId: 'p-1', variantIds: ['v-1', 'v-2'] }),
+    );
 
     const creado = await clienteCon(impl).createProduct({
       name: 'Cafetera',
@@ -156,7 +179,9 @@ describe('ZentricHttpClient — política de reintentos (sección 1)', () => {
       return json({ status: 404, detail: 'No existe.' }, 404);
     });
 
-    const error = await clienteCon(impl).getOrder('x').catch((caught: unknown) => caught);
+    const error = await clienteCon(impl)
+      .getOrder('x')
+      .catch((caught: unknown) => caught);
 
     expect(isApiError(error)).toBe(true);
     expect((error as ApiError).status).toBe(404);
@@ -192,10 +217,60 @@ describe('ZentricHttpClient — política de reintentos (sección 1)', () => {
       throw new TypeError('Failed to fetch');
     });
 
-    const error = await clienteCon(impl).listUsers().catch((caught: unknown) => caught);
+    const error = await clienteCon(impl)
+      .listUsers()
+      .catch((caught: unknown) => caught);
 
     expect(isApiError(error)).toBe(true);
     expect((error as ApiError).status).toBe(0);
     expect(peticiones).toBe(2);
+  });
+
+  it('cubre consultas paginadas, vistas recientes, trackView y cancelOrder', async () => {
+    const { impl, llamadas } = crearFetch(({ url }) => {
+      if (url.includes('/Warehouses') || url.includes('/Inventories')) {
+        return json({ items: [], totalCount: 0, page: 1, size: 10 });
+      }
+      if (url.includes('/recently-viewed')) {
+        return json([]);
+      }
+      return new Response(null, { status: 204 });
+    });
+
+    const client = clienteCon(impl);
+    await client.listWarehousesPaged({ vendorId: 'v-1', page: 2, size: 15 });
+    await client.listWarehousesPaged();
+    await client.listInventoriesPaged({
+      page: 1,
+      size: 20,
+      warehouseId: 'w-1',
+      search: ' SKU-1 ',
+    });
+    await client.listInventoriesPaged();
+    await client.getRecentlyViewed(100);
+    await client.trackProductView('prod-1');
+    await client.cancelOrder('ord-1');
+    await client.updateCartItemQuantity('ord-1', 'var-1', 3);
+
+    expect(llamadas.map((l) => l.url)).toEqual([
+      `${BASE_URL}/api/Warehouses?vendorId=v-1&page=2&size=15`,
+      `${BASE_URL}/api/Warehouses`,
+      `${BASE_URL}/api/Inventories?page=1&size=20&warehouseId=w-1&search=SKU-1`,
+      `${BASE_URL}/api/Inventories`,
+      `${BASE_URL}/api/Catalog/products/recently-viewed?maxItems=50`,
+      `${BASE_URL}/api/Catalog/products/prod-1/track-view`,
+      `${BASE_URL}/api/Orders/ord-1/cancel`,
+      `${BASE_URL}/api/Orders/ord-1/items/var-1/quantity`,
+    ]);
+    expect(llamadas.map((l) => l.init.method)).toEqual([
+      'GET',
+      'GET',
+      'GET',
+      'GET',
+      'GET',
+      'POST',
+      'POST',
+      'PATCH',
+    ]);
   });
 });

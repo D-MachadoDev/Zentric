@@ -14,13 +14,7 @@ import { FulfillmentStatus, ReturnStatus } from '../../../core';
 
 // Mock del router de TanStack
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({
-    children,
-    to,
-  }: {
-    children: React.ReactNode;
-    to: string;
-  }) => (
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to} data-testid={`link-to-${to}`}>
       {children}
     </a>
@@ -130,7 +124,9 @@ describe('Módulo Logístico', () => {
       totalItems: mockFulfillments.length,
       totalPages: 1,
     });
-    vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(mockFulfillments[0]!);
+    vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(
+      mockFulfillments[0]!,
+    );
     vi.spyOn(appServices.api, 'listReturns').mockResolvedValue(mockReturns);
     vi.spyOn(appServices.api, 'listReturnsPaged').mockResolvedValue({
       items: mockReturns,
@@ -144,10 +140,14 @@ describe('Módulo Logístico', () => {
   // ── 1. LogisticsFulfillmentsPage ──────────────────────────────────────
   describe('LogisticsFulfillmentsPage', () => {
     it('renderiza cola de despachos con filtros y permite crear una nueva orden', async () => {
-      const createSpy = vi.spyOn(appServices.api, 'createFulfillment').mockResolvedValue('ful-new-id');
+      const createSpy = vi
+        .spyOn(appServices.api, 'createFulfillment')
+        .mockResolvedValue('ful-new-id');
       renderWithClient(<LogisticsFulfillmentsPage />);
 
-      expect(await screen.findByText('Cola de Despachos y Operaciones Logísticas')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Cola de Despachos y Operaciones Logísticas'),
+      ).toBeInTheDocument();
       expect(screen.getByText('#ful-1111')).toBeInTheDocument();
       expect(screen.getByText('#ful-2222')).toBeInTheDocument();
 
@@ -155,7 +155,9 @@ describe('Módulo Logístico', () => {
       const orderInput = screen.getByPlaceholderText(/UUID del pedido a despachar/i);
       fireEvent.change(orderInput, { target: { value: 'order-9999-9999' } });
 
-      const vendorInput = screen.getByPlaceholderText(/UUID del vendedor dueño del stock/i);
+      const vendorInput = screen.getByPlaceholderText(
+        /UUID del vendedor dueño del stock/i,
+      );
       fireEvent.change(vendorInput, { target: { value: 'vendor-9999-9999' } });
 
       const submitBtn = screen.getByRole('button', { name: /Crear Despacho/i });
@@ -168,7 +170,9 @@ describe('Módulo Logístico', () => {
         });
       });
 
-      expect(await screen.findByText(/Orden de despacho creada con ID #ful-new-/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Orden de despacho creada con ID #ful-new-/i),
+      ).toBeInTheDocument();
     });
 
     it('valida campos requeridos en el alta de despacho', async () => {
@@ -178,7 +182,7 @@ describe('Módulo Logístico', () => {
       fireEvent.click(submitBtn);
 
       expect(
-        await screen.findByText('El identificador de pedido es obligatorio')
+        await screen.findByText('El identificador de pedido es obligatorio'),
       ).toBeInTheDocument();
     });
 
@@ -197,22 +201,62 @@ describe('Módulo Logístico', () => {
     });
 
     it('muestra error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockRejectedValue(new Error('Fallo de red logística'));
+      vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockRejectedValue(
+        new Error('Fallo de red logística'),
+      );
       renderWithClient(<LogisticsFulfillmentsPage />);
 
       expect(await screen.findByText('Error al cargar despachos')).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       expect(retryBtn).toBeInTheDocument();
     });
+
+    it('filtra al pulsar las tarjetas KPI (toggle on/off) y muestra error al fallar createFulfillment', async () => {
+      vi.spyOn(appServices.api, 'createFulfillment').mockRejectedValue(
+        new Error('Error creando orden'),
+      );
+      renderWithClient(<LogisticsFulfillmentsPage />);
+
+      expect(await screen.findByText('#ful-1111')).toBeInTheDocument();
+
+      for (const label of [
+        /1\. Por Empacar/i,
+        /2\. En Muelle/i,
+        /3\. En Tránsito/i,
+        /4\. Entregados/i,
+      ]) {
+        const btn = await screen.findByRole('button', { name: label });
+        fireEvent.click(btn);
+        const btnReset = await screen.findByRole('button', { name: label });
+        fireEvent.click(btnReset);
+      }
+
+      fireEvent.change(screen.getByPlaceholderText(/UUID del pedido a despachar/i), {
+        target: { value: 'order-err-1' },
+      });
+      fireEvent.change(
+        screen.getByPlaceholderText(/UUID del vendedor dueño del stock/i),
+        {
+          target: { value: 'vendor-err-1' },
+        },
+      );
+      fireEvent.click(screen.getByRole('button', { name: /Crear Despacho/i }));
+
+      expect(await screen.findByText('Error creando orden')).toBeInTheDocument();
+    });
   });
 
   // ── 2. FulfillmentOperationsPage ──────────────────────────────────────
   describe('FulfillmentOperationsPage', () => {
     it('muestra expediente y permite avanzar la transición secuencial de empaque (PendingPack -> Packed)', async () => {
-      const packSpy = vi.spyOn(appServices.api, 'packFulfillment').mockResolvedValue(undefined);
+      const packSpy = vi
+        .spyOn(appServices.api, 'packFulfillment')
+        .mockResolvedValue(undefined);
       renderWithClient(<FulfillmentOperationsPage fulfillmentId="ful-1111-1111" />);
 
-      expect(await screen.findByText('Estación Operativa de Despacho')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Estación Operativa de Despacho'),
+      ).toBeInTheDocument();
       expect(screen.getByText('Guía: TRK-ZENTRIC-001')).toBeInTheDocument();
 
       const packBtn = screen.getByRole('button', { name: /Registrar Empaque/i });
@@ -222,16 +266,24 @@ describe('Módulo Logístico', () => {
         expect(packSpy).toHaveBeenCalledWith('ful-1111-1111');
       });
 
-      expect(await screen.findByText(/Paquete empacado y verificado/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Paquete empacado y verificado/i),
+      ).toBeInTheDocument();
     });
 
     it('permite despachar un paquete en estado Packed', async () => {
-      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(mockFulfillments[1]!);
-      const dispatchSpy = vi.spyOn(appServices.api, 'dispatchFulfillment').mockResolvedValue(undefined);
+      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(
+        mockFulfillments[1]!,
+      );
+      const dispatchSpy = vi
+        .spyOn(appServices.api, 'dispatchFulfillment')
+        .mockResolvedValue(undefined);
 
       renderWithClient(<FulfillmentOperationsPage fulfillmentId="ful-2222-2222" />);
 
-      expect(await screen.findByText('Estación Operativa de Despacho')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Estación Operativa de Despacho'),
+      ).toBeInTheDocument();
 
       const dispatchBtn = screen.getByRole('button', { name: /Despachar Paquete/i });
       fireEvent.click(dispatchBtn);
@@ -240,46 +292,70 @@ describe('Módulo Logístico', () => {
         expect(dispatchSpy).toHaveBeenCalledWith('ful-2222-2222');
       });
 
-      expect(await screen.findByText(/Paquete despachado con guía asignada/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Paquete despachado con guía asignada/i),
+      ).toBeInTheDocument();
     });
 
     it('permite certificar entrega al comprador en estado Dispatched (potestad exclusiva de logística)', async () => {
-      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(mockFulfillments[2]!);
-      const deliverSpy = vi.spyOn(appServices.api, 'deliverFulfillment').mockResolvedValue(undefined);
+      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(
+        mockFulfillments[2]!,
+      );
+      const deliverSpy = vi
+        .spyOn(appServices.api, 'deliverFulfillment')
+        .mockResolvedValue(undefined);
 
       renderWithClient(<FulfillmentOperationsPage fulfillmentId="ful-3333-3333" />);
 
-      expect(await screen.findByText('Estación Operativa de Despacho')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Estación Operativa de Despacho'),
+      ).toBeInTheDocument();
 
-      const deliverBtn = screen.getByRole('button', { name: /Certificar Entrega al Comprador/i });
+      const deliverBtn = screen.getByRole('button', {
+        name: /Certificar Entrega al Comprador/i,
+      });
       fireEvent.click(deliverBtn);
 
       await waitFor(() => {
         expect(deliverSpy).toHaveBeenCalledWith('ful-3333-3333');
       });
 
-      expect(await screen.findByText(/Entrega certificada exitosamente al comprador final/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Entrega certificada exitosamente al comprador final/i),
+      ).toBeInTheDocument();
     });
 
     it('exhibe estados Delivered y Cancelled en el panel de transición', async () => {
-      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(mockFulfillments[3]!);
-      const { rerender } = renderWithClient(<FulfillmentOperationsPage fulfillmentId="ful-4444-4444" />);
+      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(
+        mockFulfillments[3]!,
+      );
+      const { rerender } = renderWithClient(
+        <FulfillmentOperationsPage fulfillmentId="ful-4444-4444" />,
+      );
 
       expect(await screen.findByText('Entrega Certificada')).toBeInTheDocument();
 
-      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(mockFulfillments[4]!);
+      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(
+        mockFulfillments[4]!,
+      );
       rerender(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
           <FulfillmentOperationsPage fulfillmentId="ful-5555-5555" />
-        </QueryClientProvider>
+        </QueryClientProvider>,
       );
 
       expect(await screen.findByText('Despacho Cancelado')).toBeInTheDocument();
-      expect(screen.getByText('Quiebre de stock no conciliado en bodega')).toBeInTheDocument();
+      expect(
+        screen.getByText('Quiebre de stock no conciliado en bodega'),
+      ).toBeInTheDocument();
     });
 
     it('muestra error cuando no se encuentra el despacho', async () => {
-      vi.spyOn(appServices.api, 'getFulfillmentById').mockRejectedValue(new Error('Despacho inexistente'));
+      vi.spyOn(appServices.api, 'getFulfillmentById').mockRejectedValue(
+        new Error('Despacho inexistente'),
+      );
       renderWithClient(<FulfillmentOperationsPage fulfillmentId="ful-invalid" />);
 
       expect(await screen.findByText('Error al cargar el despacho')).toBeInTheDocument();
@@ -291,38 +367,58 @@ describe('Módulo Logístico', () => {
         ...mockFulfillments[0]!,
         shipments: [],
       });
-      vi.spyOn(appServices.api, 'packFulfillment').mockRejectedValue(new Error('Fallo al empacar'));
-      vi.spyOn(appServices.api, 'dispatchFulfillment').mockRejectedValue(new Error('Fallo al despachar'));
-      vi.spyOn(appServices.api, 'deliverFulfillment').mockRejectedValue(new Error('Fallo al entregar'));
+      vi.spyOn(appServices.api, 'packFulfillment').mockRejectedValue(
+        new Error('Fallo al empacar'),
+      );
+      vi.spyOn(appServices.api, 'dispatchFulfillment').mockRejectedValue(
+        new Error('Fallo al despachar'),
+      );
+      vi.spyOn(appServices.api, 'deliverFulfillment').mockRejectedValue(
+        new Error('Fallo al entregar'),
+      );
 
       const { rerender } = renderWithClient(<FulfillmentOperationsPage />);
 
       expect(
-        await screen.findByText(/Guías de transporte pendientes de generación/i)
+        await screen.findByText(/Guías de transporte pendientes de generación/i),
       ).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: /Registrar Empaque/i }));
       expect(await screen.findByText('Fallo al empacar')).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Refrescar/i }));
 
-      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(mockFulfillments[1]!);
-      rerender(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          <FulfillmentOperationsPage fulfillmentId="ful-2222-2222" />
-        </QueryClientProvider>
+      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(
+        mockFulfillments[1]!,
       );
-      expect(await screen.findByRole('button', { name: /Despachar Paquete/i })).toBeInTheDocument();
+      rerender(
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <FulfillmentOperationsPage fulfillmentId="ful-2222-2222" />
+        </QueryClientProvider>,
+      );
+      expect(
+        await screen.findByRole('button', { name: /Despachar Paquete/i }),
+      ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Despachar Paquete/i }));
       expect(await screen.findByText('Fallo al despachar')).toBeInTheDocument();
 
-      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(mockFulfillments[2]!);
-      rerender(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          <FulfillmentOperationsPage fulfillmentId="ful-3333-3333" />
-        </QueryClientProvider>
+      vi.spyOn(appServices.api, 'getFulfillmentById').mockResolvedValue(
+        mockFulfillments[2]!,
       );
-      expect(await screen.findByRole('button', { name: /Certificar Entrega al Comprador/i })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /Certificar Entrega al Comprador/i }));
+      rerender(
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <FulfillmentOperationsPage fulfillmentId="ful-3333-3333" />
+        </QueryClientProvider>,
+      );
+      expect(
+        await screen.findByRole('button', { name: /Certificar Entrega al Comprador/i }),
+      ).toBeInTheDocument();
+      fireEvent.click(
+        screen.getByRole('button', { name: /Certificar Entrega al Comprador/i }),
+      );
       expect(await screen.findByText('Fallo al entregar')).toBeInTheDocument();
     });
   });
@@ -330,16 +426,21 @@ describe('Módulo Logístico', () => {
   // ── 3. GhostStockReportPage ───────────────────────────────────────────
   describe('GhostStockReportPage', () => {
     it('valida formulario y notifica quiebre por stock fantasma (ADR-0014 / ADR-0022)', async () => {
-      const ghostSpy = vi.spyOn(appServices.api, 'cancelGhostStock').mockResolvedValue(true);
+      const ghostSpy = vi
+        .spyOn(appServices.api, 'cancelGhostStock')
+        .mockResolvedValue(true);
       renderWithClient(<GhostStockReportPage fulfillmentId="ful-1111-1111" />);
 
       expect(await screen.findByText('Reporte de Stock Fantasma')).toBeInTheDocument();
       expect(screen.getByText('ADR-0014 / ADR-0022')).toBeInTheDocument();
 
       // Completar campos
-      fireEvent.change(screen.getByPlaceholderText(/UUID de la variante que no se encuentra/i), {
-        target: { value: 'var-1111-1111' },
-      });
+      fireEvent.change(
+        screen.getByPlaceholderText(/UUID de la variante que no se encuentra/i),
+        {
+          target: { value: 'var-1111-1111' },
+        },
+      );
       fireEvent.change(screen.getByPlaceholderText(/UUID de la bodega donde ocurrió/i), {
         target: { value: 'wh-1111-1111' },
       });
@@ -347,7 +448,9 @@ describe('Módulo Logístico', () => {
         target: { value: '2' },
       });
 
-      const confirmBtn = screen.getByRole('button', { name: /Confirmar Quiebre y Cancelar Despacho/i });
+      const confirmBtn = screen.getByRole('button', {
+        name: /Confirmar Quiebre y Cancelar Despacho/i,
+      });
       fireEvent.click(confirmBtn);
 
       await waitFor(() => {
@@ -359,7 +462,9 @@ describe('Módulo Logístico', () => {
         });
       });
 
-      expect(await screen.findByText('Quiebre por Stock Fantasma Notificado')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Quiebre por Stock Fantasma Notificado'),
+      ).toBeInTheDocument();
     });
 
     it('muestra error de validación cuando falta el despacho, la variante, la bodega o cantidad inválida', async () => {
@@ -372,7 +477,7 @@ describe('Módulo Logístico', () => {
       if (form) fireEvent.submit(form);
 
       expect(
-        await screen.findByText('El identificador de variante es obligatorio')
+        await screen.findByText('El identificador de variante es obligatorio'),
       ).toBeInTheDocument();
 
       fireEvent.change(screen.getByPlaceholderText(/UUID del despacho/i), {
@@ -381,17 +486,24 @@ describe('Módulo Logístico', () => {
     });
 
     it('muestra alerta si la mutación cancelGhostStock falla', async () => {
-      vi.spyOn(appServices.api, 'cancelGhostStock').mockRejectedValue(new Error('Fulfillment ya fue entregado'));
+      vi.spyOn(appServices.api, 'cancelGhostStock').mockRejectedValue(
+        new Error('Fulfillment ya fue entregado'),
+      );
       renderWithClient(<GhostStockReportPage fulfillmentId="ful-1111-1111" />);
 
-      fireEvent.change(screen.getByPlaceholderText(/UUID de la variante que no se encuentra/i), {
-        target: { value: 'var-1111-1111' },
-      });
+      fireEvent.change(
+        screen.getByPlaceholderText(/UUID de la variante que no se encuentra/i),
+        {
+          target: { value: 'var-1111-1111' },
+        },
+      );
       fireEvent.change(screen.getByPlaceholderText(/UUID de la bodega donde ocurrió/i), {
         target: { value: 'wh-1111-1111' },
       });
 
-      const confirmBtn = screen.getByRole('button', { name: /Confirmar Quiebre y Cancelar Despacho/i });
+      const confirmBtn = screen.getByRole('button', {
+        name: /Confirmar Quiebre y Cancelar Despacho/i,
+      });
       fireEvent.click(confirmBtn);
 
       expect(await screen.findByText('Fulfillment ya fue entregado')).toBeInTheDocument();
@@ -401,10 +513,14 @@ describe('Módulo Logístico', () => {
   // ── 4. LogisticsReturnsInspectPage ─────────────────────────────────────
   describe('LogisticsReturnsInspectPage', () => {
     it('muestra devoluciones en bodega y permite asentar dictamen físico favorable (ADR-0018)', async () => {
-      const inspectSpy = vi.spyOn(appServices.api, 'inspectReturn').mockResolvedValue(undefined);
+      const inspectSpy = vi
+        .spyOn(appServices.api, 'inspectReturn')
+        .mockResolvedValue(undefined);
       renderWithClient(<LogisticsReturnsInspectPage />);
 
-      expect(await screen.findByText('Estación de Inspección Técnica de Devoluciones')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Estación de Inspección Técnica de Devoluciones'),
+      ).toBeInTheDocument();
       expect(screen.getByText('#ret-1111')).toBeInTheDocument();
 
       // Emitir dictamen favorable
@@ -417,11 +533,17 @@ describe('Módulo Logístico', () => {
         });
       });
 
-      expect(await screen.findByText(/Dictamen técnico \(Favorable\) registrado exitosamente/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          /Dictamen técnico \(Favorable\) registrado exitosamente/i,
+        ),
+      ).toBeInTheDocument();
     });
 
     it('permite seleccionar dictamen desfavorable, cambiar fila, refrescar y manejar error', async () => {
-      const inspectSpy = vi.spyOn(appServices.api, 'inspectReturn').mockResolvedValueOnce(undefined);
+      const inspectSpy = vi
+        .spyOn(appServices.api, 'inspectReturn')
+        .mockResolvedValueOnce(undefined);
       renderWithClient(<LogisticsReturnsInspectPage />);
 
       const rowCell = await screen.findByText('#ret-1111');
@@ -443,7 +565,11 @@ describe('Módulo Logístico', () => {
         });
       });
 
-      expect(await screen.findByText(/Dictamen técnico \(Desfavorable\) registrado exitosamente/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          /Dictamen técnico \(Desfavorable\) registrado exitosamente/i,
+        ),
+      ).toBeInTheDocument();
 
       // Simular fallo de servidor al inspeccionar
       inspectSpy.mockRejectedValueOnce(new Error('Fallo al guardar inspección'));
@@ -465,11 +591,15 @@ describe('Módulo Logístico', () => {
       const searchInput = await screen.findByPlaceholderText(/Buscar por ID devolución/i);
       fireEvent.change(searchInput, { target: { value: 'Inexistente' } });
 
-      expect(screen.getByText('No hay devoluciones para inspeccionar')).toBeInTheDocument();
+      expect(
+        screen.getByText('No hay devoluciones para inspeccionar'),
+      ).toBeInTheDocument();
     });
 
     it('muestra error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listReturnsPaged').mockRejectedValue(new Error('Fallo de devoluciones'));
+      vi.spyOn(appServices.api, 'listReturnsPaged').mockRejectedValue(
+        new Error('Fallo de devoluciones'),
+      );
       renderWithClient(<LogisticsReturnsInspectPage />);
 
       expect(await screen.findByText('Error al cargar devoluciones')).toBeInTheDocument();
