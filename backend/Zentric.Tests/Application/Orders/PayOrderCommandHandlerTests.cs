@@ -331,5 +331,39 @@ namespace Zentric.Tests.Application.Orders
             Assert.Empty(gateway.ChargedAmounts);
             Assert.False(uow.SaveChangesCalled);
         }
+
+        [Fact]
+        public async Task Handle_WhenEmailSenderConfigured_GeneratesInvoiceAndSendsEmail()
+        {
+            var repo = new FakeCustomerOrderRepositoryForPay();
+            var emailSender = new Moq.Mock<Zentric.Domain.Users.Ports.IEmailSender>();
+            var handler = new PayOrderCommandHandler(
+                new FakeMediatorForPay(),
+                repo,
+                new FakeUnitOfWork(),
+                new ApprovingPaymentGateway(),
+                new FakePaymentReceiptRepository(),
+                new FakeProductRepositoryForPay(),
+                emailSender: emailSender.Object);
+
+            var buyerId = Guid.NewGuid();
+            var order = new CustomerOrder(buyerId);
+            order.AddItem(Guid.NewGuid(), Guid.NewGuid(), 1, new Money(50m, "COP"));
+            order.Checkout();
+            await repo.AddAsync(order);
+
+            var result = await handler.Handle(new PayOrderCommand(order.Id, buyerId), CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            emailSender.Verify(
+                s => s.SendInvoiceEmailAsync(
+                    Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<byte[]>(),
+                    Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<CancellationToken>()),
+                Moq.Times.Once);
+        }
     }
 }

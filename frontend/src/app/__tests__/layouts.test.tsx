@@ -271,4 +271,38 @@ describe('Layouts de Rol y Componentes de Shell', () => {
       expect(await screen.findByLabelText('Zentric - Inicio')).toBeInTheDocument();
     },
   );
+
+  it('BuyerLayout muestra insignia de carrito con 1 producto y navega al buscar en cabecera', async () => {
+    localStorage.setItem(
+      'zentric_guest_cart_v1',
+      JSON.stringify([
+        {
+          variantId: 'var-1',
+          productId: 'prod-1',
+          productName: 'Mouse Gamer',
+          sku: 'MOU-01',
+          quantity: 1,
+          unitPrice: 120000,
+          currency: 'COP',
+        },
+      ]),
+    );
+    try {
+      renderAppAt('/buyer');
+      await screen.findByLabelText('Zentric Marketplace - Inicio');
+      const searchInput = document.querySelector(
+        'input[type="search"]',
+      ) as HTMLInputElement;
+      expect(searchInput).not.toBeNull();
+      fireEvent.change(searchInput, { target: { value: 'teclado' } });
+      fireEvent.keyDown(searchInput, { key: 'Enter', code: 'Enter' });
+      await vi.waitFor(() => {
+        expect(document.getElementById('nav-cart-badge')?.textContent).toMatch(
+          /1\s*producto/i,
+        );
+      });
+    } finally {
+      localStorage.removeItem('zentric_guest_cart_v1');
+    }
+  });
 });

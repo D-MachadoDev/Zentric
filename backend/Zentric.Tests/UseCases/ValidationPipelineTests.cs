@@ -318,5 +318,21 @@ public Task<IReadOnlyList<FulfillmentOrder>> GetByCustomerOrderIdAsync(
             Assert.Equal(0, orders.UpdateCalls);
             Assert.Empty(order.Items);
         }
+
+        [Fact]
+        public async Task Publish_NullNotification_ThrowsArgumentNullException()
+        {
+            var (mediator, _) = BuildMediator();
+
+            await Assert.ThrowsAsync<ArgumentNullException>(() => mediator.Publish(null!));
+        }
+
+        [Fact]
+        public async Task SimulatedPaymentGateway_NullAmount_ThrowsArgumentNullException()
+        {
+            var gateway = new Zentric.Infrastructure.Payments.SimulatedPaymentGateway();
+
+            await Assert.ThrowsAsync<ArgumentNullException>(() => gateway.ChargeAsync(Guid.NewGuid(), null!));
+        }
     }
 }

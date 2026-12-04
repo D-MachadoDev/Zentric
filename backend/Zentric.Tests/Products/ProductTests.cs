@@ -476,6 +476,25 @@ public sealed class ProductTests
         Assert.True(product.HasVariant);
         Assert.False(product.CanBeSold);
     }
+
+    [Fact]
+    public void UpdateType_InvalidEnumValue_ThrowsArgumentOutOfRangeException()
+    {
+        var product = CreateProduct(ProductType.Digital);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.UpdateType((ProductType)999));
+    }
+
+    [Fact]
+    public void RemoveVariant_PhysicalProductWithOnlyOtherVariantDeleted_ThrowsInvalidOperationException()
+    {
+        var product = CreatePhysicalProduct();
+        var deletedVariant = product.Variants.First();
+        var activeVariant = product.AddVariant("CAM-ACT", new List<VariantAttribute> { new("Talla", "M") });
+        deletedVariant.Delete();
+
+        Assert.Throws<InvalidOperationException>(() => product.RemoveVariant(activeVariant.Id));
+    }
 }
 
 
