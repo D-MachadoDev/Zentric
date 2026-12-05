@@ -167,5 +167,34 @@ namespace Zentric.Tests.Presentation
             var history = await response.Content.ReadFromJsonAsync<IReadOnlyList<SellerPayoutDto>>();
             Assert.NotNull(history);
         }
+
+        /// <summary>
+        /// Objetivo: Validar que GET /api/seller/payouts/history sin autenticación responda 401 Unauthorized.
+        /// Entradas: Petición anónima a GET /api/seller/payouts/history.
+        /// Aserciones: Responde 401 Unauthorized.
+        /// </summary>
+        [Fact(DisplayName = "9. GET /api/seller/payouts/history sin autenticación responde 401 Unauthorized")]
+        public async Task GetHistory_Anonymous_ReturnsUnauthorized()
+        {
+            var anonymousClient = _factory.CreateClient();
+            var response = await anonymousClient.GetAsync("/api/seller/payouts/history");
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        }
+
+        /// <summary>
+        /// Objetivo: Validar que PUT /api/seller/payouts/bank-account con rol Comprador responda 403 Forbidden.
+        /// Entradas: Usuario autenticado con rol Buyer enviando SaveSellerBankAccountRequest.
+        /// Aserciones: Responde 403 Forbidden por política ProductManagement.
+        /// </summary>
+        [Fact(DisplayName = "10. PUT /api/seller/payouts/bank-account con rol Comprador responde 403 Forbidden")]
+        public async Task SaveBankAccount_BuyerRole_ReturnsForbidden()
+        {
+            await _actors.EnsureSeededAsync();
+            var buyerClient = _actors.ClientFor("Buyer");
+
+            var request = new SaveSellerBankAccountRequest("Bancolombia", "Ahorros", "123456", "Comprador", "123");
+            var response = await buyerClient.PutAsJsonAsync("/api/seller/payouts/bank-account", request);
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        }
     }
 }

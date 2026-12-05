@@ -123,5 +123,37 @@ namespace Zentric.Tests.Presentation
             var response = await sellerClient.PutAsJsonAsync("/api/seller/profile", invalidRequest);
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
+
+        /// <summary>
+        /// Objetivo: Validar que PUT /api/seller/profile sin autenticación responda 401 Unauthorized.
+        /// Entradas: Petición PUT anónima con UpdateSellerProfileRequest válido.
+        /// Aserciones: Responde 401 Unauthorized.
+        /// </summary>
+        [Fact(DisplayName = "7. PUT /api/seller/profile sin autenticación responde 401 Unauthorized")]
+        public async Task UpdateProfile_Anonymous_ReturnsUnauthorized()
+        {
+            var anonymousClient = _factory.CreateClient();
+            var response = await anonymousClient.PutAsJsonAsync(
+                "/api/seller/profile",
+                new UpdateSellerProfileRequest("Tienda Demo", null));
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        }
+
+        /// <summary>
+        /// Objetivo: Validar que PUT /api/seller/profile con rol Comprador responda 403 Forbidden.
+        /// Entradas: Comprador autenticado intentando actualizar perfil de tienda.
+        /// Aserciones: Responde 403 Forbidden por política ProductManagement.
+        /// </summary>
+        [Fact(DisplayName = "8. PUT /api/seller/profile con rol Comprador responde 403 Forbidden")]
+        public async Task UpdateProfile_BuyerRole_ReturnsForbidden()
+        {
+            await _actors.EnsureSeededAsync();
+            var buyerClient = _actors.ClientFor("Buyer");
+
+            var response = await buyerClient.PutAsJsonAsync(
+                "/api/seller/profile",
+                new UpdateSellerProfileRequest("Tienda Demo", null));
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        }
     }
 }

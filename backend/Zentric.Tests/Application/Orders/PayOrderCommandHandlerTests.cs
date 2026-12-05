@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Moq;
 using Xunit;
 using Zentric.Application.Billing.Commands;
 using Zentric.Application.Common.Models;
@@ -364,6 +365,348 @@ namespace Zentric.Tests.Application.Orders
                     Moq.It.IsAny<string>(),
                     Moq.It.IsAny<CancellationToken>()),
                 Moq.Times.Once);
+        }
+
+        private sealed class NullReasonDecliningGateway : IPaymentGatewayService
+        {
+            public Task<PaymentResult> ChargeAsync(
+                Guid orderId, Money amount, CancellationToken cancellationToken = default)
+                => Task.FromResult(new PaymentResult { Approved = false, DeclineReason = null });
+        }
+
+        private sealed class FailingInvoiceMediator : IMediator
+        {
+            public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+            {
+                if (request is GenerateInvoicesCommand)
+                {
+                    return Task.FromResult((TResponse)(object)Result<bool>.Failure("tax service unavailable"));
+                }
+
+                return Task.FromResult(default(TResponse)!);
+            }
+
+            public Task Publish(object notification, CancellationToken cancellationToken = default)
+                => Task.CompletedTask;
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar que cuando la pasarela rechaza el pago sin DeclineReason (null),
+        /// se persiste un comprobante Declined y el mensaje de error omite el sufijo "Reason:".
+        /// Entradas: Pedido en PendingPayment y pasarela con Approved=false y DeclineReason=null.
+        /// Aserciones: Result.IsFailure, ErrorKind.Validation, mensaje exacto sin "Reason:" y receipt Declined.
+        /// </summary>
+        [Fact(DisplayName = "1. Pago rechazado sin motivo omite sufijo Reason y guarda comprobante Declined")]
+        public async Task Handle_WhenGatewayDeclinesWithoutReason_OmitsReasonAndPersistsDeclinedReceipt()
+        {
+            var repo = new FakeCustomerOrderRepositoryForPay();
+            var receipts = new FakePaymentReceiptRepository();
+            var uow = new FakeUnitOfWork();
+            var handler = new PayOrderCommandHandler(
+                new FakeMediatorForPay(), repo, uow, new NullReasonDecliningGateway(), receipts, new FakeProductRepositoryForPay());
+
+            var buyerId = Guid.NewGuid();
+            var order = new CustomerOrder(buyerId);
+            order.AddItem(Guid.NewGuid(), Guid.NewGuid(), 1, new Money(50_000m, "COP"));
+            order.Checkout();
+            await repo.AddAsync(order);
+
+            var result = await handler.Handle(new PayOrderCommand(order.Id, buyerId), CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorKind.Validation, result.ErrorKind);
+            Assert.Equal($"Payment was declined for order {order.Id}.", result.Error);
+            var receipt = Assert.Single(receipts.Receipts);
+            Assert.Equal(PaymentStatus.Declined, receipt.Status);
+            Assert.Equal(OrderStatus.PendingPayment, order.Status);
+            Assert.True(uow.SaveChangesCalled);
+        }
+
+        /// <summary>
+        /// Objetivo: Validar que si el pedido no está en estado PendingPayment (ej. Cart),
+        /// la excepción de dominio InvalidOperationException en MarkAsPaid se captura como Result.Failure.
+        /// Entradas: Pedido en estado Cart y pasarela aprobadora.
+        /// Aserciones: Result.IsFailure con ErrorKind.Validation y sin guardar cambios de pago exitoso.
+        /// </summary>
+        [Fact(DisplayName = "2. Pago sobre pedido en estado Cart captura InvalidOperationException como Failure")]
+        public async Task Handle_OrderInCartState_CatchesInvalidOperationAsFailure()
+        {
+            var repo = new FakeCustomerOrderRepositoryForPay();
+            var receipts = new FakePaymentReceiptRepository();
+            var uow = new FakeUnitOfWork();
+            var handler = new PayOrderCommandHandler(
+                new FakeMediatorForPay(), repo, uow, new ApprovingPaymentGateway(), receipts, new FakeProductRepositoryForPay());
+
+            var buyerId = Guid.NewGuid();
+            var order = new CustomerOrder(buyerId);
+            order.AddItem(Guid.NewGuid(), Guid.NewGuid(), 1, new Money(20_000m, "COP"));
+            await repo.AddAsync(order);
+
+            var result = await handler.Handle(new PayOrderCommand(order.Id, buyerId), CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorKind.Validation, result.ErrorKind);
+            Assert.Contains("PendingPayment", result.Error);
+            Assert.False(uow.SaveChangesCalled);
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar que si GenerateInvoicesCommand falla tras el pago,
+        /// PayOrderCommandHandler retorna Result.Failure indicando el fallo de facturación.
+        /// Entradas: Pedido válido en PendingPayment y mediador que falla GenerateInvoicesCommand.
+        /// Aserciones: Result.IsFailure con el prefijo esperado y el pedido marcado como Paid.
+        /// </summary>
+        [Fact(DisplayName = "3. Fallo al generar facturas tras el cobro retorna Failure descriptivo")]
+        public async Task Handle_WhenInvoiceGenerationFails_ReturnsFailureWithReason()
+        {
+            var repo = new FakeCustomerOrderRepositoryForPay();
+            var receipts = new FakePaymentReceiptRepository();
+            var emailSender = new Moq.Mock<Zentric.Domain.Users.Ports.IEmailSender>();
+            var handler = new PayOrderCommandHandler(
+                new FailingInvoiceMediator(),
+                repo,
+                new FakeUnitOfWork(),
+                new ApprovingPaymentGateway(),
+                receipts,
+                new FakeProductRepositoryForPay(),
+                emailSender: emailSender.Object);
+
+            var buyerId = Guid.NewGuid();
+            var order = new CustomerOrder(buyerId);
+            order.AddItem(Guid.NewGuid(), Guid.NewGuid(), 1, new Money(80_000m, "COP"));
+            order.Checkout();
+            await repo.AddAsync(order);
+
+            var result = await handler.Handle(new PayOrderCommand(order.Id, buyerId), CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorKind.Validation, result.ErrorKind);
+            Assert.Equal("Payment processed but invoice generation failed: tax service unavailable", result.Error);
+            Assert.Equal(OrderStatus.Paid, order.Status);
+            emailSender.Verify(
+                s => s.SendInvoiceEmailAsync(
+                    Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<byte[]>(),
+                    Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<CancellationToken>()),
+                Moq.Times.Never);
+        }
+
+        /// <summary>
+        /// Objetivo: Comprobar que al pagar productos digitales se registra DigitalDeliveryRecord (con SKU real
+        /// o fallback "UNKNOWN"), se usa el contacto real del UserRepository y la URL base de IConfiguration.
+        /// Entradas: Pedido con producto digital con enlace de descarga, IUserRepository y IConfiguration.
+        /// Aserciones: Result.IsSuccess, registro digital añadido, y correo de entrega enviado con datos reales.
+        /// </summary>
+        [Fact(DisplayName = "4. Pago de producto digital registra entrega, usa contacto del usuario y URL configurada")]
+        public async Task Handle_DigitalProductWithUserAndConfig_RecordsDeliveryAndSendsEmails()
+        {
+            var vendorId = Guid.NewGuid();
+            var digitalProduct = new Product(
+                "Curso C#",
+                "Material digital",
+                new Money(120_000m, "COP"),
+                vendorId,
+                ProductType.Digital,
+                new List<(string Sku, IEnumerable<VariantAttribute> Attributes)>
+                {
+                    ("DIG-01", new List<VariantAttribute> { new("Formato", "PDF") })
+                },
+                digitalDownloadUrl: "https://cdn.zentric.co/curso.pdf");
+            var variantId = digitalProduct.Variants.Single().Id;
+
+            var repo = new FakeCustomerOrderRepositoryForPay();
+            var userRepo = new Moq.Mock<Zentric.Domain.Users.Ports.IUserRepository>();
+            var buyerUser = new Zentric.Domain.Users.User(
+                "102030",
+                new Zentric.Domain.Users.ValueObjects.FullName("Laura", "Gomez"),
+                new Zentric.Domain.Users.ValueObjects.Email("laura@zentric.co"),
+                "hash",
+                Zentric.Domain.Users.Enums.UserRole.Buyer);
+            userRepo.Setup(u => u.GetByIdAsync(buyerUser.Id)).ReturnsAsync(buyerUser);
+
+            var configMock = new Moq.Mock<Microsoft.Extensions.Configuration.IConfiguration>();
+            configMock.Setup(c => c["Frontend:BaseUrl"]).Returns("https://app.zentric.co/");
+
+            var emailSender = new Moq.Mock<Zentric.Domain.Users.Ports.IEmailSender>();
+
+            var handler = new PayOrderCommandHandler(
+                new FakeMediatorForPay(),
+                repo,
+                new FakeUnitOfWork(),
+                new ApprovingPaymentGateway(),
+                new FakePaymentReceiptRepository(),
+                new FakeProductRepositoryForPay(digitalProduct: digitalProduct),
+                userRepo.Object,
+                emailSender.Object,
+                configMock.Object);
+
+            var order = new CustomerOrder(buyerUser.Id);
+            order.AddItem(variantId, vendorId, 1, new Money(120_000m, "COP"));
+            order.Checkout();
+            await repo.AddAsync(order);
+
+            var result = await handler.Handle(new PayOrderCommand(order.Id, buyerUser.Id), CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            var delivery = Assert.Single(order.DigitalDeliveries);
+            Assert.Equal("DIG-01", delivery.VariantSku);
+            Assert.Equal("Curso C#", delivery.ProductName);
+            Assert.NotNull(order.Items.Single().DeliveredAt);
+
+            var expectedOrderCode = order.Id.ToString()[..8].ToUpperInvariant();
+            var expectedInvoiceUrl = $"https://app.zentric.co/buyer/orders/{order.Id}";
+            var expectedOrderId = order.Id.ToString();
+
+            emailSender.Verify(
+                s => s.SendInvoiceEmailAsync(
+                    "laura@zentric.co",
+                    "Laura Gomez",
+                    expectedOrderCode,
+                    It.IsAny<byte[]>(),
+                    expectedInvoiceUrl,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+
+            emailSender.Verify(
+                s => s.SendDigitalDeliveryEmailAsync(
+                    "laura@zentric.co",
+                    "Laura Gomez",
+                    "Curso C#",
+                    "https://cdn.zentric.co/curso.pdf",
+                    expectedOrderId,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        /// <summary>
+        /// Objetivo: Validar el fallback de SKU "UNKNOWN" cuando GetByVariantIdAsync retorna un producto digital
+        /// cuya colección Variants no contiene la variante buscada, y el fallback de contacto cuando User es null.
+        /// Entradas: Producto digital sin variantes encontrado por IProductRepository mock y IUserRepository retornando null.
+        /// Aserciones: Result.IsSuccess, DigitalDeliveryRecord con Sku == "UNKNOWN" y correo enviado a buyer-{id}@zentric.local.
+        /// </summary>
+        [Fact(DisplayName = "5. Producto digital sin variante coincidente usa SKU UNKNOWN y contacto fallback")]
+        public async Task Handle_DigitalProductMissingVariantAndMissingUser_UsesFallbacks()
+        {
+            var vendorId = Guid.NewGuid();
+            var digitalWithoutVariants = new Product(
+                "Ebook",
+                "PDF",
+                new Money(30_000m, "COP"),
+                vendorId,
+                ProductType.Digital);
+            var orphanVariantId = Guid.NewGuid();
+
+            var productRepo = new Moq.Mock<IProductRepository>();
+            productRepo.Setup(r => r.GetByVariantIdAsync(orphanVariantId, Moq.It.IsAny<CancellationToken>()))
+                .ReturnsAsync(digitalWithoutVariants);
+
+            var userRepo = new Moq.Mock<Zentric.Domain.Users.Ports.IUserRepository>();
+            userRepo.Setup(u => u.GetByIdAsync(Moq.It.IsAny<Guid>())).ReturnsAsync((Zentric.Domain.Users.User?)null);
+
+            var emailSender = new Moq.Mock<Zentric.Domain.Users.Ports.IEmailSender>();
+            var repo = new FakeCustomerOrderRepositoryForPay();
+            var buyerId = Guid.NewGuid();
+            var order = new CustomerOrder(buyerId);
+            order.AddItem(orphanVariantId, vendorId, 1, new Money(30_000m, "COP"));
+            order.Checkout();
+            await repo.AddAsync(order);
+
+            var handler = new PayOrderCommandHandler(
+                new FakeMediatorForPay(),
+                repo,
+                new FakeUnitOfWork(),
+                new ApprovingPaymentGateway(),
+                new FakePaymentReceiptRepository(),
+                productRepo.Object,
+                userRepo.Object,
+                emailSender.Object);
+
+            var result = await handler.Handle(new PayOrderCommand(order.Id, buyerId), CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            var delivery = Assert.Single(order.DigitalDeliveries);
+            Assert.Equal("UNKNOWN", delivery.VariantSku);
+
+            var expectedOrderId = order.Id.ToString();
+            var expectedFallbackEmail = $"buyer-{buyerId}@zentric.local";
+            emailSender.Verify(
+                s => s.SendDigitalDeliveryEmailAsync(
+                    expectedFallbackEmail,
+                    "Comprador",
+                    "Ebook",
+                    null,
+                    expectedOrderId,
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar que fallos en SendInvoiceEmailAsync y SendDigitalDeliveryEmailAsync son no fatales,
+        /// se registran en el ILogger sin revertir ni hacer fallar el comando de pago.
+        /// Entradas: IEmailSender que lanza excepciones en ambos métodos y ILogger mockeado.
+        /// Aserciones: Result.IsSuccess(true), pedido en Paid, y logger invocado con LogLevel.Error dos veces.
+        /// </summary>
+        [Fact(DisplayName = "6. Fallos en envío de correos de factura y entrega digital son no fatales y se registran")]
+        public async Task Handle_WhenEmailSendingThrows_LogsErrorsWithoutFailingPayment()
+        {
+            var vendorId = Guid.NewGuid();
+            var digitalProduct = new Product(
+                "Licencia",
+                "Software",
+                new Money(90_000m, "COP"),
+                vendorId,
+                ProductType.Digital,
+                new List<(string Sku, IEnumerable<VariantAttribute> Attributes)>
+                {
+                    ("LIC-1", new List<VariantAttribute> { new("Tipo", "Anual") })
+                });
+            var variantId = digitalProduct.Variants.Single().Id;
+
+            var emailSender = new Moq.Mock<Zentric.Domain.Users.Ports.IEmailSender>();
+            emailSender
+                .Setup(s => s.SendInvoiceEmailAsync(
+                    Moq.It.IsAny<string>(), Moq.It.IsAny<string>(), Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<byte[]>(), Moq.It.IsAny<string>(), Moq.It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("SMTP invoice error"));
+            emailSender
+                .Setup(s => s.SendDigitalDeliveryEmailAsync(
+                    Moq.It.IsAny<string>(), Moq.It.IsAny<string>(), Moq.It.IsAny<string>(),
+                    Moq.It.IsAny<string?>(), Moq.It.IsAny<string>(), Moq.It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("SMTP digital error"));
+
+            var logger = new Moq.Mock<Microsoft.Extensions.Logging.ILogger<PayOrderCommandHandler>>();
+            var repo = new FakeCustomerOrderRepositoryForPay();
+            var buyerId = Guid.NewGuid();
+            var order = new CustomerOrder(buyerId);
+            order.AddItem(variantId, vendorId, 1, new Money(90_000m, "COP"));
+            order.Checkout();
+            await repo.AddAsync(order);
+
+            var handler = new PayOrderCommandHandler(
+                new FakeMediatorForPay(),
+                repo,
+                new FakeUnitOfWork(),
+                new ApprovingPaymentGateway(),
+                new FakePaymentReceiptRepository(),
+                new FakeProductRepositoryForPay(digitalProduct: digitalProduct),
+                emailSender: emailSender.Object,
+                logger: logger.Object);
+
+            var result = await handler.Handle(new PayOrderCommand(order.Id, buyerId), CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(OrderStatus.Paid, order.Status);
+            logger.Verify(
+                l => l.Log(
+                    Microsoft.Extensions.Logging.LogLevel.Error,
+                    Moq.It.IsAny<Microsoft.Extensions.Logging.EventId>(),
+                    Moq.It.IsAny<Moq.It.IsAnyType>(),
+                    Moq.It.IsAny<Exception>(),
+                    Moq.It.IsAny<Func<Moq.It.IsAnyType, Exception?, string>>()),
+                Moq.Times.Exactly(2));
         }
     }
 }
