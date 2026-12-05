@@ -18,7 +18,7 @@ import {
   syncGuestCartToBackend,
 } from '../index';
 
-describe('cartModule - Architecture & Validation', () => {
+describe('Módulo de carrito de invitado — validación, almacenamiento y resiliencia', () => {
   beforeEach(() => {
     sessionStorage.clear();
     localStorage.clear();
@@ -37,7 +37,7 @@ describe('cartModule - Architecture & Validation', () => {
     vendorName: 'Zentric Tech',
   };
 
-  describe('GuestCartItemSchema (Zod validation)', () => {
+  describe('GuestCartItemSchema (validación Zod)', () => {
     it('valida un ítem completo y trimea cadenas con espacios', () => {
       const input = {
         ...validItem,
@@ -89,21 +89,92 @@ describe('cartModule - Architecture & Validation', () => {
     });
 
     it('rechaza cuando faltan identificadores requeridos o están vacíos', () => {
-      expect(GuestCartItemSchema.safeParse({ ...validItem, variantId: '' }).success).toBe(false);
-      expect(GuestCartItemSchema.safeParse({ ...validItem, productId: '   ' }).success).toBe(false);
-      expect(GuestCartItemSchema.safeParse({ ...validItem, productName: '' }).success).toBe(false);
-      expect(GuestCartItemSchema.safeParse({ ...validItem, sku: '' }).success).toBe(false);
-      expect(GuestCartItemSchema.safeParse({ ...validItem, currency: '' }).success).toBe(false);
+      expect(GuestCartItemSchema.safeParse({ ...validItem, variantId: '' }).success).toBe(
+        false,
+      );
+      expect(
+        GuestCartItemSchema.safeParse({ ...validItem, productId: '   ' }).success,
+      ).toBe(false);
+      expect(
+        GuestCartItemSchema.safeParse({ ...validItem, productName: '' }).success,
+      ).toBe(false);
+      expect(GuestCartItemSchema.safeParse({ ...validItem, sku: '' }).success).toBe(
+        false,
+      );
+      expect(GuestCartItemSchema.safeParse({ ...validItem, currency: '' }).success).toBe(
+        false,
+      );
     });
   });
 
-  describe('Storage & Anti-Corruption layer', () => {
-    it('devuelve array vacío si sessionStorage no tiene datos o contiene JSON corrupto', () => {
+  describe('Capa de almacenamiento, fallback y anticorrupción', () => {
+    it('devuelve array vacío si el almacenamiento no tiene datos, contiene JSON corrupto o no es un arreglo', () => {
       expect(getGuestCartItems()).toEqual([]);
       expect(getGuestCartCount()).toBe(0);
 
       sessionStorage.setItem(GUEST_CART_KEY, 'not-json-{{{');
       expect(getGuestCartItems()).toEqual([]);
+
+      localStorage.setItem(GUEST_CART_KEY, JSON.stringify({ notAnArray: true }));
+      expect(getGuestCartItems()).toEqual([]);
+    });
+
+    it('recurre a sessionStorage cuando localStorage lanza QuotaExceededError o está restringido', () => {
+      const sessionStore = new Map<string, string>();
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (
+        this: Storage,
+        key: string,
+      ) {
+        if (this === window.localStorage) {
+          throw new DOMException('SecurityError', 'SecurityError');
+        }
+        return sessionStore.get(key) ?? null;
+      });
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+        this: Storage,
+        key: string,
+        value: string,
+      ) {
+        if (this === window.localStorage) {
+          throw new DOMException('Quota exceeded', 'QuotaExceededError');
+        }
+        sessionStore.set(key, value);
+      });
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (
+        this: Storage,
+        key: string,
+      ) {
+        if (this === window.localStorage) {
+          throw new DOMException('SecurityError', 'SecurityError');
+        }
+        sessionStore.delete(key);
+      });
+
+      addGuestCartItem(validItem);
+      expect(getGuestCartItems()).toHaveLength(1);
+      expect(getGuestCartItems()[0]?.variantId).toBe(validItem.variantId);
+
+      setPendingGuestCheckout(true);
+      expect(hasPendingGuestCheckout()).toBe(true);
+      expect(consumePendingGuestCheckout()).toBe(true);
+      expect(hasPendingGuestCheckout()).toBe(false);
+    });
+
+    it('degrada sin lanzar excepciones cuando tanto localStorage como sessionStorage fallan', () => {
+      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new DOMException('Blocked', 'SecurityError');
+      });
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('Quota', 'QuotaExceededError');
+      });
+      vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+        throw new DOMException('Blocked', 'SecurityError');
+      });
+
+      expect(() => saveGuestCartItems([validItem])).not.toThrow();
+      expect(getGuestCartItems()).toEqual([]);
+      expect(hasPendingGuestCheckout()).toBe(false);
+      expect(() => clearGuestCart()).not.toThrow();
     });
 
     it('filtra elementos corruptos de un array preservando únicamente los válidos', () => {
@@ -123,10 +194,7 @@ describe('cartModule - Architecture & Validation', () => {
     });
 
     it('guarda únicamente ítems conformes al schema con saveGuestCartItems', () => {
-      const mixed = [
-        validItem,
-        { ...validItem, variantId: '', quantity: -1 },
-      ];
+      const mixed = [validItem, { ...validItem, variantId: '', quantity: -1 }];
       saveGuestCartItems(mixed as GuestCartItem[]);
 
       const stored = JSON.parse(sessionStorage.getItem(GUEST_CART_KEY) || '[]');
@@ -134,20 +202,30 @@ describe('cartModule - Architecture & Validation', () => {
       expect(stored[0]?.variantId).toBe(validItem.variantId);
     });
 
-    it('agrega un nuevo ítem y acumula cantidad respetando límite de 999', () => {
+    it('agrega un nuevo ítem, normaliza cantidades <= 0 a 1 y acumula hasta el límite de 999', () => {
       addGuestCartItem(validItem);
       expect(getGuestCartItems()).toHaveLength(1);
       expect(getGuestCartCount()).toBe(2);
 
+      // Cantidad <= 0 en addGuestCartItem se acota a 1
+      addGuestCartItem({ ...validItem, variantId: 'var-zero', quantity: 0 });
+      expect(getGuestCartItems().find((i) => i.variantId === 'var-zero')?.quantity).toBe(
+        1,
+      );
+
+      // Ítem inválido no corrompe el carrito existente
+      const beforeInvalid = addGuestCartItem({ ...validItem, variantId: '' });
+      expect(beforeInvalid).toHaveLength(2);
+
       // Agregar más unidades del mismo variantId
       addGuestCartItem({ ...validItem, quantity: 3 });
-      expect(getGuestCartItems()).toHaveLength(1);
-      expect(getGuestCartCount()).toBe(5);
+      expect(getGuestCartCount()).toBe(6);
 
       // Acumular sobrepasando el límite de 999 clamplea a 999
       addGuestCartItem({ ...validItem, quantity: 1500 });
-      expect(getGuestCartItems()[0]?.quantity).toBe(999);
-      expect(getGuestCartCount()).toBe(999);
+      expect(
+        getGuestCartItems().find((i) => i.variantId === validItem.variantId)?.quantity,
+      ).toBe(999);
     });
 
     it('actualiza la cantidad de un ítem con clamp entre 1 y 999', () => {
@@ -191,7 +269,7 @@ describe('cartModule - Architecture & Validation', () => {
     });
   });
 
-  describe('Events Pub/Sub system', () => {
+  describe('Sistema de eventos Pub/Sub del carrito', () => {
     it('notifica a los suscriptores en operaciones de mutación y permite desuscribirse', () => {
       const listener = vi.fn();
       const unsubscribe = subscribeGuestCart(listener);
@@ -214,8 +292,8 @@ describe('cartModule - Architecture & Validation', () => {
     });
   });
 
-  describe('Backend Sync & Resilience (syncGuestCartToBackend)', () => {
-    it('retorna inmediatamente si el carrito está vacío sin invocar APIs', async () => {
+  describe('Sincronización y resiliencia contra el backend (syncGuestCartToBackend)', () => {
+    it('retorna inmediatamente conservando existingCartOrderId si el carrito está vacío sin invocar APIs', async () => {
       const mockApi: ZentricApiPort = {
         createCart: vi.fn(),
         addCartItem: vi.fn(),
@@ -223,9 +301,9 @@ describe('cartModule - Architecture & Validation', () => {
       } as unknown as ZentricApiPort;
 
       setPendingGuestCheckout(true);
-      const result = await syncGuestCartToBackend(mockApi);
+      const result = await syncGuestCartToBackend(mockApi, 'order-existente');
 
-      expect(result).toEqual({ orderId: null, checkedOut: false });
+      expect(result).toEqual({ orderId: 'order-existente', checkedOut: false });
       expect(mockApi.createCart).not.toHaveBeenCalled();
       expect(hasPendingGuestCheckout()).toBe(false);
     });
@@ -237,7 +315,9 @@ describe('cartModule - Architecture & Validation', () => {
       const mockApi: ZentricApiPort = {
         createCart: vi.fn().mockResolvedValue('order-backend-777'),
         addCartItem: vi.fn().mockResolvedValue({ id: 'item-1' }),
-        checkoutOrder: vi.fn().mockResolvedValue({ id: 'order-backend-777', status: 'PLACED' }),
+        checkoutOrder: vi
+          .fn()
+          .mockResolvedValue({ id: 'order-backend-777', status: 'PLACED' }),
       } as unknown as ZentricApiPort;
 
       const result = await syncGuestCartToBackend(mockApi);
@@ -269,6 +349,7 @@ describe('cartModule - Architecture & Validation', () => {
 
       expect(result).toEqual({ orderId: 'existing-order-444', checkedOut: false });
       expect(mockApi.createCart).not.toHaveBeenCalled();
+      expect(mockApi.checkoutOrder).not.toHaveBeenCalled();
       expect(mockApi.addCartItem).toHaveBeenCalledWith({
         orderId: 'existing-order-444',
         variantId: validItem.variantId,
@@ -277,21 +358,35 @@ describe('cartModule - Architecture & Validation', () => {
       expect(getGuestCartItems()).toEqual([]);
     });
 
-    it('invariante de resiliencia: si la API falla, no limpia el almacenamiento local para reintentos', async () => {
+    it('invariante de resiliencia: si addCartItem o checkoutOrder falla, conserva ítems y flag pendiente para reintento', async () => {
       addGuestCartItem(validItem);
       setPendingGuestCheckout(true);
 
-      const mockApi: ZentricApiPort = {
+      const mockApiAddFail: ZentricApiPort = {
         createCart: vi.fn().mockResolvedValue('order-temp'),
         addCartItem: vi.fn().mockRejectedValue(new Error('Network error on addCartItem')),
         checkoutOrder: vi.fn(),
       } as unknown as ZentricApiPort;
 
-      await expect(syncGuestCartToBackend(mockApi)).rejects.toThrow('Network error on addCartItem');
+      await expect(syncGuestCartToBackend(mockApiAddFail)).rejects.toThrow(
+        'Network error on addCartItem',
+      );
 
-      // Los ítems y el flag de pending checkout permanecen intactos en disco/sessionStorage
       expect(getGuestCartItems()).toHaveLength(1);
       expect(getGuestCartItems()[0]?.variantId).toBe(validItem.variantId);
+      expect(hasPendingGuestCheckout()).toBe(true);
+
+      const mockApiCheckoutFail: ZentricApiPort = {
+        createCart: vi.fn().mockResolvedValue('order-temp-2'),
+        addCartItem: vi.fn().mockResolvedValue(undefined),
+        checkoutOrder: vi.fn().mockRejectedValue(new Error('Stock agotado en checkout')),
+      } as unknown as ZentricApiPort;
+
+      await expect(syncGuestCartToBackend(mockApiCheckoutFail)).rejects.toThrow(
+        'Stock agotado en checkout',
+      );
+
+      expect(getGuestCartItems()).toHaveLength(1);
       expect(hasPendingGuestCheckout()).toBe(true);
     });
   });
