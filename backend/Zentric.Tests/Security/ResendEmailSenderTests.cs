@@ -323,5 +323,214 @@ namespace Zentric.Tests.Security
             Assert.DoesNotContain("{{ipLocation}}", html);
             Assert.DoesNotContain("{{deviceInfo}}", html);
         }
+
+        /// <summary>
+        /// Objetivo: Verificar que cuando la API key comienza con 'mock_', ninguno de los 6 métodos realice peticiones HTTP externas.
+        /// Entradas: ResendEmailSender configurado con Resend:ApiKey = "mock_local_dev".
+        /// Aserciones: SendAsync en HttpMessageHandler nunca es invocado en ninguno de los 6 métodos de correo.
+        /// </summary>
+        [Fact(DisplayName = "8. Modo mock_ en Resend: Omite HTTP en los 6 métodos de correo transaccional")]
+        public async Task AllEmailMethods_WhenApiKeyStartsWithMock_DoNotSendHttpRequests()
+        {
+            var handlerMock = new Mock<HttpMessageHandler>();
+            using var httpClient = new HttpClient(handlerMock.Object);
+            var config = CreateConfig(apiKey: "mock_local_dev");
+            var sender = new ResendEmailSender(httpClient, config, _loggerMock.Object);
+
+            await sender.SendPasswordResetEmailAsync("a@zentric.local", "https://zentric.local/reset");
+            await sender.SendInvoiceEmailAsync("a@zentric.local", "Ana", "ORD-1", new byte[] { 1, 2, 3 }, "https://zentric.local/inv");
+            await sender.SendDigitalDeliveryEmailAsync("a@zentric.local", "Ana", "Ebook", "https://zentric.local/dl", "ord-1");
+            await sender.SendReturnApprovedEmailAsync("a@zentric.local", "Ana", "Teclado", "ORD-1", 2);
+            await sender.SendOrderShippedEmailAsync("a@zentric.local", "Ana", "ORD-1", "Servientrega", "TRK-1");
+            await sender.SendRefundProcessedEmailAsync("a@zentric.local", "Ana", "Teclado", "ORD-1", 120_000m, "COP");
+
+            handlerMock.Protected().Verify(
+                "SendAsync",
+                Times.Never(),
+                ItExpr.IsAny<HttpRequestMessage>(),
+                ItExpr.IsAny<CancellationToken>());
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar SendInvoiceEmailAsync enviando adjunto PDF en Base64, asunto y enlaces en el payload JSON.
+        /// Entradas: PDF ficticio [0x25, 0x50, 0x44, 0x46], nombre de comprador, código de orden y URL.
+        /// Aserciones: Payload JSON contiene attachment Factura-{code}.pdf en Base64 y cuerpo HTML con enlace y nombre.
+        /// </summary>
+        [Fact(DisplayName = "9. SendInvoiceEmailAsync: Envía payload JSON con adjunto PDF en Base64 y datos de orden")]
+        public async Task SendInvoiceEmailAsync_WhenConfigured_SendsPdfAttachmentAndHtml()
+        {
+            string? capturedBody = null;
+            var handlerMock = new Mock<HttpMessageHandler>();
+            handlerMock.Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .Callback<HttpRequestMessage, CancellationToken>((req, ct) =>
+                {
+                    capturedBody = req.Content?.ReadAsStringAsync(ct).GetAwaiter().GetResult();
+                })
+                .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
+
+            using var httpClient = new HttpClient(handlerMock.Object);
+            var sender = new ResendEmailSender(httpClient, CreateConfig("re_live_123"), _loggerMock.Object);
+            var pdfBytes = new byte[] { 0x25, 0x50, 0x44, 0x46 };
+
+            await sender.SendInvoiceEmailAsync("ana@zentric.local", "Ana Gómez", "ZNT-42", pdfBytes, "https://zentric.local/invoices/42");
+
+            Assert.NotNull(capturedBody);
+            using var doc = JsonDocument.Parse(capturedBody);
+            var root = doc.RootElement;
+            Assert.Equal("Tu factura de compra #ZNT-42 — Zentric", root.GetProperty("subject").GetString());
+            var html = root.GetProperty("html").GetString()!;
+            Assert.Contains("Ana Gómez", html);
+            Assert.Contains("ZNT-42", html);
+            Assert.Contains("https://zentric.local/invoices/42", html);
+
+            var attachment = root.GetProperty("attachments")[0];
+            Assert.Equal("Factura-ZNT-42.pdf", attachment.GetProperty("filename").GetString());
+            Assert.Equal(Convert.ToBase64String(pdfBytes), attachment.GetProperty("content").GetString());
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar SendDigitalDeliveryEmailAsync con downloadUrl presente y ausente (fallback al detalle de pedido).
+        /// Entradas: Dos invocaciones: una con downloadUrl explícito y otra con downloadUrl = null.
+        /// Aserciones: Usa downloadUrl + "Descargar mi producto" cuando está presente y orderUrl + "Ver mi pedido" cuando es null.
+        /// </summary>
+        [Fact(DisplayName = "10. SendDigitalDeliveryEmailAsync: Usa enlace de descarga o fallback al detalle del pedido")]
+        public async Task SendDigitalDeliveryEmailAsync_WithAndWithoutDownloadUrl_BuildsExpectedAction()
+        {
+            var capturedBodies = new List<string>();
+            var handlerMock = new Mock<HttpMessageHandler>();
+            handlerMock.Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .Callback<HttpRequestMessage, CancellationToken>((req, ct) =>
+                {
+                    capturedBodies.Add(req.Content!.ReadAsStringAsync(ct).GetAwaiter().GetResult());
+                })
+                .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
+
+            using var httpClient = new HttpClient(handlerMock.Object);
+            var sender = new ResendEmailSender(httpClient, CreateConfig("re_live_123"), _loggerMock.Object);
+
+            await sender.SendDigitalDeliveryEmailAsync("b@zentric.local", "Luis", "Licencia Pro", "https://cdn.zentric.local/file.zip", "ord-99");
+            await sender.SendDigitalDeliveryEmailAsync("b@zentric.local", "Luis", "Licencia Pro", null, "ord-99");
+
+            Assert.Equal(2, capturedBodies.Count);
+            using var docWithUrl = JsonDocument.Parse(capturedBodies[0]);
+            var htmlWithUrl = docWithUrl.RootElement.GetProperty("html").GetString()!;
+            Assert.Contains("https://cdn.zentric.local/file.zip", htmlWithUrl);
+            Assert.Contains("Descargar mi producto", htmlWithUrl);
+
+            using var docFallback = JsonDocument.Parse(capturedBodies[1]);
+            var htmlFallback = docFallback.RootElement.GetProperty("html").GetString()!;
+            Assert.Contains("http://localhost:15434/buyer/orders/ord-99", htmlFallback);
+            Assert.Contains("Ver mi pedido", htmlFallback);
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar SendReturnApprovedEmailAsync, SendOrderShippedEmailAsync (con/sin transportadora/guía) y SendRefundProcessedEmailAsync con codificación HTML anti-XSS.
+        /// Entradas: Cadenas con etiquetas &lt;script&gt; en nombre de comprador/producto y variantes con/sin carrier y trackingCode.
+        /// Aserciones: Escapa payloads XSS en HTML, omite bloques de transportadora/guía cuando son nulos y formatea importe es-CO.
+        /// </summary>
+        [Fact(DisplayName = "11. Notificaciones transaccionales HTML: Codifican XSS y manejan campos opcionales de despacho y reembolso")]
+        public async Task TransactionalNotifications_HtmlEncodeXssAndFormatDetails()
+        {
+            var capturedBodies = new List<string>();
+            var handlerMock = new Mock<HttpMessageHandler>();
+            handlerMock.Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .Callback<HttpRequestMessage, CancellationToken>((req, ct) =>
+                {
+                    capturedBodies.Add(req.Content!.ReadAsStringAsync(ct).GetAwaiter().GetResult());
+                })
+                .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
+
+            using var httpClient = new HttpClient(handlerMock.Object);
+            var sender = new ResendEmailSender(httpClient, CreateConfig("re_live_123"), _loggerMock.Object);
+
+            await sender.SendReturnApprovedEmailAsync("x@zentric.local", "<script>alert(1)</script>", "<b>Mouse</b>", "ORD-77", 3);
+            await sender.SendOrderShippedEmailAsync("x@zentric.local", "Carlos", "ORD-77", "DHL", "TRK-77");
+            await sender.SendOrderShippedEmailAsync("x@zentric.local", "Carlos", "ORD-77", null, null);
+            await sender.SendRefundProcessedEmailAsync("x@zentric.local", "Carlos", "<img onerror=alert(1)>", "ORD-77", 150_000m, "COP");
+
+            Assert.Equal(4, capturedBodies.Count);
+
+            var returnHtml = JsonDocument.Parse(capturedBodies[0]).RootElement.GetProperty("html").GetString()!;
+            Assert.DoesNotContain("<script>", returnHtml);
+            Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", returnHtml);
+            Assert.Contains("&lt;b&gt;Mouse&lt;/b&gt;", returnHtml);
+            Assert.Contains("3 unidad(es)", returnHtml);
+
+            var shippedWithTracking = JsonDocument.Parse(capturedBodies[1]).RootElement.GetProperty("html").GetString()!;
+            Assert.Contains("Transportadora", shippedWithTracking);
+            Assert.Contains("DHL", shippedWithTracking);
+            Assert.Contains("Código de seguimiento", shippedWithTracking);
+            Assert.Contains("TRK-77", shippedWithTracking);
+
+            var shippedMinimal = JsonDocument.Parse(capturedBodies[2]).RootElement.GetProperty("html").GetString()!;
+            Assert.DoesNotContain("Transportadora", shippedMinimal);
+            Assert.DoesNotContain("Código de seguimiento", shippedMinimal);
+
+            var refundHtml = JsonDocument.Parse(capturedBodies[3]).RootElement.GetProperty("html").GetString()!;
+            Assert.DoesNotContain("<img", refundHtml);
+            Assert.Contains("&lt;img onerror=alert(1)&gt;", refundHtml);
+            Assert.Contains("COP", refundHtml);
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar tolerancia a fallos HTTP 500 y TaskCanceledException en SendResendEmailAsync para métodos transaccionales.
+        /// Entradas: Respuesta 500 InternalServerError y excepción TaskCanceledException simulada en HttpMessageHandler.
+        /// Aserciones: Ninguna excepción escapa hacia el llamante y se registra LogError en ambos casos.
+        /// </summary>
+        [Fact(DisplayName = "12. SendResendEmailAsync: Captura HTTP 500 y TaskCanceledException sin propagar excepción")]
+        public async Task SendResendEmailAsync_Http500AndTimeout_LogsErrorWithoutThrowing()
+        {
+            var handler500 = new Mock<HttpMessageHandler>();
+            handler500.Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.InternalServerError)
+                {
+                    Content = new StringContent("server error")
+                });
+
+            using var client500 = new HttpClient(handler500.Object);
+            var sender500 = new ResendEmailSender(client500, CreateConfig("re_live_123"), _loggerMock.Object);
+            var ex500 = await Record.ExceptionAsync(() =>
+                sender500.SendOrderShippedEmailAsync("a@zentric.local", "Ana", "ORD-1", null, null));
+            Assert.Null(ex500);
+
+            var handlerTimeout = new Mock<HttpMessageHandler>();
+            handlerTimeout.Protected()
+                .Setup<Task<HttpResponseMessage>>(
+                    "SendAsync",
+                    ItExpr.IsAny<HttpRequestMessage>(),
+                    ItExpr.IsAny<CancellationToken>())
+                .ThrowsAsync(new TaskCanceledException("Request timed out"));
+
+            using var clientTimeout = new HttpClient(handlerTimeout.Object);
+            var senderTimeout = new ResendEmailSender(clientTimeout, CreateConfig("re_live_123"), _loggerMock.Object);
+            var exTimeout = await Record.ExceptionAsync(() =>
+                senderTimeout.SendRefundProcessedEmailAsync("a@zentric.local", "Ana", "Prod", "ORD-1", 10m, "COP"));
+            Assert.Null(exTimeout);
+
+            _loggerMock.Verify(
+                l => l.Log(
+                    LogLevel.Error,
+                    It.IsAny<EventId>(),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<Exception?>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+                Times.AtLeast(2));
+        }
     }
 }

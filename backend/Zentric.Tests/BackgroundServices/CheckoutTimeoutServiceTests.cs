@@ -295,5 +295,92 @@ namespace Zentric.Tests.BackgroundServices
             Assert.True(firstStopTask.IsCompletedSuccessfully);
             Assert.True(secondStopTask.IsCompletedSuccessfully);
         }
+
+        /// <summary>
+        /// Objetivo: Verificar que el constructor público de CheckoutTimeoutService resuelva IDomainEventDispatcher desde IServiceProvider y funcione incluso cuando no está registrado.
+        /// Entradas: ServiceProvider sin IDomainEventDispatcher y orden expirada con stock reservado.
+        /// Aserciones: Cancela la orden, devuelve el stock y completa sin lanzar excepción por dispatcher nulo.
+        /// </summary>
+        [Fact(DisplayName = "9. CheckoutTimeoutService: Constructor público funciona sin IDomainEventDispatcher registrado")]
+        public async Task ProcessExpiredOrders_PublicConstructorWithoutDispatcher_CancelsOrderCleanly()
+        {
+            var buyerId = Guid.NewGuid();
+            var variantId = Guid.NewGuid();
+            var order = CreateSampleOrder(buyerId, variantId, 2);
+            var inventory = new Inventory(variantId, Guid.NewGuid(), availableQuantity: 3, reservedQuantity: 2, damagedQuantity: 0);
+
+            _orderRepoMock
+                .Setup(r => r.GetExpiredOrdersAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<CustomerOrder> { order });
+            _inventoryRepoMock
+                .Setup(r => r.GetByVariantIdAsync(variantId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Inventory> { inventory });
+
+            var services = new ServiceCollection();
+            services.AddScoped(_ => _orderRepoMock.Object);
+            services.AddScoped(_ => _inventoryRepoMock.Object);
+            services.AddScoped(_ => _uowMock.Object);
+            using var sp = services.BuildServiceProvider();
+
+            using var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock);
+            var processed = await service.ProcessExpiredOrdersAsync(CancellationToken.None);
+
+            Assert.Equal(1, processed);
+            Assert.Equal(OrderStatus.Cancelled, order.Status);
+            Assert.Equal(5, inventory.AvailableQuantity);
+            Assert.Equal(0, inventory.ReservedQuantity);
+            _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar que un fallo en UnitOfWork.SaveChangesAsync de una orden aislada se capture y no aborte el resto del lote.
+        /// Entradas: Dos órdenes expiradas donde SaveChangesAsync falla en la primera y tiene éxito en la segunda.
+        /// Aserciones: Retorna processed = 1 y registra LogError para la orden fallida.
+        /// </summary>
+        [Fact(DisplayName = "10. CheckoutTimeoutService: Fallo en SaveChangesAsync de una orden no aborta las siguientes del lote")]
+        public async Task ProcessExpiredOrders_WhenSaveChangesThrowsOnFirstOrder_ContinuesWithNextOrder()
+        {
+            var buyerId = Guid.NewGuid();
+            var variantId = Guid.NewGuid();
+            var order1 = CreateSampleOrder(buyerId, variantId, 1);
+            var order2 = CreateSampleOrder(buyerId, variantId, 1);
+            var inventory = new Inventory(variantId, Guid.NewGuid(), availableQuantity: 10, reservedQuantity: 2, damagedQuantity: 0);
+
+            _orderRepoMock
+                .Setup(r => r.GetExpiredOrdersAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<CustomerOrder> { order1, order2 });
+            _inventoryRepoMock
+                .Setup(r => r.GetByVariantIdAsync(variantId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Inventory> { inventory });
+
+            var saveAttempt = 0;
+            _uowMock
+                .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
+                .Returns(() =>
+                {
+                    saveAttempt++;
+                    if (saveAttempt == 1)
+                    {
+                        throw new InvalidOperationException("Transient DB commit error");
+                    }
+                    return Task.FromResult(1);
+                });
+
+            using var sp = CreateServiceProvider();
+            using var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
+
+            var processed = await service.ProcessExpiredOrdersAsync(CancellationToken.None);
+
+            Assert.Equal(1, processed);
+            Assert.Equal(OrderStatus.Cancelled, order2.Status);
+            _loggerMock.Verify(
+                l => l.Log(
+                    LogLevel.Error,
+                    It.IsAny<EventId>(),
+                    It.IsAny<It.IsAnyType>(),
+                    It.IsAny<Exception>(),
+                    It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+                Times.Once);
+        }
     }
 }

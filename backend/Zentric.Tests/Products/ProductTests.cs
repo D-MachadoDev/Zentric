@@ -495,6 +495,172 @@ public sealed class ProductTests
 
         Assert.Throws<InvalidOperationException>(() => product.RemoveVariant(activeVariant.Id));
     }
+
+    /// <summary>
+    /// Objetivo: Validar que el constructor rechaza URLs de descarga digital no absolutas o no http(s)
+    /// y recorta URLs http(s) válidas.
+    /// Entradas: URL inválida ("ftp://cdn.zentric.co/a", "relativa/a.pdf") vs URL https con espacios.
+    /// Aserciones: ArgumentException con ParamName="digitalDownloadUrl" en inválidas y URL recortada en válida.
+    /// </summary>
+    [Fact(DisplayName = "1. Constructor valida URL de descarga digital http(s) absoluta y la recorta")]
+    public void Constructor_DigitalDownloadUrl_ValidatesAndTrims()
+    {
+        var invalidRelative = Assert.Throws<ArgumentException>(() =>
+            new Product("Ebook", "PDF", new Money(10m, "COP"), VendorId, ProductType.Digital, digitalDownloadUrl: "curso/ebook.pdf"));
+        Assert.Equal("digitalDownloadUrl", invalidRelative.ParamName);
+
+        var invalidFtp = Assert.Throws<ArgumentException>(() =>
+            new Product("Ebook", "PDF", new Money(10m, "COP"), VendorId, ProductType.Digital, digitalDownloadUrl: "ftp://cdn.zentric.co/ebook.pdf"));
+        Assert.Equal("digitalDownloadUrl", invalidFtp.ParamName);
+
+        var valid = new Product("Ebook", "PDF", new Money(10m, "COP"), VendorId, ProductType.Digital, digitalDownloadUrl: "  https://cdn.zentric.co/ebook.pdf  ");
+        Assert.Equal("https://cdn.zentric.co/ebook.pdf", valid.DigitalDownloadUrl);
+    }
+
+    /// <summary>
+    /// Objetivo: Validar UpdateCategory y UpdateImageUrl (recorte, limpieza con whitespace a null y rechazo si está eliminado).
+    /// Entradas: Producto activo actualizado con valores con espacios y luego whitespace; producto eliminado.
+    /// Aserciones: Valores recortados, luego null con whitespace, e InvalidOperationException cuando está eliminado.
+    /// </summary>
+    [Fact(DisplayName = "2. UpdateCategory y UpdateImageUrl recortan, limpian con blanco y rechazan producto eliminado")]
+    public void UpdateCategoryAndImageUrl_TrimClearAndGuardDeleted()
+    {
+        var product = CreateProduct();
+
+        product.UpdateCategory("  Electrónica  ");
+        product.UpdateImageUrl("  https://img.zentric.co/1.png  ");
+        Assert.Equal("Electrónica", product.Category);
+        Assert.Equal("https://img.zentric.co/1.png", product.ImageUrl);
+
+        product.UpdateCategory("   ");
+        product.UpdateImageUrl(null);
+        Assert.Null(product.Category);
+        Assert.Null(product.ImageUrl);
+
+        product.Delete();
+        Assert.Throws<InvalidOperationException>(() => product.UpdateCategory("Moda"));
+        Assert.Throws<InvalidOperationException>(() => product.UpdateImageUrl("https://img.zentric.co/2.png"));
+    }
+
+    /// <summary>
+    /// Objetivo: Validar todas las ramas de Update (preservación cuando null, actualización/limpieza cuando no null,
+    /// y guardas de producto eliminado, nombre/descripción vacíos y precio null).
+    /// Entradas: Llamadas a Update válidas e inválidas sobre producto activo y eliminado.
+    /// Aserciones: Preservación de ImageUrl/Category con null, limpieza con whitespace, y excepciones exactas.
+    /// </summary>
+    [Fact(DisplayName = "3. Update actualiza o preserva campos opcionales y valida invariantes de producto")]
+    public void Update_ValidatesInvariantsAndOptionalFields()
+    {
+        var product = new Product(
+            "Camisa",
+            "Algodón",
+            new Money(50m, "COP"),
+            VendorId,
+            ProductType.Digital,
+            imageUrl: "https://img.zentric.co/a.png",
+            category: "Ropa");
+
+        product.Update("  Camisa Pro  ", "  Algodón Premium  ", new Money(60m, "COP"), imageUrl: null, category: null);
+        Assert.Equal("Camisa Pro", product.Name);
+        Assert.Equal("Algodón Premium", product.Description);
+        Assert.Equal(60m, product.Price.Amount);
+        Assert.Equal("https://img.zentric.co/a.png", product.ImageUrl);
+        Assert.Equal("Ropa", product.Category);
+
+        product.Update("Camisa Pro", "Algodón Premium", new Money(65m, "COP"), imageUrl: "   ", category: "  Hogar  ");
+        Assert.Null(product.ImageUrl);
+        Assert.Equal("Hogar", product.Category);
+
+        Assert.Throws<ArgumentException>(() => product.Update(" ", "Desc", new Money(10m, "COP")));
+        Assert.Throws<ArgumentException>(() => product.Update("Nombre", " ", new Money(10m, "COP")));
+        Assert.Throws<ArgumentNullException>(() => product.Update("Nombre", "Desc", null!));
+
+        product.Delete();
+        Assert.Throws<InvalidOperationException>(() => product.Update("X", "Y", new Money(10m, "COP")));
+    }
+
+    /// <summary>
+    /// Objetivo: Validar guardas faltantes de ciclo de vida y precio: UpdatePrice(null),
+    /// UpdateType sobre eliminado, y Publish sobre ya publicado o eliminado.
+    /// Entradas: Producto digital activo, publicado y eliminado.
+    /// Aserciones: ArgumentNullException y InvalidOperationException correspondientes.
+    /// </summary>
+    [Fact(DisplayName = "4. UpdatePrice(null), UpdateType en eliminado y Publish inválido lanzan excepciones de dominio")]
+    public void LifecycleAndPriceGuards_ThrowExpectedExceptions()
+    {
+        var product = CreateProduct();
+
+        Assert.Throws<ArgumentNullException>(() => product.UpdatePrice(null!));
+        Assert.Throws<InvalidOperationException>(() => product.Publish());
+
+        product.Delete();
+        Assert.Equal(ProductStatus.Discontinued, product.Status);
+        Assert.Throws<InvalidOperationException>(() => product.UpdateType(ProductType.Digital));
+        Assert.Throws<InvalidOperationException>(() => product.Publish());
+    }
+
+    /// <summary>
+    /// Objetivo: Validar SetRatingMetrics (redondeo a 2 decimales y validación de rangos [0..5] y conteo >= 0).
+    /// Entradas: Métricas válidas (4.555, 10) e inválidas (-0.1, 5.1, conteo negativo).
+    /// Aserciones: AverageRating redondeado AwayFromZero y ArgumentOutOfRangeException en valores inválidos.
+    /// </summary>
+    [Fact(DisplayName = "5. SetRatingMetrics redondea a 2 decimales y rechaza rangos fuera de [0..5] o conteo negativo")]
+    public void SetRatingMetrics_RoundsAndValidatesBounds()
+    {
+        var product = CreateProduct();
+
+        product.SetRatingMetrics(4.555m, 10);
+        Assert.Equal(4.56m, product.AverageRating);
+        Assert.Equal(10, product.ReviewsCount);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.SetRatingMetrics(-0.1m, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.SetRatingMetrics(5.1m, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.SetRatingMetrics(4.0m, -1));
+    }
+
+    /// <summary>
+    /// Objetivo: Validar ApplyReview y RemoveReview en todos sus caminos: primera reseña, segunda reseña,
+    /// actualización con oldRating (con y sin ReviewsCount <= 0), eliminación cuando ReviewsCount <= 1 vs > 1, y rangos inválidos.
+    /// Entradas: Secuencia de calificaciones 1..5 y parámetros fuera de [1..5].
+    /// Aserciones: AverageRating y ReviewsCount exactos en cada paso y ArgumentOutOfRangeException en rangos inválidos.
+    /// </summary>
+    [Fact(DisplayName = "6. ApplyReview y RemoveReview recalculan promedio, manejan borde ReviewsCount y validan rangos")]
+    public void ApplyAndRemoveReview_CoverAllCalculationAndGuardBranches()
+    {
+        var product = CreateProduct();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.ApplyReview(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.ApplyReview(6));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.ApplyReview(4, oldRating: 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.ApplyReview(4, oldRating: 6));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.RemoveReview(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => product.RemoveReview(6));
+
+        // Guardia ReviewsCount <= 0 cuando llega oldRating antes de tener conteo positivo
+        product.ApplyReview(5, oldRating: 3);
+        Assert.Equal(1, product.ReviewsCount);
+
+        product.SetRatingMetrics(0m, 0);
+        product.ApplyReview(5);
+        product.ApplyReview(4);
+        Assert.Equal(2, product.ReviewsCount);
+        Assert.Equal(4.5m, product.AverageRating);
+
+        // Actualización de reseña previa (cambia 4 por 2 -> promedio (9 - 4 + 2)/2 = 3.5)
+        product.ApplyReview(2, oldRating: 4);
+        Assert.Equal(2, product.ReviewsCount);
+        Assert.Equal(3.5m, product.AverageRating);
+
+        // Remover una cuando hay 2 (> 1) -> queda 1 con promedio (7 - 2)/1 = 5
+        product.RemoveReview(2);
+        Assert.Equal(1, product.ReviewsCount);
+        Assert.Equal(5m, product.AverageRating);
+
+        // Remover la última (<= 1) -> resetea a 0 y 0m
+        product.RemoveReview(5);
+        Assert.Equal(0, product.ReviewsCount);
+        Assert.Equal(0m, product.AverageRating);
+    }
 }
 
 

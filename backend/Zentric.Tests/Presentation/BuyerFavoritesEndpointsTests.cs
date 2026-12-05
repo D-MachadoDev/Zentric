@@ -164,5 +164,39 @@ namespace Zentric.Tests.Presentation
             var response = await buyerClient.PostAsJsonAsync("/api/buyer/favorites", new AddBuyerFavoriteRequest(nonExistentId));
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
+
+        /// <summary>
+        /// Objetivo: Validar que POST /api/buyer/favorites rechace Guid.Empty con 400 Bad Request y ProblemDetails.
+        /// Entradas: AddBuyerFavoriteRequest con ProductId = Guid.Empty.
+        /// Aserciones: Responde 400 BadRequest con ProblemDetails describiendo el campo requerido.
+        /// </summary>
+        [Fact(DisplayName = "8. POST /api/buyer/favorites con ProductId vacío responde 400 Bad Request")]
+        public async Task AddFavorite_EmptyProductId_ReturnsBadRequest()
+        {
+            await _actors.EnsureSeededAsync();
+            var buyerClient = _actors.ClientFor("Buyer");
+
+            var response = await buyerClient.PostAsJsonAsync("/api/buyer/favorites", new AddBuyerFavoriteRequest(Guid.Empty));
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+            var problem = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>();
+            Assert.NotNull(problem);
+            Assert.Contains("requerido", problem.Detail, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Objetivo: Validar que DELETE /api/buyer/favorites/{productId} para un producto no guardado sea idempotente y responda 204 NoContent.
+        /// Entradas: Guid aleatorio inexistente en favoritos del comprador.
+        /// Aserciones: Responde 204 NoContent sin error.
+        /// </summary>
+        [Fact(DisplayName = "9. DELETE /api/buyer/favorites/{productId} inexistente responde 204 NoContent")]
+        public async Task RemoveFavorite_NotSavedProduct_ReturnsNoContent()
+        {
+            await _actors.EnsureSeededAsync();
+            var buyerClient = _actors.ClientFor("Buyer");
+
+            var response = await buyerClient.DeleteAsync($"/api/buyer/favorites/{Guid.NewGuid()}");
+            Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        }
     }
 }
