@@ -62,7 +62,12 @@ namespace Zentric.Application.Logistics.Commands
             {
                 fulfillmentOrder.Dispatch();
                 await _fulfillmentOrderRepository.UpdateAsync(fulfillmentOrder, cancellationToken);
-                await SynchronizeMasterOrderAsync(fulfillmentOrder, cancellationToken);
+                await FulfillmentMasterOrderSync.SynchronizeAsync(
+                    fulfillmentOrder,
+                    _customerOrderRepository,
+                    _fulfillmentOrderRepository,
+                    _progressSynchronizer,
+                    cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 await NotifyBuyerAsync(fulfillmentOrder, cancellationToken);
@@ -111,39 +116,6 @@ namespace Zentric.Application.Logistics.Commands
             catch
             {
                 // Best-effort: el despacho no depende del correo.
-            }
-        }
-
-        /// <summary>
-        /// Al despachar el ultimo despacho, el pedido maestro pasa a Dispatched.
-        /// Se hace en la misma transaccion para que el comprador no lea un estado rancio.
-        /// </summary>
-        private async Task SynchronizeMasterOrderAsync(FulfillmentOrder changed, CancellationToken cancellationToken)
-        {
-            var masterOrder = await _customerOrderRepository.GetByIdAsync(changed.CustomerOrderId, cancellationToken);
-            if (masterOrder == null)
-            {
-                return;
-            }
-
-            var statusBeforeSync = masterOrder.Status;
-
-            var siblings = await _fulfillmentOrderRepository.GetByCustomerOrderIdAsync(
-                changed.CustomerOrderId, cancellationToken);
-
-            // El despacho recien cambiado no esta persistido todavia: la consulta devuelve
-            // su estado anterior, asi que se usa el de memoria en su lugar.
-            var statuses = siblings
-                .Where(f => f.Id != changed.Id)
-                .Select(f => f.Status)
-                .Append(changed.Status)
-                .ToList();
-
-            _progressSynchronizer.Synchronize(masterOrder, statuses);
-
-            if (masterOrder.Status != statusBeforeSync)
-            {
-                await _customerOrderRepository.UpdateAsync(masterOrder, cancellationToken);
             }
         }
     }

@@ -73,28 +73,10 @@ namespace Zentric.Infrastructure.BackgroundServices
                     // Restitucion de inventario multialmacen (AD/ AD):
                     // No asume una sola bodega; busca y casa las cantidades reservadas
                     // entre todas las bodegas asociadas a la variante.
-                    foreach (var item in order.Items)
-                    {
-                        var inventories = await inventoryRepo.GetByVariantIdAsync(item.VariantId, stoppingToken);
-                        var reservedInventories = inventories
-                            .Where(i => i.ReservedQuantity > 0)
-                            .OrderByDescending(i => i.ReservedQuantity)
-                            .ToList();
-
-                        int remainingToReturn = item.Quantity;
-                        foreach (var inventory in reservedInventories)
-                        {
-                            if (remainingToReturn <= 0) break;
-
-                            var toReturn = Math.Min(inventory.ReservedQuantity, remainingToReturn);
-                            if (toReturn > 0)
-                            {
-                                inventory.ReturnToAvailable(toReturn);
-                                await inventoryRepo.UpdateAsync(inventory, stoppingToken);
-                                remainingToReturn -= toReturn;
-                            }
-                        }
-                    }
+                    await Zentric.Domain.Inventories.Services.InventoryReservationService.ReturnReservedForOrderAsync(
+                        order,
+                        inventoryRepo,
+                        stoppingToken);
 
                     order.CancelDueToTimeout();
                     await orderRepo.UpdateAsync(order, stoppingToken);

@@ -86,7 +86,7 @@ namespace Zentric.Application.Orders.Queries
                 return Result<OrderDto>.NotFound("Order not found.");
             }
 
-            var itemDtos = await EnrichItemsAsync(order.Items, cancellationToken);
+            var itemDtos = await OrderItemEnricher.EnrichAsync(order.Items, _productRepository, _userRepository, cancellationToken);
             var expiresAt = (order.CheckoutStartedAt ?? order.CreatedAt).AddMinutes(15);
             bool canStillPay = order.Status == Zentric.Domain.Orders.Enums.OrderStatus.PendingPayment
                 && expiresAt > DateTime.UtcNow;
@@ -104,52 +104,6 @@ namespace Zentric.Application.Orders.Queries
             );
 
             return Result<OrderDto>.Success(dto);
-        }
-
-        private async Task<List<OrderItemDto>> EnrichItemsAsync(
-            IEnumerable<Zentric.Domain.Orders.Entities.OrderItem> items, CancellationToken cancellationToken)
-        {
-            var result = new List<OrderItemDto>();
-            foreach (var i in items)
-            {
-                string? productName = null;
-                string? sku = null;
-                string? imageUrl = null;
-                string? vendorName = null;
-                Guid? productId = null;
-
-                if (_productRepository != null)
-                {
-                    var product = await _productRepository.GetByVariantIdAsync(i.VariantId, cancellationToken);
-                    if (product != null)
-                    {
-                        productId = product.Id;
-                        productName = product.Name;
-                        imageUrl = product.ImageUrl;
-                        var variant = product.Variants.FirstOrDefault(v => v.Id == i.VariantId);
-                        sku = variant?.Sku;
-                    }
-                }
-
-                if (_userRepository != null && i.VendorId != Guid.Empty)
-                {
-                    var vendor = await _userRepository.GetByIdAsync(i.VendorId);
-                    vendorName = vendor?.FullName?.Value;
-                }
-
-                result.Add(new OrderItemDto(
-                    i.Id,
-                    i.VariantId,
-                    i.Quantity,
-                    i.UnitPrice.Amount,
-                    i.TotalPrice.Amount,
-                    productName,
-                    sku,
-                    imageUrl,
-                    vendorName,
-                    productId));
-            }
-            return result;
         }
     }
 
@@ -179,7 +133,7 @@ namespace Zentric.Application.Orders.Queries
                 return Result<OrderDto>.NotFound("Order not found.");
             }
 
-            var itemDtos = await EnrichItemsAsync(order.Items, cancellationToken);
+            var itemDtos = await OrderItemEnricher.EnrichAsync(order.Items, _productRepository, _userRepository, cancellationToken);
 
             var dto = new OrderDto(
                 order.Id,
@@ -193,52 +147,6 @@ namespace Zentric.Application.Orders.Queries
             );
 
             return Result<OrderDto>.Success(dto);
-        }
-
-        private async Task<List<OrderItemDto>> EnrichItemsAsync(
-            IEnumerable<Zentric.Domain.Orders.Entities.OrderItem> items, CancellationToken cancellationToken)
-        {
-            var result = new List<OrderItemDto>();
-            foreach (var i in items)
-            {
-                string? productName = null;
-                string? sku = null;
-                string? imageUrl = null;
-                string? vendorName = null;
-                Guid? productId = null;
-
-                if (_productRepository != null)
-                {
-                    var product = await _productRepository.GetByVariantIdAsync(i.VariantId, cancellationToken);
-                    if (product != null)
-                    {
-                        productId = product.Id;
-                        productName = product.Name;
-                        imageUrl = product.ImageUrl;
-                        var variant = product.Variants.FirstOrDefault(v => v.Id == i.VariantId);
-                        sku = variant?.Sku;
-                    }
-                }
-
-                if (_userRepository != null && i.VendorId != Guid.Empty)
-                {
-                    var vendor = await _userRepository.GetByIdAsync(i.VendorId);
-                    vendorName = vendor?.FullName?.Value;
-                }
-
-                result.Add(new OrderItemDto(
-                    i.Id,
-                    i.VariantId,
-                    i.Quantity,
-                    i.UnitPrice.Amount,
-                    i.TotalPrice.Amount,
-                    productName,
-                    sku,
-                    imageUrl,
-                    vendorName,
-                    productId));
-            }
-            return result;
         }
     }
 }

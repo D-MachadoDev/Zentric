@@ -92,7 +92,12 @@ namespace Zentric.Application.Logistics.Commands
                 }
 
                 await _fulfillmentRepository.UpdateAsync(order, cancellationToken);
-                await SynchronizeMasterOrderAsync(order, cancellationToken);
+                await FulfillmentMasterOrderSync.SynchronizeAsync(
+                    order,
+                    _customerOrderRepository,
+                    _fulfillmentRepository,
+                    _progressSynchronizer,
+                    cancellationToken);
 
                 // Sin guardar, la cancelacion por quiebre y la devolucion obligatoria se pierden.
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -102,42 +107,6 @@ namespace Zentric.Application.Logistics.Commands
             catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
             {
                 return Result<bool>.Failure(ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// cancelar un despacho por quiebre de stock lo deja en
-        /// Cancelled, un estado del que nunca saldra. Sin esta sincronizacion, el pedido
-        /// maestro se quedaria en Paid para siempre en cuanto un solo producto se perdiera,
-        /// aunque el resto se entregara. El servicio de dominio excluye los cancelados del
-        /// minimo comun; aqui solo hay que avisarle del cambio.
-        /// </summary>
-        private async Task SynchronizeMasterOrderAsync(FulfillmentOrder changed, CancellationToken cancellationToken)
-        {
-            var masterOrder = await _customerOrderRepository.GetByIdAsync(changed.CustomerOrderId, cancellationToken);
-            if (masterOrder == null)
-            {
-                return;
-            }
-
-            var statusBeforeSync = masterOrder.Status;
-
-            var siblings = await _fulfillmentRepository.GetByCustomerOrderIdAsync(
-                changed.CustomerOrderId, cancellationToken);
-
-            // El despacho cancelado no esta persistido todavia, asi que la consulta
-            // devuelve su estado anterior: se sustituye por el de memoria.
-            var statuses = siblings
-                .Where(f => f.Id != changed.Id)
-                .Select(f => f.Status)
-                .Append(changed.Status)
-                .ToList();
-
-            _progressSynchronizer.Synchronize(masterOrder, statuses);
-
-            if (masterOrder.Status != statusBeforeSync)
-            {
-                await _customerOrderRepository.UpdateAsync(masterOrder, cancellationToken);
             }
         }
     }
