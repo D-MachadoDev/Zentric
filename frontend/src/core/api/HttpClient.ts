@@ -132,14 +132,15 @@ export class HttpClient implements ZentricApiPort {
     let retriesLeft = canRetry ? 1 : 0;
 
     const externalSignal = init.signal ?? null;
-    const timeoutSignal = AbortSignal.timeout(this.#timeoutMs);
-    const combinedSignal = externalSignal
-      ? typeof AbortSignal.any === 'function'
-        ? AbortSignal.any([externalSignal, timeoutSignal])
-        : timeoutSignal
-      : timeoutSignal;
 
     for (;;) {
+      const timeoutSignal = AbortSignal.timeout(this.#timeoutMs);
+      const combinedSignal = externalSignal
+        ? typeof AbortSignal.any === 'function'
+          ? AbortSignal.any([externalSignal, timeoutSignal])
+          : timeoutSignal
+        : timeoutSignal;
+
       try {
         const response = await this.#fetchImpl(url, {
           ...init,
@@ -172,6 +173,7 @@ export class HttpClient implements ZentricApiPort {
 
         return response;
       } catch (error) {
+        if (externalSignal?.aborted) throw error;
         if (error instanceof DOMException && error.name === 'AbortError') throw error;
         if (error instanceof Error && error.name === 'AbortError') throw error;
         if (error instanceof ProblemDetailsError) throw error;

@@ -30,7 +30,106 @@ export interface BalanceMovementPayload {
   date: string;
   amount: number;
   type: 'sale_settlement' | 'credit_applied';
-  status: 'Liquidado' | 'Aplicado';
+  status: 'Liquidado' | 'Aplicado' | 'Pendiente' | 'Rechazado' | (string & {});
+}
+
+interface RawPayoutSummaryDto {
+  availableBalance?: number;
+  availableCredit?: number;
+  totalSettledSales?: number;
+  totalSettled?: number;
+  totalPaidOut?: number;
+  totalConvertedToCredit?: number;
+  pendingOrdersCredit?: number;
+  pendingBalance?: number;
+  currency?: string;
+}
+
+interface RawSellerPayoutDto {
+  id?: string;
+  reference?: string;
+  referenceNumber?: string;
+  concept?: string;
+  bankSummary?: string;
+  date?: string;
+  requestedAt?: string;
+  processedAt?: string | null;
+  amount?: number;
+  type?: 'sale_settlement' | 'credit_applied';
+  status?: string;
+}
+
+function normalizePayoutSummary(
+  raw: RawPayoutSummaryDto | null | undefined,
+): PayoutSummaryPayload {
+  if (!raw || typeof raw !== 'object') {
+    return raw as unknown as PayoutSummaryPayload;
+  }
+
+  if (
+    typeof raw.totalSettledSales === 'number' &&
+    typeof raw.totalConvertedToCredit === 'number'
+  ) {
+    return raw as PayoutSummaryPayload;
+  }
+
+  return {
+    availableBalance: raw.availableBalance ?? raw.availableCredit ?? 0,
+    totalSettledSales: raw.totalSettledSales ?? raw.totalSettled ?? raw.totalPaidOut ?? 0,
+    totalConvertedToCredit:
+      raw.totalConvertedToCredit ?? raw.pendingOrdersCredit ?? raw.pendingBalance ?? 0,
+    currency:
+      typeof raw.currency === 'string' && raw.currency.trim().length > 0
+        ? raw.currency
+        : 'COP',
+  };
+}
+
+function normalizeMovementStatus(
+  status: string | undefined,
+): BalanceMovementPayload['status'] {
+  if (!status || status.trim().length === 0) return 'Pendiente';
+
+  switch (status.trim().toLowerCase()) {
+    case 'liquidado':
+      return 'Liquidado';
+    case 'aplicado':
+    case 'completed':
+      return 'Aplicado';
+    case 'pending':
+      return 'Pendiente';
+    case 'rejected':
+      return 'Rechazado';
+    default:
+      return status;
+  }
+}
+
+function normalizeBalanceMovement(raw: RawSellerPayoutDto): BalanceMovementPayload {
+  if (
+    typeof raw.reference === 'string' &&
+    typeof raw.concept === 'string' &&
+    typeof raw.date === 'string' &&
+    (raw.type === 'sale_settlement' || raw.type === 'credit_applied')
+  ) {
+    return raw as BalanceMovementPayload;
+  }
+
+  const bankSummary = raw.bankSummary?.trim();
+
+  return {
+    id: raw.id ?? '',
+    reference: raw.reference ?? raw.referenceNumber ?? raw.id ?? '',
+    concept:
+      raw.concept ??
+      (bankSummary && bankSummary.length > 0
+        ? bankSummary
+        : 'Solicitud de retiro de saldo'),
+    date: raw.date ?? raw.requestedAt ?? raw.processedAt ?? '',
+    amount: typeof raw.amount === 'number' ? raw.amount : 0,
+    type: raw.type ?? 'credit_applied',
+    status: normalizeMovementStatus(raw.status),
+  };
 }
 
 async function request<T>(
@@ -75,22 +174,27 @@ export function updateSellerProfile(
   );
 }
 
-export function getSellerPayoutsSummary(
+export async function getSellerPayoutsSummary(
   token: string | null,
 ): Promise<PayoutSummaryPayload> {
-  return request<PayoutSummaryPayload>(
+  const raw = await request<RawPayoutSummaryDto | null | undefined>(
     '/api/seller/payouts/summary',
     { method: 'GET' },
     token,
   );
+  return normalizePayoutSummary(raw);
 }
 
-export function getSellerPayoutsHistory(
+export async function getSellerPayoutsHistory(
   token: string | null,
 ): Promise<BalanceMovementPayload[]> {
-  return request<BalanceMovementPayload[]>(
+  const raw = await request<RawSellerPayoutDto[] | null | undefined>(
     '/api/seller/payouts/history',
     { method: 'GET' },
     token,
   );
+  if (!Array.isArray(raw)) {
+    return raw as unknown as BalanceMovementPayload[];
+  }
+  return raw.map(normalizeBalanceMovement);
 }
