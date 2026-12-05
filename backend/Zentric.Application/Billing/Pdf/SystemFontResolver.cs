@@ -62,11 +62,15 @@ internal sealed class SystemFontResolver : IFontResolver
 
     private static IEnumerable<string> CandidateDirectories()
     {
-        // Linux (CI y contenedor de Render).
+        // Linux (CI, contenedor de Render y distros de escritorio).
         yield return "/usr/share/fonts/truetype/liberation";
         yield return "/usr/share/fonts/truetype/liberation2";
         yield return "/usr/share/fonts/truetype/dejavu";
         yield return "/usr/share/fonts/truetype/msttcorefonts";
+        yield return "/usr/share/fonts/liberation";      // Arch/CachyOS (ttf-liberation)
+        yield return "/usr/share/fonts/dejavu";          // Fedora (dejavu-sans-fonts)
+        yield return "/usr/share/fonts/TTF";             // Arch/CachyOS (ttf-dejavu)
+        yield return "/usr/share/fonts/truetype";        // Distribuciones sin subcarpeta por familia
 
         // Windows (desarrollo local).
         yield return Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
