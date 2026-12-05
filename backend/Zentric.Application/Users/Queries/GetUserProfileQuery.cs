@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Zentric.Application.Common.Messaging;
 using Zentric.Application.Common.Models;
 using Zentric.Domain.Buyers.Ports;
+using Zentric.Domain.Buyers.ValueObjects;
 using Zentric.Domain.Users.Ports;
 
 namespace Zentric.Application.Users.Queries
@@ -13,7 +14,18 @@ namespace Zentric.Application.Users.Queries
         string City,
         string State,
         string ZipCode,
-        string Country);
+        string Country)
+    {
+        public static AddressDto? FromDomain(Address? address) =>
+            address is null
+                ? null
+                : new AddressDto(
+                    address.Street,
+                    address.City,
+                    address.State,
+                    address.ZipCode,
+                    address.Country);
+    }
 
     public record UserProfileDto(
         Guid Id,
@@ -55,14 +67,7 @@ namespace Zentric.Application.Users.Queries
 
             var buyer = await _buyerRepository.GetByIdAsync(request.UserId, cancellationToken);
 
-            var addressDto = buyer?.MainAddress != null
-                ? new AddressDto(
-                    buyer.MainAddress.Street,
-                    buyer.MainAddress.City,
-                    buyer.MainAddress.State,
-                    buyer.MainAddress.ZipCode,
-                    buyer.MainAddress.Country)
-                : null;
+            var addressDto = AddressDto.FromDomain(buyer?.MainAddress);
 
             var dto = new UserProfileDto(
                 user.Id,

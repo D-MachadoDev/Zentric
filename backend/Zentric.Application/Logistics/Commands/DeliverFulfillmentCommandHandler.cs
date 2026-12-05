@@ -55,7 +55,12 @@ namespace Zentric.Application.Logistics.Commands
             {
                 fulfillmentOrder.Deliver();
                 await _fulfillmentOrderRepository.UpdateAsync(fulfillmentOrder, cancellationToken);
-                await SynchronizeMasterOrderAsync(fulfillmentOrder, cancellationToken);
+                await FulfillmentMasterOrderSync.SynchronizeAsync(
+                    fulfillmentOrder,
+                    _customerOrderRepository,
+                    _fulfillmentOrderRepository,
+                    _progressSynchronizer,
+                    cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return Result<bool>.Success(true);
@@ -63,43 +68,6 @@ namespace Zentric.Application.Logistics.Commands
             catch (InvalidOperationException ex)
             {
                 return Result<bool>.Failure(ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// El pedido maestro refleja el minimo comun de sus despachos, asi que
-        /// avanza cuando el ultimo de ellos llega al estado. Se sincroniza en la MISMA
-        /// transaccion que el cambio del despacho: hacerlo despues dejaria al comprador
-        /// leyendo un pedido que aun no refleja lo que acaba de ocurrir.
-        /// </summary>
-        private async Task SynchronizeMasterOrderAsync(FulfillmentOrder changed, CancellationToken cancellationToken)
-        {
-            var masterOrder = await _customerOrderRepository.GetByIdAsync(changed.CustomerOrderId, cancellationToken);
-            if (masterOrder == null)
-            {
-                return;
-            }
-
-            var statusBeforeSync = masterOrder.Status;
-
-            var siblings = await _fulfillmentOrderRepository.GetByCustomerOrderIdAsync(
-                changed.CustomerOrderId, cancellationToken);
-
-            // El despacho recien cambiado todavia no esta persistido, de modo que la
-            // consulta devuelve su estado ANTERIOR. Se excluye de la lista y se anade el
-            // que tiene en memoria; sin esto el pedido no avanzaria hasta la siguiente
-            // transicion de ese despacho.
-            var statuses = siblings
-                .Where(f => f.Id != changed.Id)
-                .Select(f => f.Status)
-                .Append(changed.Status)
-                .ToList();
-
-            _progressSynchronizer.Synchronize(masterOrder, statuses);
-
-            if (masterOrder.Status != statusBeforeSync)
-            {
-                await _customerOrderRepository.UpdateAsync(masterOrder, cancellationToken);
             }
         }
     }

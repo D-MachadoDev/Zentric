@@ -103,6 +103,39 @@ namespace Zentric.Domain.Inventories.Services
         }
 
         /// <summary>
+        /// Restituye el stock reservado de un pedido hacia disponible entre múltiples bodegas
+        /// ordenadas por mayor reserva pendiente.
+        /// </summary>
+        public static async Task ReturnReservedForOrderAsync(
+            CustomerOrder order,
+            IInventoryRepository inventoryRepository,
+            CancellationToken cancellationToken = default)
+        {
+            foreach (var item in order.Items)
+            {
+                var inventories = await inventoryRepository.GetByVariantIdAsync(item.VariantId, cancellationToken);
+                var reservedInventories = inventories
+                    .Where(i => i.ReservedQuantity > 0)
+                    .OrderByDescending(i => i.ReservedQuantity)
+                    .ToList();
+
+                int remainingToReturn = item.Quantity;
+                foreach (var inventory in reservedInventories)
+                {
+                    if (remainingToReturn <= 0) break;
+
+                    var toReturn = Math.Min(inventory.ReservedQuantity, remainingToReturn);
+                    if (toReturn > 0)
+                    {
+                        inventory.ReturnToAvailable(toReturn);
+                        await inventoryRepository.UpdateAsync(inventory, cancellationToken);
+                        remainingToReturn -= toReturn;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Compensacion de ADlibera en orden inverso las reservas ya
         /// confirmadas para que un fallo a mitad de la orden no deje parciales.
         /// Equivale al rollback que antes hacia el SaveChanges diferido, pero en el

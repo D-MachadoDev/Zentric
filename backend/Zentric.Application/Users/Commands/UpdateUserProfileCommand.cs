@@ -109,14 +109,7 @@ namespace Zentric.Application.Users.Commands
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var addressDto = buyer?.MainAddress != null
-                ? new AddressDto(
-                    buyer.MainAddress.Street,
-                    buyer.MainAddress.City,
-                    buyer.MainAddress.State,
-                    buyer.MainAddress.ZipCode,
-                    buyer.MainAddress.Country)
-                : null;
+            var addressDto = AddressDto.FromDomain(buyer?.MainAddress);
 
             var dto = new UserProfileDto(
                 user.Id,

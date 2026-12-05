@@ -6,6 +6,7 @@ using Zentric.Application.Common.Messaging;
 using Zentric.Application.Common.Models;
 using Zentric.Application.Common.Ports;
 using Zentric.Domain.Inventories.Ports;
+using Zentric.Domain.Inventories.Services;
 using Zentric.Domain.Orders.Enums;
 using Zentric.Domain.Orders.Ports;
 
@@ -52,28 +53,8 @@ namespace Zentric.Application.Orders.Commands
             {
                 if (order.Status == OrderStatus.PendingPayment)
                 {
-                    foreach (var item in order.Items)
-                    {
-                        var inventories = await _inventoryRepository.GetByVariantIdAsync(item.VariantId, cancellationToken);
-                        var reservedInventories = inventories
-                            .Where(i => i.ReservedQuantity > 0)
-                            .OrderByDescending(i => i.ReservedQuantity)
-                            .ToList();
-
-                        int remainingToReturn = item.Quantity;
-                        foreach (var inventory in reservedInventories)
-                        {
-                            if (remainingToReturn <= 0) break;
-
-                            var toReturn = Math.Min(inventory.ReservedQuantity, remainingToReturn);
-                            if (toReturn > 0)
-                            {
-                                inventory.ReturnToAvailable(toReturn);
-                                await _inventoryRepository.UpdateAsync(inventory, cancellationToken);
-                                remainingToReturn -= toReturn;
-                            }
-                        }
-                    }
+                    await InventoryReservationService.ReturnReservedForOrderAsync(
+                        order, _inventoryRepository, cancellationToken);
                 }
 
                 order.CancelByBuyer();

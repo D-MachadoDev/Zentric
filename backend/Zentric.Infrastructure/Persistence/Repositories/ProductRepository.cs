@@ -52,33 +52,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
         public async Task<IReadOnlyList<Product>> GetAllAsync(
             Guid? vendorId, ProductStatus? status, string? category, CancellationToken cancellationToken = default)
         {
-            var query = _dbContext.Products
-                .Include(p => p.Variants)
-                .ThenInclude(v => v.Attributes)
-                .AsNoTracking();
-
-            if (vendorId.HasValue)
-            {
-                query = query.Where(p => p.VendorId == vendorId.Value);
-            }
-
-            // El estado se filtr aqui, en SQL, y no en el handler. El filtro de
-            // visibilidad es una regla de negocio (ZENTRIC.md:101) y su lugar es la
-            // capa de aplicacion, pero aplicarlo aqui evita traer la tabla entera
-            // para descartarla en memoria.
-            if (status.HasValue)
-            {
-                query = query.Where(p => p.Status == status.Value);
-            }
-
-            if (!string.IsNullOrWhiteSpace(category) && !string.Equals(category, "all", StringComparison.OrdinalIgnoreCase))
-            {
-                var catLower = category.Trim().ToLower();
-                // EF Core IQueryable: StringComparison no se traduce a SQL; ToLower() garantiza lower() en Postgres/SQLite.
-#pragma warning disable CA1862
-                query = query.Where(p => p.Category != null && p.Category.ToLower() == catLower);
-#pragma warning restore CA1862
-            }
+            var query = BuildFilteredProductQuery(vendorId, status, category);
 
             var list = await query.ToListAsync(cancellationToken);
             return await MapWithLiveRatingsAsync(list, cancellationToken);
@@ -96,32 +70,7 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             Guid? vendorId, ProductStatus? status, int skip, int take, string? category,
             string? search, ProductSort sort, ProductType? type, CancellationToken cancellationToken = default)
         {
-            var query = _dbContext.Products
-                .Include(p => p.Variants)
-                .ThenInclude(v => v.Attributes)
-                .AsNoTracking();
-
-            if (vendorId.HasValue)
-            {
-                query = query.Where(p => p.VendorId == vendorId.Value);
-            }
-
-            // El mismo filtro del conteo y de la pagina, asi el total refleja
-            // solo lo visible. Contar sin filtrar y despues descartar dejaria un
-            // total inflado y menos elementos de los pedidos por pagina.
-            if (status.HasValue)
-            {
-                query = query.Where(p => p.Status == status.Value);
-            }
-
-            if (!string.IsNullOrWhiteSpace(category) && !string.Equals(category, "all", StringComparison.OrdinalIgnoreCase))
-            {
-                var catLower = category.Trim().ToLower();
-                // EF Core IQueryable: StringComparison no se traduce a SQL; ToLower() garantiza lower() en Postgres/SQLite.
-#pragma warning disable CA1862
-                query = query.Where(p => p.Category != null && p.Category.ToLower() == catLower);
-#pragma warning restore CA1862
-            }
+            var query = BuildFilteredProductQuery(vendorId, status, category);
 
             // S3: busqueda libre sobre nombre o descripcion, insensible a mayusculas
             // (el borde ya la recorto). Se usa ToLower() como en el filtro de categoria
@@ -235,6 +184,40 @@ namespace Zentric.Infrastructure.Persistence.Repositories
                 .ToListAsync(cancellationToken);
 
             return await MapWithLiveRatingsAsync(products, cancellationToken);
+        }
+
+        private IQueryable<ProductDbModel> BuildFilteredProductQuery(
+            Guid? vendorId,
+            ProductStatus? status,
+            string? category)
+        {
+            var query = _dbContext.Products
+                .Include(p => p.Variants)
+                .ThenInclude(v => v.Attributes)
+                .AsNoTracking();
+
+            if (vendorId.HasValue)
+            {
+                query = query.Where(p => p.VendorId == vendorId.Value);
+            }
+
+            // El estado se filtra aquí, en SQL, para evitar traer la tabla entera
+            // y reflejar solo lo visible en conteo y paginación.
+            if (status.HasValue)
+            {
+                query = query.Where(p => p.Status == status.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(category) && !string.Equals(category, "all", StringComparison.OrdinalIgnoreCase))
+            {
+                var catLower = category.Trim().ToLower();
+                // EF Core IQueryable: StringComparison no se traduce a SQL; ToLower() garantiza lower() en Postgres/SQLite.
+#pragma warning disable CA1862
+                query = query.Where(p => p.Category != null && p.Category.ToLower() == catLower);
+#pragma warning restore CA1862
+            }
+
+            return query;
         }
 
         private async Task<Product?> MapSingleWithLiveRatingAsync(ProductDbModel? dbModel, CancellationToken cancellationToken)

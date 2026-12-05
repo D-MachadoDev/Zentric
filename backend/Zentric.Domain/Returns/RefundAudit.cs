@@ -76,23 +76,19 @@ namespace Zentric.Domain.Returns
             string currency,
             string? errorMessage = null)
         {
-            return new RefundAudit
-            {
-                Id = Guid.NewGuid(),
-                ReturnRequestId = returnRequestId,
-                CustomerOrderId = customerOrderId,
-                OrderLineId = orderLineId,
-                PaymentReceiptId = paymentReceiptId,
-                RuleApplied = ruleApplied ?? throw new ArgumentNullException(nameof(ruleApplied)),
-                DecisionType = RefundDecisionType.Automatic,
-                ActorId = null,
-                ActorRole = null,
-                Outcome = outcome,
-                ErrorMessage = errorMessage,
-                AttemptedAmount = attemptedAmount,
-                Currency = currency ?? throw new ArgumentNullException(nameof(currency)),
-                OccurredAt = DateTime.UtcNow
-            };
+            return CreateCore(
+                returnRequestId,
+                customerOrderId,
+                orderLineId,
+                paymentReceiptId,
+                ruleApplied,
+                RefundDecisionType.Automatic,
+                actorId: null,
+                actorRole: null,
+                outcome,
+                attemptedAmount,
+                currency,
+                errorMessage);
         }
 
         /// <summary>
@@ -111,6 +107,35 @@ namespace Zentric.Domain.Returns
             string currency,
             string? errorMessage = null)
         {
+            return CreateCore(
+                returnRequestId,
+                customerOrderId,
+                orderLineId,
+                paymentReceiptId,
+                ruleApplied,
+                RefundDecisionType.Manual,
+                actorId,
+                actorRole,
+                outcome,
+                attemptedAmount,
+                currency,
+                errorMessage);
+        }
+
+        private static RefundAudit CreateCore(
+            Guid returnRequestId,
+            Guid customerOrderId,
+            Guid? orderLineId,
+            Guid paymentReceiptId,
+            string ruleApplied,
+            RefundDecisionType decisionType,
+            Guid? actorId,
+            UserRole? actorRole,
+            RefundAuditOutcome outcome,
+            decimal attemptedAmount,
+            string currency,
+            string? errorMessage)
+        {
             return new RefundAudit
             {
                 Id = Guid.NewGuid(),
@@ -119,7 +144,7 @@ namespace Zentric.Domain.Returns
                 OrderLineId = orderLineId,
                 PaymentReceiptId = paymentReceiptId,
                 RuleApplied = ruleApplied ?? throw new ArgumentNullException(nameof(ruleApplied)),
-                DecisionType = RefundDecisionType.Manual,
+                DecisionType = decisionType,
                 ActorId = actorId,
                 ActorRole = actorRole,
                 Outcome = outcome,

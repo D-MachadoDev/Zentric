@@ -97,7 +97,7 @@ namespace Zentric.Application.Orders.Queries
 
             var orders = await _orderRepository.GetListAsync(buyerId, vendorId, request.Status, cancellationToken);
 
-            var productCache = new Dictionary<Guid, (Guid? ProductId, string Name, string? Sku, string? ImageUrl)>();
+            var productCache = new Dictionary<Guid, (Guid? ProductId, string? Name, string? Sku, string? ImageUrl)>();
             var vendorCache = new Dictionary<Guid, string?>();
 
             var items = new List<OrderListItemDto>();
@@ -126,59 +126,14 @@ namespace Zentric.Application.Orders.Queries
                     ? order.Items.Where(i => i.VendorId == request.CallerId).ToList()
                     : order.Items.ToList();
 
-                var orderItemDtos = new List<OrderItemDto>();
-                foreach (var i in visible)
-                {
-                    string? productName = null;
-                    string? sku = null;
-                    string? imageUrl = null;
-                    string? vendorName = null;
-                    Guid? productId = null;
-
-                    if (_productRepository != null)
-                    {
-                        if (!productCache.TryGetValue(i.VariantId, out var prodInfo))
-                        {
-                            var prod = await _productRepository.GetByVariantIdAsync(i.VariantId, cancellationToken);
-                            if (prod != null)
-                            {
-                                var v = prod.Variants.FirstOrDefault(x => x.Id == i.VariantId);
-                                prodInfo = (prod.Id, prod.Name, v?.Sku, prod.ImageUrl);
-                            }
-                            else
-                            {
-                                prodInfo = (null, "Producto", null, null);
-                            }
-                            productCache[i.VariantId] = prodInfo;
-                        }
-                        productId = prodInfo.ProductId;
-                        productName = prodInfo.Name;
-                        sku = prodInfo.Sku;
-                        imageUrl = prodInfo.ImageUrl;
-                    }
-
-                    if (_userRepository != null && i.VendorId != Guid.Empty)
-                    {
-                        if (!vendorCache.TryGetValue(i.VendorId, out vendorName))
-                        {
-                            var vendor = await _userRepository.GetByIdAsync(i.VendorId);
-                            vendorName = vendor?.FullName?.Value;
-                            vendorCache[i.VendorId] = vendorName;
-                        }
-                    }
-
-                    orderItemDtos.Add(new OrderItemDto(
-                        i.Id,
-                        i.VariantId,
-                        i.Quantity,
-                        i.UnitPrice.Amount,
-                        i.TotalPrice.Amount,
-                        productName,
-                        sku,
-                        imageUrl,
-                        vendorName,
-                        productId));
-                }
+                var orderItemDtos = await OrderItemEnricher.EnrichAsync(
+                    visible,
+                    _productRepository,
+                    _userRepository,
+                    cancellationToken,
+                    productCache,
+                    vendorCache,
+                    missingProductName: "Producto");
 
                 items.Add(new OrderListItemDto(
                     order.Id,

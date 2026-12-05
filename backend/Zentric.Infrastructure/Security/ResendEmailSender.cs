@@ -48,29 +48,17 @@ namespace Zentric.Infrastructure.Security
             _frontendBaseUrl = configuration["Frontend:BaseUrl"] ?? "http://localhost:15434";
         }
 
-        public async Task SendPasswordResetEmailAsync(string toEmail, string resetLink, CancellationToken cancellationToken = default)
-        {
-            if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey.StartsWith("mock_", StringComparison.OrdinalIgnoreCase))
-            {
-                _logger.LogWarning(
-                    "[ResendEmailSender] Fallback local activo. Correo de recuperación simulado para: {Email}. Enlace directo: {ResetLink}",
-                    toEmail,
-                    resetLink);
-                return;
-            }
+        private bool IsMockMode() =>
+            string.IsNullOrWhiteSpace(_apiKey) || _apiKey.StartsWith("mock_", StringComparison.OrdinalIgnoreCase);
 
+        private async Task SendResendEmailAsync(
+            object payload,
+            string operationDescription,
+            string fallbackContext,
+            CancellationToken cancellationToken)
+        {
             try
             {
-                var htmlBody = BuildEmailHtml(toEmail, resetLink);
-
-                var payload = new
-                {
-                    from = _fromEmail,
-                    to = new[] { toEmail },
-                    subject = "Restablece tu contraseña — Zentric",
-                    html = htmlBody
-                };
-
                 using var request = new HttpRequestMessage(HttpMethod.Post, ResendApiEndpoint);
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
                 request.Content = new StringContent(
@@ -84,19 +72,44 @@ namespace Zentric.Infrastructure.Security
                 {
                     var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
                     _logger.LogError(
-                        "[ResendEmailSender] Error al enviar email mediante Resend: {StatusCode} - {Content}. Aplicando fallback de enlace: {ResetLink}",
+                        "[ResendEmailSender] Error al {Operation} mediante Resend: {StatusCode} - {Content}. Contexto: {Context}",
+                        operationDescription,
                         response.StatusCode,
                         errorContent,
-                        resetLink);
+                        fallbackContext);
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError(
                     ex,
-                    "[ResendEmailSender] Excepción de transporte al conectar con Resend. Fallback de enlace: {ResetLink}",
-                    resetLink);
+                    "[ResendEmailSender] Excepción de transporte al {Operation}. Contexto: {Context}",
+                    operationDescription,
+                    fallbackContext);
             }
+        }
+
+        public async Task SendPasswordResetEmailAsync(string toEmail, string resetLink, CancellationToken cancellationToken = default)
+        {
+            if (IsMockMode())
+            {
+                _logger.LogWarning(
+                    "[ResendEmailSender] Fallback local activo. Correo de recuperación simulado para: {Email}. Enlace directo: {ResetLink}",
+                    toEmail,
+                    resetLink);
+                return;
+            }
+
+            var htmlBody = BuildEmailHtml(toEmail, resetLink);
+            var payload = new
+            {
+                from = _fromEmail,
+                to = new[] { toEmail },
+                subject = "Restablece tu contraseña — Zentric",
+                html = htmlBody
+            };
+
+            await SendResendEmailAsync(payload, "enviar email de recuperación", resetLink, cancellationToken);
         }
 
         public async Task SendInvoiceEmailAsync(
@@ -107,7 +120,7 @@ namespace Zentric.Infrastructure.Security
             string invoiceUrl,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey.StartsWith("mock_", StringComparison.OrdinalIgnoreCase))
+            if (IsMockMode())
             {
                 _logger.LogWarning(
                     "[ResendEmailSender] Fallback local activo. Correo de factura simulado para: {Email}. Enlace a la factura: {InvoiceUrl}",
@@ -116,51 +129,23 @@ namespace Zentric.Infrastructure.Security
                 return;
             }
 
-            try
+            var htmlBody = BuildInvoiceEmailHtml(buyerName, orderCode, invoiceUrl);
+            var attachment = new
             {
-                var htmlBody = BuildInvoiceEmailHtml(buyerName, orderCode, invoiceUrl);
+                filename = $"Factura-{orderCode}.pdf",
+                content = Convert.ToBase64String(invoicePdf)
+            };
 
-                var attachment = new
-                {
-                    filename = $"Factura-{orderCode}.pdf",
-                    content = Convert.ToBase64String(invoicePdf)
-                };
-
-                var payload = new
-                {
-                    from = _fromEmail,
-                    to = new[] { toEmail },
-                    subject = $"Tu factura de compra #{orderCode} — Zentric",
-                    html = htmlBody,
-                    attachments = new[] { attachment }
-                };
-
-                using var request = new HttpRequestMessage(HttpMethod.Post, ResendApiEndpoint);
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
-                request.Content = new StringContent(
-                    JsonSerializer.Serialize(payload),
-                    Encoding.UTF8,
-                    "application/json");
-
-                using var response = await _httpClient.SendAsync(request, cancellationToken);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogError(
-                        "[ResendEmailSender] Error al enviar la factura por email mediante Resend: {StatusCode} - {Content}. Fallback de enlace: {InvoiceUrl}",
-                        response.StatusCode,
-                        errorContent,
-                        invoiceUrl);
-                }
-            }
-            catch (Exception ex)
+            var payload = new
             {
-                _logger.LogError(
-                    ex,
-                    "[ResendEmailSender] Excepción de transporte al enviar la factura por email. Fallback de enlace: {InvoiceUrl}",
-                    invoiceUrl);
-            }
+                from = _fromEmail,
+                to = new[] { toEmail },
+                subject = $"Tu factura de compra #{orderCode} — Zentric",
+                html = htmlBody,
+                attachments = new[] { attachment }
+            };
+
+            await SendResendEmailAsync(payload, "enviar factura por email", invoiceUrl, cancellationToken);
         }
 
         public async Task SendDigitalDeliveryEmailAsync(
@@ -171,7 +156,7 @@ namespace Zentric.Infrastructure.Security
             string orderId,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey.StartsWith("mock_", StringComparison.OrdinalIgnoreCase))
+            if (IsMockMode())
             {
                 _logger.LogWarning(
                     "[ResendEmailSender] Fallback local activo. Entrega digital simulada para: {Email}. Producto: {ProductName}. Enlace de descarga: {DownloadUrl}",
@@ -181,45 +166,17 @@ namespace Zentric.Infrastructure.Security
                 return;
             }
 
-            try
+            var orderUrl = $"{_frontendBaseUrl.TrimEnd('/')}/buyer/orders/{orderId}";
+            var htmlBody = BuildDigitalDeliveryEmailHtml(buyerName, productName, downloadUrl, orderUrl);
+            var payload = new
             {
-                var orderUrl = $"{_frontendBaseUrl.TrimEnd('/')}/buyer/orders/{orderId}";
-                var htmlBody = BuildDigitalDeliveryEmailHtml(buyerName, productName, downloadUrl, orderUrl);
+                from = _fromEmail,
+                to = new[] { toEmail },
+                subject = $"Tu producto digital está listo — Zentric",
+                html = htmlBody
+            };
 
-                var payload = new
-                {
-                    from = _fromEmail,
-                    to = new[] { toEmail },
-                    subject = $"Tu producto digital está listo — Zentric",
-                    html = htmlBody
-                };
-
-                using var request = new HttpRequestMessage(HttpMethod.Post, ResendApiEndpoint);
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
-                request.Content = new StringContent(
-                    JsonSerializer.Serialize(payload),
-                    Encoding.UTF8,
-                    "application/json");
-
-                using var response = await _httpClient.SendAsync(request, cancellationToken);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogError(
-                        "[ResendEmailSender] Error al enviar la entrega digital mediante Resend: {StatusCode} - {Content}. Enlace de descarga: {DownloadUrl}",
-                        response.StatusCode,
-                        errorContent,
-                        downloadUrl);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(
-                    ex,
-                    "[ResendEmailSender] Excepción de transporte al enviar la entrega digital. Enlace de descarga: {DownloadUrl}",
-                    downloadUrl);
-            }
+            await SendResendEmailAsync(payload, "enviar entrega digital", downloadUrl ?? orderUrl, cancellationToken);
         }
 
         public async Task SendReturnApprovedEmailAsync(
@@ -230,7 +187,7 @@ namespace Zentric.Infrastructure.Security
             int quantity,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey.StartsWith("mock_", StringComparison.OrdinalIgnoreCase))
+            if (IsMockMode())
             {
                 _logger.LogWarning(
                     "[ResendEmailSender] Fallback local activo. Aprobación de devolución simulada para: {Email}. Producto: {ProductName}. Pedido: {OrderShortId}",
@@ -238,37 +195,17 @@ namespace Zentric.Infrastructure.Security
                 return;
             }
 
-            try
+            var ordersUrl = $"{_frontendBaseUrl.TrimEnd('/')}/buyer/orders";
+            var htmlBody = BuildReturnApprovedEmailHtml(buyerName, productName, orderShortId, quantity, ordersUrl);
+            var payload = new
             {
-                var ordersUrl = $"{_frontendBaseUrl.TrimEnd('/')}/buyer/orders";
-                var htmlBody = BuildReturnApprovedEmailHtml(buyerName, productName, orderShortId, quantity, ordersUrl);
+                from = _fromEmail,
+                to = new[] { toEmail },
+                subject = $"Devolución aprobada — {productName}",
+                html = htmlBody
+            };
 
-                var payload = new
-                {
-                    from = _fromEmail,
-                    to = new[] { toEmail },
-                    subject = $"Devolución aprobada — {productName}",
-                    html = htmlBody
-                };
-
-                using var request = new HttpRequestMessage(HttpMethod.Post, ResendApiEndpoint);
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
-                request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-                using var response = await _httpClient.SendAsync(request, cancellationToken);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogError(
-                        "[ResendEmailSender] Error al enviar la aprobación de devolución mediante Resend: {StatusCode} - {Content}. Pedido: {OrderShortId}",
-                        response.StatusCode, errorContent, orderShortId);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[ResendEmailSender] Excepción de transporte al enviar la aprobación de devolución. Pedido: {OrderShortId}", orderShortId);
-            }
+            await SendResendEmailAsync(payload, "enviar aprobación de devolución", orderShortId, cancellationToken);
         }
 
         public async Task SendOrderShippedEmailAsync(
@@ -279,7 +216,7 @@ namespace Zentric.Infrastructure.Security
             string? trackingCode,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey.StartsWith("mock_", StringComparison.OrdinalIgnoreCase))
+            if (IsMockMode())
             {
                 _logger.LogWarning(
                     "[ResendEmailSender] Fallback local activo. Envío de pedido despachado simulado para: {Email}. Pedido: {OrderShortId}. Seguimiento: {TrackingCode}",
@@ -287,37 +224,17 @@ namespace Zentric.Infrastructure.Security
                 return;
             }
 
-            try
+            var ordersUrl = $"{_frontendBaseUrl.TrimEnd('/')}/buyer/orders";
+            var htmlBody = BuildOrderShippedEmailHtml(buyerName, orderShortId, carrier, trackingCode, ordersUrl);
+            var payload = new
             {
-                var ordersUrl = $"{_frontendBaseUrl.TrimEnd('/')}/buyer/orders";
-                var htmlBody = BuildOrderShippedEmailHtml(buyerName, orderShortId, carrier, trackingCode, ordersUrl);
+                from = _fromEmail,
+                to = new[] { toEmail },
+                subject = "Tu pedido está en camino — Zentric",
+                html = htmlBody
+            };
 
-                var payload = new
-                {
-                    from = _fromEmail,
-                    to = new[] { toEmail },
-                    subject = "Tu pedido está en camino — Zentric",
-                    html = htmlBody
-                };
-
-                using var request = new HttpRequestMessage(HttpMethod.Post, ResendApiEndpoint);
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
-                request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-                using var response = await _httpClient.SendAsync(request, cancellationToken);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogError(
-                        "[ResendEmailSender] Error al enviar el correo de pedido despachado mediante Resend: {StatusCode} - {Content}. Pedido: {OrderShortId}",
-                        response.StatusCode, errorContent, orderShortId);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[ResendEmailSender] Excepción de transporte al enviar el correo de pedido despachado. Pedido: {OrderShortId}", orderShortId);
-            }
+            await SendResendEmailAsync(payload, "enviar correo de pedido despachado", orderShortId, cancellationToken);
         }
 
         public async Task SendRefundProcessedEmailAsync(
@@ -329,7 +246,7 @@ namespace Zentric.Infrastructure.Security
             string currency,
             CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey.StartsWith("mock_", StringComparison.OrdinalIgnoreCase))
+            if (IsMockMode())
             {
                 _logger.LogWarning(
                     "[ResendEmailSender] Fallback local activo. Reembolso procesado simulado para: {Email}. Pedido: {OrderShortId}. Importe: {Amount} {Currency}",
@@ -337,37 +254,17 @@ namespace Zentric.Infrastructure.Security
                 return;
             }
 
-            try
+            var ordersUrl = $"{_frontendBaseUrl.TrimEnd('/')}/buyer/orders";
+            var htmlBody = BuildRefundProcessedEmailHtml(buyerName, productName, orderShortId, amount, currency, ordersUrl);
+            var payload = new
             {
-                var ordersUrl = $"{_frontendBaseUrl.TrimEnd('/')}/buyer/orders";
-                var htmlBody = BuildRefundProcessedEmailHtml(buyerName, productName, orderShortId, amount, currency, ordersUrl);
+                from = _fromEmail,
+                to = new[] { toEmail },
+                subject = "Tu reembolso fue procesado — Zentric",
+                html = htmlBody
+            };
 
-                var payload = new
-                {
-                    from = _fromEmail,
-                    to = new[] { toEmail },
-                    subject = "Tu reembolso fue procesado — Zentric",
-                    html = htmlBody
-                };
-
-                using var request = new HttpRequestMessage(HttpMethod.Post, ResendApiEndpoint);
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
-                request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-                using var response = await _httpClient.SendAsync(request, cancellationToken);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
-                    _logger.LogError(
-                        "[ResendEmailSender] Error al enviar el correo de reembolso mediante Resend: {StatusCode} - {Content}. Pedido: {OrderShortId}",
-                        response.StatusCode, errorContent, orderShortId);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "[ResendEmailSender] Excepción de transporte al enviar el correo de reembolso. Pedido: {OrderShortId}", orderShortId);
-            }
+            await SendResendEmailAsync(payload, "enviar correo de reembolso", orderShortId, cancellationToken);
         }
 
         private static string BuildReturnApprovedEmailHtml(
@@ -380,30 +277,18 @@ namespace Zentric.Infrastructure.Security
             var safeName = System.Net.WebUtility.HtmlEncode(buyerName);
             var safeProduct = System.Net.WebUtility.HtmlEncode(productName);
             var safeOrder = System.Net.WebUtility.HtmlEncode(orderShortId);
-            return $@"<!DOCTYPE html>
-<html lang=""es""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width,initial-scale=1""><title>Devolución aprobada</title></head>
-<body style=""margin:0;padding:0;background:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;"">
-  <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background:#f5f6f8;padding:32px 0;""><tr><td align=""center"">
-    <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);"">
-      <tr><td style=""background:#0f172a;padding:24px 32px;""><span style=""font-size:20px;font-weight:800;color:#ffffff;letter-spacing:-.5px;"">Zentric</span></td></tr>
-      <tr><td style=""padding:32px;"">
-        <h1 style=""margin:0 0 8px;font-size:22px;"">Devolución aprobada</h1>
-        <p style=""margin:0 0 20px;color:#4b5563;font-size:14px;line-height:1.5;"">Hola {safeName}, el vendedor aprobó tu solicitud de devolución.</p>
-        <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:20px;""><tr><td style=""padding:16px 20px;"">
-          <p style=""margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;"">Producto</p>
-          <p style=""margin:0 0 12px;font-size:15px;font-weight:700;"">{safeProduct}</p>
-          <p style=""margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;"">Pedido</p>
-          <p style=""margin:0 0 12px;font-size:15px;font-weight:700;"">#{safeOrder}</p>
-          <p style=""margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;"">Cantidad</p>
-          <p style=""margin:0;font-size:15px;font-weight:700;"">{quantity} unidad(es)</p>
-        </td></tr></table>
-        <p style=""margin:0 0 20px;color:#4b5563;font-size:13px;line-height:1.5;"">El reembolso se procesará según el medio de pago original. Podés seguir el estado desde tu cuenta.</p>
-        <a href=""{ordersUrl}"" style=""display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 24px;border-radius:10px;"">Ver mis pedidos</a>
-      </td></tr>
-      <tr><td style=""padding:16px 32px;background:#f8fafc;color:#9ca3af;font-size:11px;"">Zentric — este correo se generó automáticamente.</td></tr>
-    </table>
-  </td></tr></table>
-</body></html>";
+            var detail =
+                BuildDetailField("Producto", safeProduct) +
+                BuildDetailField("Pedido", $"#{safeOrder}") +
+                BuildDetailField("Cantidad", $"{quantity} unidad(es)", isLast: true);
+
+            return BuildNotificationCardHtml(
+                pageTitle: "Devolución aprobada",
+                heading: "Devolución aprobada",
+                introText: $"Hola {safeName}, el vendedor aprobó tu solicitud de devolución.",
+                detailHtml: detail,
+                footerNote: "El reembolso se procesará según el medio de pago original. Podés seguir el estado desde tu cuenta.",
+                ordersUrl: ordersUrl);
         }
 
         private static string BuildOrderShippedEmailHtml(
@@ -416,42 +301,30 @@ namespace Zentric.Infrastructure.Security
             var safeName = System.Net.WebUtility.HtmlEncode(buyerName);
             var safeOrder = System.Net.WebUtility.HtmlEncode(orderShortId);
 
-            var detail = "<p style=\"margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;\">Pedido</p>" +
-                $"<p style=\"margin:0 0 12px;font-size:15px;font-weight:700;\">#{safeOrder}</p>";
+            var hasCarrier = !string.IsNullOrWhiteSpace(carrier);
+            var hasTracking = !string.IsNullOrWhiteSpace(trackingCode);
 
-            if (!string.IsNullOrWhiteSpace(carrier))
+            var detail = BuildDetailField("Pedido", $"#{safeOrder}", isLast: !hasCarrier && !hasTracking);
+
+            if (hasCarrier)
             {
-                var safeCarrier = System.Net.WebUtility.HtmlEncode(carrier);
-                detail += "<p style=\"margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;\">Transportadora</p>" +
-                    $"<p style=\"margin:0 0 12px;font-size:15px;font-weight:700;\">{safeCarrier}</p>";
+                var safeCarrier = System.Net.WebUtility.HtmlEncode(carrier!);
+                detail += BuildDetailField("Transportadora", safeCarrier, isLast: !hasTracking);
             }
 
-            if (!string.IsNullOrWhiteSpace(trackingCode))
+            if (hasTracking)
             {
-                var safeTracking = System.Net.WebUtility.HtmlEncode(trackingCode);
-                detail += "<p style=\"margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;\">Código de seguimiento</p>" +
-                    $"<p style=\"margin:0;font-size:15px;font-weight:700;\">{safeTracking}</p>";
+                var safeTracking = System.Net.WebUtility.HtmlEncode(trackingCode!);
+                detail += BuildDetailField("Código de seguimiento", safeTracking, isLast: true);
             }
 
-            return $@"<!DOCTYPE html>
-<html lang=""es""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width,initial-scale=1""><title>Pedido en camino</title></head>
-<body style=""margin:0;padding:0;background:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;"">
-  <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background:#f5f6f8;padding:32px 0;""><tr><td align=""center"">
-    <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);"">
-      <tr><td style=""background:#0f172a;padding:24px 32px;""><span style=""font-size:20px;font-weight:800;color:#ffffff;letter-spacing:-.5px;"">Zentric</span></td></tr>
-      <tr><td style=""padding:32px;"">
-        <h1 style=""margin:0 0 8px;font-size:22px;"">Tu pedido está en camino</h1>
-        <p style=""margin:0 0 20px;color:#4b5563;font-size:14px;line-height:1.5;"">Hola {safeName}, tu pedido fue despachado y está en camino.</p>
-        <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:20px;""><tr><td style=""padding:16px 20px;"">
-          {detail}
-        </td></tr></table>
-        <p style=""margin:0 0 20px;color:#4b5563;font-size:13px;line-height:1.5;"">Podés seguir el estado de tu entrega desde tu cuenta.</p>
-        <a href=""{ordersUrl}"" style=""display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 24px;border-radius:10px;"">Ver mis pedidos</a>
-      </td></tr>
-      <tr><td style=""padding:16px 32px;background:#f8fafc;color:#9ca3af;font-size:11px;"">Zentric — este correo se generó automáticamente.</td></tr>
-    </table>
-  </td></tr></table>
-</body></html>";
+            return BuildNotificationCardHtml(
+                pageTitle: "Pedido en camino",
+                heading: "Tu pedido está en camino",
+                introText: $"Hola {safeName}, tu pedido fue despachado y está en camino.",
+                detailHtml: detail,
+                footerNote: "Podés seguir el estado de tu entrega desde tu cuenta.",
+                ordersUrl: ordersUrl);
         }
 
         private static string BuildRefundProcessedEmailHtml(
@@ -466,24 +339,48 @@ namespace Zentric.Infrastructure.Security
             var safeProduct = System.Net.WebUtility.HtmlEncode(productName);
             var safeOrder = System.Net.WebUtility.HtmlEncode(orderShortId);
             var safeAmount = System.Net.WebUtility.HtmlEncode(FormatMoney(amount, currency));
+            var detail =
+                BuildDetailField("Importe reembolsado", safeAmount) +
+                BuildDetailField("Producto", safeProduct) +
+                BuildDetailField("Pedido", $"#{safeOrder}", isLast: true);
+
+            return BuildNotificationCardHtml(
+                pageTitle: "Reembolso procesado",
+                heading: "Tu reembolso fue procesado",
+                introText: $"Hola {safeName}, tu reembolso fue procesado según el medio de pago original.",
+                detailHtml: detail,
+                footerNote: "Podés seguir el estado desde tu cuenta.",
+                ordersUrl: ordersUrl);
+        }
+
+        private static string BuildDetailField(string label, string encodedValue, bool isLast = false)
+        {
+            var marginBottom = isLast ? "margin:0;" : "margin:0 0 12px;";
+            return $"<p style=\"margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;\">{label}</p>" +
+                   $"<p style=\"{marginBottom}font-size:15px;font-weight:700;\">{encodedValue}</p>";
+        }
+
+        private static string BuildNotificationCardHtml(
+            string pageTitle,
+            string heading,
+            string introText,
+            string detailHtml,
+            string footerNote,
+            string ordersUrl)
+        {
             return $@"<!DOCTYPE html>
-<html lang=""es""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width,initial-scale=1""><title>Reembolso procesado</title></head>
+<html lang=""es""><head><meta charset=""utf-8""><meta name=""viewport"" content=""width=device-width,initial-scale=1""><title>{pageTitle}</title></head>
 <body style=""margin:0;padding:0;background:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;"">
   <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background:#f5f6f8;padding:32px 0;""><tr><td align=""center"">
     <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);"">
       <tr><td style=""background:#0f172a;padding:24px 32px;""><span style=""font-size:20px;font-weight:800;color:#ffffff;letter-spacing:-.5px;"">Zentric</span></td></tr>
       <tr><td style=""padding:32px;"">
-        <h1 style=""margin:0 0 8px;font-size:22px;"">Tu reembolso fue procesado</h1>
-        <p style=""margin:0 0 20px;color:#4b5563;font-size:14px;line-height:1.5;"">Hola {safeName}, tu reembolso fue procesado según el medio de pago original.</p>
+        <h1 style=""margin:0 0 8px;font-size:22px;"">{heading}</h1>
+        <p style=""margin:0 0 20px;color:#4b5563;font-size:14px;line-height:1.5;"">{introText}</p>
         <table role=""presentation"" width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:20px;""><tr><td style=""padding:16px 20px;"">
-          <p style=""margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;"">Importe reembolsado</p>
-          <p style=""margin:0 0 12px;font-size:15px;font-weight:700;"">{safeAmount}</p>
-          <p style=""margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;"">Producto</p>
-          <p style=""margin:0 0 12px;font-size:15px;font-weight:700;"">{safeProduct}</p>
-          <p style=""margin:0 0 4px;font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;"">Pedido</p>
-          <p style=""margin:0;font-size:15px;font-weight:700;"">#{safeOrder}</p>
+          {detailHtml}
         </td></tr></table>
-        <p style=""margin:0 0 20px;color:#4b5563;font-size:13px;line-height:1.5;"">Podés seguir el estado desde tu cuenta.</p>
+        <p style=""margin:0 0 20px;color:#4b5563;font-size:13px;line-height:1.5;"">{footerNote}</p>
         <a href=""{ordersUrl}"" style=""display:inline-block;background:#0f172a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 24px;border-radius:10px;"">Ver mis pedidos</a>
       </td></tr>
       <tr><td style=""padding:16px 32px;background:#f8fafc;color:#9ca3af;font-size:11px;"">Zentric — este correo se generó automáticamente.</td></tr>
