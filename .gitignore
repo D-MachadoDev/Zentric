@@ -243,6 +243,8 @@ frontend/apps/frontend/public/brandkit/boards/
 ORIGINAL_REQUEST.md
 AUDITORIA_SDD_*.md
 
-# Python scratch scripts at repo root
+# Python scratch scripts & temporary test reports
 /*.py
 /*.txt
+frontend/*.txt
+tests/load/results/
