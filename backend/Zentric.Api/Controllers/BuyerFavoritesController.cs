@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Zentric.Api.Contracts;
 using Zentric.Api.Security;
 using Zentric.Infrastructure.Persistence;
@@ -22,7 +23,7 @@ namespace Zentric.Api.Controllers
     [Route("api/buyer/favorites")]
     [Tags("Buyer Favorites")]
     [Produces("application/json")]
-    public class BuyerFavoritesController : ControllerBase
+    public class BuyerFavoritesController : ApiControllerBase
     {
         private readonly ZentricDbContext _dbContext;
         private readonly ICurrentUserAccessor _currentUser;
@@ -44,15 +45,11 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetFavorites(CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             var favorites = await _dbContext.BuyerFavorites
                 .AsNoTracking()
-                .Where(f => f.UserId == userId.Value)
+                .Where(f => f.UserId == userId)
                 .OrderByDescending(f => f.CreatedAt)
                 .Include(f => f.Product)
                 .ThenInclude(p => p!.Variants)
@@ -92,10 +89,6 @@ namespace Zentric.Api.Controllers
             var items = favorites.Select(f =>
             {
                 var product = f.Product;
-                var productName = product?.Name ?? "Producto";
-                var price = product?.Price?.Amount ?? 0m;
-                var currency = product?.Price?.Currency ?? "COP";
-                var imageUrl = product?.ImageUrl;
                 var hasRatings = ratingByProduct.TryGetValue(f.ProductId, out var summary) && summary.Count > 0;
                 var averageRating = hasRatings
                     ? Math.Round((decimal)summary!.Average, 2, MidpointRounding.AwayFromZero)
@@ -114,13 +107,10 @@ namespace Zentric.Api.Controllers
                     }
                 }
 
-                return new BuyerFavoriteItemDto(
+                return MapFavoriteDto(
                     f.Id,
                     f.ProductId,
-                    productName,
-                    price,
-                    currency,
-                    imageUrl,
+                    product,
                     totalStock,
                     averageRating,
                     reviewsCount,
@@ -148,11 +138,7 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> AddFavorite([FromBody] AddBuyerFavoriteRequest request, CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             if (request.ProductId == Guid.Empty)
             {
@@ -182,45 +168,45 @@ namespace Zentric.Api.Controllers
             var liveCount = reviewSummary?.Count ?? 0;
 
             var existing = await _dbContext.BuyerFavorites
-                .FirstOrDefaultAsync(f => f.UserId == userId.Value && f.ProductId == request.ProductId, cancellationToken);
+                .AsNoTracking()
+                .FirstOrDefaultAsync(f => f.UserId == userId && f.ProductId == request.ProductId, cancellationToken);
 
             if (existing != null)
             {
-                return Ok(new BuyerFavoriteItemDto(
-                    existing.Id,
-                    existing.ProductId,
-                    product.Name,
-                    product.Price?.Amount ?? 0m,
-                    product.Price?.Currency ?? "COP",
-                    product.ImageUrl,
-                    0,
-                    liveAvg,
-                    liveCount,
-                    existing.CreatedAt));
+                return Ok(MapFavoriteDto(existing.Id, existing.ProductId, product, 0, liveAvg, liveCount, existing.CreatedAt));
             }
 
             var newFavorite = new BuyerFavoriteDbModel
             {
                 Id = Guid.NewGuid(),
-                UserId = userId.Value,
+                UserId = userId,
                 ProductId = request.ProductId,
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.BuyerFavorites.Add(newFavorite);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            try
+            {
+                _dbContext.BuyerFavorites.Add(newFavorite);
+                await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return Ok(new BuyerFavoriteItemDto(
-                newFavorite.Id,
-                newFavorite.ProductId,
-                product.Name,
-                product.Price?.Amount ?? 0m,
-                product.Price?.Currency ?? "COP",
-                product.ImageUrl,
-                0,
-                liveAvg,
-                liveCount,
-                newFavorite.CreatedAt));
+                return Ok(MapFavoriteDto(newFavorite.Id, newFavorite.ProductId, product, 0, liveAvg, liveCount, newFavorite.CreatedAt));
+            }
+            catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+            {
+                // Concurrencia: otra solicitud simultánea insertó la fila (UserId, ProductId).
+                _dbContext.ChangeTracker.Clear();
+
+                var persisted = await _dbContext.BuyerFavorites
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(f => f.UserId == userId && f.ProductId == request.ProductId, cancellationToken);
+
+                if (persisted is null)
+                {
+                    throw;
+                }
+
+                return Ok(MapFavoriteDto(persisted.Id, persisted.ProductId, product, 0, liveAvg, liveCount, persisted.CreatedAt));
+            }
         }
 
         /// <summary>
@@ -236,14 +222,10 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> RemoveFavorite(Guid productId, CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             var favorite = await _dbContext.BuyerFavorites
-                .FirstOrDefaultAsync(f => f.UserId == userId.Value && f.ProductId == productId, cancellationToken);
+                .FirstOrDefaultAsync(f => f.UserId == userId && f.ProductId == productId, cancellationToken);
 
             if (favorite != null)
             {
@@ -252,6 +234,40 @@ namespace Zentric.Api.Controllers
             }
 
             return NoContent();
+        }
+
+        private static BuyerFavoriteItemDto MapFavoriteDto(
+            Guid id,
+            Guid productId,
+            ProductDbModel? product,
+            int totalStock,
+            decimal averageRating,
+            int reviewsCount,
+            DateTime createdAt)
+        {
+            return new BuyerFavoriteItemDto(
+                id,
+                productId,
+                product?.Name ?? "Producto",
+                product?.Price?.Amount ?? 0m,
+                product?.Price?.Currency ?? "COP",
+                product?.ImageUrl,
+                totalStock,
+                averageRating,
+                reviewsCount,
+                createdAt);
+        }
+
+        private static bool IsUniqueConstraintViolation(DbUpdateException exception)
+        {
+            for (Exception? current = exception; current != null; current = current.InnerException)
+            {
+                if (current is PostgresException pgEx && pgEx.SqlState == PostgresErrorCodes.UniqueViolation)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

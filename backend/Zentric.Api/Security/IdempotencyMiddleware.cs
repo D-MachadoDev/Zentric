@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Zentric.Infrastructure.Persistence;
 using Zentric.Infrastructure.Persistence.Models;
 
@@ -23,43 +24,59 @@ namespace Zentric.Api.Security
             // Only applies to POST/PATCH with an idempotency key header.
             var key = context.Request.Headers["Idempotency-Key"].FirstOrDefault();
             if (string.IsNullOrWhiteSpace(key) ||
-                !HttpMethods.IsPost(context.Request.Method) &&
-                !HttpMethods.IsPatch(context.Request.Method))
+                (!HttpMethods.IsPost(context.Request.Method) &&
+                 !HttpMethods.IsPatch(context.Request.Method)))
             {
                 await _next(context);
                 return;
             }
 
-            // Check if we already processed this key.
+            var now = DateTime.UtcNow;
+
+            // Check if we already processed this key and it has not expired.
             var existing = await db.IdempotencyKeys
                 .FirstOrDefaultAsync(k => k.Key == key, context.RequestAborted);
 
             if (existing != null)
             {
-                // Return cached response.
-                context.Response.StatusCode = existing.ResponseStatusCode;
-                context.Response.ContentType = "application/json";
-                if (existing.ResponseBody != null)
+                if (existing.ExpiresAt > now)
                 {
-                    await context.Response.WriteAsync(existing.ResponseBody, context.RequestAborted);
+                    await WriteCachedResponseAsync(context, existing);
+                    return;
                 }
-                return;
+
+                // Expired entry: purge before re-executing so a fresh 2xx insert won't collide on Key.
+                db.IdempotencyKeys.Remove(existing);
+                try
+                {
+                    await db.SaveChangesAsync(context.RequestAborted);
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    db.ChangeTracker.Clear();
+                }
             }
 
-            // Capture the response body so we can cache it.
+            // Capture the response body so we can persist and handle concurrent races before writing to the wire.
             var originalBody = context.Response.Body;
             using var buffer = new MemoryStream();
             context.Response.Body = buffer;
 
-            await _next(context);
+            try
+            {
+                await _next(context);
+            }
+            finally
+            {
+                context.Response.Body = originalBody;
+            }
 
-            // Cache the response for future duplicate requests.
-            var responseBody = Encoding.UTF8.GetString(buffer.ToArray());
-            context.Response.Body = originalBody;
-            await context.Response.Body.WriteAsync(buffer.ToArray(), context.RequestAborted);
+            var responseBytes = buffer.ToArray();
+            var responseBody = Encoding.UTF8.GetString(responseBytes);
 
             if (context.Response.StatusCode >= 200 && context.Response.StatusCode < 300)
             {
+                var utcNow = DateTime.UtcNow;
                 db.IdempotencyKeys.Add(new IdempotencyKeyDbModel
                 {
                     Id = Guid.NewGuid(),
@@ -68,11 +85,57 @@ namespace Zentric.Api.Security
                     RequestMethod = context.Request.Method,
                     ResponseStatusCode = context.Response.StatusCode,
                     ResponseBody = responseBody,
-                    CreatedAt = DateTime.UtcNow,
-                    ExpiresAt = DateTime.UtcNow.AddHours(24)
+                    CreatedAt = utcNow,
+                    ExpiresAt = utcNow.AddHours(24)
                 });
-                await db.SaveChangesAsync(context.RequestAborted);
+
+                try
+                {
+                    await db.SaveChangesAsync(context.RequestAborted);
+                }
+                catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+                {
+                    db.ChangeTracker.Clear();
+
+                    var winner = await db.IdempotencyKeys
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(k => k.Key == key && k.ExpiresAt > DateTime.UtcNow, context.RequestAborted);
+
+                    if (winner != null)
+                    {
+                        _logger.LogInformation(
+                            "Concurrent duplicate Idempotency-Key {Key} detected; replaying winning response.",
+                            key);
+                        await WriteCachedResponseAsync(context, winner);
+                        return;
+                    }
+                }
             }
+
+            await originalBody.WriteAsync(responseBytes, context.RequestAborted);
+        }
+
+        private static async Task WriteCachedResponseAsync(HttpContext context, IdempotencyKeyDbModel cached)
+        {
+            context.Response.ContentLength = null;
+            context.Response.StatusCode = cached.ResponseStatusCode;
+            context.Response.ContentType = "application/json";
+            if (cached.ResponseBody != null)
+            {
+                await context.Response.WriteAsync(cached.ResponseBody, context.RequestAborted);
+            }
+        }
+
+        private static bool IsUniqueConstraintViolation(DbUpdateException exception)
+        {
+            for (Exception? current = exception; current != null; current = current.InnerException)
+            {
+                if (current is PostgresException pgEx && pgEx.SqlState == PostgresErrorCodes.UniqueViolation)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

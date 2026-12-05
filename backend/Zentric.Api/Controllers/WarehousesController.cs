@@ -18,7 +18,7 @@ namespace Zentric.Api.Controllers
     [Route("api/[controller]")]
     [Tags("2. Bodegas")]
     [Produces("application/json")]
-    public class WarehousesController : ControllerBase
+    public class WarehousesController : ApiControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ICurrentUserAccessor _currentUser;
@@ -45,14 +45,12 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CreateWarehouse([FromBody] CreateWarehouseCommand command)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // el Vendedor registra bodegas Vendor propias forzando su VendorId.
             // El Administrador registra bodegas centrales Marketplace o asignadas a vendedores.
-            var cmd = role.Value == Zentric.Domain.Users.Enums.UserRole.Seller
-                ? command with { Type = Zentric.Domain.Warehouses.Enum.WarehouseType.Vendor, VendorId = userId.Value }
+            var cmd = role == Zentric.Domain.Users.Enums.UserRole.Seller
+                ? command with { Type = Zentric.Domain.Warehouses.Enum.WarehouseType.Vendor, VendorId = userId }
                 : command;
 
             var result = await _mediator.Send(cmd);
@@ -80,11 +78,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetWarehouses([FromQuery] Guid? vendorId = null, [FromQuery] int page = 1, [FromQuery] int size = 20)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new GetWarehousesQuery(vendorId, userId.Value, role.Value, page - 1, size));
+            var result = await _mediator.Send(new GetWarehousesQuery(vendorId, userId, role, page - 1, size));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -102,11 +98,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetWarehouseById(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new GetWarehouseByIdQuery(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new GetWarehouseByIdQuery(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -127,11 +121,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> UpdateWarehouse(Guid id, [FromBody] UpdateWarehouseRequest request)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var command = new UpdateWarehouseCommand(id, request.Name, request.Location, request.Capacity, request.IsActive, userId.Value, role.Value);
+            var command = new UpdateWarehouseCommand(id, request.Name, request.Location, request.Capacity, request.IsActive, userId, role);
             var result = await _mediator.Send(command);
             if (result.IsFailure) return result.ToProblem();
             return Ok();

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,12 +8,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Zentric.Api.Contracts;
 using Zentric.Api.Security;
 using Zentric.Domain.Billing.Enums;
 using Zentric.Domain.Users;
 using Zentric.Infrastructure.Persistence;
 using Zentric.Infrastructure.Persistence.Mappers;
+using Zentric.Infrastructure.Persistence.Models;
 
 namespace Zentric.Api.Controllers
 {
@@ -23,7 +26,7 @@ namespace Zentric.Api.Controllers
     [Route("api/seller/payouts")]
     [Tags("Seller Payouts")]
     [Produces("application/json")]
-    public class SellerPayoutsController : ControllerBase
+    public class SellerPayoutsController : ApiControllerBase
     {
         private readonly ZentricDbContext _dbContext;
         private readonly ICurrentUserAccessor _currentUser;
@@ -47,48 +50,16 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> GetSummary(CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             var bankDb = await _dbContext.SellerBankAccounts
                 .AsNoTracking()
-                .FirstOrDefaultAsync(b => b.SellerId == userId.Value, cancellationToken);
+                .FirstOrDefaultAsync(b => b.SellerId == userId, cancellationToken);
 
-            var invoices = await _dbContext.Invoices
-                .AsNoTracking()
-                .Where(i => i.VendorId == userId.Value && i.Type == InvoiceType.VendorDetail && i.Status == InvoiceStatus.Issued)
-                .ToListAsync(cancellationToken);
+            var (totalSettled, _, pendingOrdersCredit, availableBalance) =
+                await ComputePayoutBalancesAsync(userId, cancellationToken);
 
-            var totalSettled = invoices.Sum(i => i.TotalAmount.Amount);
-
-            var payouts = await _dbContext.SellerPayouts
-                .AsNoTracking()
-                .Where(p => p.SellerId == userId.Value)
-                .ToListAsync(cancellationToken);
-
-            var activePayouts = payouts
-                .Where(p => !string.Equals(p.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
-                .Sum(p => p.Amount);
-
-            var pendingOrdersCredit = payouts
-                .Where(p => string.Equals(p.Status, "Pending", StringComparison.OrdinalIgnoreCase))
-                .Sum(p => p.Amount);
-
-            var availableBalance = Math.Max(0m, totalSettled - activePayouts);
-
-            SellerBankAccountDto? bankDto = bankDb != null
-                ? new SellerBankAccountDto(
-                    bankDb.Id,
-                    bankDb.BankName,
-                    bankDb.AccountType,
-                    bankDb.AccountNumber,
-                    bankDb.AccountHolderName,
-                    bankDb.DocumentNumber,
-                    bankDb.UpdatedAt)
-                : null;
+            var bankDto = bankDb != null ? MapBankAccountDto(bankDb) : null;
 
             return Ok(new SellerPayoutSummaryDto(
                 availableBalance,
@@ -111,28 +82,15 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> GetHistory(CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             var payouts = await _dbContext.SellerPayouts
                 .AsNoTracking()
-                .Where(p => p.SellerId == userId.Value)
+                .Where(p => p.SellerId == userId)
                 .OrderByDescending(p => p.RequestedAt)
                 .ToListAsync(cancellationToken);
 
-            var list = payouts.Select(p => new SellerPayoutDto(
-                p.Id,
-                p.Amount,
-                p.Currency,
-                p.Status,
-                p.BankSummary,
-                p.RequestedAt,
-                p.ProcessedAt,
-                p.ReferenceNumber)).ToList();
-
+            var list = payouts.Select(MapPayoutDto).ToList();
             return Ok(list);
         }
 
@@ -153,66 +111,89 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> RequestPayout([FromBody] RequestPayoutRequest request, CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             if (request.Amount <= 0)
             {
                 return BadRequest(new ProblemDetails { Detail = "El monto a retirar debe ser mayor a cero." });
             }
 
-            var invoices = await _dbContext.Invoices
-                .AsNoTracking()
-                .Where(i => i.VendorId == userId.Value && i.Type == InvoiceType.VendorDetail && i.Status == InvoiceStatus.Issued)
-                .ToListAsync(cancellationToken);
+            const int maxAttempts = 3;
+            var useSerializableTx = _dbContext.Database.IsRelational()
+                && _dbContext.Database.CurrentTransaction is null;
 
-            var totalSettled = invoices.Sum(i => i.TotalAmount.Amount);
-
-            var activePayouts = await _dbContext.SellerPayouts
-                .AsNoTracking()
-                .Where(p => p.SellerId == userId.Value && p.Status != "Rejected")
-                .SumAsync(p => p.Amount, cancellationToken);
-
-            var availableBalance = Math.Max(0m, totalSettled - activePayouts);
-
-            if (request.Amount > availableBalance)
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
             {
-                return BadRequest(new ProblemDetails
+                Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
+                try
                 {
-                    Detail = $"El monto solicitado ({request.Amount:N0} COP) excede tu saldo disponible ({availableBalance:N0} COP)."
-                });
+                    if (useSerializableTx)
+                    {
+                        tx = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+                    }
+
+                    var (_, _, _, availableBalance) = await ComputePayoutBalancesAsync(userId, cancellationToken);
+
+                    if (request.Amount > availableBalance)
+                    {
+                        return BadRequest(new ProblemDetails
+                        {
+                            Detail = $"El monto solicitado ({request.Amount:N0} COP) excede tu saldo disponible ({availableBalance:N0} COP)."
+                        });
+                    }
+
+                    var bankDb = await _dbContext.SellerBankAccounts
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(b => b.SellerId == userId, cancellationToken);
+
+                    var bankSummary = bankDb != null
+                        ? $"{bankDb.BankName} - {bankDb.AccountType} (terminada en {bankDb.AccountNumber[^Math.Min(4, bankDb.AccountNumber.Length)..].Trim()})"
+                        : "Bancolombia - Cuenta comercial predeterminada";
+
+                    var payoutDomain = new SellerPayout(
+                        userId,
+                        request.Amount,
+                        bankSummary,
+                        currency: request.Currency ?? "COP");
+
+                    var payoutDb = SellerPayoutMapper.ToDbModel(payoutDomain);
+                    await _dbContext.SellerPayouts.AddAsync(payoutDb, cancellationToken);
+                    await _dbContext.SaveChangesAsync(cancellationToken);
+
+                    if (tx != null)
+                    {
+                        await tx.CommitAsync(cancellationToken);
+                    }
+
+                    return Ok(MapPayoutDto(payoutDb));
+                }
+                catch (Exception ex) when (useSerializableTx && IsSerializationFailure(ex))
+                {
+                    _dbContext.ChangeTracker.Clear();
+
+                    if (attempt == maxAttempts)
+                    {
+                        return Conflict(new ProblemDetails
+                        {
+                            Status = StatusCodes.Status409Conflict,
+                            Detail = "Conflicto de concurrencia al procesar el retiro. Intenta nuevamente."
+                        });
+                    }
+                }
+                finally
+                {
+                    if (tx != null)
+                    {
+                        await tx.DisposeAsync();
+                    }
+                }
             }
 
-            var bankDb = await _dbContext.SellerBankAccounts
-                .AsNoTracking()
-                .FirstOrDefaultAsync(b => b.SellerId == userId.Value, cancellationToken);
-
-            var bankSummary = bankDb != null
-                ? $"{bankDb.BankName} - {bankDb.AccountType} (terminada en {bankDb.AccountNumber[^Math.Min(4, bankDb.AccountNumber.Length)..].Trim()})"
-                : "Bancolombia - Cuenta comercial predeterminada";
-
-            var payoutDomain = new SellerPayout(
-                userId.Value,
-                request.Amount,
-                bankSummary,
-                currency: request.Currency ?? "COP");
-
-            var payoutDb = SellerPayoutMapper.ToDbModel(payoutDomain);
-            await _dbContext.SellerPayouts.AddAsync(payoutDb, cancellationToken);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            return Ok(new SellerPayoutDto(
-                payoutDb.Id,
-                payoutDb.Amount,
-                payoutDb.Currency,
-                payoutDb.Status,
-                payoutDb.BankSummary,
-                payoutDb.RequestedAt,
-                payoutDb.ProcessedAt,
-                payoutDb.ReferenceNumber));
+            return Conflict(new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Detail = "Conflicto de concurrencia al procesar el retiro. Intenta nuevamente."
+            });
         }
 
         /// <summary>
@@ -232,11 +213,7 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> SaveBankAccount([FromBody] SaveSellerBankAccountRequest request, CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             if (string.IsNullOrWhiteSpace(request.BankName) ||
                 string.IsNullOrWhiteSpace(request.AccountType) ||
@@ -248,7 +225,7 @@ namespace Zentric.Api.Controllers
             }
 
             var bankDb = await _dbContext.SellerBankAccounts
-                .FirstOrDefaultAsync(b => b.SellerId == userId.Value, cancellationToken);
+                .FirstOrDefaultAsync(b => b.SellerId == userId, cancellationToken);
 
             if (bankDb != null)
             {
@@ -262,7 +239,7 @@ namespace Zentric.Api.Controllers
             else
             {
                 var domainAccount = new SellerBankAccount(
-                    userId.Value,
+                    userId,
                     request.BankName,
                     request.AccountType,
                     request.AccountNumber,
@@ -275,14 +252,68 @@ namespace Zentric.Api.Controllers
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return Ok(new SellerBankAccountDto(
+            return Ok(MapBankAccountDto(bankDb));
+        }
+
+        private async Task<(decimal TotalSettled, decimal ActivePayouts, decimal PendingOrdersCredit, decimal AvailableBalance)> ComputePayoutBalancesAsync(
+            Guid sellerId,
+            CancellationToken cancellationToken)
+        {
+            var invoices = await _dbContext.Invoices
+                .AsNoTracking()
+                .Where(i => i.VendorId == sellerId && i.Type == InvoiceType.VendorDetail && i.Status == InvoiceStatus.Issued)
+                .ToListAsync(cancellationToken);
+
+            var totalSettled = invoices.Sum(i => i.TotalAmount.Amount);
+
+            var payouts = await _dbContext.SellerPayouts
+                .AsNoTracking()
+                .Where(p => p.SellerId == sellerId)
+                .ToListAsync(cancellationToken);
+
+            var activePayouts = payouts
+                .Where(p => !string.Equals(p.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
+                .Sum(p => p.Amount);
+
+            var pendingOrdersCredit = payouts
+                .Where(p => string.Equals(p.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+                .Sum(p => p.Amount);
+
+            var availableBalance = Math.Max(0m, totalSettled - activePayouts);
+            return (totalSettled, activePayouts, pendingOrdersCredit, availableBalance);
+        }
+
+        private static SellerBankAccountDto MapBankAccountDto(SellerBankAccountDbModel bankDb) =>
+            new(
                 bankDb.Id,
                 bankDb.BankName,
                 bankDb.AccountType,
                 bankDb.AccountNumber,
                 bankDb.AccountHolderName,
                 bankDb.DocumentNumber,
-                bankDb.UpdatedAt));
+                bankDb.UpdatedAt);
+
+        private static SellerPayoutDto MapPayoutDto(SellerPayoutDbModel payoutDb) =>
+            new(
+                payoutDb.Id,
+                payoutDb.Amount,
+                payoutDb.Currency,
+                payoutDb.Status,
+                payoutDb.BankSummary,
+                payoutDb.RequestedAt,
+                payoutDb.ProcessedAt,
+                payoutDb.ReferenceNumber);
+
+        private static bool IsSerializationFailure(Exception exception)
+        {
+            for (Exception? current = exception; current != null; current = current.InnerException)
+            {
+                if (current is PostgresException pgEx && pgEx.SqlState == PostgresErrorCodes.SerializationFailure)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

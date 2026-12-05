@@ -18,7 +18,7 @@ namespace Zentric.Api.Controllers
     [Route("api/[controller]")]
     [Tags("3. Inventario y Stock")]
     [Produces("application/json")]
-    public class InventoriesController : ControllerBase
+    public class InventoriesController : ApiControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ICurrentUserAccessor _currentUser;
@@ -47,11 +47,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> AddStock([FromBody] AddStockCommand command)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(command with { CallerId = userId.Value, CallerRole = role.Value });
+            var result = await _mediator.Send(command with { CallerId = userId, CallerRole = role });
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -83,14 +81,12 @@ namespace Zentric.Api.Controllers
             [FromQuery] Guid? warehouseId = null,
             [FromQuery] string? search = null)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             var result = await _mediator.Send(
                 new Zentric.Application.Inventories.Queries.GetInventoriesQuery(
-                    userId.Value,
-                    role.Value,
+                    userId,
+                    role,
                     page - 1,
                     size,
                     warehouseId,
@@ -119,11 +115,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetInventoryByVariant(Guid variantId)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new GetInventoryByVariantQuery(variantId, userId.Value, role.Value));
+            var result = await _mediator.Send(new GetInventoryByVariantQuery(variantId, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -153,11 +147,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> AdjustInventory(Guid id, [FromBody] AdjustInventoryRequest command)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new AdjustInventoryCommand(id, command.CountedQuantity, command.Reason, userId.Value, role.Value));
+            var result = await _mediator.Send(new AdjustInventoryCommand(id, command.CountedQuantity, command.Reason, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -184,11 +176,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteInventory(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new DeleteInventoryCommand(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new DeleteInventoryCommand(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return NoContent();
         }

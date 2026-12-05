@@ -17,7 +17,7 @@ namespace Zentric.Api.Controllers
     [Route("api/[controller]")]
     [Tags("8. Facturación y Liquidación")]
     [Produces("application/json")]
-    public class BillingController : ControllerBase
+    public class BillingController : ApiControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ICurrentUserAccessor _currentUser;
@@ -101,12 +101,10 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetInvoices([FromQuery] int page = 1, [FromQuery] int size = 20)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             var result = await _mediator.Send(
-                new Zentric.Application.Billing.Queries.GetInvoicesQuery(userId.Value, role.Value, page - 1, size));
+                new Zentric.Application.Billing.Queries.GetInvoicesQuery(userId, role, page - 1, size));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -132,12 +130,10 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetInvoicesByOrder(Guid orderId, [FromQuery] int page = 0, [FromQuery] int size = 20)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // La visibilidad de cada factura depende del rol (ver el handler).
-            var result = await _mediator.Send(new GetInvoicesByOrderQuery(orderId, userId.Value, role.Value, page, size));
+            var result = await _mediator.Send(new GetInvoicesByOrderQuery(orderId, userId, role, page, size));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -163,11 +159,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetInvoicePdf(Guid invoiceId)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new GetInvoicePdfQuery(invoiceId, userId.Value, role.Value));
+            var result = await _mediator.Send(new GetInvoicePdfQuery(invoiceId, userId, role));
             if (result.IsFailure) return result.ToProblem();
 
             return File(result.Value.FileBytes, result.Value.ContentType, result.Value.FileName);
