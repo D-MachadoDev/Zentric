@@ -1,0 +1,73 @@
+# Isolated load/saturation test stack for Zentric API + PostgreSQL 16 + k6.
+# Ephemeral tmpfs database: never touches dev/prod data or volumes.
+# Default limits simulate a constrained 1 GB RAM / 0.5 vCPU container (override with API_MEM_LIMIT / API_CPUS).
+
+services:
+  db-loadtest:
+    image: postgres:16.15-alpine
+    restart: "no"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: loadtest-ephemeral-pw
+      POSTGRES_DB: ZentricLoadTest
+    tmpfs:
+      - /var/lib/postgresql/data:rw,noexec,nosuid,size=512m
+    mem_limit: ${DB_MEM_LIMIT:-512m}
+    cpus: ${DB_CPUS:-1.0}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ZentricLoadTest"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - loadtest-net
+
+  api-loadtest:
+    image: zentric:latest
+    pull_policy: never
+    restart: "no"
+    depends_on:
+      db-loadtest:
+        condition: service_healthy
+    mem_limit: ${API_MEM_LIMIT:-1g}
+    cpus: ${API_CPUS:-0.5}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=db-loadtest;Port=5432;Database=ZentricLoadTest;Username=postgres;Password=loadtest-ephemeral-pw
+      Jwt__Issuer: zentric-api
+      Jwt__Audience: zentric-client
+      Jwt__SigningKey: loadtest-ephemeral-signing-key-at-least-32-bytes!
+      Bootstrap__AdministratorEmail: admin@zentric.local
+      Bootstrap__AdministratorPassword: AdminLoadTest12345!
+      Cors__AllowedOrigins: http://localhost:15434
+      Logging__LogLevel__Default: Warning
+      Logging__LogLevel__Microsoft.EntityFrameworkCore: Warning
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/ready || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+    networks:
+      - loadtest-net
+
+  k6:
+    image: grafana/k6:latest
+    profiles: ["runner"]
+    depends_on:
+      api-loadtest:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://api-loadtest:8080
+      LOAD_MODE: ${LOAD_MODE:-smoke}
+    volumes:
+      - ./k6-saturation.js:/scripts/k6-saturation.js:ro
+      - ./results:/results:rw
+    networks:
+      - loadtest-net
+
+networks:
+  loadtest-net:
+    driver: bridge
