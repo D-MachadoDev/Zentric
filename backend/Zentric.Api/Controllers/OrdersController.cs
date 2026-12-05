@@ -25,7 +25,7 @@ namespace Zentric.Api.Controllers
     [Route("api/[controller]")]
     [Tags("5. Carrito y Órdenes")]
     [Produces("application/json")]
-    public class OrdersController : ControllerBase
+    public class OrdersController : ApiControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ICurrentUserAccessor _currentUser;
@@ -65,31 +65,15 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetOrders([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int size = 20)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-
-            OrderStatus? parsed = null;
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // El estado llega como texto porque el contrato de enums va solo por nombre
             // . Un valor desconocido es un 400 explicito y no un filtro silencioso que
             // devuelve la lista completa: seria el peor fallo posible, porque el usuario creeria
             // estar filtrando y estaria viendo de todo.
-            if (!string.IsNullOrWhiteSpace(status))
-            {
-                if (!Enum.TryParse<OrderStatus>(status, ignoreCase: true, out var value)
-                    || !Enum.IsDefined(value))
-                {
-                    return BadRequest(new ProblemDetails
-                    {
-                        Detail = $"'{status}' is not a valid order status. Valid values: {string.Join(", ", Enum.GetNames<OrderStatus>())}."
-                    });
-                }
+            if (!TryParseQueryEnum<OrderStatus>(status, "order", out var parsed, out var statusError)) return statusError;
 
-                parsed = value;
-            }
-
-            var result = await _mediator.Send(new GetOrdersQuery(userId.Value, role.Value, parsed, page - 1, size));
+            var result = await _mediator.Send(new GetOrdersQuery(userId, role, parsed, page - 1, size));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -114,25 +98,10 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetBuyerOrders([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int size = 20)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return MissingIdentity();
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
+            if (!TryParseQueryEnum<OrderStatus>(status, "order", out var parsed, out var statusError)) return statusError;
 
-            OrderStatus? parsed = null;
-            if (!string.IsNullOrWhiteSpace(status))
-            {
-                if (!Enum.TryParse<OrderStatus>(status, ignoreCase: true, out var value)
-                    || !Enum.IsDefined(value))
-                {
-                    return BadRequest(new ProblemDetails
-                    {
-                        Detail = $"'{status}' is not a valid order status. Valid values: {string.Join(", ", Enum.GetNames<OrderStatus>())}."
-                    });
-                }
-
-                parsed = value;
-            }
-
-            var result = await _mediator.Send(new GetOrdersQuery(userId.Value, UserRole.Buyer, parsed, page - 1, size));
+            var result = await _mediator.Send(new GetOrdersQuery(userId, UserRole.Buyer, parsed, page - 1, size));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -157,10 +126,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> CreateCart()
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return MissingIdentity();
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
-            var result = await _mediator.Send(new CreateCartCommand(userId.Value));
+            var result = await _mediator.Send(new CreateCartCommand(userId));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -183,13 +151,12 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> AddOrderItem([FromBody] AddOrderItemCommand command)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return MissingIdentity();
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             // La identidad la fija el token, no el cuerpo. El valor que
             // traiga el cliente se descarta antes de llegar al caso de uso, y el
             // handler verifica la propiedad del pedido contra este mismo valor.
-            var result = await _mediator.Send(command with { BuyerId = userId.Value });
+            var result = await _mediator.Send(command with { BuyerId = userId });
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -213,11 +180,10 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> Checkout(Guid orderId)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return MissingIdentity();
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             // El checkout solo opera sobre pedidos propios.
-            var result = await _mediator.Send(new CheckoutOrderCommand(orderId, userId.Value));
+            var result = await _mediator.Send(new CheckoutOrderCommand(orderId, userId));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -238,10 +204,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> CancelOrder(Guid orderId)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return MissingIdentity();
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
-            var result = await _mediator.Send(new CancelOrderCommand(orderId, userId.Value));
+            var result = await _mediator.Send(new CancelOrderCommand(orderId, userId));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -269,10 +234,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> RemoveOrderItem(Guid orderId, Guid variantId)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return MissingIdentity();
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
-            var result = await _mediator.Send(new RemoveOrderItemCommand(orderId, variantId, userId.Value));
+            var result = await _mediator.Send(new RemoveOrderItemCommand(orderId, variantId, userId));
             if (result.IsFailure) return result.ToProblem();
             return NoContent();
         }
@@ -301,10 +265,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> UpdateCartItemQuantity(Guid orderId, Guid variantId, [FromBody] UpdateCartItemQuantityRequest body)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return MissingIdentity();
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
-            var result = await _mediator.Send(new UpdateCartItemQuantityCommand(orderId, variantId, body.Quantity, userId.Value));
+            var result = await _mediator.Send(new UpdateCartItemQuantityCommand(orderId, variantId, body.Quantity, userId));
             if (result.IsFailure) return result.ToProblem();
             return NoContent();
         }
@@ -327,12 +290,11 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> Pay(Guid orderId)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return MissingIdentity();
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             // Nadie paga un pedido ajeno; el filtro por comprador viaja a
             // la consulta del handler.
-            var result = await _mediator.Send(new PayOrderCommand(orderId, userId.Value));
+            var result = await _mediator.Send(new PayOrderCommand(orderId, userId));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -361,24 +323,22 @@ namespace Zentric.Api.Controllers
         {
             // Sin usuario identificado no se sirve el pedido: no hay forma de
             // saber si es suyo. Ver ZENTRIC.md Dominio 2.
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return MissingIdentity();
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // Cada rol lee lo suyo; el Operador, el Administrador y el
             // Supervisor leen sin filtro de dueno.
-            switch (role.Value)
+            switch (role)
             {
                 case UserRole.Buyer:
                 {
-                    var buyerResult = await _mediator.Send(new GetOrderByIdForBuyerQuery(id, userId.Value));
+                    var buyerResult = await _mediator.Send(new GetOrderByIdForBuyerQuery(id, userId));
                     if (buyerResult.IsFailure) return buyerResult.ToProblem();
                     return Ok(buyerResult.Value);
                 }
 
                 case UserRole.Seller:
                 {
-                    var sellerResult = await _mediator.Send(new GetOrderByIdForSellerQuery(id, userId.Value));
+                    var sellerResult = await _mediator.Send(new GetOrderByIdForSellerQuery(id, userId));
                     if (sellerResult.IsFailure) return sellerResult.ToProblem();
                     return Ok(sellerResult.Value);
                 }
@@ -391,14 +351,6 @@ namespace Zentric.Api.Controllers
                 }
             }
         }
-
-        /// <summary>
-        /// 401 uniforme para peticiones sin identidad válida. Con la política de
-        /// reserva no debería ocurrir (el middleware responde antes), pero se
-        /// cubre explícitamente en vez de asumirlo.
-        /// </summary>
-        private UnauthorizedObjectResult MissingIdentity() =>
-            Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
     }
 }
 

@@ -22,7 +22,7 @@ namespace Zentric.Api.Controllers
     // operativo no incluye datos personales. Cada usuario consulta su identidad en GET /auth/me.
     [Tags("1. Usuarios y Roles")]
     [Produces("application/json")]
-    public class UsersController : ControllerBase
+    public class UsersController : ApiControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ICurrentUserAccessor _currentUser;
@@ -195,10 +195,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetProfile()
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
-            var result = await _mediator.Send(new GetUserProfileQuery(userId.Value));
+            var result = await _mediator.Send(new GetUserProfileQuery(userId));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -217,12 +216,11 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> UpdateProfile([FromBody] UpdateUserProfileRequest request)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             var address = request.ResolveAddress();
             var command = new UpdateUserProfileCommand(
-                userId.Value,
+                userId,
                 request.FullName,
                 request.Phone,
                 address);

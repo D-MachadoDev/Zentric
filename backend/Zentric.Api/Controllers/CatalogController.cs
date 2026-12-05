@@ -17,7 +17,7 @@ namespace Zentric.Api.Controllers
     [Route("api/[controller]")]
     [Tags("4. Catálogo de Productos")]
     [Produces("application/json")]
-    public class CatalogController : ControllerBase
+    public class CatalogController : ApiControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ICurrentUserAccessor _currentUser;
@@ -46,8 +46,7 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> CreateProduct([FromBody] CreateProductRequest request)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             // El vendedor es el llamante. Un VendorId en el cuerpo se
             // descarta: registrar producto a nombre de otro corromperia el split
@@ -57,7 +56,7 @@ namespace Zentric.Api.Controllers
                 request.Description,
                 request.PriceAmount,
                 request.PriceCurrency,
-                userId.Value,
+                userId,
                 request.Type,
                 request.Variants,
                 request.ImageUrl,
@@ -91,12 +90,11 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> AddProductVariant(Guid productId, [FromBody] AddProductVariantRequest request)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             var command = new AddProductVariantCommand(
                 productId,
-                userId.Value,
+                userId,
                 request.Sku,
                 request.Attributes ?? new List<VariantAttributeDto>(),
                 request.PriceAmount);
@@ -184,10 +182,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> UpdateProduct(Guid productId, [FromBody] UpdateProductCommand command)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
-            var result = await _mediator.Send(command with { ProductId = productId, CallerId = userId.Value });
+            var result = await _mediator.Send(command with { ProductId = productId, CallerId = userId });
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -306,12 +303,11 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(IReadOnlyList<ProductDto>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetRecentlyViewed([FromQuery] int maxItems = 20)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             maxItems = Math.Clamp(maxItems, 1, 50);
 
-            var result = await _mediator.Send(new GetRecentlyViewedQuery(userId.Value, maxItems));
+            var result = await _mediator.Send(new GetRecentlyViewedQuery(userId, maxItems));
             return Ok(result.Value);
         }
 
@@ -333,10 +329,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> TrackProductView(Guid productId)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
-            var result = await _mediator.Send(new TrackProductViewCommand(userId.Value, productId));
+            var result = await _mediator.Send(new TrackProductViewCommand(userId, productId));
             if (result.IsFailure) return result.ToProblem();
 
             return NoContent();
@@ -413,8 +408,7 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> CreateProductReview(Guid id, [FromBody] CreateProductReviewRequest request)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             var buyerName = User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Name)?.Value
                 ?? User.FindFirst("name")?.Value
@@ -425,7 +419,7 @@ namespace Zentric.Api.Controllers
                 ?? User.FindFirst("email")?.Value?.Split('@')[0]
                 ?? "Comprador verificado";
 
-            var command = new CreateProductReviewCommand(id, userId.Value, request.Rating, request.Comment, buyerName, request.ImageUrls);
+            var command = new CreateProductReviewCommand(id, userId, request.Rating, request.Comment, buyerName, request.ImageUrls);
             var result = await _mediator.Send(command);
             if (result.IsFailure) return result.ToProblem();
 

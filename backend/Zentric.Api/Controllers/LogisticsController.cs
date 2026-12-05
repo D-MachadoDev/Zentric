@@ -17,7 +17,7 @@ namespace Zentric.Api.Controllers
     [Tags("6. Logística y Despacho")]
 
     [Produces("application/json")]
-    public class LogisticsController : ControllerBase
+    public class LogisticsController : ApiControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ICurrentUserAccessor _currentUser;
@@ -44,13 +44,11 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CreateFulfillment([FromBody] CreateFulfillmentOrderCommand command)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // El Vendedor solo crea despachos a su nombre; el Operador
             // puede crearlos para cualquier vendedor.
-            var result = await _mediator.Send(command with { CallerId = userId.Value, CallerRole = role.Value });
+            var result = await _mediator.Send(command with { CallerId = userId, CallerRole = role });
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -71,12 +69,10 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> DispatchFulfillment(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // El Vendedor solo despacha los suyos; el Operador, cualquiera.
-            var result = await _mediator.Send(new DispatchFulfillmentCommand(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new DispatchFulfillmentCommand(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -100,12 +96,10 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> PackFulfillment(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // El Vendedor solo empaca los suyos; el Operador empaca cualquiera.
-            var result = await _mediator.Send(new PackFulfillmentCommand(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new PackFulfillmentCommand(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -129,11 +123,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> DeliverFulfillment(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new DeliverFulfillmentCommand(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new DeliverFulfillmentCommand(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -154,14 +146,12 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CancelGhostStock([FromBody] CancelFulfillmentOrderDueToNoStockCommand command)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // El despacho ajeno se trata como inexistente. El Operador tambien puede
             // reportar el faltante: la regla esta DICTADA  y abre la politica
             // al Operador, no solo al Vendedor.
-            var result = await _mediator.Send(command with { CallerId = userId.Value, CallerRole = role.Value });
+            var result = await _mediator.Send(command with { CallerId = userId, CallerRole = role });
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -190,31 +180,16 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetFulfillments([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int size = 20)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-
-            Zentric.Domain.Logistics.Enums.FulfillmentStatus? parsed = null;
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // Estado por nombre . Un valor desconocido es 400 explicito y NO un filtro
             // ignorado: devolver la cola completa mientras el usuario cree estar filtrando seria el
             // peor fallo posible de este endpoint.
-            if (!string.IsNullOrWhiteSpace(status))
-            {
-                if (!Enum.TryParse<Zentric.Domain.Logistics.Enums.FulfillmentStatus>(status, ignoreCase: true, out var value)
-                    || !Enum.IsDefined(value))
-                {
-                    return BadRequest(new ProblemDetails
-                    {
-                        Detail = $"'{status}' is not a valid fulfillment status. Valid values: {string.Join(", ", Enum.GetNames<Zentric.Domain.Logistics.Enums.FulfillmentStatus>())}."
-                    });
-                }
-
-                parsed = value;
-            }
+            if (!TryParseQueryEnum<Zentric.Domain.Logistics.Enums.FulfillmentStatus>(status, "fulfillment", out var parsed, out var statusError))
+                return statusError;
 
             var result = await _mediator.Send(
-                new Zentric.Application.Logistics.Queries.GetFulfillmentsQuery(userId.Value, role.Value, parsed, page - 1, size));
+                new Zentric.Application.Logistics.Queries.GetFulfillmentsQuery(userId, role, parsed, page - 1, size));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -240,11 +215,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetFulfillmentById(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new Zentric.Application.Logistics.Queries.GetFulfillmentByIdQuery(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new Zentric.Application.Logistics.Queries.GetFulfillmentByIdQuery(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }

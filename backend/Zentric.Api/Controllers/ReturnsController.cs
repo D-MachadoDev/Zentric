@@ -17,7 +17,7 @@ namespace Zentric.Api.Controllers
     [Route("api/[controller]")]
     [Tags("7. Devoluciones y Garantías")]
     [Produces("application/json")]
-    public class ReturnsController : ControllerBase
+    public class ReturnsController : ApiControllerBase
     {
         private readonly IMediator _mediator;
         private readonly ICurrentUserAccessor _currentUser;
@@ -46,12 +46,11 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> RequestReturn([FromBody] RequestReturnCommand command)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             // La identidad la fija el token, no el cuerpo; el handler
             // verifica que el pedido a devolver sea del llamante.
-            var result = await _mediator.Send(command with { BuyerId = userId.Value });
+            var result = await _mediator.Send(command with { BuyerId = userId });
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -98,12 +97,10 @@ namespace Zentric.Api.Controllers
         {
             if (id != command.ReturnRequestId) return BadRequest(new ProblemDetails { Detail = "El identificador de ruta no coincide con el cuerpo del comando." });
 
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // La aprobacion es del vendedor del producto devuelto.
-            var result = await _mediator.Send(command with { CallerId = userId.Value, CallerRole = role.Value });
+            var result = await _mediator.Send(command with { CallerId = userId, CallerRole = role });
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -127,11 +124,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> RejectReturn(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new RejectReturnCommand(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new RejectReturnCommand(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -156,11 +151,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> RefundReturn(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new RefundReturnCommand(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new RefundReturnCommand(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }
@@ -190,31 +183,16 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> GetReturns([FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int size = 20)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-
-            Zentric.Domain.Returns.Enums.ReturnStatus? parsed = null;
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // Estado por nombre . Un valor desconocido es 400 explicito y NO un filtro
             // ignorado: devolver la bandeja completa mientras el usuario cree estar filtrando seria
             // el peor fallo posible de este endpoint.
-            if (!string.IsNullOrWhiteSpace(status))
-            {
-                if (!Enum.TryParse<Zentric.Domain.Returns.Enums.ReturnStatus>(status, ignoreCase: true, out var value)
-                    || !Enum.IsDefined(value))
-                {
-                    return BadRequest(new ProblemDetails
-                    {
-                        Detail = $"'{status}' is not a valid return status. Valid values: {string.Join(", ", Enum.GetNames<Zentric.Domain.Returns.Enums.ReturnStatus>())}."
-                    });
-                }
-
-                parsed = value;
-            }
+            if (!TryParseQueryEnum<Zentric.Domain.Returns.Enums.ReturnStatus>(status, "return", out var parsed, out var statusError))
+                return statusError;
 
             var result = await _mediator.Send(
-                new Zentric.Application.Returns.Queries.GetReturnsQuery(userId.Value, role.Value, parsed, page - 1, size));
+                new Zentric.Application.Returns.Queries.GetReturnsQuery(userId, role, parsed, page - 1, size));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }
@@ -239,11 +217,9 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetReturnById(Guid id)
         {
-            var userId = _currentUser.UserId;
-            var role = User.GetUserRole();
-            if (userId is null || role is null) return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
+            if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
-            var result = await _mediator.Send(new Zentric.Application.Returns.Queries.GetReturnByIdQuery(id, userId.Value, role.Value));
+            var result = await _mediator.Send(new Zentric.Application.Returns.Queries.GetReturnByIdQuery(id, userId, role));
             if (result.IsFailure) return result.ToProblem();
             return Ok(result.Value);
         }

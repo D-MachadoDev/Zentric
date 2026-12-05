@@ -18,7 +18,7 @@ namespace Zentric.Api.Controllers
     [Route("api/seller/profile")]
     [Tags("Seller Profile")]
     [Produces("application/json")]
-    public class SellerProfileController : ControllerBase
+    public class SellerProfileController : ApiControllerBase
     {
         private readonly ISellerProfileRepository _sellerProfileRepository;
         private readonly IUserRepository _userRepository;
@@ -48,16 +48,12 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> GetProfile(CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
-            var profile = await _sellerProfileRepository.GetByUserIdAsync(userId.Value, cancellationToken);
+            var profile = await _sellerProfileRepository.GetByUserIdAsync(userId, cancellationToken);
             if (profile is null)
             {
-                var user = await _userRepository.GetByIdAsync(userId.Value);
+                var user = await _userRepository.GetByIdAsync(userId);
                 var defaultStoreName = user != null && !string.IsNullOrWhiteSpace(user.FullName.ToString())
                     ? $"Tienda de {user.FullName}"
                     : "Mi Tienda Oficial";
@@ -67,18 +63,11 @@ namespace Zentric.Api.Controllers
                     defaultStoreName = defaultStoreName[..150];
                 }
 
-                profile = new SellerProfile(userId.Value, defaultStoreName, null, isVerified: false);
+                profile = new SellerProfile(userId, defaultStoreName, null, isVerified: false);
                 await _sellerProfileRepository.AddAsync(profile, cancellationToken);
             }
 
-            return Ok(new SellerProfileDto(
-                profile.Id,
-                profile.UserId,
-                profile.StoreName,
-                profile.LogoUrl,
-                profile.IsVerified,
-                profile.CreatedAt,
-                profile.UpdatedAt));
+            return Ok(MapProfileDto(profile));
         }
 
         /// <summary>
@@ -98,11 +87,7 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> UpdateProfile([FromBody] UpdateSellerProfileRequest request, CancellationToken cancellationToken)
         {
-            var userId = _currentUser.UserId;
-            if (userId is null)
-            {
-                return Unauthorized(new ProblemDetails { Detail = "Missing or invalid bearer token." });
-            }
+            if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             if (string.IsNullOrWhiteSpace(request.StoreName))
             {
@@ -114,10 +99,10 @@ namespace Zentric.Api.Controllers
                 return BadRequest(new ProblemDetails { Detail = "El nombre de la tienda no puede exceder 150 caracteres." });
             }
 
-            var profile = await _sellerProfileRepository.GetByUserIdAsync(userId.Value, cancellationToken);
+            var profile = await _sellerProfileRepository.GetByUserIdAsync(userId, cancellationToken);
             if (profile is null)
             {
-                profile = new SellerProfile(userId.Value, request.StoreName.Trim(), request.LogoUrl, isVerified: false);
+                profile = new SellerProfile(userId, request.StoreName.Trim(), request.LogoUrl, isVerified: false);
                 await _sellerProfileRepository.AddAsync(profile, cancellationToken);
             }
             else
@@ -126,14 +111,17 @@ namespace Zentric.Api.Controllers
                 await _sellerProfileRepository.UpdateAsync(profile, cancellationToken);
             }
 
-            return Ok(new SellerProfileDto(
+            return Ok(MapProfileDto(profile));
+        }
+
+        private static SellerProfileDto MapProfileDto(SellerProfile profile) =>
+            new(
                 profile.Id,
                 profile.UserId,
                 profile.StoreName,
                 profile.LogoUrl,
                 profile.IsVerified,
                 profile.CreatedAt,
-                profile.UpdatedAt));
-        }
+                profile.UpdatedAt);
     }
 }
