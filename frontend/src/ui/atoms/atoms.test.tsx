@@ -6,7 +6,6 @@ import {
   Alert,
   AlertAction,
   AlertDescription,
-  AlertTitle,
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -16,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
+  AlertTitle,
   Badge,
   Button,
   Card,
@@ -227,7 +227,14 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
 
       it('reflects disabled state preventing text entry', async () => {
         const user = userEvent.setup();
-        render(<Input aria-label="Bloqueado" disabled value="Solo lectura" onChange={() => {}} />);
+        render(
+          <Input
+            aria-label="Bloqueado"
+            disabled
+            value="Solo lectura"
+            onChange={() => {}}
+          />,
+        );
         const input = screen.getByLabelText('Bloqueado');
         expect(input).toBeDisabled();
         expect(input).toHaveClass('disabled:cursor-not-allowed');
@@ -294,7 +301,12 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
       it('toggles checked state via mouse click and keyboard spacebar', async () => {
         const user = userEvent.setup();
         const handleCheckedChange = vi.fn();
-        render(<Checkbox aria-label="Aceptar términos" onCheckedChange={handleCheckedChange} />);
+        render(
+          <Checkbox
+            aria-label="Aceptar términos"
+            onCheckedChange={handleCheckedChange}
+          />,
+        );
 
         const checkbox = screen.getByRole('checkbox', { name: 'Aceptar términos' });
         expect(checkbox).toBeInTheDocument();
@@ -314,7 +326,13 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
       it('supports disabled state on checkbox', async () => {
         const user = userEvent.setup();
         const handleCheckedChange = vi.fn();
-        render(<Checkbox disabled aria-label="Términos bloqueados" onCheckedChange={handleCheckedChange} />);
+        render(
+          <Checkbox
+            disabled
+            aria-label="Términos bloqueados"
+            onCheckedChange={handleCheckedChange}
+          />,
+        );
 
         const checkbox = screen.getByRole('checkbox', { name: 'Términos bloqueados' });
         expect(checkbox).toBeDisabled();
@@ -423,7 +441,9 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
         expect(screen.getByText('Operador Logístico')).toHaveClass('border-cyan-500/30');
 
         rerender(<Badge variant="supervisor">Supervisor Auditor</Badge>);
-        expect(screen.getByText('Supervisor Auditor')).toHaveClass('border-fuchsia-500/30');
+        expect(screen.getByText('Supervisor Auditor')).toHaveClass(
+          'border-fuchsia-500/30',
+        );
       });
 
       it('supports asChild composition', () => {
@@ -643,9 +663,17 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
         expect(alert).toHaveClass('bg-surface/90');
         expect(alert).toHaveClass('border-border');
 
-        expect(screen.getByText('Notificación')).toHaveAttribute('data-slot', 'alert-title');
-        expect(screen.getByText('Su pedido ha sido enviado.')).toHaveAttribute('data-slot', 'alert-description');
-        expect(screen.getByText('Su pedido ha sido enviado.')).toHaveClass('text-foreground-muted');
+        expect(screen.getByText('Notificación')).toHaveAttribute(
+          'data-slot',
+          'alert-title',
+        );
+        expect(screen.getByText('Su pedido ha sido enviado.')).toHaveAttribute(
+          'data-slot',
+          'alert-description',
+        );
+        expect(screen.getByText('Su pedido ha sido enviado.')).toHaveClass(
+          'text-foreground-muted',
+        );
       });
 
       it('renders semantic variants (brand, success, warning, danger, destructive, info)', () => {
@@ -725,7 +753,9 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                <AlertDialogAction onClick={handleConfirm}>Confirmar Eliminación</AlertDialogAction>
+                <AlertDialogAction onClick={handleConfirm}>
+                  Confirmar Eliminación
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>,
@@ -825,7 +855,9 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
           <Button>Default Button</Button>
           <Input placeholder="Default Input" />
           <Badge>Default Badge</Badge>
-          <Alert><AlertTitle>Default Alert</AlertTitle></Alert>
+          <Alert>
+            <AlertTitle>Default Alert</AlertTitle>
+          </Alert>
         </div>,
       );
       expect(screen.getByRole('button', { name: 'Default Button' })).toBeInTheDocument();
@@ -841,7 +873,9 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
           <Badge variant="outline">Hover Badge</Badge>
         </div>,
       );
-      expect(screen.getByRole('button', { name: 'Hover Ghost' })).toHaveClass('hover:bg-surface-muted');
+      expect(screen.getByRole('button', { name: 'Hover Ghost' })).toHaveClass(
+        'hover:bg-surface-muted',
+      );
       expect(screen.getByText('Hover Badge')).toHaveClass('[a]:hover:bg-surface-muted');
     });
 
@@ -853,14 +887,20 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
           <Checkbox aria-label="Focus Checkbox" />
         </div>,
       );
-      expect(screen.getByRole('button', { name: 'Focus Button' })).toHaveClass('focus-visible:ring-2');
+      expect(screen.getByRole('button', { name: 'Focus Button' })).toHaveClass(
+        'focus-visible:ring-2',
+      );
       expect(screen.getByLabelText('Focus Input')).toHaveClass('focus-visible:ring-2');
-      expect(screen.getByRole('checkbox', { name: 'Focus Checkbox' })).toHaveClass('focus-visible:ring-2');
+      expect(screen.getByRole('checkbox', { name: 'Focus Checkbox' })).toHaveClass(
+        'focus-visible:ring-2',
+      );
     });
 
     it('4. Active State: active scale and press feedback utilities are present', () => {
       render(<Button>Active Scale</Button>);
-      expect(screen.getByRole('button', { name: 'Active Scale' })).toHaveClass('active:scale-[0.98]');
+      expect(screen.getByRole('button', { name: 'Active Scale' })).toHaveClass(
+        'active:scale-[0.98]',
+      );
     });
 
     it('5. Disabled State: interactive controls block events and reflect disabled attributes', async () => {
@@ -868,7 +908,9 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
       const handleClick = vi.fn();
       render(
         <div>
-          <Button disabled onClick={handleClick}>Disabled Button</Button>
+          <Button disabled onClick={handleClick}>
+            Disabled Button
+          </Button>
           <Input disabled aria-label="Disabled Input" />
           <Checkbox disabled aria-label="Disabled Checkbox" />
         </div>,
@@ -903,14 +945,26 @@ describe('Atoms Design System Suite (@zentric/ui/atoms)', () => {
         <div>
           <Input aria-label="Input Error" aria-invalid="true" />
           <Textarea aria-label="Textarea Error" aria-invalid="true" />
-          <Alert variant="danger"><AlertTitle>Error Alert</AlertTitle></Alert>
+          <Alert variant="danger">
+            <AlertTitle>Error Alert</AlertTitle>
+          </Alert>
         </div>,
       );
-      expect(screen.getByLabelText('Input Error')).toHaveAttribute('aria-invalid', 'true');
-      expect(screen.getByLabelText('Input Error')).toHaveClass('aria-invalid:border-destructive');
+      expect(screen.getByLabelText('Input Error')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      );
+      expect(screen.getByLabelText('Input Error')).toHaveClass(
+        'aria-invalid:border-destructive',
+      );
 
-      expect(screen.getByLabelText('Textarea Error')).toHaveAttribute('aria-invalid', 'true');
-      expect(screen.getByLabelText('Textarea Error')).toHaveClass('aria-invalid:border-danger');
+      expect(screen.getByLabelText('Textarea Error')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      );
+      expect(screen.getByLabelText('Textarea Error')).toHaveClass(
+        'aria-invalid:border-danger',
+      );
 
       const alert = screen.getByRole('alert');
       expect(alert).toHaveClass('text-danger');

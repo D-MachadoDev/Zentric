@@ -1,9 +1,15 @@
-import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
+import { type ImgHTMLAttributes, useEffect, useRef, useState } from 'react';
 import { cn } from '../lib/cn';
 
 export type BrandRole = 'buyer' | 'seller' | 'admin' | 'logistics' | 'supervisor';
 
-const VALID_ROLES = new Set<BrandRole>(['buyer', 'seller', 'admin', 'logistics', 'supervisor']);
+const VALID_ROLES = new Set<BrandRole>([
+  'buyer',
+  'seller',
+  'admin',
+  'logistics',
+  'supervisor',
+]);
 
 /**
  * Normaliza un rol (posiblemente con mayúsculas, ej. UserRole.Seller = 'Seller')
@@ -30,13 +36,13 @@ export function getRoleLogoSrc(role: BrandRole = 'buyer'): string {
  * por código SVG), cambiando automáticamente la imagen según el rol (`role` prop
  * o el contenedor `[data-role]` más cercano).
  */
-export function LogoMark({ title, role, className, alt, ...props }: LogoMarkProps) {
+export function LogoMark({ title, userRole, className, alt, ...props }: LogoMarkProps) {
   const isDecorative = title === undefined && alt === undefined;
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [inheritedRole, setInheritedRole] = useState<BrandRole>('buyer');
 
   useEffect(() => {
-    if (role) return;
+    if (userRole) return;
     const el = imgRef.current;
     if (!el) return;
 
@@ -61,9 +67,9 @@ export function LogoMark({ title, role, className, alt, ...props }: LogoMarkProp
     });
 
     return () => observer.disconnect();
-  }, [role]);
+  }, [userRole]);
 
-  const effectiveRole: BrandRole = role ? normalizeRole(role) : inheritedRole;
+  const effectiveRole: BrandRole = userRole ? normalizeRole(userRole) : inheritedRole;
   const accessibleLabel = title ?? alt;
 
   return (
@@ -75,7 +81,7 @@ export function LogoMark({ title, role, className, alt, ...props }: LogoMarkProp
       aria-hidden={isDecorative || undefined}
       aria-label={accessibleLabel}
       data-testid="logo-mark"
-      data-role={role ? normalizeRole(role) : undefined}
+      data-role={userRole ? normalizeRole(userRole) : undefined}
       draggable={false}
       className={cn('inline-block select-none object-contain', className)}
       {...props}
@@ -83,7 +89,8 @@ export function LogoMark({ title, role, className, alt, ...props }: LogoMarkProp
   );
 }
 
-export interface LogoMarkProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'children' | 'role' | 'src'> {
+export interface LogoMarkProps
+  extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'children' | 'role' | 'src'> {
   /**
    * Texto alternativo. Si se omite, la imagen se marca como decorativa: se usa
    * sólo cuando el nombre de la marca ya está visible al lado.
@@ -92,5 +99,5 @@ export interface LogoMarkProps extends Omit<ImgHTMLAttributes<HTMLImageElement>,
   /**
    * Rol opcional para seleccionar directamente la imagen `/brandkit/logo/zentric-icon-{role}.png`.
    */
-  role?: BrandRole | string;
+  userRole?: BrandRole | string;
 }

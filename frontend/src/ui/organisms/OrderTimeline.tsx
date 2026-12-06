@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { Ban, Check } from 'lucide-react';
+import type * as React from 'react';
 import { cn } from '../lib/cn';
 
 /**
@@ -30,9 +30,17 @@ export interface OrderTimelineProps extends React.HTMLAttributes<HTMLDivElement>
 }
 
 const CANONICAL_STAGES = [
-  { id: 'created', label: 'Creado', match: ['cart', 'pendingpayment', 'creado', 'pendiente de pago'] },
+  {
+    id: 'created',
+    label: 'Creado',
+    match: ['cart', 'pendingpayment', 'creado', 'pendiente de pago'],
+  },
   { id: 'paid', label: 'Pagado', match: ['paid', 'pagado'] },
-  { id: 'dispatched', label: 'Despachado', match: ['dispatched', 'packed', 'despachado', 'empacado'] },
+  {
+    id: 'dispatched',
+    label: 'Despachado',
+    match: ['dispatched', 'packed', 'despachado', 'empacado'],
+  },
   { id: 'delivered', label: 'Entregado', match: ['delivered', 'entregado'] },
 ];
 
@@ -51,7 +59,12 @@ function deriveStepsFromStatus(currentStatus?: string): OrderTimelineStep[] {
   if (isCancelled) {
     return [
       { id: 'created', label: 'Creado', status: 'completed' },
-      { id: 'cancelled', label: 'Cancelado', status: 'cancelled', description: 'Pedido cancelado' },
+      {
+        id: 'cancelled',
+        label: 'Cancelado',
+        status: 'cancelled',
+        description: 'Pedido cancelado',
+      },
     ];
   }
 
@@ -59,7 +72,11 @@ function deriveStepsFromStatus(currentStatus?: string): OrderTimelineStep[] {
   let activeIndex = 0;
   if (normalized === 'delivered' || normalized === 'entregado') {
     activeIndex = 3;
-  } else if (normalized === 'dispatched' || normalized === 'despachado' || normalized === 'packed') {
+  } else if (
+    normalized === 'dispatched' ||
+    normalized === 'despachado' ||
+    normalized === 'packed'
+  ) {
     activeIndex = 2;
   } else if (normalized === 'paid' || normalized === 'pagado') {
     activeIndex = 1;
@@ -90,7 +107,8 @@ function OrderTimeline({
   className,
   ...props
 }: OrderTimelineProps) {
-  const resolvedSteps = steps && steps.length > 0 ? steps : deriveStepsFromStatus(currentStatus);
+  const resolvedSteps =
+    steps && steps.length > 0 ? steps : deriveStepsFromStatus(currentStatus);
   const isHorizontal = orientation === 'horizontal';
 
   return (
@@ -101,13 +119,12 @@ function OrderTimeline({
       {...props}
     >
       <ol
-        role="list"
         aria-label="Línea de tiempo del pedido"
         className={cn(
           'flex w-full',
           isHorizontal
             ? 'flex-row items-center justify-between gap-2 overflow-x-auto py-2'
-            : 'flex-col gap-6 py-2'
+            : 'flex-col gap-6 py-2',
         )}
       >
         {resolvedSteps.map((step, index) => {
@@ -120,17 +137,18 @@ function OrderTimeline({
           return (
             <li
               key={step.id}
-              role="listitem"
               aria-current={isCurrent ? 'step' : undefined}
               className={cn(
                 'relative flex items-center',
-                isHorizontal ? 'flex-1 last:flex-none' : 'w-full'
+                isHorizontal ? 'flex-1 last:flex-none' : 'w-full',
               )}
             >
               <div
                 className={cn(
                   'flex items-center gap-3',
-                  isHorizontal ? 'flex-col text-center sm:flex-row sm:text-left' : 'flex-row'
+                  isHorizontal
+                    ? 'flex-col text-center sm:flex-row sm:text-left'
+                    : 'flex-row',
                 )}
               >
                 {/* Indicador cromático del nodo */}
@@ -139,14 +157,13 @@ function OrderTimeline({
                   data-status={step.status}
                   className={cn(
                     'relative flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors shadow-xs',
-                    isCompleted &&
-                      'border-primary bg-primary text-primary-foreground',
+                    isCompleted && 'border-primary bg-primary text-primary-foreground',
                     isCurrent &&
                       'border-primary bg-primary/20 text-primary ring-4 ring-primary/20',
                     isCancelled &&
                       'border-destructive bg-destructive/20 text-destructive',
                     isUpcoming &&
-                      'border-border/80 bg-surface-muted text-muted-foreground'
+                      'border-border/80 bg-surface-muted text-muted-foreground',
                   )}
                 >
                   {isCompleted && <Check className="size-4 stroke-[2.5]" />}
@@ -163,7 +180,7 @@ function OrderTimeline({
                       isCompleted && 'text-foreground',
                       isCurrent && 'font-semibold text-primary',
                       isCancelled && 'font-semibold text-destructive',
-                      isUpcoming && 'text-muted-foreground'
+                      isUpcoming && 'text-muted-foreground',
                     )}
                   >
                     {step.label}
@@ -196,7 +213,7 @@ function OrderTimeline({
                     isHorizontal
                       ? 'hidden h-0.5 flex-1 sm:block mx-3'
                       : 'absolute left-4 top-8 -bottom-6 w-0.5',
-                    isCompleted ? 'bg-primary' : 'bg-border/70'
+                    isCompleted ? 'bg-primary' : 'bg-border/70',
                   )}
                 />
               )}

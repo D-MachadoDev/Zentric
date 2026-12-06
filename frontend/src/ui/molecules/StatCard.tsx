@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
+import type * as React from 'react';
 import { cn } from '../lib/cn';
 import { StatusBadge, type StatusTone } from './StatusBadge';
 
@@ -75,7 +75,7 @@ function StatCard({
         isHero
           ? 'border-border/90 bg-surface/95 p-6 shadow-md md:p-7'
           : 'border-border/70 bg-surface/80 p-4 shadow-xs md:p-5',
-        className
+        className,
       )}
       {...props}
     >
@@ -86,17 +86,13 @@ function StatCard({
             {title}
           </p>
           {subtitle && (
-            <span className="text-xs text-muted-foreground/80">
-              {subtitle}
-            </span>
+            <span className="text-xs text-muted-foreground/80">{subtitle}</span>
           )}
         </div>
 
         <div className="flex items-center gap-2">
           {badge && (
-            <StatusBadge tone={badge.tone ?? 'neutral'}>
-              {badge.label}
-            </StatusBadge>
+            <StatusBadge tone={badge.tone ?? 'neutral'}>{badge.label}</StatusBadge>
           )}
           {Icon && (
             <div className="flex size-8 items-center justify-center rounded-lg border border-border/80 bg-surface-muted/60 text-muted-foreground">
@@ -112,7 +108,7 @@ function StatCard({
           data-slot="stat-value"
           className={cn(
             'font-sans font-semibold tracking-tight text-foreground tabular-nums',
-            isHero ? 'text-3xl md:text-4xl' : 'text-2xl'
+            isHero ? 'text-3xl md:text-4xl' : 'text-2xl',
           )}
         >
           {value}
@@ -125,12 +121,11 @@ function StatCard({
             data-direction={trend.direction}
             className={cn(
               'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-sans text-xs font-semibold tabular-nums',
-              trend.direction === 'up' &&
-                'border-success/30 bg-success/15 text-success',
+              trend.direction === 'up' && 'border-success/30 bg-success/15 text-success',
               trend.direction === 'down' &&
                 'border-destructive/30 bg-destructive/15 text-destructive',
               trend.direction === 'neutral' &&
-                'border-border/80 bg-surface-muted text-muted-foreground'
+                'border-border/80 bg-surface-muted text-muted-foreground',
             )}
           >
             {trend.direction === 'up' && <TrendingUp className="size-3" />}
@@ -138,9 +133,7 @@ function StatCard({
             {trend.direction === 'neutral' && <Minus className="size-3" />}
             <span>{trend.value}</span>
             {trend.label && (
-              <span className="text-xs text-muted-foreground">
-                {trend.label}
-              </span>
+              <span className="text-xs text-muted-foreground">{trend.label}</span>
             )}
           </div>
         )}

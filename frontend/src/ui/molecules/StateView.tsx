@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { Ban, Inbox, RotateCcw } from 'lucide-react';
+import type * as React from 'react';
 import { Button } from '../atoms/Button';
 import { Skeleton } from '../atoms/Skeleton';
 import { cn } from '../lib/cn';
@@ -88,7 +88,7 @@ function StateView({
         aria-label={title ?? 'Cargando información...'}
         className={cn(
           'flex flex-col gap-4 w-full rounded-xl border border-border/70 bg-surface/40 p-6 md:p-8',
-          className
+          className,
         )}
         {...props}
       >
@@ -100,11 +100,11 @@ function StateView({
           </div>
         </div>
         <div className="flex flex-col gap-2.5 pt-2">
-          {Array.from({ length: skeletonRows }).map((_, index) => (
-            <Skeleton
-              key={index}
-              className="h-10 w-full rounded-md bg-surface-muted/60"
-            />
+          {Array.from(
+            { length: skeletonRows },
+            (_, index) => `state-skeleton-${index}`,
+          ).map((key) => (
+            <Skeleton key={key} className="h-10 w-full rounded-md bg-surface-muted/60" />
           ))}
         </div>
         <span className="sr-only">Cargando datos...</span>
@@ -116,7 +116,8 @@ function StateView({
   if (resolvedState === 'error') {
     const errorTitle = title ?? 'No se pudo completar la operación';
     const errorDescription =
-      description ?? 'Ocurrió un error al procesar la solicitud. Comprueba la conexión o intenta nuevamente.';
+      description ??
+      'Ocurrió un error al procesar la solicitud. Comprueba la conexión o intenta nuevamente.';
     const retryHandler = onRetry ?? action?.onClick;
     const retryLabel = action?.label ?? 'Reintentar';
 
@@ -127,7 +128,7 @@ function StateView({
         role="alert"
         className={cn(
           'flex flex-col items-center justify-center text-center gap-4 rounded-xl border border-destructive/30 bg-surface/50 p-8 shadow-xs md:p-12',
-          className
+          className,
         )}
         {...props}
       >
@@ -170,7 +171,7 @@ function StateView({
       role="status"
       className={cn(
         'flex flex-col items-center justify-center text-center gap-4 rounded-xl border border-border/70 bg-surface/50 p-8 shadow-xs md:p-12',
-        className
+        className,
       )}
       {...props}
     >
@@ -183,9 +184,7 @@ function StateView({
           {emptyTitle}
         </p>
         {description && (
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {description}
-          </p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
         )}
       </div>
 

@@ -1,6 +1,6 @@
+import { Clock, type LucideIcon, Search, TrendingUp, X } from 'lucide-react';
 import * as React from 'react';
 import { cn } from '../lib/cn';
-import { Search, X, Clock, TrendingUp, type LucideIcon } from 'lucide-react';
 
 export interface SearchSuggestion {
   id: string;
@@ -162,23 +162,26 @@ export function SearchInput({
     return items;
   }, [mergedRecentSearches, suggestions, showRecentSearches, value]);
 
-  const handleSelectItem = (item: SearchSuggestion) => {
-    if (
-      item.type === 'divider-history' ||
-      item.type === 'divider-suggestions' ||
-      item.type === 'divider-trending'
-    ) {
-      return;
-    }
-    onChange(item.label);
-    if (onSearch) {
-      onSearch(item.label);
-    }
-    saveToHistory(item.label);
-    setShowDropdown(false);
-    setSelectedIndex(-1);
-    inputRef.current?.focus();
-  };
+  const handleSelectItem = React.useCallback(
+    (item: SearchSuggestion) => {
+      if (
+        item.type === 'divider-history' ||
+        item.type === 'divider-suggestions' ||
+        item.type === 'divider-trending'
+      ) {
+        return;
+      }
+      onChange(item.label);
+      if (onSearch) {
+        onSearch(item.label);
+      }
+      saveToHistory(item.label);
+      setShowDropdown(false);
+      setSelectedIndex(-1);
+      inputRef.current?.focus();
+    },
+    [onChange, onSearch],
+  );
 
   // Handle keyboard navigation
   React.useEffect(() => {
@@ -229,7 +232,7 @@ export function SearchInput({
         handleKeyDown as unknown as EventListener,
       );
     };
-  }, [isFocused, selectedIndex, dropdownItems, value, onSearch]);
+  }, [isFocused, selectedIndex, dropdownItems, value, onSearch, handleSelectItem]);
 
   // Click outside to close
   React.useEffect(() => {
@@ -396,6 +399,7 @@ export function SearchInput({
 
             if (isDivider) {
               return (
+                // biome-ignore lint/a11y/useSemanticElements: labelled group separator inside a listbox carries text, so <hr> cannot be used
                 <div
                   key={item.id}
                   className="text-foreground-muted bg-surface-muted border-border-subtle border-b px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase"

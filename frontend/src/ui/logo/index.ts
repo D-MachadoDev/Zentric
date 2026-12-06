@@ -1,6 +1,6 @@
-export { Logo } from './Logo';
 export type { LogoProps } from './Logo';
-export { LogoMark } from './LogoMark';
+export { Logo } from './Logo';
 export type { BrandRole, LogoMarkProps } from './LogoMark';
-export { LogoWordmark } from './LogoWordmark';
+export { LogoMark } from './LogoMark';
 export type { LogoWordmarkProps } from './LogoWordmark';
+export { LogoWordmark } from './LogoWordmark';

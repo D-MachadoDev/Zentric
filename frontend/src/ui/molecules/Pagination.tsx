@@ -7,7 +7,9 @@ export function buildPageWindow(current: number, total: number): PageSlot[] {
     return Array.from({ length: total }, (_, index) => index + 1);
   }
   const visible = new Set<number>([1, total, current - 1, current, current + 1]);
-  const pages = [...visible].filter((page) => page >= 1 && page <= total).sort((a, b) => a - b);
+  const pages = [...visible]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b);
   const slots: PageSlot[] = [];
   let previous = 0;
   for (const page of pages) {
@@ -48,7 +50,11 @@ export function Pagination({
 
   if (totalPages <= 1) return null;
 
-  const slots = buildPageWindow(activePage, totalPages);
+  let gapOrdinal = 0;
+  const slots = buildPageWindow(activePage, totalPages).map((slot) => ({
+    slot,
+    key: slot === 'gap' ? `gap-${gapOrdinal++}` : `page-${slot}`,
+  }));
 
   return (
     <nav
@@ -75,13 +81,17 @@ export function Pagination({
         </Button>
 
         <ul className="flex flex-wrap items-center gap-1">
-          {slots.map((slot, index) =>
+          {slots.map(({ slot, key }) =>
             slot === 'gap' ? (
-              <li key={`gap-${index}`} aria-hidden="true" className="px-1 text-xs text-foreground-subtle">
+              <li
+                key={key}
+                aria-hidden="true"
+                className="px-1 text-xs text-foreground-subtle"
+              >
                 …
               </li>
             ) : (
-              <li key={slot}>
+              <li key={key}>
                 <button
                   type="button"
                   onClick={() => onPageChange(slot)}

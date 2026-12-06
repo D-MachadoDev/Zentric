@@ -1,6 +1,6 @@
-import * as React from 'react';
-import { Dialog as DialogPrimitive } from 'radix-ui';
 import { X } from 'lucide-react';
+import { Dialog as DialogPrimitive } from 'radix-ui';
+import type * as React from 'react';
 import { Button } from '../atoms/Button';
 import { cn } from '../lib/cn';
 
@@ -85,7 +85,7 @@ function ResponsiveDrawer({
               : 'left-0 border-r data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left',
             'sm:max-w-[500px]',
             widthClassName,
-            className
+            className,
           )}
         >
           {/* Cabecera del panel */}

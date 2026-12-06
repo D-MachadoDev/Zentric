@@ -1,8 +1,7 @@
-import * as React from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown, RotateCcw, X } from 'lucide-react';
-
-import { cn } from '../lib/cn';
+import * as React from 'react';
 import { Skeleton } from '../atoms/Skeleton';
+import { cn } from '../lib/cn';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Contrato del compuesto (Frontend-Design-System sección 5.3 "DataTable")
@@ -197,7 +196,10 @@ export function DataTable<T>({
     sortDirection,
   });
 
-  if (seenSortProps.sortColumn !== sortColumn || seenSortProps.sortDirection !== sortDirection) {
+  if (
+    seenSortProps.sortColumn !== sortColumn ||
+    seenSortProps.sortDirection !== sortDirection
+  ) {
     setSeenSortProps({ sortColumn, sortDirection });
     setSortState({ columnId: sortColumn, direction: sortDirection ?? 'asc' });
   }
@@ -247,7 +249,7 @@ export function DataTable<T>({
 
     const direction = sortState.direction === 'asc' ? 1 : -1;
     return [...visibleRows].sort(
-      (a, b) => direction * compareValues(cellValue(a, column), cellValue(b, column))
+      (a, b) => direction * compareValues(cellValue(a, column), cellValue(b, column)),
     );
   }, [columns, onSortChange, sortState.columnId, sortState.direction, visibleRows]);
 
@@ -255,7 +257,7 @@ export function DataTable<T>({
   // indexar un array y asumir que el elemento existe.
   const keyedRows = React.useMemo(
     () => sortedRows.map((row, index) => ({ row, key: keyExtractor(row, index) })),
-    [keyExtractor, sortedRows]
+    [keyExtractor, sortedRows],
   );
 
   const rowKeys = React.useMemo(() => keyedRows.map((entry) => entry.key), [keyedRows]);
@@ -340,7 +342,9 @@ export function DataTable<T>({
             </select>
           ))}
 
-          {toolbarActions && <div className="ml-auto flex items-center gap-2">{toolbarActions}</div>}
+          {toolbarActions && (
+            <div className="ml-auto flex items-center gap-2">{toolbarActions}</div>
+          )}
         </div>
       )}
 
@@ -383,7 +387,7 @@ export function DataTable<T>({
             <thead
               className={cn(
                 'bg-surface-muted text-xs font-medium text-muted-foreground uppercase',
-                stickyHeader && 'sticky top-0 z-10'
+                stickyHeader && 'sticky top-0 z-10',
               )}
             >
               <tr>
@@ -392,7 +396,9 @@ export function DataTable<T>({
                     <input
                       type="checkbox"
                       aria-label="Seleccionar todas las filas"
-                      checked={rowKeys.length > 0 && rowKeys.every((key) => selection.has(key))}
+                      checked={
+                        rowKeys.length > 0 && rowKeys.every((key) => selection.has(key))
+                      }
                       onChange={toggleAll}
                       className="size-3.5 accent-[var(--brand)]"
                     />
@@ -412,7 +418,10 @@ export function DataTable<T>({
                       key={column.id}
                       scope="col"
                       aria-sort={ariaSort}
-                      className={cn('px-4 py-3', column.numeric ? 'text-right' : 'text-left')}
+                      className={cn(
+                        'px-4 py-3',
+                        column.numeric ? 'text-right' : 'text-left',
+                      )}
                     >
                       {column.sortable ? (
                         <button
@@ -420,7 +429,7 @@ export function DataTable<T>({
                           onClick={() => handleSort(column.id)}
                           className={cn(
                             'inline-flex items-center gap-1 transition-colors hover:text-foreground',
-                            column.numeric && 'flex-row-reverse'
+                            column.numeric && 'flex-row-reverse',
                           )}
                         >
                           <span>{column.header}</span>
@@ -448,29 +457,38 @@ export function DataTable<T>({
 
             <tbody className="divide-y divide-border/80">
               {isLoading ? (
-                Array.from({ length: 5 }).map((_, rowIndex) => (
-                  <tr key={`skeleton-${rowIndex}`}>
-                    {selectable && (
-                      <td className="px-4 py-3">
-                        <Skeleton className="h-3.5 w-3.5" />
-                      </td>
-                    )}
-                    {columns.map((column) => (
-                      <td key={column.id} className="px-4 py-3">
-                        <Skeleton className="h-3.5 w-2/3" />
-                      </td>
-                    ))}
-                  </tr>
-                ))
+                Array.from({ length: 5 }, (_, rowIndex) => `skeleton-${rowIndex}`).map(
+                  (key) => (
+                    <tr key={key}>
+                      {selectable && (
+                        <td className="px-4 py-3">
+                          <Skeleton className="h-3.5 w-3.5" />
+                        </td>
+                      )}
+                      {columns.map((column) => (
+                        <td key={column.id} className="px-4 py-3">
+                          <Skeleton className="h-3.5 w-2/3" />
+                        </td>
+                      ))}
+                    </tr>
+                  ),
+                )
               ) : sortedRows.length === 0 ? (
                 <tr>
                   <td
                     colSpan={columns.length + (selectable ? 1 : 0)}
                     className="px-4 py-10"
                   >
-                    <div role="status" className="flex flex-col items-center gap-2 text-center">
-                      <p className="text-sm font-semibold text-foreground">{emptyTitle}</p>
-                      <p className="max-w-md text-xs text-foreground-muted">{emptyDescription}</p>
+                    <div
+                      role="status"
+                      className="flex flex-col items-center gap-2 text-center"
+                    >
+                      <p className="text-sm font-semibold text-foreground">
+                        {emptyTitle}
+                      </p>
+                      <p className="max-w-md text-xs text-foreground-muted">
+                        {emptyDescription}
+                      </p>
                       {emptyAction && (
                         <button
                           type="button"
@@ -507,7 +525,7 @@ export function DataTable<T>({
                             key={column.id}
                             className={cn(
                               'px-4 py-3 text-foreground/90',
-                              column.numeric && 'text-right font-medium tabular-nums'
+                              column.numeric && 'text-right font-medium tabular-nums',
                             )}
                           >
                             {column.cell
@@ -538,7 +556,9 @@ export function DataTable<T>({
               <select
                 aria-label="Registros por página"
                 value={pagination.pageSize}
-                onChange={(event) => pagination.onPageSizeChange?.(Number(event.target.value))}
+                onChange={(event) =>
+                  pagination.onPageSizeChange?.(Number(event.target.value))
+                }
                 className="h-8 rounded-md border border-border bg-surface px-2 text-xs text-foreground focus:ring-1 focus:ring-brand focus:outline-none"
               >
                 {pagination.pageSizeOptions.map((option) => (

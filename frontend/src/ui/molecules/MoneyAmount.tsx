@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../lib/cn';
 
 export interface MoneyAmountProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -11,7 +11,11 @@ export interface MoneyAmountProps extends React.HTMLAttributes<HTMLSpanElement> 
 
 const FALLBACK_LOCALE = 'es-CO';
 
-function formatCurrency(amount: number, currency: string, locale: string = FALLBACK_LOCALE): string {
+function formatCurrency(
+  amount: number,
+  currency: string,
+  locale: string = FALLBACK_LOCALE,
+): string {
   try {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
@@ -39,7 +43,7 @@ function MoneyAmount({
       data-currency={currency}
       className={cn(
         'tabular-nums font-semibold tracking-tight inline-flex items-baseline',
-        className
+        className,
       )}
       {...props}
     >

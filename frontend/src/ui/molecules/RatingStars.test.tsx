@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { RatingStars } from './RatingStars';
@@ -50,7 +50,9 @@ describe('RatingStars Molecule (@zentric/ui/molecules)', () => {
 
   it('supports full keyboard navigation with ArrowRight, ArrowLeft, Home, and End', () => {
     const handleChange = vi.fn();
-    const { rerender } = render(<RatingStars value={3} max={5} onChange={handleChange} />);
+    const { rerender } = render(
+      <RatingStars value={3} max={5} onChange={handleChange} />,
+    );
     const slider = screen.getByRole('slider');
 
     // ArrowRight increments

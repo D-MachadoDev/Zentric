@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 import { cn } from '../lib/cn';
 
 const spinnerVariants = cva(
@@ -7,9 +7,9 @@ const spinnerVariants = cva(
   {
     variants: {
       size: {
-        sm: 'size-3.5',       // 14px
-        md: 'size-[18px]',    // 18px
-        lg: 'size-6',         // 24px
+        sm: 'size-3.5', // 14px
+        md: 'size-[18px]', // 18px
+        lg: 'size-6', // 24px
       },
       variant: {
         current: 'text-current',
@@ -22,7 +22,7 @@ const spinnerVariants = cva(
       size: 'md',
       variant: 'current',
     },
-  }
+  },
 );
 
 export type SpinnerSize = 'sm' | 'md' | 'lg';
@@ -62,7 +62,7 @@ export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
       'aria-hidden': ariaHidden,
       ...props
     },
-    ref
+    ref,
   ) => {
     const isAriaHidden = ariaHidden === true || ariaHidden === 'true';
 
@@ -95,8 +95,9 @@ export const Spinner = React.forwardRef<SVGSVGElement, SpinnerProps>(
         />
       </svg>
     );
-  }
+  },
 );
 
 Spinner.displayName = 'Spinner';
+
 export { spinnerVariants };

@@ -9,9 +9,7 @@ export interface RouteLoadingProps {
  * La indicación visual de carga corre a cargo de TopProgressBar
  * en el borde superior del navegador.
  */
-export function RouteLoading({
-  message = 'Cargando contenido…',
-}: RouteLoadingProps) {
+export function RouteLoading({ message = 'Cargando contenido…' }: RouteLoadingProps) {
   return (
     <div
       role="status"

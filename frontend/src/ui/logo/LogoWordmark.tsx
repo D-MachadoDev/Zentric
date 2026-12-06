@@ -8,12 +8,20 @@ import { cn } from '../lib/cn';
 export function LogoWordmark({ className, ...props }: LogoWordmarkProps) {
   return (
     <span
-      className={cn('font-bold tracking-tight text-foreground select-none inline-flex items-baseline', className)}
+      className={cn(
+        'font-bold tracking-tight text-foreground select-none inline-flex items-baseline',
+        className,
+      )}
       data-testid="logo-wordmark"
       {...props}
     >
       <span>zentric</span>
-      <span className="text-teal-600 dark:text-teal-400 font-extrabold" aria-hidden="true">.</span>
+      <span
+        className="text-teal-600 dark:text-teal-400 font-extrabold"
+        aria-hidden="true"
+      >
+        .
+      </span>
     </span>
   );
 }

@@ -117,7 +117,18 @@ export const roleAccents = {
 // 3. Complete 50–950 Tonal Scales
 // ----------------------------------------------------------------------------
 
-export type ColorScaleStep = 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950;
+export type ColorScaleStep =
+  | 50
+  | 100
+  | 200
+  | 300
+  | 400
+  | 500
+  | 600
+  | 700
+  | 800
+  | 900
+  | 950;
 export type ColorScale = Record<ColorScaleStep, string>;
 
 /** Escala Neutra Zentric Slate (con tinte frío B > R) */
