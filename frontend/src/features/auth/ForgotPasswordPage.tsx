@@ -1,25 +1,18 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearch, Link } from '@tanstack/react-router';
-import { z } from 'zod';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import {
   Button,
-  Input,
-  Label,
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
+  Input,
+  Label,
   Spinner,
 } from '@zentric/ui';
-import {
-  Mail,
-  ArrowRight,
-  ArrowLeft,
-  AlertCircle,
-  MailCheck,
-  Store,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Mail, MailCheck, Store } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { z } from 'zod';
 import { requestPasswordReset } from '../../core/api/authApi';
 
 const ForgotPasswordSchema = z.object({
@@ -112,7 +105,8 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                 </h1>
               </CardTitle>
               <CardDescription className="text-xs text-foreground-muted leading-relaxed pt-0.5">
-                Ingresa tu correo electrónico registrado y te enviaremos las instrucciones para restablecer tu acceso.
+                Ingresa tu correo electrónico registrado y te enviaremos las instrucciones
+                para restablecer tu acceso.
               </CardDescription>
             </CardHeader>
 
@@ -127,7 +121,12 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-3.5" noValidate aria-busy={isPending}>
+              <form
+                onSubmit={handleSubmit}
+                className="space-y-3.5"
+                noValidate
+                aria-busy={isPending}
+              >
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="email"
@@ -141,7 +140,9 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                       id="email"
                       name="email"
                       type="email"
-                      placeholder={isSellerPortal ? 'vendedor@empresa.com' : 'comprador@ejemplo.com'}
+                      placeholder={
+                        isSellerPortal ? 'vendedor@empresa.com' : 'comprador@ejemplo.com'
+                      }
                       autoComplete="email"
                       value={email}
                       onChange={(e) => {
@@ -155,7 +156,10 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                     />
                   </div>
                   {fieldError && (
-                    <p id="email-error" className="text-[11px] font-medium text-destructive">
+                    <p
+                      id="email-error"
+                      className="text-[11px] font-medium text-destructive"
+                    >
                       {fieldError}
                     </p>
                   )}
@@ -217,7 +221,8 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
 
             <div className="rounded-lg bg-surface border border-border p-3 text-xs text-foreground-muted text-left">
               <p className="leading-snug">
-                Si no encuentras el correo en los próximos minutos, revisa tu carpeta de spam o correo no deseado.
+                Si no encuentras el correo en los próximos minutos, revisa tu carpeta de
+                spam o correo no deseado.
               </p>
             </div>
 

@@ -1,18 +1,18 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearch, Link } from '@tanstack/react-router';
-import { z } from 'zod';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import {
   Button,
-  Input,
-  Label,
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
+  Input,
+  Label,
   Spinner,
 } from '@zentric/ui';
-import { Lock, Eye, EyeOff, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, Lock } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { z } from 'zod';
 import { resetPassword } from '../../core/api/authApi';
 
 const ResetPasswordSchema = z

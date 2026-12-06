@@ -1,16 +1,7 @@
-import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  SupervisorDashboardPage,
-  SupervisorOrdersPage,
-  SupervisorOrderAuditPage,
-  SupervisorFulfillmentsPage,
-  SupervisorReturnsPage,
-  SupervisorInvoicesPage,
-  SupervisorInventoryAuditPage,
-} from '../index';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appServices } from '../../../app/providers/appServices';
 import type {
   AdjustInventoryResult,
@@ -21,22 +12,20 @@ import type {
   OrderListItem,
   ReturnRequest,
 } from '../../../core';
+import { FulfillmentStatus, InvoiceType, OrderStatus, ReturnStatus } from '../../../core';
 import {
-  FulfillmentStatus,
-  InvoiceType,
-  OrderStatus,
-  ReturnStatus,
-} from '../../../core';
+  SupervisorDashboardPage,
+  SupervisorFulfillmentsPage,
+  SupervisorInventoryAuditPage,
+  SupervisorInvoicesPage,
+  SupervisorOrderAuditPage,
+  SupervisorOrdersPage,
+  SupervisorReturnsPage,
+} from '../index';
 
 // Mock del router de TanStack
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({
-    children,
-    to,
-  }: {
-    children: React.ReactNode;
-    to: string;
-  }) => (
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to} data-testid={`link-to-${to}`}>
       {children}
     </a>
@@ -265,7 +254,7 @@ describe('Módulo del Supervisor de Auditoría', () => {
       renderWithClient(<SupervisorDashboardPage />);
 
       expect(
-        await screen.findByText('Consola de Fiscalización y Auditoría')
+        await screen.findByText('Consola de Fiscalización y Auditoría'),
       ).toBeInTheDocument();
       expect(screen.getByText('Supervisor 360°')).toBeInTheDocument();
       expect(screen.getByText('Volumen Bruto Auditado')).toBeInTheDocument();
@@ -283,18 +272,24 @@ describe('Módulo del Supervisor de Auditoría', () => {
 
     it('muestra estado vacío de pedidos y alerta de fallo parcial con opción de reintentar', async () => {
       vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
-      vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({ items: [], page: 1, size: 20, totalItems: 0, totalPages: 0 });
+      vi.spyOn(appServices.api, 'listOrdersPaged').mockResolvedValue({
+        items: [],
+        page: 1,
+        size: 20,
+        totalItems: 0,
+        totalPages: 0,
+      });
       vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockRejectedValue(
-        new Error('Fallo en red logística')
+        new Error('Fallo en red logística'),
       );
 
       renderWithClient(<SupervisorDashboardPage />);
 
       expect(
-        await screen.findByText('Fallo parcial en telemetría de fiscalización')
+        await screen.findByText('Fallo parcial en telemetría de fiscalización'),
       ).toBeInTheDocument();
       expect(
-        screen.getByText('Sin pedidos registrados para fiscalización.')
+        screen.getByText('Sin pedidos registrados para fiscalización.'),
       ).toBeInTheDocument();
 
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
@@ -319,7 +314,9 @@ describe('Módulo del Supervisor de Auditoría', () => {
       // Verificar ausencia de botones comerciales
       expect(screen.queryByRole('button', { name: /Pagar/i })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Cancelar/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Confirmar Checkout/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /Confirmar Checkout/i }),
+      ).not.toBeInTheDocument();
     });
 
     it('permite filtrar por OrderStatus y buscar por texto mostrando estado vacío si no hay coincidencias', async () => {
@@ -338,12 +335,14 @@ describe('Módulo del Supervisor de Auditoría', () => {
 
     it('muestra alerta de error y permite reintentar cuando falla la consulta', async () => {
       vi.spyOn(appServices.api, 'listOrdersPaged').mockRejectedValue(
-        new Error('Error de conexión con pedidos')
+        new Error('Error de conexión con pedidos'),
       );
 
       renderWithClient(<SupervisorOrdersPage />);
 
-      expect(await screen.findByText('Error al cargar pedidos globales')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Error al cargar pedidos globales'),
+      ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);
     });
@@ -384,13 +383,15 @@ describe('Módulo del Supervisor de Auditoría', () => {
       renderWithClient(<SupervisorOrderAuditPage />);
 
       expect(
-        await screen.findByText('El pedido no contiene líneas registradas.')
+        await screen.findByText('El pedido no contiene líneas registradas.'),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(/Quiebre de stock fantasma verificado en pasillo 4/i)
+        screen.getByText(/Quiebre de stock fantasma verificado en pasillo 4/i),
       ).toBeInTheDocument();
       expect(
-        screen.getByText('Aún no se han emitido comprobantes tributarios para este pedido.')
+        screen.getByText(
+          'Aún no se han emitido comprobantes tributarios para este pedido.',
+        ),
       ).toBeInTheDocument();
     });
 
@@ -400,19 +401,19 @@ describe('Módulo del Supervisor de Auditoría', () => {
       renderWithClient(<SupervisorOrderAuditPage orderId="order-no-existe" />);
 
       expect(
-        await screen.findByText('Expediente de pedido no encontrado')
+        await screen.findByText('Expediente de pedido no encontrado'),
       ).toBeInTheDocument();
     });
 
     it('muestra error y permite reintentar cuando falla la carga del expediente 360°', async () => {
       vi.spyOn(appServices.api, 'getOrderById').mockRejectedValue(
-        new Error('Pedido inaccesible')
+        new Error('Pedido inaccesible'),
       );
 
       renderWithClient(<SupervisorOrderAuditPage orderId="order-1111-1111" />);
 
       expect(
-        await screen.findByText('Error al cargar el expediente 360° del pedido')
+        await screen.findByText('Error al cargar el expediente 360° del pedido'),
       ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);
@@ -425,7 +426,7 @@ describe('Módulo del Supervisor de Auditoría', () => {
       renderWithClient(<SupervisorFulfillmentsPage />);
 
       expect(
-        await screen.findByText('Monitoreo de Despachos y Quiebres de Stock')
+        await screen.findByText('Monitoreo de Despachos y Quiebres de Stock'),
       ).toBeInTheDocument();
       expect(screen.getAllByText('#ful-1111').length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText('TRK-ZENTRIC-9001')).toBeInTheDocument();
@@ -434,12 +435,14 @@ describe('Módulo del Supervisor de Auditoría', () => {
       fireEvent.click(screen.getByText('#ful-2222'));
       expect(screen.getByText('Incidente de Stock Fantasma')).toBeInTheDocument();
       expect(
-        screen.getByText('Quiebre de stock fantasma verificado en pasillo 4')
+        screen.getByText('Quiebre de stock fantasma verificado en pasillo 4'),
       ).toBeInTheDocument();
 
       // Ausencia estricta de botones de operación logística
       expect(screen.queryByRole('button', { name: /Empacar/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Despachar/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /Despachar/i }),
+      ).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Entregar/i })).not.toBeInTheDocument();
     });
 
@@ -459,13 +462,13 @@ describe('Módulo del Supervisor de Auditoría', () => {
 
     it('muestra alerta de error y permite reintentar cuando falla la consulta', async () => {
       vi.spyOn(appServices.api, 'listFulfillmentsPaged').mockRejectedValue(
-        new Error('Error en servicio logístico')
+        new Error('Error en servicio logístico'),
       );
 
       renderWithClient(<SupervisorFulfillmentsPage />);
 
       expect(
-        await screen.findByText('Error al cargar órdenes de despacho')
+        await screen.findByText('Error al cargar órdenes de despacho'),
       ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);
@@ -482,7 +485,7 @@ describe('Módulo del Supervisor de Auditoría', () => {
       renderWithClient(<SupervisorReturnsPage />);
 
       expect(
-        await screen.findByText('Fiscalización de Devoluciones e Inspecciones')
+        await screen.findByText('Fiscalización de Devoluciones e Inspecciones'),
       ).toBeInTheDocument();
       expect(screen.getByText('Intacto')).toBeInTheDocument();
       expect(screen.getByText('Dañado / No Apto')).toBeInTheDocument();
@@ -497,10 +500,14 @@ describe('Módulo del Supervisor de Auditoría', () => {
       expect(await screen.findByText('No Apto / Dañado')).toBeInTheDocument();
 
       // Ausencia estricta de botones de inspección, aprobación o reembolso
-      expect(screen.queryByRole('button', { name: /Inspeccionar/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /Inspeccionar/i }),
+      ).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Aprobar/i })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Rechazar/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Reembolsar/i })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /Reembolsar/i }),
+      ).not.toBeInTheDocument();
     });
 
     it('permite filtrar por ReturnStatus y buscar por texto', async () => {
@@ -511,7 +518,9 @@ describe('Módulo del Supervisor de Auditoría', () => {
       const statusSelect = screen.getByLabelText(/Filtrar por estado de devolución/i);
       fireEvent.change(statusSelect, { target: { value: ReturnStatus.Approved } });
 
-      const searchInput = await screen.findByPlaceholderText(/Buscar por ID de devolución/i);
+      const searchInput = await screen.findByPlaceholderText(
+        /Buscar por ID de devolución/i,
+      );
       fireEvent.change(searchInput, { target: { value: 'sin-coincidencia' } });
 
       expect(screen.getByText('No se encontraron devoluciones')).toBeInTheDocument();
@@ -519,13 +528,13 @@ describe('Módulo del Supervisor de Auditoría', () => {
 
     it('muestra error y permite reintentar cuando falla la consulta de devoluciones', async () => {
       vi.spyOn(appServices.api, 'listReturnsPaged').mockRejectedValue(
-        new Error('Error en devoluciones')
+        new Error('Error en devoluciones'),
       );
 
       renderWithClient(<SupervisorReturnsPage />);
 
       expect(
-        await screen.findByText('Error al cargar expedientes de devolución')
+        await screen.findByText('Error al cargar expedientes de devolución'),
       ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);
@@ -538,7 +547,7 @@ describe('Módulo del Supervisor de Auditoría', () => {
       renderWithClient(<SupervisorInvoicesPage />);
 
       expect(
-        await screen.findByText('Libro Mayor Tributario y Comisiones Split')
+        await screen.findByText('Libro Mayor Tributario y Comisiones Split'),
       ).toBeInTheDocument();
       expect(screen.getByText('Maestra')).toBeInTheDocument();
       expect(screen.getByText('Comisión 5%')).toBeInTheDocument();
@@ -550,10 +559,10 @@ describe('Módulo del Supervisor de Auditoría', () => {
 
       // Ausencia estricta de botones de emisión o anulación
       expect(
-        screen.queryByRole('button', { name: /Emitir Facturación/i })
+        screen.queryByRole('button', { name: /Emitir Facturación/i }),
       ).not.toBeInTheDocument();
       expect(
-        screen.queryByRole('button', { name: /Anular Facturas/i })
+        screen.queryByRole('button', { name: /Anular Facturas/i }),
       ).not.toBeInTheDocument();
     });
 
@@ -573,13 +582,13 @@ describe('Módulo del Supervisor de Auditoría', () => {
 
     it('muestra alerta de error y permite reintentar cuando falla la carga de facturas', async () => {
       vi.spyOn(appServices.api, 'listInvoicesPaged').mockRejectedValue(
-        new Error('Error en libro tributario')
+        new Error('Error en libro tributario'),
       );
 
       renderWithClient(<SupervisorInvoicesPage />);
 
       expect(
-        await screen.findByText('Error al cargar el libro mayor tributario')
+        await screen.findByText('Error al cargar el libro mayor tributario'),
       ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);
@@ -606,7 +615,7 @@ describe('Módulo del Supervisor de Auditoría', () => {
       renderWithClient(<SupervisorInventoryAuditPage />);
 
       expect(
-        await screen.findByText('Estación de Auditoría de Stock por Conteo Físico')
+        await screen.findByText('Estación de Auditoría de Stock por Conteo Físico'),
       ).toBeInTheDocument();
       expect(screen.getByText('Política InventoryAdjust')).toBeInTheDocument();
 
@@ -636,7 +645,7 @@ describe('Módulo del Supervisor de Auditoría', () => {
       });
 
       expect(
-        await screen.findByText('Resultado del Ajuste de Auditoría (ADR-0021)')
+        await screen.findByText('Resultado del Ajuste de Auditoría (ADR-0021)'),
       ).toBeInTheDocument();
       expect(screen.getByText('adj-sup-7777')).toBeInTheDocument();
       expect(screen.getByText('100 unidades')).toBeInTheDocument();
@@ -647,11 +656,15 @@ describe('Módulo del Supervisor de Auditoría', () => {
     it('valida posición de inventario y esquema AdjustInventorySchema antes de enviar', async () => {
       renderWithClient(<SupervisorInventoryAuditPage />);
 
-      const submitBtn = await screen.findByRole('button', { name: /Registrar Conteo Físico/i });
+      const submitBtn = await screen.findByRole('button', {
+        name: /Registrar Conteo Físico/i,
+      });
       fireEvent.click(submitBtn);
 
       expect(
-        await screen.findByText('Debe seleccionar o especificar la posición de inventario a auditar.')
+        await screen.findByText(
+          'Debe seleccionar o especificar la posición de inventario a auditar.',
+        ),
       ).toBeInTheDocument();
 
       // Seleccionar posición pero dejar motivo vacío
@@ -663,7 +676,7 @@ describe('Módulo del Supervisor de Auditoría', () => {
 
     it('muestra alerta cuando adjustInventory falla y soporta lista de inventario vacía', async () => {
       vi.spyOn(appServices.api, 'adjustInventory').mockRejectedValue(
-        new Error('Conflicto de concurrencia en conteo')
+        new Error('Conflicto de concurrencia en conteo'),
       );
 
       renderWithClient(<SupervisorInventoryAuditPage />);
@@ -676,29 +689,35 @@ describe('Módulo del Supervisor de Auditoría', () => {
       fireEvent.click(screen.getByRole('button', { name: /Registrar Conteo Físico/i }));
 
       expect(
-        await screen.findByText('Conflicto de concurrencia en conteo')
+        await screen.findByText('Conflicto de concurrencia en conteo'),
       ).toBeInTheDocument();
     });
 
     it('muestra mensaje cuando no hay posiciones de inventario cargadas en la red', async () => {
-      vi.spyOn(appServices.api, 'listInventoriesPaged').mockResolvedValue({ items: [], page: 1, size: 20, totalItems: 0, totalPages: 0 });
+      vi.spyOn(appServices.api, 'listInventoriesPaged').mockResolvedValue({
+        items: [],
+        page: 1,
+        size: 20,
+        totalItems: 0,
+        totalPages: 0,
+      });
 
       renderWithClient(<SupervisorInventoryAuditPage />);
 
       expect(
-        await screen.findByText('No hay posiciones de inventario cargadas en la red.')
+        await screen.findByText('No hay posiciones de inventario cargadas en la red.'),
       ).toBeInTheDocument();
     });
 
     it('muestra estado de error de carga de inventario y permite reintentar', async () => {
       vi.spyOn(appServices.api, 'listInventoriesPaged').mockRejectedValue(
-        new Error('Error de red en inventarios')
+        new Error('Error de red en inventarios'),
       );
 
       renderWithClient(<SupervisorInventoryAuditPage />);
 
       expect(
-        await screen.findByText('Error al cargar posiciones de inventario')
+        await screen.findByText('Error al cargar posiciones de inventario'),
       ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);

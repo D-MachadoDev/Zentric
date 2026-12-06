@@ -293,7 +293,8 @@ export const legalDocumentsData: Record<LegalTabKey, LegalDocument> = {
       {
         id: 'priv-2',
         num: 'Capítulo 2',
-        title: 'Categorías de Datos Objeto de Tratamiento y Exclusión de Datos Financieros',
+        title:
+          'Categorías de Datos Objeto de Tratamiento y Exclusión de Datos Financieros',
         summary:
           'Precisa que Zentric recopila datos identificativos y logísticos, pero nunca almacena credenciales bancarias ni códigos CVV en sus servidores.',
         subclauses: [

@@ -1,4 +1,19 @@
-import { useState } from 'react';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  Pagination,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@zentric/ui';
 import {
   AlertCircle,
   Layers,
@@ -7,26 +22,13 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Input,
-  Skeleton,
-  Pagination,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from '@zentric/ui';
-import { useInvoicesPagedQuery } from '../../core';
+import { useState } from 'react';
 import type { Invoice, ListInvoicesPagedParams } from '../../core';
-import { InvoiceType } from '../../core';
-import { NOMBRES_DE_TIPO_DE_FACTURA } from '../../core';
+import {
+  InvoiceType,
+  NOMBRES_DE_TIPO_DE_FACTURA,
+  useInvoicesPagedQuery,
+} from '../../core';
 
 /**
  * Libro Mayor Tributario del Supervisor (/supervisor/invoices).
@@ -49,7 +51,14 @@ export function SupervisorInvoicesPage() {
     size: 20,
   };
 
-  const { data: pagedResult, isLoading, isError, error, refetch, isFetching } = useInvoicesPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useInvoicesPagedQuery(params);
   const invoices = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
@@ -86,11 +95,16 @@ export function SupervisorInvoicesPage() {
   if (isError) {
     return (
       <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="rounded-none border border-destructive bg-destructive/10 text-destructive">
+        <Alert
+          variant="destructive"
+          className="rounded-none border border-destructive bg-destructive/10 text-destructive"
+        >
           <AlertCircle className="h-5 w-5 text-destructive" />
           <AlertTitle>Error al cargar el libro mayor tributario</AlertTitle>
           <AlertDescription>
-            {error instanceof Error ? error.message : 'Ocurrió un error inesperado al consultar las facturas.'}
+            {error instanceof Error
+              ? error.message
+              : 'Ocurrió un error inesperado al consultar las facturas.'}
           </AlertDescription>
         </Alert>
         <Button
@@ -126,15 +140,24 @@ export function SupervisorInvoicesPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Libro Mayor Tributario y Comisiones Split
             </h1>
-            <Badge variant="outline" pill className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill
+              className="border-border text-brand font-mono text-xs"
+            >
               {invoices.length} Comprobantes
             </Badge>
-            <Badge variant="outline" pill className="border-border text-warning font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill
+              className="border-border text-warning font-mono text-xs"
+            >
               Sólo Lectura
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Auditoría contable de Facturas Maestras, comisiones de plataforma (5%) y liquidaciones a vendedores (95%).
+            Auditoría contable de Facturas Maestras, comisiones de plataforma (5%) y
+            liquidaciones a vendedores (95%).
           </p>
         </div>
 
@@ -175,17 +198,24 @@ export function SupervisorInvoicesPage() {
             >
               <option value="All">Todos los Comprobantes</option>
               <option value={InvoiceType.Master}>Factura Maestra (Comprador)</option>
-              <option value={InvoiceType.ZentricDetail}>Detalle Comisión Zentric (5%)</option>
-              <option value={InvoiceType.VendorDetail}>Detalle Liquidación Vendedor (95%)</option>
+              <option value={InvoiceType.ZentricDetail}>
+                Detalle Comisión Zentric (5%)
+              </option>
+              <option value={InvoiceType.VendorDetail}>
+                Detalle Liquidación Vendedor (95%)
+              </option>
             </select>
           </div>
 
           {filteredInvoices.length === 0 ? (
             <div className="rounded-none border border-border bg-surface p-12 text-center">
               <Receipt className="h-10 w-10 text-foreground-muted mx-auto mb-3" />
-              <h3 className="text-sm font-semibold text-foreground">No se encontraron facturas</h3>
+              <h3 className="text-sm font-semibold text-foreground">
+                No se encontraron facturas
+              </h3>
               <p className="text-xs text-foreground-muted mt-1">
-                No existen comprobantes tributarios que coincidan con los criterios de auditoría.
+                No existen comprobantes tributarios que coincidan con los criterios de
+                auditoría.
               </p>
             </div>
           ) : (
@@ -196,7 +226,9 @@ export function SupervisorInvoicesPage() {
                     <TableHead className="py-3 px-4">Comprobante</TableHead>
                     <TableHead className="py-3 px-4">Pedido Original</TableHead>
                     <TableHead className="py-3 px-4">Tipo</TableHead>
-                    <TableHead numeric className="py-3 px-4 text-right">Importe</TableHead>
+                    <TableHead numeric className="py-3 px-4 text-right">
+                      Importe
+                    </TableHead>
                     <TableHead className="py-3 px-4">Emisión</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -259,9 +291,14 @@ export function SupervisorInvoicesPage() {
                             </div>
                           )}
                         </TableCell>
-                        <TableCell numeric className="py-4 px-4 text-right font-mono font-bold text-foreground tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-4 px-4 text-right font-mono font-bold text-foreground tabular-nums"
+                        >
                           ${inv.totalAmount.toLocaleString('es-CO')}{' '}
-                          <span className="text-[10px] text-foreground-muted">{inv.currency}</span>
+                          <span className="text-[10px] text-foreground-muted">
+                            {inv.currency}
+                          </span>
                         </TableCell>
                         <TableCell className="py-4 px-4 font-mono text-[11px] text-foreground-muted">
                           {inv.issuedAt ? inv.issuedAt.substring(0, 10) : '—'}
@@ -307,7 +344,9 @@ export function SupervisorInvoicesPage() {
                 </span>
               </div>
               <div className="flex justify-between p-2.5 rounded-none bg-surface-muted/50 border border-border">
-                <span className="text-foreground-muted">Liquidación Vendedores (95%):</span>
+                <span className="text-foreground-muted">
+                  Liquidación Vendedores (95%):
+                </span>
                 <span className="text-brand font-bold tabular-nums">
                   ${totalVendors.toLocaleString('es-CO')}
                 </span>
@@ -328,21 +367,34 @@ export function SupervisorInvoicesPage() {
 
               <div className="space-y-2 text-xs font-mono">
                 <div className="flex justify-between">
-                  <span className="text-foreground-muted font-sans">Pedido Asociado:</span>
-                  <span className="text-foreground">#{selectedInvoice.customerOrderId}</span>
+                  <span className="text-foreground-muted font-sans">
+                    Pedido Asociado:
+                  </span>
+                  <span className="text-foreground">
+                    #{selectedInvoice.customerOrderId}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-foreground-muted font-sans">Tipo de Comprobante:</span>
-                  <span className="text-brand">{NOMBRES_DE_TIPO_DE_FACTURA[selectedInvoice.type]}</span>
+                  <span className="text-foreground-muted font-sans">
+                    Tipo de Comprobante:
+                  </span>
+                  <span className="text-brand">
+                    {NOMBRES_DE_TIPO_DE_FACTURA[selectedInvoice.type]}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-foreground-muted font-sans">Vendedor Titular:</span>
-                  <span className="text-foreground">{selectedInvoice.vendorId ?? 'Plataforma Zentric'}</span>
+                  <span className="text-foreground-muted font-sans">
+                    Vendedor Titular:
+                  </span>
+                  <span className="text-foreground">
+                    {selectedInvoice.vendorId ?? 'Plataforma Zentric'}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-foreground-muted font-sans">Importe Total:</span>
                   <span className="text-foreground font-bold tabular-nums">
-                    ${selectedInvoice.totalAmount.toLocaleString('es-CO')} {selectedInvoice.currency}
+                    ${selectedInvoice.totalAmount.toLocaleString('es-CO')}{' '}
+                    {selectedInvoice.currency}
                   </span>
                 </div>
               </div>
@@ -355,7 +407,9 @@ export function SupervisorInvoicesPage() {
               <span>Política BillingRead (Sólo Lectura)</span>
             </div>
             <p className="text-[11px] text-foreground-muted leading-relaxed">
-              La emisión y la anulación legal de comprobantes tributarios están reservadas exclusivamente al rol Administrador bajo la política <code className="font-mono text-foreground">BillingGenerate</code>.
+              La emisión y la anulación legal de comprobantes tributarios están reservadas
+              exclusivamente al rol Administrador bajo la política{' '}
+              <code className="font-mono text-foreground">BillingGenerate</code>.
             </p>
           </div>
         </section>

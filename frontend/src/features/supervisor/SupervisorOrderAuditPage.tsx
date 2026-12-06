@@ -1,5 +1,19 @@
 import { Link, useParams } from '@tanstack/react-router';
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@zentric/ui';
+import {
   AlertCircle,
   ArrowLeft,
   FileText,
@@ -9,25 +23,6 @@ import {
   ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Skeleton,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from '@zentric/ui';
-import {
-  useFulfillmentsQuery,
-  useInvoicesByOrderQuery,
-  useOrderQuery,
-} from '../../core';
 import type {
   FulfillmentOrder,
   Invoice,
@@ -35,10 +30,13 @@ import type {
   OrderItem,
   SellerOrderView,
 } from '../../core';
-import { InvoiceType } from '../../core';
 import {
-  NOMBRES_DE_ESTADO_DE_PEDIDO,
+  InvoiceType,
   NOMBRES_DE_ESTADO_DE_DESPACHO,
+  NOMBRES_DE_ESTADO_DE_PEDIDO,
+  useFulfillmentsQuery,
+  useInvoicesByOrderQuery,
+  useOrderQuery,
 } from '../../core';
 
 export interface SupervisorOrderAuditPageProps {
@@ -54,7 +52,9 @@ export interface SupervisorOrderAuditPageProps {
  * del split tributario (`Master`, `ZentricDetail`, `VendorDetail` vía
  * `GET /api/billing/invoices/order/{orderId}`).
  */
-export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrderAuditPageProps = {}) {
+export function SupervisorOrderAuditPage({
+  orderId: propOrderId,
+}: SupervisorOrderAuditPageProps = {}) {
   const params = useParams({ strict: false }) as { orderId?: string; id?: string };
   const resolvedOrderId = propOrderId ?? params?.orderId ?? params?.id ?? '';
 
@@ -104,7 +104,10 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
   if (isError) {
     return (
       <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
+        <Alert
+          variant="destructive"
+          className="rounded-none border-destructive bg-destructive/10 text-destructive"
+        >
           <AlertCircle className="h-5 w-5 text-destructive" />
           <AlertTitle>Error al cargar el expediente 360° del pedido</AlertTitle>
           <AlertDescription>
@@ -130,9 +133,12 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
       <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
         <div className="rounded-none border border-border bg-surface p-12 text-center space-y-3">
           <ShoppingBag className="h-10 w-10 text-foreground-muted mx-auto" />
-          <h2 className="text-base font-semibold text-foreground">Expediente de pedido no encontrado</h2>
+          <h2 className="text-base font-semibold text-foreground">
+            Expediente de pedido no encontrado
+          </h2>
           <p className="text-xs text-foreground-muted">
-            No se encontró información para el identificador solicitado ({resolvedOrderId || 'Sin ID'}).
+            No se encontró información para el identificador solicitado (
+            {resolvedOrderId || 'Sin ID'}).
           </p>
           <Link
             to="/supervisor/orders"
@@ -153,22 +159,25 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
   const buyerId = isFullOrder(orderDetail) ? orderDetail.buyerId : null;
 
   const orderFulfillments = allFulfillments.filter(
-    (f: FulfillmentOrder) => f.customerOrderId === orderDetail.id
+    (f: FulfillmentOrder) => f.customerOrderId === orderDetail.id,
   );
 
-  const masterInvoice = orderInvoices.find((inv: Invoice) => inv.type === InvoiceType.Master);
+  const masterInvoice = orderInvoices.find(
+    (inv: Invoice) => inv.type === InvoiceType.Master,
+  );
   const zentricInvoice = orderInvoices.find(
-    (inv: Invoice) => inv.type === InvoiceType.ZentricDetail
+    (inv: Invoice) => inv.type === InvoiceType.ZentricDetail,
   );
   const vendorInvoices = orderInvoices.filter(
-    (inv: Invoice) => inv.type === InvoiceType.VendorDetail
+    (inv: Invoice) => inv.type === InvoiceType.VendorDetail,
   );
 
   const masterTotal = masterInvoice?.totalAmount ?? 0;
   const commissionTotal = zentricInvoice?.totalAmount ?? 0;
   const vendorNetTotal = vendorInvoices.reduce((acc, inv) => acc + inv.totalAmount, 0);
   const isSplitBalanced =
-    orderInvoices.length > 0 && Math.abs(masterTotal - (commissionTotal + vendorNetTotal)) < 0.01;
+    orderInvoices.length > 0 &&
+    Math.abs(masterTotal - (commissionTotal + vendorNetTotal)) < 0.01;
 
   return (
     <div className="space-y-8 w-full max-w-full">
@@ -186,15 +195,24 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Expediente 360° de Pedido
             </h1>
-            <Badge variant="outline" pill={true} className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill={true}
+              className="border-border text-brand font-mono text-xs"
+            >
               #{orderDetail.id.substring(0, 8)}
             </Badge>
-            <Badge variant="outline" pill={true} className="border-border text-warning font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill={true}
+              className="border-border text-warning font-mono text-xs"
+            >
               {NOMBRES_DE_ESTADO_DE_PEDIDO[orderDetail.status]}
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Auditoría cruzada de líneas de compra, despachos particionados por bodega y facturación split.
+            Auditoría cruzada de líneas de compra, despachos particionados por bodega y
+            facturación split.
           </p>
         </div>
 
@@ -236,9 +254,15 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
                     <TableRow className="border-b border-border text-foreground-muted uppercase">
                       <TableHead className="py-2.5 px-3">Línea ID</TableHead>
                       <TableHead className="py-2.5 px-3">Variante (SKU ID)</TableHead>
-                      <TableHead numeric className="py-2.5 px-3 text-right">Cantidad</TableHead>
-                      <TableHead numeric className="py-2.5 px-3 text-right">Precio Unit.</TableHead>
-                      <TableHead numeric className="py-2.5 px-3 text-right">Subtotal</TableHead>
+                      <TableHead numeric className="py-2.5 px-3 text-right">
+                        Cantidad
+                      </TableHead>
+                      <TableHead numeric className="py-2.5 px-3 text-right">
+                        Precio Unit.
+                      </TableHead>
+                      <TableHead numeric className="py-2.5 px-3 text-right">
+                        Subtotal
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="divide-y divide-border/40">
@@ -250,13 +274,22 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
                         <TableCell className="py-3 px-3 font-mono text-brand">
                           {item.variantId}
                         </TableCell>
-                        <TableCell numeric className="py-3 px-3 text-right font-mono text-foreground tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-3 px-3 text-right font-mono text-foreground tabular-nums"
+                        >
                           {item.quantity}
                         </TableCell>
-                        <TableCell numeric className="py-3 px-3 text-right font-mono text-foreground-muted tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-3 px-3 text-right font-mono text-foreground-muted tabular-nums"
+                        >
                           ${item.unitPrice.toLocaleString('es-CO')}
                         </TableCell>
-                        <TableCell numeric className="py-3 px-3 text-right font-mono font-bold text-foreground tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-3 px-3 text-right font-mono font-bold text-foreground tabular-nums"
+                        >
                           ${item.totalPrice.toLocaleString('es-CO')}
                         </TableCell>
                       </TableRow>
@@ -319,7 +352,9 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
                             className="flex justify-between font-mono text-[11px] text-foreground-muted"
                           >
                             <span>Bodega: #{ship.warehouseId.substring(0, 8)}</span>
-                            <span className="text-brand">Guía: {ship.trackingNumber}</span>
+                            <span className="text-brand">
+                              Guía: {ship.trackingNumber}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -385,7 +420,11 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
                       </Badge>
                     </div>
                     <div className="flex justify-between text-[11px] text-foreground-muted">
-                      <span>{inv.vendorId ? `Vend: #${inv.vendorId.substring(0, 8)}` : 'Plataforma'}</span>
+                      <span>
+                        {inv.vendorId
+                          ? `Vend: #${inv.vendorId.substring(0, 8)}`
+                          : 'Plataforma'}
+                      </span>
                       <span className="text-foreground font-bold tabular-nums">
                         ${inv.totalAmount.toLocaleString('es-CO')} {inv.currency}
                       </span>
@@ -417,7 +456,8 @@ export function SupervisorOrderAuditPage({ orderId: propOrderId }: SupervisorOrd
               <span>Expediente 360° en Modo Sólo Lectura</span>
             </div>
             <p className="text-[11px] text-foreground-muted leading-relaxed">
-              Esta vista consolida la trazabilidad de extremo a extremo del pedido sin habilitar botones de facturación, anulación ni alteración logística.
+              Esta vista consolida la trazabilidad de extremo a extremo del pedido sin
+              habilitar botones de facturación, anulación ni alteración logística.
             </p>
           </div>
         </section>

@@ -1,43 +1,37 @@
-import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  AdminDashboardPage,
-  UserListPage,
-  CreateUserPage,
-  WarehouseListPage,
-  InventoryAdjustPage,
-  RefundListPage,
-  InvoiceManagementPage,
-} from '../index';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appServices } from '../../../app/providers/appServices';
 import type {
+  AdjustInventoryResult,
+  Inventory,
+  Invoice,
+  OrderListItem,
+  ReturnRequest,
   User,
   Warehouse,
-  OrderListItem,
-  Invoice,
-  Inventory,
-  ReturnRequest,
-  AdjustInventoryResult,
 } from '../../../core';
 import {
+  InvoiceType,
+  OrderStatus,
+  ReturnStatus,
   UserRole,
   WarehouseType,
-  OrderStatus,
-  InvoiceType,
-  ReturnStatus,
 } from '../../../core';
+import {
+  AdminDashboardPage,
+  CreateUserPage,
+  InventoryAdjustPage,
+  InvoiceManagementPage,
+  RefundListPage,
+  UserListPage,
+  WarehouseListPage,
+} from '../index';
 
 // Mock del router de TanStack
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({
-    children,
-    to,
-  }: {
-    children: React.ReactNode;
-    to: string;
-  }) => (
+  Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
     <a href={to} data-testid={`link-to-${to}`}>
       {children}
     </a>
@@ -217,14 +211,38 @@ describe('Módulo de Administración', () => {
     vi.clearAllMocks();
 
     vi.spyOn(appServices.api, 'listUsers').mockResolvedValue(mockUsers);
-    vi.spyOn(appServices.api, 'listUsersPaged').mockResolvedValue({ items: mockUsers, page: 0, size: 20, totalItems: mockUsers.length, totalPages: 1 });
+    vi.spyOn(appServices.api, 'listUsersPaged').mockResolvedValue({
+      items: mockUsers,
+      page: 0,
+      size: 20,
+      totalItems: mockUsers.length,
+      totalPages: 1,
+    });
     vi.spyOn(appServices.api, 'listWarehouses').mockResolvedValue(mockWarehouses);
-    vi.spyOn(appServices.api, 'listWarehousesPaged').mockResolvedValue({ items: mockWarehouses, page: 0, size: 20, totalItems: mockWarehouses.length, totalPages: 1 });
+    vi.spyOn(appServices.api, 'listWarehousesPaged').mockResolvedValue({
+      items: mockWarehouses,
+      page: 0,
+      size: 20,
+      totalItems: mockWarehouses.length,
+      totalPages: 1,
+    });
     vi.spyOn(appServices.api, 'listOrders').mockResolvedValue(mockOrders);
     vi.spyOn(appServices.api, 'listInvoices').mockResolvedValue(mockInvoices);
-    vi.spyOn(appServices.api, 'listInvoicesPaged').mockResolvedValue({ items: mockInvoices, page: 0, size: 20, totalItems: mockInvoices.length, totalPages: 1 });
+    vi.spyOn(appServices.api, 'listInvoicesPaged').mockResolvedValue({
+      items: mockInvoices,
+      page: 0,
+      size: 20,
+      totalItems: mockInvoices.length,
+      totalPages: 1,
+    });
     vi.spyOn(appServices.api, 'listInventories').mockResolvedValue(mockInventories);
-    vi.spyOn(appServices.api, 'listInventoriesPaged').mockResolvedValue({ items: mockInventories, page: 0, size: 20, totalItems: mockInventories.length, totalPages: 1 });
+    vi.spyOn(appServices.api, 'listInventoriesPaged').mockResolvedValue({
+      items: mockInventories,
+      page: 0,
+      size: 20,
+      totalItems: mockInventories.length,
+      totalPages: 1,
+    });
     vi.spyOn(appServices.api, 'listReturns').mockResolvedValue(mockReturns);
     vi.spyOn(appServices.api, 'getHealth').mockResolvedValue({
       status: 'healthy',
@@ -256,24 +274,36 @@ describe('Módulo de Administración', () => {
 
     it('renderiza mensaje cuando no hay pedidos y muestra alertas en caso de fallo', async () => {
       vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
-      vi.spyOn(appServices.api, 'listUsers').mockRejectedValue(new Error('Fallo de usuarios'));
+      vi.spyOn(appServices.api, 'listUsers').mockRejectedValue(
+        new Error('Fallo de usuarios'),
+      );
 
       renderWithClient(<AdminDashboardPage />);
 
-      expect(await screen.findByText('Datos parcialmente no disponibles')).toBeInTheDocument();
-      expect(screen.getByText('Sin pedidos registrados en la plataforma.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Datos parcialmente no disponibles'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('Sin pedidos registrados en la plataforma.'),
+      ).toBeInTheDocument();
     });
   });
 
   // ── 2. UserListPage ───────────────────────────────────────────────────
   describe('UserListPage', () => {
     it('renderiza directorio con filtros y permite bloquear y reactivar usuarios', async () => {
-      const blockSpy = vi.spyOn(appServices.api, 'blockUser').mockResolvedValue(undefined);
-      const activateSpy = vi.spyOn(appServices.api, 'activateUser').mockResolvedValue(undefined);
+      const blockSpy = vi
+        .spyOn(appServices.api, 'blockUser')
+        .mockResolvedValue(undefined);
+      const activateSpy = vi
+        .spyOn(appServices.api, 'activateUser')
+        .mockResolvedValue(undefined);
 
       renderWithClient(<UserListPage />);
 
-      expect(await screen.findByText('Directorio de Usuarios y Acceso RBAC')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Directorio de Usuarios y Acceso RBAC'),
+      ).toBeInTheDocument();
       expect(screen.getAllByText('Admin General').length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText('Vendedor Computadores SAS')).toBeInTheDocument();
 
@@ -287,25 +317,33 @@ describe('Módulo de Administración', () => {
       await waitFor(() => {
         expect(blockSpy).toHaveBeenCalledWith('user-seller-1');
       });
-      expect(await screen.findByText('Usuario bloqueado exitosamente.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Usuario bloqueado exitosamente.'),
+      ).toBeInTheDocument();
 
       // Seleccionar usuario bloqueado y reactivarlo
       const blockedUserRow = screen.getByText('Operador Logístico Central');
       fireEvent.click(blockedUserRow);
 
-      const activateBtn = await screen.findByRole('button', { name: /Reactivar Acceso/i });
+      const activateBtn = await screen.findByRole('button', {
+        name: /Reactivar Acceso/i,
+      });
       fireEvent.click(activateBtn);
 
       await waitFor(() => {
         expect(activateSpy).toHaveBeenCalledWith('user-logistics-1');
       });
-      expect(await screen.findByText('Usuario reactivado exitosamente.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Usuario reactivado exitosamente.'),
+      ).toBeInTheDocument();
     });
 
     it('permite filtrar por rol, por estado y buscar por texto', async () => {
       renderWithClient(<UserListPage />);
 
-      expect((await screen.findAllByText('Admin General')).length).toBeGreaterThanOrEqual(1);
+      expect((await screen.findAllByText('Admin General')).length).toBeGreaterThanOrEqual(
+        1,
+      );
 
       // Filtro por rol Seller
       const roleSelect = screen.getByLabelText(/Filtrar por rol de usuario/i);
@@ -323,32 +361,44 @@ describe('Módulo de Administración', () => {
     });
 
     it('muestra alerta de error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listUsersPaged').mockRejectedValue(new Error('Fallo de directorio'));
+      vi.spyOn(appServices.api, 'listUsersPaged').mockRejectedValue(
+        new Error('Fallo de directorio'),
+      );
       renderWithClient(<UserListPage />);
 
-      expect(await screen.findByText('Error al consultar el directorio')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Error al consultar el directorio'),
+      ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       expect(retryBtn).toBeInTheDocument();
     });
 
     it('muestra error si la mutación blockUser falla', async () => {
-      vi.spyOn(appServices.api, 'blockUser').mockRejectedValue(new Error('No se puede bloquear el superadmin'));
+      vi.spyOn(appServices.api, 'blockUser').mockRejectedValue(
+        new Error('No se puede bloquear el superadmin'),
+      );
       renderWithClient(<UserListPage />);
 
       const blockBtn = await screen.findByRole('button', { name: /Bloquear Acceso/i });
       fireEvent.click(blockBtn);
 
-      expect(await screen.findByText('No se puede bloquear el superadmin')).toBeInTheDocument();
+      expect(
+        await screen.findByText('No se puede bloquear el superadmin'),
+      ).toBeInTheDocument();
     });
   });
 
   // ── 3. CreateUserPage ─────────────────────────────────────────────────
   describe('CreateUserPage', () => {
     it('valida formulario y registra exitosamente un nuevo usuario', async () => {
-      const createSpy = vi.spyOn(appServices.api, 'createUser').mockResolvedValue('user-new-guid');
+      const createSpy = vi
+        .spyOn(appServices.api, 'createUser')
+        .mockResolvedValue('user-new-guid');
       renderWithClient(<CreateUserPage />);
 
-      expect(await screen.findByText('Alta de Usuario en Plataforma')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Alta de Usuario en Plataforma'),
+      ).toBeInTheDocument();
 
       // Completar campos
       fireEvent.change(screen.getByPlaceholderText(/1020304050/i), {
@@ -380,13 +430,17 @@ describe('Módulo de Administración', () => {
         });
       });
 
-      expect(await screen.findByText('¡Usuario Registrado Exitosamente!')).toBeInTheDocument();
+      expect(
+        await screen.findByText('¡Usuario Registrado Exitosamente!'),
+      ).toBeInTheDocument();
       expect(screen.getByText('user-new-guid')).toBeInTheDocument();
 
       // Botón registrar otro
       const resetBtn = screen.getByRole('button', { name: /Registrar Otro Usuario/i });
       fireEvent.click(resetBtn);
-      expect(screen.queryByText('¡Usuario Registrado Exitosamente!')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('¡Usuario Registrado Exitosamente!'),
+      ).not.toBeInTheDocument();
     });
 
     it('muestra errores de validación cuando los campos requeridos están vacíos', async () => {
@@ -395,19 +449,33 @@ describe('Módulo de Administración', () => {
       const submitBtn = await screen.findByRole('button', { name: /Crear Usuario/i });
       fireEvent.click(submitBtn);
 
-      expect(await screen.findByText('El documento de identidad es obligatorio')).toBeInTheDocument();
+      expect(
+        await screen.findByText('El documento de identidad es obligatorio'),
+      ).toBeInTheDocument();
       expect(screen.getByText('El nombre completo es obligatorio')).toBeInTheDocument();
-      expect(screen.getByText(/La contraseña debe tener al menos 8 caracteres/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/La contraseña debe tener al menos 8 caracteres/i),
+      ).toBeInTheDocument();
     });
 
     it('muestra alerta si el servidor rechaza el alta', async () => {
-      vi.spyOn(appServices.api, 'createUser').mockRejectedValue(new Error('El correo ya está registrado'));
+      vi.spyOn(appServices.api, 'createUser').mockRejectedValue(
+        new Error('El correo ya está registrado'),
+      );
       renderWithClient(<CreateUserPage />);
 
-      fireEvent.change(screen.getByPlaceholderText(/1020304050/i), { target: { value: '11223344' } });
-      fireEvent.change(screen.getByPlaceholderText(/Carlos Vendedor/i), { target: { value: 'Usuario Duplicado' } });
-      fireEvent.change(screen.getByPlaceholderText(/usuario@empresa.com/i), { target: { value: 'duplicado@zentric.com' } });
-      fireEvent.change(screen.getByPlaceholderText(/Mínimo/i), { target: { value: 'Password123!' } });
+      fireEvent.change(screen.getByPlaceholderText(/1020304050/i), {
+        target: { value: '11223344' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/Carlos Vendedor/i), {
+        target: { value: 'Usuario Duplicado' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/usuario@empresa.com/i), {
+        target: { value: 'duplicado@zentric.com' },
+      });
+      fireEvent.change(screen.getByPlaceholderText(/Mínimo/i), {
+        target: { value: 'Password123!' },
+      });
 
       const submitBtn = screen.getByRole('button', { name: /Crear Usuario/i });
       fireEvent.click(submitBtn);
@@ -419,7 +487,9 @@ describe('Módulo de Administración', () => {
   // ── 4. WarehouseListPage ──────────────────────────────────────────────
   describe('WarehouseListPage', () => {
     it('renderiza bodegas con capacidades en m³ y registra una nueva bodega Marketplace', async () => {
-      const createSpy = vi.spyOn(appServices.api, 'createWarehouse').mockResolvedValue('wh-new-guid');
+      const createSpy = vi
+        .spyOn(appServices.api, 'createWarehouse')
+        .mockResolvedValue('wh-new-guid');
       renderWithClient(<WarehouseListPage />);
 
       expect(await screen.findByText('Red de Bodegas Físicas')).toBeInTheDocument();
@@ -471,7 +541,9 @@ describe('Módulo de Administración', () => {
       fireEvent.click(submitBtn);
 
       expect(
-        await screen.findByText('Una bodega Vendor necesita el vendedor dueño; una Marketplace no tiene dueño.')
+        await screen.findByText(
+          'Una bodega Vendor necesita el vendedor dueño; una Marketplace no tiene dueño.',
+        ),
       ).toBeInTheDocument();
     });
 
@@ -490,10 +562,14 @@ describe('Módulo de Administración', () => {
     });
 
     it('muestra alerta de error y permite reintentar', async () => {
-      vi.spyOn(appServices.api, 'listWarehousesPaged').mockRejectedValue(new Error('Fallo de bodegas'));
+      vi.spyOn(appServices.api, 'listWarehousesPaged').mockRejectedValue(
+        new Error('Fallo de bodegas'),
+      );
       renderWithClient(<WarehouseListPage />);
 
-      expect(await screen.findByText('Error al cargar la red de bodegas')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Error al cargar la red de bodegas'),
+      ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);
     });
@@ -517,7 +593,9 @@ describe('Módulo de Administración', () => {
         totalItems: 1,
         totalPages: 1,
       });
-      vi.spyOn(appServices.api, 'createWarehouse').mockRejectedValue(new Error('Nombre de bodega duplicado'));
+      vi.spyOn(appServices.api, 'createWarehouse').mockRejectedValue(
+        new Error('Nombre de bodega duplicado'),
+      );
 
       renderWithClient(<WarehouseListPage />);
 
@@ -562,10 +640,14 @@ describe('Módulo de Administración', () => {
         countedAt: new Date().toISOString(),
       };
 
-      const adjustSpy = vi.spyOn(appServices.api, 'adjustInventory').mockResolvedValue(mockResult);
+      const adjustSpy = vi
+        .spyOn(appServices.api, 'adjustInventory')
+        .mockResolvedValue(mockResult);
       renderWithClient(<InventoryAdjustPage />);
 
-      expect(await screen.findByText('Ajuste de Inventario por Conteo Físico')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Ajuste de Inventario por Conteo Físico'),
+      ).toBeInTheDocument();
       expect(screen.getByText('ADR-0021')).toBeInTheDocument();
 
       // Seleccionar la primera posición de la lista derecha
@@ -577,7 +659,9 @@ describe('Módulo de Administración', () => {
       fireEvent.change(qtyInput, { target: { value: '95' } });
 
       const reasonInput = screen.getByPlaceholderText(/Conteo físico trimestral/i);
-      fireEvent.change(reasonInput, { target: { value: 'Conteo físico trimestral merma detectada' } });
+      fireEvent.change(reasonInput, {
+        target: { value: 'Conteo físico trimestral merma detectada' },
+      });
 
       const submitBtn = screen.getByRole('button', { name: /Registrar Ajuste Físico/i });
       fireEvent.click(submitBtn);
@@ -589,18 +673,24 @@ describe('Módulo de Administración', () => {
         });
       });
 
-      expect(await screen.findByText('Resultado del Ajuste (ADR-0021)')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Resultado del Ajuste (ADR-0021)'),
+      ).toBeInTheDocument();
       expect(screen.getByText('95 unidades')).toBeInTheDocument();
     });
 
     it('valida campos requeridos antes de enviar y errores de esquema Zod', async () => {
       renderWithClient(<InventoryAdjustPage />);
 
-      const submitBtn = await screen.findByRole('button', { name: /Registrar Ajuste Físico/i });
+      const submitBtn = await screen.findByRole('button', {
+        name: /Registrar Ajuste Físico/i,
+      });
       fireEvent.click(submitBtn);
 
       expect(
-        await screen.findByText('Debe seleccionar o especificar la posición de inventario a ajustar.')
+        await screen.findByText(
+          'Debe seleccionar o especificar la posición de inventario a ajustar.',
+        ),
       ).toBeInTheDocument();
 
       // Seleccionar inventario pero dejar motivo vacío para disparar validación Zod
@@ -608,11 +698,15 @@ describe('Módulo de Administración', () => {
       fireEvent.click(invCard);
       fireEvent.click(submitBtn);
 
-      expect(await screen.findByText(/El motivo del ajuste físico es obligatorio/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/El motivo del ajuste físico es obligatorio/i),
+      ).toBeInTheDocument();
     });
 
     it('muestra alerta cuando falla la consulta de inventarios o la mutación adjustInventory', async () => {
-      vi.spyOn(appServices.api, 'adjustInventory').mockRejectedValue(new Error('Conteo no puede ser negativo'));
+      vi.spyOn(appServices.api, 'adjustInventory').mockRejectedValue(
+        new Error('Conteo no puede ser negativo'),
+      );
       renderWithClient(<InventoryAdjustPage />);
 
       const invCard = await screen.findByText(/100 Disp/i);
@@ -629,7 +723,9 @@ describe('Módulo de Administración', () => {
     });
 
     it('muestra estado de error y permite reintentar cuando listInventories falla', async () => {
-      vi.spyOn(appServices.api, 'listInventoriesPaged').mockRejectedValue(new Error('Fallo de red inventarios'));
+      vi.spyOn(appServices.api, 'listInventoriesPaged').mockRejectedValue(
+        new Error('Fallo de red inventarios'),
+      );
       renderWithClient(<InventoryAdjustPage />);
 
       expect(await screen.findByText('Error al cargar inventarios')).toBeInTheDocument();
@@ -640,10 +736,14 @@ describe('Módulo de Administración', () => {
   // ── 6. RefundListPage ─────────────────────────────────────────────────
   describe('RefundListPage', () => {
     it('muestra devoluciones aprobadas, selecciona filas y permite acreditar o manejar fallo de reembolso', async () => {
-      const refundSpy = vi.spyOn(appServices.api, 'refundReturn').mockResolvedValueOnce(undefined);
+      const refundSpy = vi
+        .spyOn(appServices.api, 'refundReturn')
+        .mockResolvedValueOnce(undefined);
       renderWithClient(<RefundListPage />);
 
-      expect(await screen.findByText('Reembolsos y Liquidación de Devoluciones')).toBeInTheDocument();
+      expect(
+        await screen.findByText('Reembolsos y Liquidación de Devoluciones'),
+      ).toBeInTheDocument();
       const rowCell = screen.getByText('#ret-1111');
       fireEvent.click(rowCell);
 
@@ -655,7 +755,9 @@ describe('Módulo de Administración', () => {
       });
 
       expect(
-        await screen.findByText('Reembolso financiero acreditado exitosamente al comprador.')
+        await screen.findByText(
+          'Reembolso financiero acreditado exitosamente al comprador.',
+        ),
       ).toBeInTheDocument();
 
       // Simular fallo en reembolso
@@ -674,14 +776,18 @@ describe('Módulo de Administración', () => {
       fireEvent.change(filterSelect, { target: { value: 'All' } });
       fireEvent.change(filterSelect, { target: { value: ReturnStatus.Refunded } });
 
-      const searchInput = await screen.findByPlaceholderText(/Buscar por ID de devolución/i);
+      const searchInput = await screen.findByPlaceholderText(
+        /Buscar por ID de devolución/i,
+      );
       fireEvent.change(searchInput, { target: { value: 'Inexistente' } });
 
       expect(screen.getByText('No hay devoluciones en este estado')).toBeInTheDocument();
     });
 
     it('muestra error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listReturns').mockRejectedValue(new Error('Fallo de devoluciones'));
+      vi.spyOn(appServices.api, 'listReturns').mockRejectedValue(
+        new Error('Fallo de devoluciones'),
+      );
       renderWithClient(<RefundListPage />);
 
       expect(await screen.findByText('Error al cargar devoluciones')).toBeInTheDocument();
@@ -724,7 +830,7 @@ describe('Módulo de Administración', () => {
       // Seleccionar la devolución en estado Requested
       fireEvent.click(screen.getByText('#ret-req-'));
       expect(
-        await screen.findByText(/No elegible para desembolso directo/i)
+        await screen.findByText(/No elegible para desembolso directo/i),
       ).toBeInTheDocument();
     });
   });
@@ -732,8 +838,12 @@ describe('Módulo de Administración', () => {
   // ── 7. InvoiceManagementPage ──────────────────────────────────────────
   describe('InvoiceManagementPage', () => {
     it('muestra comprobantes emitidos, permite emitir facturación y anular factura comprador', async () => {
-      const generateSpy = vi.spyOn(appServices.api, 'generateInvoices').mockResolvedValue(true);
-      const annulSpy = vi.spyOn(appServices.api, 'annulInvoices').mockResolvedValue(undefined);
+      const generateSpy = vi
+        .spyOn(appServices.api, 'generateInvoices')
+        .mockResolvedValue(true);
+      const annulSpy = vi
+        .spyOn(appServices.api, 'annulInvoices')
+        .mockResolvedValue(undefined);
 
       renderWithClient(<InvoiceManagementPage />);
 
@@ -753,14 +863,18 @@ describe('Módulo de Administración', () => {
       await waitFor(() => {
         expect(generateSpy).toHaveBeenCalledWith('order-1111-1111');
       });
-      expect(await screen.findByText(/Facturación emitida para el pedido/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Facturación emitida para el pedido/i),
+      ).toBeInTheDocument();
 
       // Anular factura comprador — el segundo input "Número de pedido" (id=numero-de-anulacion)
       const annulInputs = screen.getAllByLabelText('Número de pedido');
       fireEvent.change(annulInputs[1]!, { target: { value: 'order-1111-1111' } });
 
       const annulReasonInput = screen.getByLabelText('Motivo legal (obligatorio)');
-      fireEvent.change(annulReasonInput, { target: { value: 'Cancelación legal por retracto' } });
+      fireEvent.change(annulReasonInput, {
+        target: { value: 'Cancelación legal por retracto' },
+      });
 
       const annulBtn = screen.getByRole('button', { name: /Anular Facturación/i });
       fireEvent.click(annulBtn);
@@ -770,31 +884,43 @@ describe('Módulo de Administración', () => {
           reason: 'Cancelación legal por retracto',
         });
       });
-      expect(await screen.findByText(/Facturación del pedido.*anulada/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Facturación del pedido.*anulada/i),
+      ).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: /Refrescar/i }));
     });
 
     it('valida campos obligatorios y errores de servidor en emisión y anulación', async () => {
-      vi.spyOn(appServices.api, 'generateInvoices').mockRejectedValue(new Error('Pedido sin pago confirmado'));
-      vi.spyOn(appServices.api, 'annulInvoices').mockRejectedValue(new Error('Factura ya anulada'));
+      vi.spyOn(appServices.api, 'generateInvoices').mockRejectedValue(
+        new Error('Pedido sin pago confirmado'),
+      );
+      vi.spyOn(appServices.api, 'annulInvoices').mockRejectedValue(
+        new Error('Factura ya anulada'),
+      );
       renderWithClient(<InvoiceManagementPage />);
 
-      const generateBtn = await screen.findByRole('button', { name: /Emitir Facturación/i });
+      const generateBtn = await screen.findByRole('button', {
+        name: /Emitir Facturación/i,
+      });
       fireEvent.click(generateBtn);
       expect(
-        await screen.findByText('Ingrese el número del pedido pagado a facturar.')
+        await screen.findByText('Ingrese el número del pedido pagado a facturar.'),
       ).toBeInTheDocument();
 
       fireEvent.change(screen.getAllByLabelText('Número de pedido')[0]!, {
         target: { value: 'order-fail' },
       });
       fireEvent.click(generateBtn);
-      expect(await screen.findByText(/No encontramos ningún pedido con ese número/)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/No encontramos ningún pedido con ese número/),
+      ).toBeInTheDocument();
 
       const annulBtn = screen.getByRole('button', { name: /Anular Facturación/i });
       fireEvent.click(annulBtn);
       expect(
-        await screen.findByText('Ingrese el número del pedido cuya facturación desea anular.')
+        await screen.findByText(
+          'Ingrese el número del pedido cuya facturación desea anular.',
+        ),
       ).toBeInTheDocument();
 
       // Con orderId pero sin reason
@@ -820,17 +946,23 @@ describe('Módulo de Administración', () => {
       const typeFilter = screen.getByLabelText(/Filtrar por tipo de comprobante/i);
       fireEvent.change(typeFilter, { target: { value: InvoiceType.Master } });
 
-      const searchInput = screen.getByPlaceholderText(/Buscar por comprobante, pedido o vendedor/i);
+      const searchInput = screen.getByPlaceholderText(
+        /Buscar por comprobante, pedido o vendedor/i,
+      );
       fireEvent.change(searchInput, { target: { value: 'NoCoincide' } });
 
       expect(screen.getByText('Sin comprobantes que coincidan')).toBeInTheDocument();
     });
 
     it('muestra error y permite reintentar cuando falla la carga', async () => {
-      vi.spyOn(appServices.api, 'listInvoicesPaged').mockRejectedValue(new Error('Fallo de facturación'));
+      vi.spyOn(appServices.api, 'listInvoicesPaged').mockRejectedValue(
+        new Error('Fallo de facturación'),
+      );
       renderWithClient(<InvoiceManagementPage />);
 
-      expect(await screen.findByText('No fue posible cargar la facturación')).toBeInTheDocument();
+      expect(
+        await screen.findByText('No fue posible cargar la facturación'),
+      ).toBeInTheDocument();
       const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
       fireEvent.click(retryBtn);
     });

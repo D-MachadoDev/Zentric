@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { ProductType, type Category } from '../../../core';
+import { type Category, ProductType } from '../../../core';
 import { CategoryChips } from './CategoryChips';
 
 export type CatalogSort = 'relevance' | 'price-asc' | 'price-desc';
@@ -65,10 +65,9 @@ export function CatalogFilters({
         {/* Fila 1 móvil / Izquierda desktop: Chips de Tipo + Buscador */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
           {/* Chips Horizontales de Filtro por Tipo */}
-          <div
-            role="group"
+          <fieldset
             aria-label="Tipo de producto"
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-0.5 shrink-0"
+            className="m-0 flex min-w-0 items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth border-0 py-0.5 shrink-0"
           >
             {TYPE_OPTIONS.map((option) => {
               const isSelected = typeFilter === option.value;
@@ -88,7 +87,7 @@ export function CatalogFilters({
                 </button>
               );
             })}
-          </div>
+          </fieldset>
 
           {/* Buscador de catálogo inline (ancho completo en móvil, compacto en desktop) */}
           <div className="relative w-full sm:max-w-xs flex-1">
@@ -127,8 +126,18 @@ export function CatalogFilters({
               ))}
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-zinc-400">
-              <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+              <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
           </div>

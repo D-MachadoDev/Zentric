@@ -1,50 +1,51 @@
-import { useState, useEffect, type FormEvent } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useAuth } from '../../app/providers/authContext';
-import { useOrdersQuery } from '../../core';
-import { useUserProfile, useUpdateUserProfile } from '../../core';
 import {
-  getDefaultSession,
-  useFavoritesQuery,
-  useRemoveFavoriteMutation,
-  useClearFavoritesMutation,
-} from '../../core';
-import {
-  Button,
-  Input,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
   Alert,
   AlertDescription,
   Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
   Skeleton,
 } from '@zentric/ui';
 import {
-  User,
-  Mail,
-  FileText,
-  Phone,
-  MapPin,
-  ShieldCheck,
-  CheckCircle2,
-  Package,
-  Clock,
-  Bell,
-  Save,
-  CreditCard,
-  Heart,
-  Trash2,
-  ExternalLink,
-  Lock,
   ArrowRight,
+  Bell,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  ExternalLink,
+  FileText,
+  Heart,
+  Lock,
+  Mail,
+  MapPin,
+  Package,
+  Phone,
+  Save,
+  ShieldCheck,
+  Trash2,
+  User,
 } from 'lucide-react';
+import { type FormEvent, useEffect, useState } from 'react';
+import { useAuth } from '../../app/providers/authContext';
 import {
+  getDefaultSession,
+  useClearFavoritesMutation,
+  useFavoritesQuery,
+  useOrdersQuery,
+  useRemoveFavoriteMutation,
+  useUpdateUserProfile,
+  useUserProfile,
+} from '../../core';
+import {
+  clearWishlist,
   getWishlistItems,
   removeFavorite,
-  clearWishlist,
   subscribeWishlist,
   type WishlistItem,
 } from './wishlistStorage';

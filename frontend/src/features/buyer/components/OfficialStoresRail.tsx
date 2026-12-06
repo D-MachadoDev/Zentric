@@ -1,4 +1,4 @@
-import { ShieldCheck, ChevronRight } from 'lucide-react';
+import { ChevronRight, ShieldCheck } from 'lucide-react';
 
 export interface OfficialStore {
   id: string;

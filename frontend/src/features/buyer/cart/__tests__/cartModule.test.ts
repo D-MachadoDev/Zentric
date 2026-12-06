@@ -1,21 +1,21 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ZentricApiPort } from '../../../../core';
 import {
-  GuestCartItemSchema,
-  type GuestCartItem,
-  GUEST_CART_KEY,
-  getGuestCartItems,
-  getGuestCartCount,
-  saveGuestCartItems,
   addGuestCartItem,
-  updateGuestCartItemQuantity,
-  removeGuestCartItem,
   clearGuestCart,
-  setPendingGuestCheckout,
-  hasPendingGuestCheckout,
   consumePendingGuestCheckout,
+  GUEST_CART_KEY,
+  type GuestCartItem,
+  GuestCartItemSchema,
+  getGuestCartCount,
+  getGuestCartItems,
+  hasPendingGuestCheckout,
+  removeGuestCartItem,
+  saveGuestCartItems,
+  setPendingGuestCheckout,
   subscribeGuestCart,
   syncGuestCartToBackend,
+  updateGuestCartItemQuantity,
 } from '../index';
 
 describe('Módulo de carrito de invitado — validación, almacenamiento y resiliencia', () => {

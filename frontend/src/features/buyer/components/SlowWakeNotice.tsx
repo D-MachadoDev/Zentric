@@ -1,5 +1,5 @@
-import { Clock } from 'lucide-react';
 import { useSlowLoadingNotice } from '@zentric/ui';
+import { Clock } from 'lucide-react';
 
 export interface SlowWakeNoticeProps {
   isLoading: boolean;
@@ -26,8 +26,9 @@ export function SlowWakeNotice({ isLoading, thresholdMs = 3000 }: SlowWakeNotice
         aria-hidden="true"
       />
       <span>
-        <strong className="font-semibold">Conectando con el servidor…</strong>{' '}
-        Si es la primera visita tras unos minutos sin tráfico, puede tardar unos segundos en despertar.
+        <strong className="font-semibold">Conectando con el servidor…</strong> Si es la
+        primera visita tras unos minutos sin tráfico, puede tardar unos segundos en
+        despertar.
       </span>
     </div>
   );

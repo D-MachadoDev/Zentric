@@ -1,41 +1,44 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useOrdersQuery, useCancelOrderMutation } from '../../core';
-import { useProductsPagedQuery } from '../../core';
-import { useReturnsQuery } from '../../core';
-import { OrderStatus, type OrderListItem, type ReturnRequest } from '../../core';
 import {
-  NOMBRES_DE_ESTADO_DE_PEDIDO,
-  TONOS_DE_ESTADO_DE_PEDIDO,
-  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
-  TONOS_DE_ESTADO_DE_DEVOLUCION,
-} from '../../core';
-import {
-  Button,
-  Badge,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
-  StateView,
+  AlertTitle,
+  Badge,
+  Button,
   MoneyAmount,
-  StatusBadge,
+  Skeleton,
   StatCard,
+  StateView,
+  StatusBadge,
 } from '@zentric/ui';
 import {
-  ShoppingBag,
+  Check,
+  CheckCircle,
+  Clock,
+  Copy,
   CreditCard,
   Eye,
-  RefreshCw,
-  Clock,
-  CheckCircle,
-  Truck,
-  RotateCcw,
   Package,
-  Copy,
-  Check,
+  RefreshCw,
+  RotateCcw,
+  ShoppingBag,
+  Truck,
   XCircle,
 } from 'lucide-react';
+import { useState } from 'react';
+import {
+  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
+  NOMBRES_DE_ESTADO_DE_PEDIDO,
+  type OrderListItem,
+  OrderStatus,
+  type ReturnRequest,
+  TONOS_DE_ESTADO_DE_DEVOLUCION,
+  TONOS_DE_ESTADO_DE_PEDIDO,
+  useCancelOrderMutation,
+  useOrdersQuery,
+  useProductsPagedQuery,
+  useReturnsQuery,
+} from '../../core';
 import { getProductImageUrl } from './productImages';
 
 /**

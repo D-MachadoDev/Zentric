@@ -1,15 +1,41 @@
-import { useState, useCallback, useEffect } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
-  useOrdersQuery,
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  MoneyAmount,
+  Skeleton,
+  StateView,
+} from '@zentric/ui';
+import {
+  AlertCircle,
+  ArrowRight,
+  ChevronLeft,
+  Clock,
+  LogIn,
+  MapPin,
+  Minus,
+  Package,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  ShoppingBag,
+  Trash2,
+} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import type { OrderItem, OrderListItem } from '../../core';
+import {
+  getDefaultSession,
   useCheckoutOrderMutation,
+  useOrdersQuery,
+  useProductsPagedQuery,
   useRemoveCartItemMutation,
   useUpdateCartItemQuantityMutation,
   useUserProfileQuery,
-  useProductsPagedQuery,
-  getDefaultSession,
 } from '../../core';
-import type { OrderItem, OrderListItem } from '../../core';
+import { ProductCard } from './components/ProductCard';
 import {
   getGuestCartItems,
   removeGuestCartItem,
@@ -17,32 +43,6 @@ import {
   subscribeGuestCart,
   updateGuestCartItemQuantity,
 } from './guestCart';
-import {
-  Button,
-  Badge,
-  Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  StateView,
-  MoneyAmount,
-} from '@zentric/ui';
-import {
-  ShoppingBag,
-  ArrowRight,
-  Clock,
-  ShieldCheck,
-  Package,
-  AlertCircle,
-  RefreshCw,
-  Trash2,
-  Plus,
-  Minus,
-  MapPin,
-  LogIn,
-  ChevronLeft,
-} from 'lucide-react';
-import { ProductCard } from './components/ProductCard';
 
 /**
  * Carrito de Compras del Comprador (Orden de Compra Editorial):
@@ -422,10 +422,7 @@ export function BuyerCartPage() {
                         >
                           <Minus className="size-3" />
                         </button>
-                        <span
-                          className="text-foreground w-5 text-center text-xs font-bold tabular-nums select-none"
-                          aria-label={`Cantidad ${item.quantity}`}
-                        >
+                        <span className="text-foreground w-5 text-center text-xs font-bold tabular-nums select-none">
                           {item.quantity}
                         </span>
                         <button
@@ -633,16 +630,18 @@ export function BuyerCartPage() {
 
           {isLoadingRecommendations ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="border-border/80 bg-surface space-y-3 rounded-xl border p-3.5"
-                >
-                  <Skeleton className="aspect-square w-full rounded-lg" />
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
-                </div>
-              ))}
+              {Array.from({ length: 4 }, (_, idx) => `cart-reco-skeleton-${idx}`).map(
+                (key) => (
+                  <div
+                    key={key}
+                    className="border-border/80 bg-surface space-y-3 rounded-xl border p-3.5"
+                  >
+                    <Skeleton className="aspect-square w-full rounded-lg" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                ),
+              )}
             </div>
           ) : recommendedProducts && recommendedProducts.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">

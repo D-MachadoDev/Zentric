@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ResetPasswordPage } from '../ResetPasswordPage';
 import * as authApi from '../../../core/api/authApi';
+import { ResetPasswordPage } from '../ResetPasswordPage';
 
 const CLAVE_NUEVA_DE_PRUEBA = 'ClaveSegura123';
 const mockNavigate = vi.fn().mockResolvedValue(undefined);

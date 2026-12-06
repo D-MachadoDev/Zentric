@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Product } from '../../core';
 import {
   getDefaultSession,
-  useFavoritesQuery,
   useAddFavoriteMutation,
+  useFavoritesQuery,
   useRemoveFavoriteMutation,
 } from '../../core';
-import type { Product } from '../../core';
-import { isProductFavorite, toggleFavorite, subscribeWishlist } from './wishlistStorage';
+import { isProductFavorite, subscribeWishlist, toggleFavorite } from './wishlistStorage';
 
 export interface FavoriteToggle {
   isFavorite: boolean;

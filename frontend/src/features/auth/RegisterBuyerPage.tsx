@@ -1,21 +1,21 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate, Link } from '@tanstack/react-router';
-import { useCreateUserMutation, UserRole } from '../../core';
-import { z } from 'zod';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   Button,
-  Input,
-  PasswordInput,
-  Label,
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
   Checkbox,
+  Input,
+  Label,
+  PasswordInput,
   Spinner,
 } from '@zentric/ui';
-import { ArrowRight, Store, AlertCircle, Mail, User, CreditCard } from 'lucide-react';
+import { AlertCircle, ArrowRight, CreditCard, Mail, Store, User } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { z } from 'zod';
+import { UserRole, useCreateUserMutation } from '../../core';
 
 const RegisterBuyerSchema = z
   .object({

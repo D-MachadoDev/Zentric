@@ -1,4 +1,21 @@
-import { useState } from 'react';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  MoneyAmount,
+  Pagination,
+  Skeleton,
+  StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@zentric/ui';
 import {
   AlertCircle,
   Ban,
@@ -8,37 +25,19 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
+import { useState } from 'react';
+import type { Invoice, ListInvoicesPagedParams, OrderListItem } from '../../core';
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Input,
-  MoneyAmount,
-  Skeleton,
-  StatusBadge,
-  Pagination,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@zentric/ui';
-import {
+  InvoiceType,
+  NOMBRES_DE_COMPROBANTE,
+  NOMBRES_DE_ESTADO_DE_PEDIDO,
+  OrderStatus,
+  TONOS_DE_COMPROBANTE,
+  TONOS_DE_ESTADO_DE_PEDIDO,
   useAnnulInvoicesMutation,
   useGenerateInvoicesMutation,
   useInvoicesPagedQuery,
   useOrdersQuery,
-} from '../../core';
-import type { Invoice, ListInvoicesPagedParams, OrderListItem } from '../../core';
-import { InvoiceType, OrderStatus } from '../../core';
-import {
-  NOMBRES_DE_COMPROBANTE,
-  NOMBRES_DE_ESTADO_DE_PEDIDO,
-  TONOS_DE_COMPROBANTE,
-  TONOS_DE_ESTADO_DE_PEDIDO,
 } from '../../core';
 
 /**
@@ -68,7 +67,11 @@ function fechaCorta(iso: string): string {
   const fecha = new Date(iso);
   return Number.isNaN(fecha.getTime())
     ? '—'
-    : fecha.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+    : fecha.toLocaleDateString('es-CO', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
 }
 
 /**
@@ -115,7 +118,14 @@ export function InvoiceManagementPage() {
   const [annulSuccess, setAnnulSuccess] = useState<string | null>(null);
   const [annulError, setAnnulError] = useState<string | null>(null);
 
-  const { data: pagedResult, isLoading, isError, error, refetch, isFetching } = useInvoicesPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useInvoicesPagedQuery(params);
   const invoices = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
@@ -150,19 +160,23 @@ export function InvoiceManagementPage() {
     }
 
     if (!pedidoDeEmision) {
-      setGenerateError('No encontramos ningún pedido con ese número. Verifíquelo e intente de nuevo.');
+      setGenerateError(
+        'No encontramos ningún pedido con ese número. Verifíquelo e intente de nuevo.',
+      );
       return;
     }
 
     try {
       await generateMutation.mutateAsync(pedidoDeEmision.id);
       setGenerateSuccess(
-        `Facturación emitida para el pedido #${pedidoDeEmision.id.slice(0, 8)}: factura del comprador, comisión de la plataforma (5%) y liquidación al vendedor (95%).`
+        `Facturación emitida para el pedido #${pedidoDeEmision.id.slice(0, 8)}: factura del comprador, comisión de la plataforma (5%) y liquidación al vendedor (95%).`,
       );
       setNumeroDeEmision('');
     } catch (err) {
       setGenerateError(
-        err instanceof Error ? err.message : 'No fue posible emitir la facturación del pedido.'
+        err instanceof Error
+          ? err.message
+          : 'No fue posible emitir la facturación del pedido.',
       );
     }
   };
@@ -178,7 +192,9 @@ export function InvoiceManagementPage() {
     }
 
     if (!pedidoDeAnulacion) {
-      setAnnulError('No encontramos ningún pedido con ese número. Verifíquelo e intente de nuevo.');
+      setAnnulError(
+        'No encontramos ningún pedido con ese número. Verifíquelo e intente de nuevo.',
+      );
       return;
     }
 
@@ -193,13 +209,15 @@ export function InvoiceManagementPage() {
         input: { reason: annulReason.trim() },
       });
       setAnnulSuccess(
-        `Facturación del pedido #${pedidoDeAnulacion.id.slice(0, 8)} anulada. El motivo legal quedó registrado.`
+        `Facturación del pedido #${pedidoDeAnulacion.id.slice(0, 8)} anulada. El motivo legal quedó registrado.`,
       );
       setNumeroDeAnulacion('');
       setAnnulReason('');
     } catch (err) {
       setAnnulError(
-        err instanceof Error ? err.message : 'No fue posible anular la facturación del pedido.'
+        err instanceof Error
+          ? err.message
+          : 'No fue posible anular la facturación del pedido.',
       );
     }
   };
@@ -261,8 +279,8 @@ export function InvoiceManagementPage() {
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Emisión de comprobantes de pedidos pagados, comisión de la plataforma y liquidación a
-            vendedores.
+            Emisión de comprobantes de pedidos pagados, comisión de la plataforma y
+            liquidación a vendedores.
           </p>
         </div>
 
@@ -275,7 +293,10 @@ export function InvoiceManagementPage() {
           aria-busy={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <RefreshCw
+            className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          />
           Refrescar
         </Button>
       </header>
@@ -285,8 +306,8 @@ export function InvoiceManagementPage() {
           <AlertCircle className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>Pedidos no disponibles</AlertTitle>
           <AlertDescription>
-            No fue posible consultar los pedidos; el número de pedido no podrá validarse hasta
-            restablecer la conexión.
+            No fue posible consultar los pedidos; el número de pedido no podrá validarse
+            hasta restablecer la conexión.
           </AlertDescription>
         </Alert>
       )}
@@ -341,10 +362,16 @@ export function InvoiceManagementPage() {
 
             {filteredInvoices.length === 0 ? (
               <div className="px-5 py-12 text-center">
-                <Receipt className="h-8 w-8 text-foreground-subtle mx-auto mb-3" aria-hidden="true" />
-                <h3 className="text-sm font-semibold text-foreground">Sin comprobantes que coincidan</h3>
+                <Receipt
+                  className="h-8 w-8 text-foreground-subtle mx-auto mb-3"
+                  aria-hidden="true"
+                />
+                <h3 className="text-sm font-semibold text-foreground">
+                  Sin comprobantes que coincidan
+                </h3>
                 <p className="text-xs text-foreground-muted mt-1">
-                  Ajuste la búsqueda o el tipo, o emita la facturación de un pedido pagado.
+                  Ajuste la búsqueda o el tipo, o emita la facturación de un pedido
+                  pagado.
                 </p>
               </div>
             ) : (
@@ -354,13 +381,20 @@ export function InvoiceManagementPage() {
                     <TableHead className="px-5 py-2.5">Comprobante</TableHead>
                     <TableHead className="px-5 py-2.5">Pedido</TableHead>
                     <TableHead className="px-5 py-2.5">Tipo</TableHead>
-                    <TableHead numeric className="px-5 py-2.5">Importe</TableHead>
-                    <TableHead numeric className="px-5 py-2.5">Emisión</TableHead>
+                    <TableHead numeric className="px-5 py-2.5">
+                      Importe
+                    </TableHead>
+                    <TableHead numeric className="px-5 py-2.5">
+                      Emisión
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredInvoices.map((inv: Invoice) => (
-                    <TableRow key={inv.id} className="transition-colors hover:bg-surface-muted/40">
+                    <TableRow
+                      key={inv.id}
+                      className="transition-colors hover:bg-surface-muted/40"
+                    >
                       <TableCell className="px-5 py-3.5 font-mono font-semibold text-foreground">
                         #{inv.id.slice(0, 8)}
                       </TableCell>
@@ -384,7 +418,10 @@ export function InvoiceManagementPage() {
                           className="font-semibold text-foreground"
                         />
                       </TableCell>
-                      <TableCell numeric className="px-5 py-3.5 font-mono text-foreground-muted tabular-nums">
+                      <TableCell
+                        numeric
+                        className="px-5 py-3.5 font-mono text-foreground-muted tabular-nums"
+                      >
                         {inv.issuedAt ? fechaCorta(inv.issuedAt) : '—'}
                       </TableCell>
                     </TableRow>
@@ -402,7 +439,6 @@ export function InvoiceManagementPage() {
                 className="mt-6"
               />
             )}
-
           </div>
         </section>
 
@@ -412,11 +448,13 @@ export function InvoiceManagementPage() {
           <div className="rounded-none border border-border bg-surface p-5 space-y-4">
             <div className="flex items-center gap-2">
               <FileCheck className="h-4 w-4 text-brand" aria-hidden="true" />
-              <h3 className="text-sm font-semibold text-foreground font-sans">Emitir Facturación</h3>
+              <h3 className="text-sm font-semibold text-foreground font-sans">
+                Emitir Facturación
+              </h3>
             </div>
             <p className="text-xs text-foreground-muted leading-relaxed">
-              Para un pedido pagado se emiten la factura del comprador, la comisión de la plataforma
-              (5%) y la liquidación al vendedor (95%).
+              Para un pedido pagado se emiten la factura del comprador, la comisión de la
+              plataforma (5%) y la liquidación al vendedor (95%).
             </p>
 
             {generateSuccess && (
@@ -473,8 +511,8 @@ export function InvoiceManagementPage() {
 
               {pedidoDeEmision && !ESTADOS_PAGADOS.includes(pedidoDeEmision.status) && (
                 <p className="text-xs text-warning">
-                  Este pedido aún no tiene pago confirmado; la facturación se emite sólo para
-                  pedidos pagados.
+                  Este pedido aún no tiene pago confirmado; la facturación se emite sólo
+                  para pedidos pagados.
                 </p>
               )}
 
@@ -499,8 +537,8 @@ export function InvoiceManagementPage() {
               </h3>
             </div>
             <p className="text-xs text-foreground-muted leading-relaxed">
-              Revierte los comprobantes emitidos de un pedido; el motivo legal queda registrado en el
-              libro de comprobantes.
+              Revierte los comprobantes emitidos de un pedido; el motivo legal queda
+              registrado en el libro de comprobantes.
             </p>
 
             {annulSuccess && (
@@ -537,7 +575,10 @@ export function InvoiceManagementPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="motivo-legal" className="text-xs font-medium text-foreground-muted">
+                <label
+                  htmlFor="motivo-legal"
+                  className="text-xs font-medium text-foreground-muted"
+                >
                   Motivo legal (obligatorio)
                 </label>
                 <Input

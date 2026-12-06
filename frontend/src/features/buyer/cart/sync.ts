@@ -1,11 +1,11 @@
 import type { ZentricApiPort } from '../../../core';
-import type { SyncGuestCartResult } from './types';
 import {
+  clearGuestCart,
   getGuestCartItems,
   hasPendingGuestCheckout,
   setPendingGuestCheckout,
-  clearGuestCart,
 } from './storage';
+import type { SyncGuestCartResult } from './types';
 
 /**
  * Sincroniza el carrito de invitado con el backend tras el login exitoso.

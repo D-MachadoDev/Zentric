@@ -1,22 +1,26 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LoginPage, sanitizeRedirect } from '../LoginPage';
-import { CorporateLoginPage } from '../CorporateLoginPage';
-import { RegisterBuyerPage } from '../RegisterBuyerPage';
-import { HealthStatusPage } from '../HealthStatusPage';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appServices } from '../../../app/providers/appServices';
+import type { FavoriteItem, HttpClient } from '../../../core';
 import { UserRole } from '../../../core';
-import type { HttpClient, FavoriteItem } from '../../../core';
 import {
-  saveGuestCartItems,
-  setPendingGuestCheckout,
   clearGuestCart,
   getGuestCartItems,
   hasPendingGuestCheckout,
+  saveGuestCartItems,
+  setPendingGuestCheckout,
 } from '../../buyer/guestCart';
-import { addFavorite, getWishlistCount, clearWishlist } from '../../buyer/wishlistStorage';
+import {
+  addFavorite,
+  clearWishlist,
+  getWishlistCount,
+} from '../../buyer/wishlistStorage';
+import { CorporateLoginPage } from '../CorporateLoginPage';
+import { HealthStatusPage } from '../HealthStatusPage';
+import { LoginPage, sanitizeRedirect } from '../LoginPage';
+import { RegisterBuyerPage } from '../RegisterBuyerPage';
 
 // Mock del router para navegación e inyección de search params
 const mockNavigate = vi.fn();
@@ -56,15 +60,21 @@ describe('Módulo de Autenticación y Salud', () => {
     it('renderiza estructura enfocada en el Comprador, diseño minimalista y formulario', () => {
       renderWithClient(<LoginPage />);
 
-      expect(screen.getByRole('heading', { name: /Iniciar sesión/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: /Iniciar sesión/i }),
+      ).toBeInTheDocument();
       expect(
         screen.getByText(/Ingresa a tu cuenta para gestionar tus compras y pedidos/i),
       ).toBeInTheDocument();
       expect(screen.getByLabelText(/Correo Electrónico/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/^Contraseña$/i)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Continuar/i })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /Portal Corporativo/i })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /Regístrate gratis/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: /Portal Corporativo/i }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: /Regístrate gratis/i }),
+      ).toBeInTheDocument();
     });
 
     it('muestra aviso contextual cuando search.aviso es sin-sesion', () => {
@@ -72,7 +82,9 @@ describe('Módulo de Autenticación y Salud', () => {
       renderWithClient(<LoginPage />);
 
       expect(screen.getByText(/Sesión Requerida/i)).toBeInTheDocument();
-      expect(screen.getByText(/Ingresa con tu cuenta para consultar/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Ingresa con tu cuenta para consultar/i),
+      ).toBeInTheDocument();
     });
 
     it('muestra aviso contextual cuando search.aviso es expirada', () => {
@@ -96,7 +108,9 @@ describe('Módulo de Autenticación y Salud', () => {
       const submitBtn = screen.getByRole('button', { name: /Continuar/i });
       fireEvent.click(submitBtn);
 
-      expect(await screen.findByText(/El correo electrónico es obligatorio/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/El correo electrónico es obligatorio/i),
+      ).toBeInTheDocument();
       expect(screen.getByText(/La contraseña es obligatoria/i)).toBeInTheDocument();
       expect(loginSpy).not.toHaveBeenCalled();
     });
@@ -177,28 +191,29 @@ describe('Módulo de Autenticación y Salud', () => {
       fireEvent.click(screen.getByRole('button', { name: /Continuar/i }));
 
       expect(await screen.findByRole('alert')).toBeInTheDocument();
-      expect(screen.getByText(/Credenciales inválidas o cuenta inactiva/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Credenciales inválidas o cuenta inactiva/i),
+      ).toBeInTheDocument();
     });
 
     it('muestra la cláusula legal con enlaces a términos y privacidad sin casillas bloqueantes', () => {
       renderWithClient(<LoginPage />);
 
-      expect(
-        screen.getByText(/Al continuar, aceptas nuestros/i),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Al continuar, aceptas nuestros/i)).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Términos de Servicio/i })).toHaveAttribute(
         'href',
         '/terms',
       );
-      expect(screen.getByRole('link', { name: /Política de Privacidad/i })).toHaveAttribute(
-        'href',
-        '/privacy',
-      );
+      expect(
+        screen.getByRole('link', { name: /Política de Privacidad/i }),
+      ).toHaveAttribute('href', '/privacy');
     });
 
     it('sanitiza rutas de redirección bloqueando open redirect y protocolos externos', () => {
       expect(sanitizeRedirect('/buyer/orders')).toBe('/buyer/orders');
-      expect(sanitizeRedirect('/checkout/payment?step=2')).toBe('/checkout/payment?step=2');
+      expect(sanitizeRedirect('/checkout/payment?step=2')).toBe(
+        '/checkout/payment?step=2',
+      );
       expect(sanitizeRedirect('//malicious.com')).toBeNull();
       expect(sanitizeRedirect('https://evil.com')).toBeNull();
       expect(sanitizeRedirect('javascript:alert(1)')).toBeNull();
@@ -343,7 +358,9 @@ describe('Módulo de Autenticación y Salud', () => {
         fullName: 'Comprador Retry',
         role: UserRole.Buyer,
       });
-      vi.spyOn(appServices.api, 'createCart').mockRejectedValue(new Error('Fallo temporal de base de datos'));
+      vi.spyOn(appServices.api, 'createCart').mockRejectedValue(
+        new Error('Fallo temporal de base de datos'),
+      );
 
       renderWithClient(<LoginPage />);
 
@@ -372,7 +389,9 @@ describe('Módulo de Autenticación y Salud', () => {
         screen.getByRole('heading', { name: /Consola de Socios · Seller Central/i }),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(/Estación de gestión de catálogo, órdenes de venta y liquidaciones comerciales/i),
+        screen.getByText(
+          /Estación de gestión de catálogo, órdenes de venta y liquidaciones comerciales/i,
+        ),
       ).toBeInTheDocument();
       expect(screen.getAllByRole('checkbox').length).toBe(2);
 
@@ -382,7 +401,9 @@ describe('Módulo de Autenticación y Salud', () => {
         screen.getByRole('heading', { name: /Muelle & Centro de Operaciones/i }),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(/Control de recepción, trazabilidad de despachos e inspección física de retornos/i),
+        screen.getByText(
+          /Control de recepción, trazabilidad de despachos e inspección física de retornos/i,
+        ),
       ).toBeInTheDocument();
     });
   });
@@ -391,14 +412,20 @@ describe('Módulo de Autenticación y Salud', () => {
     it('renderiza formulario de alta pública y beneficios de comprador', () => {
       renderWithClient(<RegisterBuyerPage />);
 
-      expect(screen.getByText(/Compre con garantía de inventario y trazabilidad física/i)).toBeInTheDocument();
-      expect(screen.getByRole('heading', { name: /Registro de Comprador/i })).toBeInTheDocument();
+      expect(
+        screen.getByText(/Compre con garantía de inventario y trazabilidad física/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: /Registro de Comprador/i }),
+      ).toBeInTheDocument();
       expect(screen.getByLabelText(/Documento de Identidad/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Nombre y Apellidos/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Correo Electrónico/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/^Contraseña/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Confirmar/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Crear Cuenta de Comprador/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Crear Cuenta de Comprador/i }),
+      ).toBeInTheDocument();
     });
 
     it('valida coincidencia de contraseñas y requisitos mínimos limpiando errores al escribir', async () => {
@@ -406,7 +433,9 @@ describe('Módulo de Autenticación y Salud', () => {
 
       // Enviar vacío primero para mostrar todos los errores de campo
       fireEvent.click(screen.getByRole('button', { name: /Crear Cuenta de Comprador/i }));
-      expect(await screen.findByText(/El documento de identidad es obligatorio/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/El documento de identidad es obligatorio/i),
+      ).toBeInTheDocument();
 
       fireEvent.change(screen.getByLabelText(/Documento de Identidad/i), {
         target: { value: '123456789' },
@@ -426,11 +455,15 @@ describe('Módulo de Autenticación y Salud', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /Crear Cuenta de Comprador/i }));
 
-      expect(await screen.findByText(/Las contraseñas no coinciden/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Las contraseñas no coinciden/i),
+      ).toBeInTheDocument();
     });
 
     it('registra exitosamente un comprador y navega a /login con aviso', async () => {
-      const createSpy = vi.spyOn(appServices.api, 'createUser').mockResolvedValue('user-created-guid');
+      const createSpy = vi
+        .spyOn(appServices.api, 'createUser')
+        .mockResolvedValue('user-created-guid');
 
       renderWithClient(<RegisterBuyerPage />);
 
@@ -468,7 +501,9 @@ describe('Módulo de Autenticación y Salud', () => {
     });
 
     it('muestra alerta si el registro falla en la API', async () => {
-      vi.spyOn(appServices.api, 'createUser').mockRejectedValue(new Error('El correo electrónico ya se encuentra registrado'));
+      vi.spyOn(appServices.api, 'createUser').mockRejectedValue(
+        new Error('El correo electrónico ya se encuentra registrado'),
+      );
 
       renderWithClient(<RegisterBuyerPage />);
 
@@ -491,7 +526,9 @@ describe('Módulo de Autenticación y Salud', () => {
       fireEvent.click(screen.getByRole('button', { name: /Crear Cuenta de Comprador/i }));
 
       expect(await screen.findByRole('alert')).toBeInTheDocument();
-      expect(screen.getByText(/El correo electrónico ya se encuentra registrado/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/El correo electrónico ya se encuentra registrado/i),
+      ).toBeInTheDocument();
     });
   });
 
@@ -513,12 +550,18 @@ describe('Módulo de Autenticación y Salud', () => {
     });
 
     it('muestra alerta descriptiva cuando la sonda técnica falla', async () => {
-      vi.spyOn(appServices.api, 'getHealth').mockRejectedValue(new Error('Servicio temporalmente fuera de línea'));
+      vi.spyOn(appServices.api, 'getHealth').mockRejectedValue(
+        new Error('Servicio temporalmente fuera de línea'),
+      );
 
       renderWithClient(<HealthStatusPage />);
 
-      expect(await screen.findByText(/Fallo de Conexión con la API/i)).toBeInTheDocument();
-      expect(screen.getByText(/Servicio temporalmente fuera de línea/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Fallo de Conexión con la API/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Servicio temporalmente fuera de línea/i),
+      ).toBeInTheDocument();
     });
 
     it('muestra insignias para estados degradado y base de datos desconectada', async () => {
@@ -543,8 +586,9 @@ describe('Módulo de Autenticación y Salud', () => {
 
       renderWithClient(<HealthStatusPage />);
 
-      expect(await screen.findByText(/FUERA DE LÍNEA \(UNHEALTHY\)/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/FUERA DE LÍNEA \(UNHEALTHY\)/i),
+      ).toBeInTheDocument();
     });
   });
 });
-

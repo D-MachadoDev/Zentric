@@ -1,27 +1,27 @@
-import { useState } from 'react';
-import { Sliders, CheckCircle, AlertCircle, RefreshCw, Clock } from 'lucide-react';
 import {
-  Button,
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Badge,
+  Button,
   Input,
   Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
 } from '@zentric/ui';
-import {
-  useInventoriesPagedQuery,
-  useAdjustInventoryMutation,
-  useProductsPagedQuery,
-  useWarehousesQuery,
-} from '../../core';
-import { AdjustInventorySchema } from '../../core';
+import { AlertCircle, CheckCircle, Clock, RefreshCw, Sliders } from 'lucide-react';
+import { useState } from 'react';
 import type {
   AdjustInventoryResult,
   Inventory,
   ListInventoriesPagedParams,
   Product,
   Warehouse,
+} from '../../core';
+import {
+  AdjustInventorySchema,
+  useAdjustInventoryMutation,
+  useInventoriesPagedQuery,
+  useProductsPagedQuery,
+  useWarehousesQuery,
 } from '../../core';
 
 export function InventoryAdjustPage() {
@@ -421,19 +421,12 @@ export function InventoryAdjustPage() {
                 const variantLabel = variantLabelMap.get(inv.variantId);
                 const warehouseLabel = warehouseLabelMap.get(inv.warehouseId);
                 return (
-                  <div
+                  <button
                     key={inv.id}
-                    role="button"
-                    tabIndex={0}
+                    type="button"
                     onClick={() => handleSelectInventory(inv)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleSelectInventory(inv);
-                      }
-                    }}
                     aria-pressed={isSelected}
-                    className={`focus-visible:outline-ring cursor-pointer rounded-none border p-3 text-xs transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${
+                    className={`focus-visible:outline-ring block w-full cursor-pointer rounded-none border p-3 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${
                       isSelected
                         ? 'border-warning bg-surface-muted'
                         : 'border-border bg-surface-muted/40 hover:bg-surface-muted'
@@ -457,7 +450,7 @@ export function InventoryAdjustPage() {
                       <span>Bod: #{inv.warehouseId.substring(0, 8)}</span>
                       <span>ID: #{inv.id.substring(0, 8)}</span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>

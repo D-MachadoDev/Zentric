@@ -1,39 +1,39 @@
-import { useState } from 'react';
 import {
-  ClipboardCheck,
-  Search,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle,
-  ShieldCheck,
-  Check,
-  X,
-} from 'lucide-react';
-import {
-  Button,
-  Badge,
-  StatusBadge,
-  Input,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
   Pagination,
+  Skeleton,
+  StatusBadge,
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@zentric/ui';
 import {
-  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
-  TONOS_DE_ESTADO_DE_DEVOLUCION,
-  useReturnsPagedQuery,
-  useInspectReturnMutation,
-} from '../../core';
+  AlertCircle,
+  Check,
+  CheckCircle,
+  ClipboardCheck,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
 import type { ListReturnsPagedParams, ReturnRequest } from '../../core';
-import { ReturnStatus } from '../../core';
+import {
+  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
+  ReturnStatus,
+  TONOS_DE_ESTADO_DE_DEVOLUCION,
+  useInspectReturnMutation,
+  useReturnsPagedQuery,
+} from '../../core';
 
 /**
  * Fiscalización de Solicitudes de Devolución (/logistics/returns/inspect).
@@ -395,9 +395,8 @@ export function LogisticsReturnsInspectPage() {
                   Dictamen Físico de Recepción en Bodega
                 </span>
 
-                <div
-                  className="grid grid-cols-2 gap-3"
-                  role="group"
+                <fieldset
+                  className="m-0 grid min-w-0 grid-cols-2 gap-3 border-0 p-0"
                   aria-labelledby="inspect-verdict-label"
                 >
                   <button
@@ -425,7 +424,7 @@ export function LogisticsReturnsInspectPage() {
                     <X className="h-4 w-4" />
                     <span>Desfavorable (Dañado)</span>
                   </button>
-                </div>
+                </fieldset>
 
                 <Button
                   type="submit"

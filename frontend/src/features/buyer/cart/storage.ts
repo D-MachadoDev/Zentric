@@ -1,6 +1,6 @@
-import { GUEST_CART_KEY, PENDING_CHECKOUT_KEY, type GuestCartItem } from './types';
-import { GuestCartItemSchema } from './schemas';
 import { notifyListeners } from './events';
+import { GuestCartItemSchema } from './schemas';
+import { GUEST_CART_KEY, type GuestCartItem, PENDING_CHECKOUT_KEY } from './types';
 
 function readRawStorage(key: string): string | null {
   try {
@@ -142,7 +142,10 @@ export function addGuestCartItem(item: GuestCartItem): GuestCartItem[] {
  * Actualiza la cantidad de una variante específica, ajustando el valor
  * entre 1 y 999.
  */
-export function updateGuestCartItemQuantity(variantId: string, quantity: number): GuestCartItem[] {
+export function updateGuestCartItemQuantity(
+  variantId: string,
+  quantity: number,
+): GuestCartItem[] {
   const clamped = Math.min(999, Math.max(1, Math.floor(quantity)));
   const current = getGuestCartItems();
   const next = current.map((item) =>

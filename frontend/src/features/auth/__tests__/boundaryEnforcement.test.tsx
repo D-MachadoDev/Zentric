@@ -1,12 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LoginPage } from '../LoginPage';
-import { CorporateLoginPage } from '../CorporateLoginPage';
-import { RegisterBuyerPage } from '../RegisterBuyerPage';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appServices } from '../../../app/providers/appServices';
 import { UserRole } from '../../../core';
+import { CorporateLoginPage } from '../CorporateLoginPage';
+import { LoginPage } from '../LoginPage';
+import { RegisterBuyerPage } from '../RegisterBuyerPage';
 
 // Mock del enrutador de TanStack Router
 const mockNavigate = vi.fn();
@@ -15,7 +15,15 @@ let mockSearch: Record<string, unknown> = {};
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => mockNavigate,
   useSearch: () => mockSearch,
-  Link: ({ children, to, className }: { children: React.ReactNode; to: string; className?: string }) => (
+  Link: ({
+    children,
+    to,
+    className,
+  }: {
+    children: React.ReactNode;
+    to: string;
+    className?: string;
+  }) => (
     <a href={to} className={className} data-testid={`link-to-${to}`}>
       {children}
     </a>
@@ -162,7 +170,9 @@ describe('Segmentación de Fronteras de Acceso y PasswordInput (Boundary Enforce
     });
 
     it('2.4 traduce errores técnicos en inglés ("Invalid email or password.") a mensaje cortés en español en LoginPage', async () => {
-      vi.spyOn(appServices.api, 'login').mockRejectedValue(new Error('Invalid email or password.'));
+      vi.spyOn(appServices.api, 'login').mockRejectedValue(
+        new Error('Invalid email or password.'),
+      );
 
       renderWithClient(<LoginPage />);
 
@@ -176,7 +186,9 @@ describe('Segmentación de Fronteras de Acceso y PasswordInput (Boundary Enforce
       fireEvent.click(screen.getByRole('button', { name: /Continuar/i }));
 
       // Debe mostrar el error en español y jamás en inglés
-      expect(await screen.findByText('El correo o la contraseña no son correctos.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('El correo o la contraseña no son correctos.'),
+      ).toBeInTheDocument();
       expect(screen.queryByText(/Invalid email or password/i)).not.toBeInTheDocument();
     });
   });
@@ -247,7 +259,9 @@ describe('Segmentación de Fronteras de Acceso y PasswordInput (Boundary Enforce
     });
 
     it('3.3 traduce errores técnicos en inglés ("Invalid email or password.") a mensaje cortés en español', async () => {
-      vi.spyOn(appServices.api, 'login').mockRejectedValue(new Error('Invalid email or password.'));
+      vi.spyOn(appServices.api, 'login').mockRejectedValue(
+        new Error('Invalid email or password.'),
+      );
 
       renderWithClient(<CorporateLoginPage />);
 
@@ -261,7 +275,9 @@ describe('Segmentación de Fronteras de Acceso y PasswordInput (Boundary Enforce
       fireEvent.click(screen.getByRole('button', { name: /Entrar como/i }));
 
       // Debe mostrar el error en español y jamás en inglés
-      expect(await screen.findByText('El correo o la contraseña no son correctos.')).toBeInTheDocument();
+      expect(
+        await screen.findByText('El correo o la contraseña no son correctos.'),
+      ).toBeInTheDocument();
       expect(screen.queryByText(/Invalid email or password/i)).not.toBeInTheDocument();
     });
 
@@ -269,13 +285,19 @@ describe('Segmentación de Fronteras de Acceso y PasswordInput (Boundary Enforce
       renderWithClient(<CorporateLoginPage />);
 
       expect(screen.getByText(/Términos de Operación \(Vendedor\)/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Entrar como Vendedor/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Entrar como Vendedor/i }),
+      ).toBeInTheDocument();
 
       // Cambiar a pestaña de Logística
       fireEvent.click(screen.getByRole('tab', { name: /Logística/i }));
 
-      expect(screen.getByText(/Términos de Operación \(Logística\)/i)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Entrar como Logística/i })).toBeInTheDocument();
+      expect(
+        screen.getByText(/Términos de Operación \(Logística\)/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Entrar como Logística/i }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -290,7 +312,9 @@ describe('Segmentación de Fronteras de Acceso y PasswordInput (Boundary Enforce
       expect(confirmInput).toHaveAttribute('type', 'password');
 
       // Se obtienen los dos botones de toggle
-      const toggleButtons = screen.getAllByRole('button', { name: /Mostrar contraseña/i });
+      const toggleButtons = screen.getAllByRole('button', {
+        name: /Mostrar contraseña/i,
+      });
       expect(toggleButtons).toHaveLength(2);
 
       // Conmutar el primer toggle (contraseña)

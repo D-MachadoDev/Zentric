@@ -1,4 +1,20 @@
-import { useState } from 'react';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  Pagination,
+  Skeleton,
+  StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@zentric/ui';
 import {
   AlertCircle,
   AlertTriangle,
@@ -8,29 +24,13 @@ import {
   ShieldCheck,
   Truck,
 } from 'lucide-react';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Input,
-  Skeleton,
-  StatusBadge,
-  Pagination,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from '@zentric/ui';
-import { useFulfillmentsPagedQuery } from '../../core';
+import { useState } from 'react';
 import type { FulfillmentOrder, ListFulfillmentsPagedParams } from '../../core';
-import { FulfillmentStatus } from '../../core';
 import {
+  FulfillmentStatus,
   NOMBRES_DE_ESTADO_DE_DESPACHO,
   TONOS_DE_ESTADO_DE_DESPACHO,
+  useFulfillmentsPagedQuery,
 } from '../../core';
 
 /**
@@ -48,7 +48,8 @@ export function SupervisorFulfillmentsPage() {
   const [selectedFulfillmentId, setSelectedFulfillmentId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
-  const parsedStatus = statusFilter === 'All' ? undefined : (statusFilter as FulfillmentStatus);
+  const parsedStatus =
+    statusFilter === 'All' ? undefined : (statusFilter as FulfillmentStatus);
 
   // Pagination params for server-side pagination
   const params: ListFulfillmentsPagedParams = {
@@ -57,7 +58,14 @@ export function SupervisorFulfillmentsPage() {
     size: 20,
   };
 
-  const { data: pagedResult, isLoading, isError, error, refetch, isFetching } = useFulfillmentsPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useFulfillmentsPagedQuery(params);
   const fulfillments = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
@@ -71,7 +79,7 @@ export function SupervisorFulfillmentsPage() {
       (ful.cancellationReason &&
         ful.cancellationReason.toLowerCase().includes(searchTerm.toLowerCase())) ||
       ful.shipments.some((s) =>
-        s.trackingNumber.toLowerCase().includes(searchTerm.toLowerCase())
+        s.trackingNumber.toLowerCase().includes(searchTerm.toLowerCase()),
       );
 
     const matchesStatus = statusFilter === 'All' || ful.status === statusFilter;
@@ -99,11 +107,16 @@ export function SupervisorFulfillmentsPage() {
   if (isError) {
     return (
       <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
+        <Alert
+          variant="destructive"
+          className="rounded-none border-destructive bg-destructive/10 text-destructive"
+        >
           <AlertCircle className="h-5 w-5 text-destructive" />
           <AlertTitle>Error al cargar órdenes de despacho</AlertTitle>
           <AlertDescription>
-            {error instanceof Error ? error.message : 'Ocurrió un error inesperado al consultar la red logística.'}
+            {error instanceof Error
+              ? error.message
+              : 'Ocurrió un error inesperado al consultar la red logística.'}
           </AlertDescription>
         </Alert>
         <Button
@@ -127,15 +140,24 @@ export function SupervisorFulfillmentsPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Monitoreo de Despachos y Quiebres de Stock
             </h1>
-            <Badge variant="outline" pill={true} className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill={true}
+              className="border-border text-brand font-mono text-xs"
+            >
               {fulfillments.length} Despachos
             </Badge>
-            <Badge variant="outline" pill={true} className="border-border text-warning font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill={true}
+              className="border-border text-warning font-mono text-xs"
+            >
               Sólo Lectura
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Trazabilidad de órdenes de empaque, guías transportadoras e incidentes de cancelación por stock fantasma.
+            Trazabilidad de órdenes de empaque, guías transportadoras e incidentes de
+            cancelación por stock fantasma.
           </p>
         </div>
 
@@ -186,9 +208,12 @@ export function SupervisorFulfillmentsPage() {
           {filteredFulfillments.length === 0 ? (
             <div className="rounded-none border border-border bg-surface p-12 text-center">
               <PackageCheck className="h-10 w-10 text-foreground-muted mx-auto mb-3" />
-              <h3 className="text-sm font-semibold text-foreground">No se encontraron despachos</h3>
+              <h3 className="text-sm font-semibold text-foreground">
+                No se encontraron despachos
+              </h3>
               <p className="text-xs text-foreground-muted mt-1">
-                Ninguna orden de despacho coincide con los criterios de auditoría seleccionados.
+                Ninguna orden de despacho coincide con los criterios de auditoría
+                seleccionados.
               </p>
             </div>
           ) : (
@@ -200,7 +225,9 @@ export function SupervisorFulfillmentsPage() {
                     <TableHead className="py-3 px-4">Pedido</TableHead>
                     <TableHead className="py-3 px-4">Vendedor</TableHead>
                     <TableHead className="py-3 px-4">Estado</TableHead>
-                    <TableHead numeric className="py-3 px-4 text-right">Guías</TableHead>
+                    <TableHead numeric className="py-3 px-4 text-right">
+                      Guías
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody className="divide-y divide-border/60">
@@ -236,7 +263,10 @@ export function SupervisorFulfillmentsPage() {
                             {NOMBRES_DE_ESTADO_DE_DESPACHO[ful.status]}
                           </StatusBadge>
                         </TableCell>
-                        <TableCell numeric className="py-4 px-4 text-right font-mono text-foreground tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-4 px-4 text-right font-mono text-foreground tabular-nums"
+                        >
                           {ful.shipments.length}
                         </TableCell>
                       </TableRow>
@@ -280,15 +310,23 @@ export function SupervisorFulfillmentsPage() {
 
               <div className="space-y-2.5 text-xs font-mono">
                 <div className="flex justify-between">
-                  <span className="text-foreground-muted font-sans">Pedido Asociado:</span>
-                  <span className="text-foreground">#{selectedFulfillment.customerOrderId}</span>
+                  <span className="text-foreground-muted font-sans">
+                    Pedido Asociado:
+                  </span>
+                  <span className="text-foreground">
+                    #{selectedFulfillment.customerOrderId}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-foreground-muted font-sans">Vendedor Titular:</span>
+                  <span className="text-foreground-muted font-sans">
+                    Vendedor Titular:
+                  </span>
                   <span className="text-foreground">#{selectedFulfillment.vendorId}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-foreground-muted font-sans">Paquetes / Guías:</span>
+                  <span className="text-foreground-muted font-sans">
+                    Paquetes / Guías:
+                  </span>
                   <span className="text-foreground tabular-nums">
                     {selectedFulfillment.shipments.length}
                   </span>
@@ -325,11 +363,15 @@ export function SupervisorFulfillmentsPage() {
                       >
                         <div className="flex justify-between">
                           <span className="text-foreground-muted">Guía:</span>
-                          <span className="text-brand font-bold">{ship.trackingNumber}</span>
+                          <span className="text-brand font-bold">
+                            {ship.trackingNumber}
+                          </span>
                         </div>
                         <div className="flex justify-between text-[11px]">
                           <span className="text-foreground-muted">Bodega Origen:</span>
-                          <span className="text-foreground">#{ship.warehouseId.substring(0, 8)}</span>
+                          <span className="text-foreground">
+                            #{ship.warehouseId.substring(0, 8)}
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -349,7 +391,8 @@ export function SupervisorFulfillmentsPage() {
               <span>Política FulfillmentRead (Sólo Lectura)</span>
             </div>
             <p className="text-[11px] text-foreground-muted leading-relaxed">
-              Las transiciones operativas de empaque, despacho, entrega y cancelación por quiebre están reservadas al Operador Logístico y al Vendedor.
+              Las transiciones operativas de empaque, despacho, entrega y cancelación por
+              quiebre están reservadas al Operador Logístico y al Vendedor.
             </p>
           </div>
         </section>

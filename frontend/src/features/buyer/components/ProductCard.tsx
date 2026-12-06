@@ -1,14 +1,14 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Heart, ShoppingBag, Star } from 'lucide-react';
 import { MoneyAmount } from '@zentric/ui';
+import { ArrowRight, Heart, ShoppingBag, Star } from 'lucide-react';
+import { useState } from 'react';
 import type { Product } from '../../../core';
 import { getProductImageUrl, getProductImageUrls } from '../productImages';
 import { useFavorite } from '../useFavorite';
 import {
   formatProductType,
-  resolveProductAvailability,
   type ProductAvailability,
+  resolveProductAvailability,
 } from './productPresentation';
 
 const AVAILABILITY: Record<ProductAvailability, { label: string; dot: string }> = {
@@ -55,7 +55,8 @@ export function ProductCard({
   onToggleFavorite,
   onAddToCart,
 }: ProductCardProps) {
-  const { isFavorite: remoteFavorite, toggle: toggleRemoteFavorite } = useFavorite(product);
+  const { isFavorite: remoteFavorite, toggle: toggleRemoteFavorite } =
+    useFavorite(product);
   const isFavorite = isFavoriteProp !== undefined ? isFavoriteProp : remoteFavorite;
 
   const handleFavoriteClick = (e: React.MouseEvent) => {
@@ -146,10 +147,7 @@ export function ProductCard({
   }
 
   // Disposición 2: GRID & CAROUSEL (Anatomía del prototipo v2)
-  const containerClasses =
-    variant === 'carousel'
-      ? 'w-72 sm:w-80 shrink-0'
-      : 'w-full';
+  const containerClasses = variant === 'carousel' ? 'w-72 sm:w-80 shrink-0' : 'w-full';
 
   return (
     <article
@@ -166,7 +164,9 @@ export function ProductCard({
             onClick={handleFavoriteClick}
             aria-label={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
             className={`absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-red-500 transition-colors shadow-xs cursor-pointer ${
-              isFavorite ? 'text-red-500 dark:text-red-500 border-red-200 dark:border-red-900/60' : ''
+              isFavorite
+                ? 'text-red-500 dark:text-red-500 border-red-200 dark:border-red-900/60'
+                : ''
             }`}
           >
             <Heart
@@ -210,9 +210,7 @@ export function ProductCard({
                 decoding="async"
                 onError={() => setImageFailed(true)}
                 className={`h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out ${
-                  secondaryImageUrl
-                    ? 'group-hover:opacity-0'
-                    : ''
+                  secondaryImageUrl ? 'group-hover:opacity-0' : ''
                 }`}
               />
             )}
@@ -235,7 +233,9 @@ export function ProductCard({
             {categoryTitle}
           </span>
           <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium shrink-0">
-            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${availability.dot || 'bg-emerald-500'}`} />
+            <span
+              className={`h-1.5 w-1.5 rounded-full shrink-0 ${availability.dot || 'bg-emerald-500'}`}
+            />
             <span>{availability.label}</span>
           </span>
         </div>
@@ -255,7 +255,10 @@ export function ProductCard({
         <div className="mt-1 h-5 flex items-center gap-1 text-[11px] sm:text-xs">
           {hasRating ? (
             <>
-              <Star className="h-3 w-3 sm:h-3.5 sm:w-3.5 fill-amber-400 text-amber-400 shrink-0" aria-hidden="true" />
+              <Star
+                className="h-3 w-3 sm:h-3.5 sm:w-3.5 fill-amber-400 text-amber-400 shrink-0"
+                aria-hidden="true"
+              />
               <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                 {productRating.toFixed(1)}
               </span>
@@ -267,7 +270,10 @@ export function ProductCard({
             </>
           ) : (
             <span className="text-zinc-600 dark:text-zinc-400 flex items-center gap-1 text-[10px] sm:text-[11px]">
-              <Star className="h-3 w-3 text-zinc-400 dark:text-zinc-600 shrink-0" aria-hidden="true" />
+              <Star
+                className="h-3 w-3 text-zinc-400 dark:text-zinc-600 shrink-0"
+                aria-hidden="true"
+              />
               Sin reseñas
             </span>
           )}

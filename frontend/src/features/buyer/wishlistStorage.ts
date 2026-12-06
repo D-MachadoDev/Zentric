@@ -76,7 +76,8 @@ export function getWishlistItems(): WishlistItem[] {
           currency: typeof item.currency === 'string' ? item.currency : 'COP',
           imageUrl: typeof item.imageUrl === 'string' ? item.imageUrl : undefined,
           category: typeof item.category === 'string' ? item.category : undefined,
-          addedAt: typeof item.addedAt === 'string' ? item.addedAt : new Date().toISOString(),
+          addedAt:
+            typeof item.addedAt === 'string' ? item.addedAt : new Date().toISOString(),
         });
       }
     }

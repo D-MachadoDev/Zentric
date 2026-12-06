@@ -1,33 +1,40 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useHealthQuery } from '../../core';
 import {
-  Button,
-  Badge,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
   Logo,
+  Skeleton,
 } from '@zentric/ui';
 import {
   Activity,
-  Database,
-  RefreshCw,
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
-  AlertTriangle,
-  XCircle,
   Clock,
+  Database,
+  RefreshCw,
   Server,
+  XCircle,
 } from 'lucide-react';
+import { useState } from 'react';
+import { useHealthQuery } from '../../core';
 
 /**
  * Pantalla de Estado y Telemetría del Sistema (Frontend-Role-Modules sección 2.1).
  * Expone la sonda técnica pública consumiendo GET /health.
  */
 export function HealthStatusPage() {
-  const { data: health, isLoading, isError, error, refetch, isFetching } = useHealthQuery();
+  const {
+    data: health,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useHealthQuery();
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
 
   const handleRefresh = async () => {
@@ -96,7 +103,11 @@ export function HealthStatusPage() {
 
           <div className="flex items-center gap-3">
             <Link to="/login">
-              <Button variant="outline" size="sm" className="border-border text-foreground-muted hover:text-foreground">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-border text-foreground-muted hover:text-foreground"
+              >
                 <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
                 Volver al Acceso
               </Button>
@@ -109,7 +120,9 @@ export function HealthStatusPage() {
               disabled={isFetching}
               className="bg-surface border border-border text-brand hover:bg-surface-muted"
             >
-              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`}
+              />
               Actualizar
             </Button>
           </div>
@@ -126,7 +139,10 @@ export function HealthStatusPage() {
             </div>
           </div>
         ) : isError ? (
-          <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive">
+          <Alert
+            variant="destructive"
+            className="border-destructive bg-destructive/10 text-destructive"
+          >
             <XCircle className="h-5 w-5 text-destructive" />
             <AlertTitle>Fallo de Conexión con la API</AlertTitle>
             <AlertDescription>
@@ -150,7 +166,8 @@ export function HealthStatusPage() {
                   {getStatusBadge(health?.status)}
                 </div>
                 <p className="text-xs text-foreground-muted">
-                  Orquestación Hexagonal, Dispatcher de eventos y canal seguro de autorización activo.
+                  Orquestación Hexagonal, Dispatcher de eventos y canal seguro de
+                  autorización activo.
                 </p>
               </div>
 
@@ -159,7 +176,12 @@ export function HealthStatusPage() {
                   <Clock className="h-3.5 w-3.5 text-foreground-muted" />
                   <span>Último sondeo: {lastRefreshed.toLocaleTimeString()}</span>
                 </div>
-                <div>Timestamp API: {health?.timestamp ? new Date(health.timestamp).toLocaleTimeString() : 'N/A'}</div>
+                <div>
+                  Timestamp API:{' '}
+                  {health?.timestamp
+                    ? new Date(health.timestamp).toLocaleTimeString()
+                    : 'N/A'}
+                </div>
               </div>
             </div>
 
@@ -177,7 +199,8 @@ export function HealthStatusPage() {
                   {getDbBadge(health?.database)}
                 </div>
                 <p className="text-xs text-foreground-muted">
-                  14 DbSets con modelos mapeados, migraciones al día y Unit of Work transaccional.
+                  14 DbSets con modelos mapeados, migraciones al día y Unit of Work
+                  transaccional.
                 </p>
               </div>
 
@@ -190,12 +213,16 @@ export function HealthStatusPage() {
                       Dispatcher CQRS
                     </span>
                   </div>
-                  <Badge variant="outline" className="font-mono text-xs border-brand/40 text-brand bg-brand/10">
+                  <Badge
+                    variant="outline"
+                    className="font-mono text-xs border-brand/40 text-brand bg-brand/10"
+                  >
                     ACTIVO
                   </Badge>
                 </div>
                 <p className="text-xs text-foreground-muted">
-                  Validaciones FluentValidation en pipeline antes de alcanzar los handlers de dominio.
+                  Validaciones FluentValidation en pipeline antes de alcanzar los handlers
+                  de dominio.
                 </p>
               </div>
 
@@ -208,12 +235,16 @@ export function HealthStatusPage() {
                       Timeout Service
                     </span>
                   </div>
-                  <Badge variant="outline" className="font-mono text-xs border-brand/40 text-brand bg-brand/10">
+                  <Badge
+                    variant="outline"
+                    className="font-mono text-xs border-brand/40 text-brand bg-brand/10"
+                  >
                     15 MIN RECOVERY
                   </Badge>
                 </div>
                 <p className="text-xs text-foreground-muted">
-                  Barrido de carritos y recuperación de stock vencido con protección contra fallos.
+                  Barrido de carritos y recuperación de stock vencido con protección
+                  contra fallos.
                 </p>
               </div>
             </div>
