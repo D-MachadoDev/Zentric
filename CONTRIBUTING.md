@@ -41,7 +41,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/):
 ```
 
 Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
-`build`, `ci`, `chore`, `revert`.
+`build`, `ci`, `chore`, `revert`, `i18n`.
 
 A `commit-msg` hook rejects anything that does not match the subject format.
 Example:
