@@ -5,17 +5,7 @@ name: system-quality
 
 on:
     push:
-        paths:
-            - "frontend/**"
-            - "backend/**"
-            - "docker-compose.yml"
-            - ".github/workflows/system-quality.yml"
     pull_request:
-        paths:
-            - "frontend/**"
-            - "backend/**"
-            - "docker-compose.yml"
-            - ".github/workflows/system-quality.yml"
 
 concurrency:
     group: system-quality-${{ github.ref }}
