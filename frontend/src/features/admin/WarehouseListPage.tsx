@@ -1,27 +1,12 @@
-import { useState } from 'react';
 import {
-  Warehouse as WarehouseIcon,
-  Plus,
-  Search,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle,
-  Layers,
-  MapPin,
-  Building2,
-  Edit2,
-  X,
-  User as UserIcon,
-} from 'lucide-react';
-import {
-  Button,
-  Badge,
-  Input,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
   Pagination,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -30,21 +15,38 @@ import {
   TableRow,
 } from '@zentric/ui';
 import {
-  useWarehousesPagedQuery,
-  useCreateWarehouseMutation,
-  useUpdateWarehouseMutation,
-  useUsersQuery,
-  getDefaultSession,
-} from '../../core';
-import { CreateWarehouseSchema, UpdateWarehouseSchema } from '../../core';
+  AlertCircle,
+  Building2,
+  CheckCircle,
+  Edit2,
+  Layers,
+  MapPin,
+  Plus,
+  RefreshCw,
+  Search,
+  User as UserIcon,
+  Warehouse as WarehouseIcon,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
 import type {
   CreateWarehouseInput,
   ListWarehousesPagedParams,
   UpdateWarehouseInput,
-  Warehouse,
   User,
+  Warehouse,
 } from '../../core';
-import { WarehouseType, UserRole } from '../../core';
+import {
+  CreateWarehouseSchema,
+  getDefaultSession,
+  UpdateWarehouseSchema,
+  UserRole,
+  useCreateWarehouseMutation,
+  useUpdateWarehouseMutation,
+  useUsersQuery,
+  useWarehousesPagedQuery,
+  WarehouseType,
+} from '../../core';
 
 export function WarehouseListPage() {
   const session = getDefaultSession();

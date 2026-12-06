@@ -1,9 +1,8 @@
-import { useMemo, useRef } from 'react';
-import { ArrowRight, Clock } from 'lucide-react';
 import { Button, Skeleton } from '@zentric/ui';
-import { getDefaultSession } from '../../../core';
-import { useRecentlyViewedQuery } from '../../../core';
+import { ArrowRight, Clock } from 'lucide-react';
+import { useMemo, useRef } from 'react';
 import type { Product } from '../../../core';
+import { getDefaultSession, useRecentlyViewedQuery } from '../../../core';
 import { getRecentlyViewedProducts } from '../productImages';
 import { ProductRailCard } from './ProductRailCard';
 
@@ -28,9 +27,13 @@ export function RecentlyViewedCarousel({
   maxItems = 10,
 }: RecentlyViewedCarouselProps) {
   const hasActiveSession = Boolean(getDefaultSession()?.getAccessToken() ?? null);
-  const { data, isLoading, isError, refetch } = useRecentlyViewedQuery(maxItems, undefined, {
-    enabled: hasActiveSession,
-  });
+  const { data, isLoading, isError, refetch } = useRecentlyViewedQuery(
+    maxItems,
+    undefined,
+    {
+      enabled: hasActiveSession,
+    },
+  );
   const localHistory = useMemo(() => getRecentlyViewedProducts(), []);
 
   // Con sesion el historial es del backend. Si la API falla se muestra el error
@@ -42,7 +45,7 @@ export function RecentlyViewedCarousel({
     return data.slice(0, maxItems);
   }, [data, hasActiveSession, isError, localHistory, maxItems]);
 
-  const railRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLUListElement>(null);
   const scrollStep = (direction: -1 | 1) => {
     railRef.current?.scrollBy({ left: direction * SCROLL_STEP_PX, behavior: 'smooth' });
   };
@@ -87,27 +90,40 @@ export function RecentlyViewedCarousel({
       </div>
 
       {isLoading && !hasProducts ? (
-        <div className="flex gap-4 overflow-hidden" aria-busy="true" aria-label="Cargando historial">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-80 w-72 sm:w-80 shrink-0 rounded-none bg-surface-muted" />
+        <div
+          className="flex gap-4 overflow-hidden"
+          role="status"
+          aria-busy="true"
+          aria-label="Cargando historial"
+        >
+          {Array.from(
+            { length: 4 },
+            (_, index) => `recently-viewed-skeleton-${index}`,
+          ).map((key) => (
+            <Skeleton
+              key={key}
+              className="h-80 w-72 sm:w-80 shrink-0 rounded-none bg-surface-muted"
+            />
           ))}
         </div>
       ) : hasProducts ? (
-        <div
+        <ul
           ref={railRef}
-          role="list"
           aria-label={title}
-          className="flex gap-4 overflow-x-auto pb-2 scrollbar-none"
+          className="flex list-none gap-4 overflow-x-auto pb-2 scrollbar-none"
         >
           {products.map((product) => (
-            <div key={product.id} role="listitem" className="shrink-0">
+            <li key={product.id} className="shrink-0">
               <ProductRailCard product={product} />
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       ) : (
         <div className="flex items-start gap-3.5 rounded-none border border-dashed border-border bg-surface-muted/30 p-5">
-          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-foreground-subtle" aria-hidden="true" />
+          <Clock
+            className="mt-0.5 h-4 w-4 shrink-0 text-foreground-subtle"
+            aria-hidden="true"
+          />
           <div className="space-y-1.5">
             <p className="text-sm font-medium text-foreground">
               {isError ? 'No pudimos cargar tu historial' : 'Aún no has visto productos'}
@@ -118,7 +134,14 @@ export function RecentlyViewedCarousel({
                 : 'Los productos que visites aparecerán aquí para que los encuentres rápido.'}
             </p>
             {isError && (
-              <Button type="button" variant="outline" size="sm" pill onClick={() => refetch()} className="rounded-full text-xs">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                pill
+                onClick={() => refetch()}
+                className="rounded-full text-xs"
+              >
                 Reintentar
               </Button>
             )}

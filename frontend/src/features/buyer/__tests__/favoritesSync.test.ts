@@ -1,20 +1,19 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { createElement, type ReactNode } from 'react';
+import { createElement, type ReactNode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  type Product,
   ProductStatus,
   ProductType,
   setDefaultApi,
   setDefaultSession,
-  type Product,
   type ZentricApiPort,
 } from '../../../core';
 import { MemorySessionAdapter } from '../../../core/session/MemorySessionAdapter';
 import { syncGuestFavoritesToBackend } from '../favoritesSync';
 import { useFavorite } from '../useFavorite';
 import {
-  WISHLIST_STORAGE_KEY,
   addFavorite,
   clearWishlist,
   getWishlistCount,
@@ -23,7 +22,19 @@ import {
   removeFavorite,
   subscribeWishlist,
   toggleFavorite,
+  WISHLIST_STORAGE_KEY,
 } from '../wishlistStorage';
+
+/** Envoltura estable de React Query para los hooks bajo prueba. */
+function QueryClientWrapper({ children }: { children: ReactNode }) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      }),
+  );
+  return createElement(QueryClientProvider, { client }, children);
+}
 
 describe('Favoritos del comprador — wishlistStorage, useFavorite y favoritesSync', () => {
   beforeEach(() => {
@@ -179,18 +190,9 @@ describe('Favoritos del comprador — wishlistStorage, useFavorite y favoritesSy
       category: 'Monitores',
     };
 
-    function createWrapper() {
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-      });
-      return function Wrapper({ children }: { children: ReactNode }) {
-        return createElement(QueryClientProvider, { client: queryClient }, children);
-      };
-    }
-
     it('opera sin errores cuando el producto es null o undefined (no-op seguro)', async () => {
       const { result } = renderHook(() => useFavorite(null), {
-        wrapper: createWrapper(),
+        wrapper: QueryClientWrapper,
       });
 
       expect(result.current.isFavorite).toBe(false);
@@ -203,7 +205,7 @@ describe('Favoritos del comprador — wishlistStorage, useFavorite y favoritesSy
 
     it('en modo invitado usa wishlistStorage y reacciona ante cambios externos por subscribeWishlist', async () => {
       const { result } = renderHook(() => useFavorite(sampleProduct), {
-        wrapper: createWrapper(),
+        wrapper: QueryClientWrapper,
       });
 
       expect(result.current.isFavorite).toBe(false);
@@ -267,7 +269,7 @@ describe('Favoritos del comprador — wishlistStorage, useFavorite y favoritesSy
       } as unknown as ZentricApiPort);
 
       const { result } = renderHook(() => useFavorite(sampleProduct), {
-        wrapper: createWrapper(),
+        wrapper: QueryClientWrapper,
       });
 
       await waitFor(() => {

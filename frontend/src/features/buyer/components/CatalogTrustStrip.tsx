@@ -1,4 +1,4 @@
-import { RotateCcw, ShieldCheck, Truck, type LucideIcon } from 'lucide-react';
+import { type LucideIcon, RotateCcw, ShieldCheck, Truck } from 'lucide-react';
 
 interface Guarantee {
   Icon: LucideIcon;
@@ -41,7 +41,11 @@ export function CatalogTrustStrip() {
         {GUARANTEES.map(({ Icon, label, detail }) => (
           <div key={label} className="flex items-start gap-4">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-foreground">
-              <Icon className="h-5 w-5 text-foreground" strokeWidth={1.75} aria-hidden="true" />
+              <Icon
+                className="h-5 w-5 text-foreground"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             </div>
             <div>
               <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">

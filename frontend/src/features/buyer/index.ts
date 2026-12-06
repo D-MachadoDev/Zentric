@@ -6,20 +6,20 @@
  * historial de compras y solicitud de devoluciones.
  */
 
-export * from './BuyerCatalogPage';
-export * from './BuyerProductDetailPage';
 export * from './BuyerCartPage';
-export * from './BuyerOrdersPage';
+export * from './BuyerCatalogPage';
 export * from './BuyerOrderDetailPage';
 export * from './BuyerOrderPaymentPage';
-export * from './RequestReturnPage';
+export * from './BuyerOrdersPage';
+export * from './BuyerProductDetailPage';
 export * from './BuyerProfilePage';
-export * from './TermsPage';
-export * from './PrivacyPage';
 export * from './CookiesPage';
-export * from './LegalPage';
-export * from './productImages';
-export * from './types/feedback.types';
-export * from './components/ProductReviewModal';
 export * from './components/CategoryCircleRail';
 export * from './components/OfficialStoresRail';
+export * from './components/ProductReviewModal';
+export * from './LegalPage';
+export * from './PrivacyPage';
+export * from './productImages';
+export * from './RequestReturnPage';
+export * from './TermsPage';
+export * from './types/feedback.types';

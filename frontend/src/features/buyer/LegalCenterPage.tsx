@@ -1,11 +1,19 @@
-import { useState, useMemo, useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Search, Printer, ArrowLeft, ShieldCheck, Scale, FileText, Cookie } from 'lucide-react';
 import {
-  legalDocumentsData,
+  ArrowLeft,
+  Cookie,
+  FileText,
+  Printer,
+  Scale,
+  Search,
+  ShieldCheck,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
   LEGAL_METADATA,
-  type LegalTabKey,
   type LegalChapter,
+  type LegalTabKey,
+  legalDocumentsData,
 } from './legalDocumentsData';
 
 interface LegalCenterPageProps {
@@ -91,11 +99,12 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
           zentric. — Documentación Legal y Contractual Oficial
         </p>
         <p className="text-xs text-zinc-600">
-          {LEGAL_METADATA.legalEntity} · {LEGAL_METADATA.nit} · {LEGAL_METADATA.commercialRegistry}
+          {LEGAL_METADATA.legalEntity} · {LEGAL_METADATA.nit} ·{' '}
+          {LEGAL_METADATA.commercialRegistry}
         </p>
         <p className="text-xs text-zinc-500">
-          Versión {LEGAL_METADATA.contractVersion} · {LEGAL_METADATA.jurisdiction} · Ley 527 de 1999,
-          Ley 1480 de 2011 y Ley 1581 de 2012
+          Versión {LEGAL_METADATA.contractVersion} · {LEGAL_METADATA.jurisdiction} · Ley
+          527 de 1999, Ley 1480 de 2011 y Ley 1581 de 2012
         </p>
       </div>
 
@@ -231,11 +240,15 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
             </div>
             <div className="flex justify-between items-center">
               <span>Última revisión:</span>
-              <span className="font-medium text-foreground">{LEGAL_METADATA.lastRevision}</span>
+              <span className="font-medium text-foreground">
+                {LEGAL_METADATA.lastRevision}
+              </span>
             </div>
             <div className="flex justify-between items-center">
               <span>Jurisdicción:</span>
-              <span className="font-medium text-foreground">{LEGAL_METADATA.jurisdiction}</span>
+              <span className="font-medium text-foreground">
+                {LEGAL_METADATA.jurisdiction}
+              </span>
             </div>
           </div>
         </aside>
@@ -260,8 +273,8 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                   No se encontraron cláusulas o capítulos
                 </h3>
                 <p className="text-xs text-foreground-muted">
-                  No hay coincidencias para &quot;{searchQuery}&quot; en {activeDoc.title}. Prueba con
-                  otro término.
+                  No hay coincidencias para &quot;{searchQuery}&quot; en {activeDoc.title}
+                  . Prueba con otro término.
                 </p>
               </div>
             ) : (
@@ -298,7 +311,10 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                   {/* Sub-Cláusulas Legales Detalladas */}
                   <div className="space-y-4 pl-1 sm:pl-3">
                     {chapter.subclauses.map((sub) => (
-                      <div key={sub.code} className="space-y-1.5 text-sm sm:text-[15px] leading-relaxed">
+                      <div
+                        key={sub.code}
+                        className="space-y-1.5 text-sm sm:text-[15px] leading-relaxed"
+                      >
                         <h3 className="font-bold text-sm sm:text-base text-foreground flex items-baseline gap-2">
                           <span className="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">
                             {sub.code}.
@@ -307,6 +323,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                         </h3>
                         <div
                           className="text-foreground-muted pl-4 border-l-2 border-border font-normal text-xs sm:text-sm leading-relaxed"
+                          // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted, static legal copy authored in this repo (only <strong> tags)
                           dangerouslySetInnerHTML={{ __html: sub.text }}
                         />
                       </div>
@@ -324,13 +341,14 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="font-medium text-foreground">
-              {LEGAL_METADATA.legalEntity} · {LEGAL_METADATA.nit} · {LEGAL_METADATA.commercialRegistry}
+              {LEGAL_METADATA.legalEntity} · {LEGAL_METADATA.nit} ·{' '}
+              {LEGAL_METADATA.commercialRegistry}
             </span>
           </div>
           <div>
             <span>
-              Regulado por la legislación comercial colombiana (Ley 527 de 1999, Ley 1480 de 2011 y
-              Ley 1581 de 2012)
+              Regulado por la legislación comercial colombiana (Ley 527 de 1999, Ley 1480
+              de 2011 y Ley 1581 de 2012)
             </span>
           </div>
         </div>

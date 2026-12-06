@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ImageOff, ShoppingBag, Star } from 'lucide-react';
 import { Button, Skeleton } from '@zentric/ui';
+import { ImageOff, ShoppingBag, Star } from 'lucide-react';
+import { useState } from 'react';
 import { useHeroProductsQuery } from '../../../core';
 import { getProductImageUrl } from '../productImages';
 
@@ -42,7 +42,10 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
     >
       {/* Estado de carga */}
       {isLoading && !featuredProduct && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch" aria-busy="true">
+        <div
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch"
+          aria-busy="true"
+        >
           <div className="lg:col-span-8 rounded-2xl bg-white dark:bg-zinc-900 p-5 sm:p-7 lg:p-8 border border-zinc-200 dark:border-zinc-800 min-h-[360px] lg:min-h-[430px]">
             <Skeleton className="h-6 w-1/3 mb-4 rounded-full" />
             <Skeleton className="h-10 w-2/3 mb-3 rounded-lg" />
@@ -73,7 +76,13 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
               El catálogo completo sigue disponible abajo.
             </p>
           </div>
-          <Button variant="outline" size="sm" pill onClick={() => refetch()} className="rounded-full">
+          <Button
+            variant="outline"
+            size="sm"
+            pill
+            onClick={() => refetch()}
+            className="rounded-full"
+          >
             Reintentar
           </Button>
         </div>
@@ -103,8 +112,12 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                   <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 max-w-full px-3 py-1.5 rounded-xl sm:rounded-full text-[11px] font-medium bg-zinc-800/95 text-zinc-100 border border-white/15 mb-3">
                     {featuredProduct.category && (
                       <>
-                        <span className="truncate max-w-[140px] capitalize">{featuredProduct.category}</span>
-                        <span className="text-zinc-500" aria-hidden="true">·</span>
+                        <span className="truncate max-w-[140px] capitalize">
+                          {featuredProduct.category}
+                        </span>
+                        <span className="text-zinc-500" aria-hidden="true">
+                          ·
+                        </span>
                       </>
                     )}
                     <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
@@ -143,7 +156,10 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                   {featuredProduct.averageRating !== undefined &&
                   featuredProduct.averageRating > 0 ? (
                     <div className="mt-3 sm:mt-4 flex items-center gap-1.5 text-xs">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400 shrink-0" aria-hidden="true" />
+                      <Star
+                        className="h-3.5 w-3.5 fill-amber-400 text-amber-400 shrink-0"
+                        aria-hidden="true"
+                      />
                       <span className="font-semibold text-white">
                         {featuredProduct.averageRating.toFixed(1)}
                       </span>
@@ -244,7 +260,10 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
                   {secondaryProduct.averageRating !== undefined &&
                   secondaryProduct.averageRating > 0 ? (
                     <div className="mt-2.5 flex items-center gap-1.5 text-xs">
-                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400 shrink-0" aria-hidden="true" />
+                      <Star
+                        className="h-3.5 w-3.5 fill-amber-400 text-amber-400 shrink-0"
+                        aria-hidden="true"
+                      />
                       <span className="font-semibold text-zinc-900 dark:text-white">
                         {secondaryProduct.averageRating.toFixed(1)}
                       </span>

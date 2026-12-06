@@ -1,22 +1,12 @@
-import { useState } from 'react';
 import {
-  RotateCcw,
-  CheckCircle,
-  AlertCircle,
-  RefreshCw,
-  Search,
-  DollarSign,
-  ShieldCheck,
-} from 'lucide-react';
-import {
-  Button,
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Badge,
-  StatusBadge,
+  Button,
   Input,
   Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
+  StatusBadge,
   Table,
   TableBody,
   TableCell,
@@ -25,13 +15,23 @@ import {
   TableRow,
 } from '@zentric/ui';
 import {
-  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
-  TONOS_DE_ESTADO_DE_DEVOLUCION,
-  useReturnsQuery,
-  useRefundReturnMutation,
-} from '../../core';
+  AlertCircle,
+  CheckCircle,
+  DollarSign,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+} from 'lucide-react';
+import { useState } from 'react';
 import type { ReturnRequest } from '../../core';
-import { ReturnStatus } from '../../core';
+import {
+  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
+  ReturnStatus,
+  TONOS_DE_ESTADO_DE_DEVOLUCION,
+  useRefundReturnMutation,
+  useReturnsQuery,
+} from '../../core';
 
 export function RefundListPage() {
   const [statusFilter, setStatusFilter] = useState<string>(ReturnStatus.Approved);
@@ -40,7 +40,8 @@ export function RefundListPage() {
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const parsedStatus = statusFilter === 'All' ? undefined : (statusFilter as ReturnStatus);
+  const parsedStatus =
+    statusFilter === 'All' ? undefined : (statusFilter as ReturnStatus);
 
   const {
     data: returns = [],
@@ -77,7 +78,9 @@ export function RefundListPage() {
       setActionSuccess('Reembolso financiero acreditado exitosamente al comprador.');
     } catch (err) {
       setActionError(
-        err instanceof Error ? err.message : 'Error al procesar el desembolso de reembolso.'
+        err instanceof Error
+          ? err.message
+          : 'Error al procesar el desembolso de reembolso.',
       );
     }
   };
@@ -97,7 +100,10 @@ export function RefundListPage() {
   if (isError) {
     return (
       <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive">
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive"
+        >
           <AlertCircle className="h-5 w-5 text-destructive" />
           <AlertTitle>Error al cargar devoluciones</AlertTitle>
           <AlertDescription>
@@ -125,12 +131,16 @@ export function RefundListPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Reembolsos y Liquidación de Devoluciones
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              className="border-border text-brand font-mono text-xs"
+            >
               {returns.length} Casos
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Acreditación financiera de fondos al comprador tras la aprobación comercial del vendedor titular.
+            Acreditación financiera de fondos al comprador tras la aprobación comercial
+            del vendedor titular.
           </p>
         </div>
 
@@ -157,7 +167,10 @@ export function RefundListPage() {
       )}
 
       {actionError && (
-        <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive">
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive"
+        >
           <AlertCircle className="h-4 w-4 text-destructive" />
           <AlertTitle>Error en Liquidación</AlertTitle>
           <AlertDescription className="text-xs">{actionError}</AlertDescription>
@@ -187,7 +200,9 @@ export function RefundListPage() {
               aria-label="Filtrar por estado de devolución"
               className="bg-surface border border-border text-foreground text-sm rounded-none px-3 py-2 outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <option value={ReturnStatus.Approved}>Pendientes de Reembolso (Aprobadas)</option>
+              <option value={ReturnStatus.Approved}>
+                Pendientes de Reembolso (Aprobadas)
+              </option>
               <option value={ReturnStatus.Refunded}>Reembolsadas</option>
               <option value={ReturnStatus.Requested}>En Inspección</option>
               <option value={ReturnStatus.Rejected}>Rechazadas</option>
@@ -198,9 +213,12 @@ export function RefundListPage() {
           {filteredReturns.length === 0 ? (
             <div className="rounded-none border border-border bg-surface p-12 text-center">
               <RotateCcw className="h-10 w-10 text-foreground-muted mx-auto mb-3" />
-              <h3 className="text-sm font-semibold text-foreground">No hay devoluciones en este estado</h3>
+              <h3 className="text-sm font-semibold text-foreground">
+                No hay devoluciones en este estado
+              </h3>
               <p className="text-xs text-foreground-muted mt-1">
-                Todas las solicitudes aprobadas han sido reembolsadas o no coinciden con los filtros.
+                Todas las solicitudes aprobadas han sido reembolsadas o no coinciden con
+                los filtros.
               </p>
             </div>
           ) : (
@@ -210,7 +228,9 @@ export function RefundListPage() {
                   <TableRow>
                     <TableHead className="py-3 px-4">Devolución</TableHead>
                     <TableHead className="py-3 px-4">Pedido Original</TableHead>
-                    <TableHead numeric className="py-3 px-4">Cantidad</TableHead>
+                    <TableHead numeric className="py-3 px-4">
+                      Cantidad
+                    </TableHead>
                     <TableHead className="py-3 px-4">Dictamen Físico</TableHead>
                     <TableHead className="py-3 px-4">Estado</TableHead>
                   </TableRow>
@@ -242,20 +262,31 @@ export function RefundListPage() {
                         <TableCell className="py-4 px-4 font-mono text-foreground-muted">
                           #{ret.customerOrderId.substring(0, 8)}
                         </TableCell>
-                        <TableCell numeric className="py-4 px-4 font-mono font-semibold text-foreground tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-4 px-4 font-mono font-semibold text-foreground tabular-nums"
+                        >
                           {ret.quantity}
                         </TableCell>
                         <TableCell className="py-4 px-4">
                           {ret.isGoodCondition === true ? (
-                            <Badge variant="outline" className="border-brand/40 text-brand text-2xs">
+                            <Badge
+                              variant="outline"
+                              className="border-brand/40 text-brand text-2xs"
+                            >
                               Intacto
                             </Badge>
                           ) : ret.isGoodCondition === false ? (
-                            <Badge variant="outline" className="border-destructive/30 text-destructive text-[10px]">
+                            <Badge
+                              variant="outline"
+                              className="border-destructive/30 text-destructive text-[10px]"
+                            >
                               Dañado
                             </Badge>
                           ) : (
-                            <span className="text-[11px] text-foreground-muted">Pendiente</span>
+                            <span className="text-[11px] text-foreground-muted">
+                              Pendiente
+                            </span>
                           )}
                         </TableCell>
                         <TableCell className="py-4 px-4">
@@ -293,7 +324,9 @@ export function RefundListPage() {
                   <span className="text-foreground-muted block text-[11px] font-sans">
                     Pedido Asociado
                   </span>
-                  <span className="text-foreground">#{selectedReturn.customerOrderId}</span>
+                  <span className="text-foreground">
+                    #{selectedReturn.customerOrderId}
+                  </span>
                 </div>
 
                 <div>
@@ -317,7 +350,9 @@ export function RefundListPage() {
                     Veredicto Físico de Recepción
                   </span>
                   <span className="text-foreground font-sans">
-                    {selectedReturn.isGoodCondition ? 'Aceptado en buen estado' : 'Dañado / No conforme'}
+                    {selectedReturn.isGoodCondition
+                      ? 'Aceptado en buen estado'
+                      : 'Dañado / No conforme'}
                   </span>
                 </div>
 
@@ -326,7 +361,9 @@ export function RefundListPage() {
                     Aprobación Comercial del Vendedor
                   </span>
                   <span className="text-foreground font-sans">
-                    {selectedReturn.vendorApproved ? 'Aprobado por el dueño' : 'Pendiente / Rechazado'}
+                    {selectedReturn.vendorApproved
+                      ? 'Aprobado por el dueño'
+                      : 'Pendiente / Rechazado'}
                   </span>
                 </div>
               </div>
@@ -342,7 +379,9 @@ export function RefundListPage() {
                     className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-bold text-xs"
                   >
                     <DollarSign className="h-4 w-4 mr-1.5" />
-                    {refundMutation.isPending ? 'Liquidando Reembolso...' : 'Acreditar Reembolso'}
+                    {refundMutation.isPending
+                      ? 'Liquidando Reembolso...'
+                      : 'Acreditar Reembolso'}
                   </Button>
                 ) : selectedReturn.status === ReturnStatus.Refunded ? (
                   <div className="p-3 rounded-none bg-brand/10 border border-brand/30 text-center text-xs text-brand font-semibold flex items-center justify-center gap-2">
@@ -351,7 +390,8 @@ export function RefundListPage() {
                   </div>
                 ) : (
                   <div className="p-3 rounded-none bg-surface-muted border border-border text-center text-xs text-foreground-muted">
-                    No elegible para desembolso directo. Requiere aprobación comercial previa.
+                    No elegible para desembolso directo. Requiere aprobación comercial
+                    previa.
                   </div>
                 )}
               </div>
@@ -368,7 +408,9 @@ export function RefundListPage() {
               <span>Gobernanza Financiera (ADR-0006)</span>
             </div>
             <p className="text-[11px] text-foreground-muted leading-relaxed">
-              El desembolso financiero sólo puede ser ejecutado por el Administrador una vez que el vendedor titular emitió su aprobación formal, protegiendo los balances de liquidación comercial.
+              El desembolso financiero sólo puede ser ejecutado por el Administrador una
+              vez que el vendedor titular emitió su aprobación formal, protegiendo los
+              balances de liquidación comercial.
             </p>
           </div>
         </section>

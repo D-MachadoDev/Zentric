@@ -1,19 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import {
-  Activity,
-  AlertCircle,
-  ArrowUpRight,
-  RefreshCw,
-  ReceiptText as ReceiptIcon,
-  RotateCcw,
-  ShoppingBag,
-  Sliders,
-  Store,
-  Users,
-  Warehouse as WarehouseIcon,
-  type LucideIcon,
-} from 'lucide-react';
 import {
   Alert,
   AlertDescription,
@@ -31,18 +16,34 @@ import {
   TableRow,
 } from '@zentric/ui';
 import {
+  Activity,
+  AlertCircle,
+  ArrowUpRight,
+  type LucideIcon,
+  ReceiptText as ReceiptIcon,
+  RefreshCw,
+  RotateCcw,
+  ShoppingBag,
+  Sliders,
+  Store,
+  Users,
+  Warehouse as WarehouseIcon,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { Invoice, OrderListItem, ReturnRequest, User, Warehouse } from '../../core';
+import {
+  InvoiceType,
+  NOMBRES_DE_ESTADO_DE_PEDIDO,
+  OrderStatus,
+  ReturnStatus,
+  TONOS_DE_ESTADO_DE_PEDIDO,
+  UserRole,
   useHealthQuery,
   useInvoicesQuery,
   useOrdersQuery,
   useReturnsQuery,
   useUsersQuery,
   useWarehousesQuery,
-} from '../../core';
-import type { Invoice, OrderListItem, ReturnRequest, User, Warehouse } from '../../core';
-import { InvoiceType, OrderStatus, ReturnStatus, UserRole } from '../../core';
-import {
-  NOMBRES_DE_ESTADO_DE_PEDIDO,
-  TONOS_DE_ESTADO_DE_PEDIDO,
 } from '../../core';
 
 /**
@@ -62,7 +63,12 @@ import {
 
 /** Accesos de gestión: a dónde va el Administrador a operar el negocio. */
 const ACCESOS_DE_GESTION: ReadonlyArray<{
-  to: '/admin/users' | '/admin/warehouses' | '/admin/inventory-adjustments' | '/admin/returns' | '/admin/invoices';
+  to:
+    | '/admin/users'
+    | '/admin/warehouses'
+    | '/admin/inventory-adjustments'
+    | '/admin/returns'
+    | '/admin/invoices';
   label: string;
   icon: LucideIcon;
 }> = [
@@ -78,7 +84,11 @@ function fechaCorta(iso: string): string {
   const fecha = new Date(iso);
   return Number.isNaN(fecha.getTime())
     ? '—'
-    : fecha.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+    : fecha.toLocaleDateString('es-CO', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
 }
 
 /** Hora de la última verificación de salud (Voz 3). */
@@ -94,7 +104,11 @@ function horaCorta(iso: string): string {
  */
 function vendedorDelPedido(order: OrderListItem): string {
   const nombres = Array.from(
-    new Set(order.items.map((item) => item.vendorName).filter((name): name is string => Boolean(name)))
+    new Set(
+      order.items
+        .map((item) => item.vendorName)
+        .filter((name): name is string => Boolean(name)),
+    ),
   );
   if (nombres.length === 0) return '—';
   if (nombres.length === 1) return nombres[0] ?? '—';
@@ -156,7 +170,9 @@ export function AdminDashboardPage() {
     if (isFetchingHealth) {
       sondeoIniciadoEn.current = performance.now();
     } else if (sondeoIniciadoEn.current !== null) {
-      setApiLatencyMs(Math.max(1, Math.round(performance.now() - sondeoIniciadoEn.current)));
+      setApiLatencyMs(
+        Math.max(1, Math.round(performance.now() - sondeoIniciadoEn.current)),
+      );
       sondeoIniciadoEn.current = null;
     }
   }, [isFetchingHealth]);
@@ -182,15 +198,27 @@ export function AdminDashboardPage() {
   // GMV Facturado: monto total de las facturas del comprador (ZENTRIC.md
   // Dominio 9: la Factura Maestra consolida el 100% del pedido).
   const { data: returns = [] } = useReturnsQuery();
-  const facturasComprador = invoices.filter((inv: Invoice) => inv.type === InvoiceType.Master);
-  const facturasComision = invoices.filter((inv: Invoice) => inv.type === InvoiceType.ZentricDetail);
-  const facturasVendedor = invoices.filter((inv: Invoice) => inv.type === InvoiceType.VendorDetail);
+  const facturasComprador = invoices.filter(
+    (inv: Invoice) => inv.type === InvoiceType.Master,
+  );
+  const facturasComision = invoices.filter(
+    (inv: Invoice) => inv.type === InvoiceType.ZentricDetail,
+  );
+  const facturasVendedor = invoices.filter(
+    (inv: Invoice) => inv.type === InvoiceType.VendorDetail,
+  );
   const gmvFacturado = facturasComprador.reduce((acc, inv) => acc + inv.totalAmount, 0);
-  const ingresosComision = facturasComision.reduce((acc, inv) => acc + inv.totalAmount, 0);
-  const liquidacionVendedores = facturasVendedor.reduce((acc, inv) => acc + inv.totalAmount, 0);
+  const ingresosComision = facturasComision.reduce(
+    (acc, inv) => acc + inv.totalAmount,
+    0,
+  );
+  const liquidacionVendedores = facturasVendedor.reduce(
+    (acc, inv) => acc + inv.totalAmount,
+    0,
+  );
   const gmvCurrency = facturasComprador[0]?.currency ?? 'COP';
   const reembolsosPendientes = returns.filter(
-    (r: ReturnRequest) => r.status === ReturnStatus.Approved
+    (r: ReturnRequest) => r.status === ReturnStatus.Approved,
   ).length;
 
   const vendedoresRegistrados = users.filter((u: User) => u.role === UserRole.Seller);
@@ -204,7 +232,7 @@ export function AdminDashboardPage() {
     (o: OrderListItem) =>
       o.status === OrderStatus.PendingPayment ||
       o.status === OrderStatus.Paid ||
-      o.status === OrderStatus.Dispatched
+      o.status === OrderStatus.Dispatched,
   ).length;
 
   const actividadReciente = [...orders]
@@ -250,7 +278,8 @@ export function AdminDashboardPage() {
             Centro de Mando
           </h1>
           <p className="text-sm text-foreground-muted">
-            Panorama del marketplace en vivo: ventas facturadas, vendedores, bodegas y pedidos en curso.
+            Panorama del marketplace en vivo: ventas facturadas, vendedores, bodegas y
+            pedidos en curso.
           </p>
         </div>
 
@@ -263,7 +292,10 @@ export function AdminDashboardPage() {
           aria-busy={isRefreshing}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <RefreshCw
+            className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          />
           Actualizar
         </Button>
       </header>
@@ -274,8 +306,8 @@ export function AdminDashboardPage() {
           <AlertCircle className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>Datos parcialmente no disponibles</AlertTitle>
           <AlertDescription>
-            Una o varias fuentes del marketplace no respondieron; algunas cifras pueden estar
-            desactualizadas.
+            Una o varias fuentes del marketplace no respondieron; algunas cifras pueden
+            estar desactualizadas.
           </AlertDescription>
         </Alert>
       )}
@@ -349,13 +381,20 @@ export function AdminDashboardPage() {
                     <TableHead className="px-5 py-2.5">Pedido</TableHead>
                     <TableHead className="px-5 py-2.5">Estado</TableHead>
                     <TableHead className="px-5 py-2.5">Vendedor</TableHead>
-                    <TableHead numeric className="px-5 py-2.5">Total</TableHead>
-                    <TableHead numeric className="px-5 py-2.5">Fecha</TableHead>
+                    <TableHead numeric className="px-5 py-2.5">
+                      Total
+                    </TableHead>
+                    <TableHead numeric className="px-5 py-2.5">
+                      Fecha
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {actividadReciente.map((order: OrderListItem) => (
-                    <TableRow key={order.id} className="transition-colors hover:bg-surface-muted/40">
+                    <TableRow
+                      key={order.id}
+                      className="transition-colors hover:bg-surface-muted/40"
+                    >
                       <TableCell className="px-5 py-3 font-mono font-semibold text-foreground">
                         #{order.id.slice(0, 8)}
                       </TableCell>
@@ -374,7 +413,10 @@ export function AdminDashboardPage() {
                           className="font-semibold text-foreground"
                         />
                       </TableCell>
-                      <TableCell numeric className="px-5 py-3 font-mono text-foreground-muted tabular-nums">
+                      <TableCell
+                        numeric
+                        className="px-5 py-3 font-mono text-foreground-muted tabular-nums"
+                      >
                         {fechaCorta(order.createdAt)}
                       </TableCell>
                     </TableRow>
@@ -410,7 +452,9 @@ export function AdminDashboardPage() {
               </div>
               <div className="flex items-center justify-between border-t border-border-subtle pt-2">
                 <dt className="text-foreground-muted">Reembolsos por desembolsar</dt>
-                <dd className={`font-bold ${reembolsosPendientes > 0 ? 'text-warning' : 'text-foreground'}`}>
+                <dd
+                  className={`font-bold ${reembolsosPendientes > 0 ? 'text-warning' : 'text-foreground'}`}
+                >
                   {reembolsosPendientes} aprobados
                 </dd>
               </div>
@@ -419,7 +463,9 @@ export function AdminDashboardPage() {
 
           {/* Salud Operativa: indicadores simples, sin telemetría de servidor */}
           <div className="rounded-none border border-border bg-surface p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-foreground font-sans">Salud Operativa</h3>
+            <h3 className="text-sm font-semibold text-foreground font-sans">
+              Salud Operativa
+            </h3>
 
             <div className="flex items-center gap-2.5" role="status" aria-live="polite">
               <span
@@ -469,7 +515,9 @@ export function AdminDashboardPage() {
 
           {/* Accesos de Gestión: las cinco estaciones de operación */}
           <div className="rounded-none border border-border bg-surface p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-foreground font-sans">Accesos de Gestión</h3>
+            <h3 className="text-sm font-semibold text-foreground font-sans">
+              Accesos de Gestión
+            </h3>
             <nav aria-label="Accesos de gestión" className="space-y-1.5">
               {ACCESOS_DE_GESTION.map((acceso) => (
                 <Link

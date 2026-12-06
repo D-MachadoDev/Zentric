@@ -1,31 +1,34 @@
-import React, { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
-  UserPlus,
-  ArrowLeft,
-  Shield,
-  CheckCircle,
-  AlertCircle,
-  RefreshCw,
-  Lock,
-  Mail,
-  User as UserIcon,
-  FileText,
-} from 'lucide-react';
-import {
-  Button,
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Badge,
+  Button,
   Input,
   PasswordInput,
-  Alert,
-  AlertTitle,
-  AlertDescription,
 } from '@zentric/ui';
-import { useCreateUserMutation } from '../../core';
-import { CreateUserSchema } from '../../core';
-import { UserRole } from '../../core';
-import { NOMBRES_DE_ROL } from '../../core';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle,
+  FileText,
+  Lock,
+  Mail,
+  RefreshCw,
+  Shield,
+  User as UserIcon,
+  UserPlus,
+} from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import type { CreateUserInput } from '../../core';
+import {
+  CreateUserSchema,
+  NOMBRES_DE_ROL,
+  UserRole,
+  useCreateUserMutation,
+} from '../../core';
 
 export function CreateUserPage() {
   const [formData, setFormData] = useState<CreateUserInput>({
@@ -73,7 +76,7 @@ export function CreateUserPage() {
       setSuccessUserId(newId);
     } catch (err) {
       setServerError(
-        err instanceof Error ? err.message : 'Error al dar de alta el usuario.'
+        err instanceof Error ? err.message : 'Error al dar de alta el usuario.',
       );
     }
   };
@@ -106,12 +109,16 @@ export function CreateUserPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Alta de Usuario en Plataforma
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              className="border-border text-brand font-mono text-xs"
+            >
               Autoridad Administrativa
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Incorporación controlada de roles de negocio (Vendedor, Operador Logístico, Supervisor o Administrador).
+            Incorporación controlada de roles de negocio (Vendedor, Operador Logístico,
+            Supervisor o Administrador).
           </p>
         </div>
       </div>
@@ -130,7 +137,8 @@ export function CreateUserPage() {
               </div>
 
               <p className="text-xs text-foreground-muted leading-relaxed">
-                El usuario ha sido aprovisionado en la base de datos central con el rol asignado. Puede iniciar sesión de inmediato con sus credenciales.
+                El usuario ha sido aprovisionado en la base de datos central con el rol
+                asignado. Puede iniciar sesión de inmediato con sus credenciales.
               </p>
 
               <div className="p-4 rounded-none bg-surface-muted border border-border space-y-2 text-xs font-mono">
@@ -162,7 +170,10 @@ export function CreateUserPage() {
                   Registrar Otro Usuario
                 </Button>
                 <Link to="/admin/users" className="flex-1">
-                  <Button pill={true} className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-semibold">
+                  <Button
+                    pill={true}
+                    className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-semibold"
+                  >
                     Ir al Directorio
                   </Button>
                 </Link>
@@ -171,7 +182,10 @@ export function CreateUserPage() {
           ) : (
             <div className="rounded-none border border-border bg-surface p-6 sm:p-8 space-y-6">
               {serverError && (
-                <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive">
+                <Alert
+                  variant="destructive"
+                  className="border-destructive bg-destructive/10 text-destructive"
+                >
                   <AlertCircle className="h-4 w-4 text-destructive" />
                   <AlertTitle>Error al registrar usuario</AlertTitle>
                   <AlertDescription>{serverError}</AlertDescription>
@@ -181,7 +195,10 @@ export function CreateUserPage() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Documento de Identidad */}
                 <div className="space-y-1.5">
-                  <label htmlFor="identity-document" className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5">
+                  <label
+                    htmlFor="identity-document"
+                    className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5"
+                  >
                     <FileText className="h-3.5 w-3.5 text-brand" />
                     Documento de Identidad (Cédula / NIT / Pasaporte)
                   </label>
@@ -192,17 +209,27 @@ export function CreateUserPage() {
                     value={formData.identityDocument}
                     onChange={(e) => handleChange('identityDocument', e.target.value)}
                     aria-invalid={Boolean(formErrors.identityDocument)}
-                    aria-describedby={formErrors.identityDocument ? 'identity-document-error' : undefined}
+                    aria-describedby={
+                      formErrors.identityDocument ? 'identity-document-error' : undefined
+                    }
                     className="rounded-none bg-surface-muted border-border text-foreground font-mono text-sm placeholder:text-foreground-muted focus:border-brand"
                   />
                   {formErrors.identityDocument && (
-                    <p id="identity-document-error" className="text-caption text-destructive">{formErrors.identityDocument}</p>
+                    <p
+                      id="identity-document-error"
+                      className="text-caption text-destructive"
+                    >
+                      {formErrors.identityDocument}
+                    </p>
                   )}
                 </div>
 
                 {/* Nombre Completo */}
                 <div className="space-y-1.5">
-                  <label htmlFor="full-name" className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5">
+                  <label
+                    htmlFor="full-name"
+                    className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5"
+                  >
                     <UserIcon className="h-3.5 w-3.5 text-brand" />
                     Nombre Completo o Razón Social
                   </label>
@@ -217,13 +244,18 @@ export function CreateUserPage() {
                     className="rounded-none bg-surface-muted border-border text-foreground text-sm placeholder:text-foreground-muted focus:border-brand"
                   />
                   {formErrors.fullName && (
-                    <p id="full-name-error" className="text-caption text-destructive">{formErrors.fullName}</p>
+                    <p id="full-name-error" className="text-caption text-destructive">
+                      {formErrors.fullName}
+                    </p>
                   )}
                 </div>
 
                 {/* Correo Electrónico */}
                 <div className="space-y-1.5">
-                  <label htmlFor="email" className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5">
+                  <label
+                    htmlFor="email"
+                    className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5"
+                  >
                     <Mail className="h-3.5 w-3.5 text-brand" />
                     Correo Electrónico Institucional
                   </label>
@@ -238,13 +270,18 @@ export function CreateUserPage() {
                     className="rounded-none bg-surface-muted border-border text-foreground text-sm placeholder:text-foreground-muted focus:border-brand"
                   />
                   {formErrors.email && (
-                    <p id="email-error" className="text-caption text-destructive">{formErrors.email}</p>
+                    <p id="email-error" className="text-caption text-destructive">
+                      {formErrors.email}
+                    </p>
                   )}
                 </div>
 
                 {/* Contraseña */}
                 <div className="space-y-1.5">
-                  <label htmlFor="password" className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5">
+                  <label
+                    htmlFor="password"
+                    className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5"
+                  >
                     <Lock className="h-3.5 w-3.5 text-brand" />
                     Contraseña Inicial
                   </label>
@@ -258,16 +295,18 @@ export function CreateUserPage() {
                     className="rounded-none bg-surface-muted border-border text-foreground text-sm placeholder:text-foreground-muted focus:border-brand"
                   />
                   {formErrors.password && (
-                    <p id="password-error" className="text-caption text-destructive">{formErrors.password}</p>
+                    <p id="password-error" className="text-caption text-destructive">
+                      {formErrors.password}
+                    </p>
                   )}
                 </div>
 
                 {/* Rol de Usuario */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5">
                     <Shield className="h-3.5 w-3.5 text-brand" />
                     Rol en la Plataforma
-                  </label>
+                  </span>
                   <select
                     value={formData.role}
                     onChange={(e) => handleChange('role', e.target.value as UserRole)}
@@ -277,7 +316,9 @@ export function CreateUserPage() {
                     <option value={UserRole.Seller}>Vendedor</option>
                     <option value={UserRole.LogisticsOperator}>Operador Logístico</option>
                     <option value={UserRole.Supervisor}>Supervisor de Auditoría</option>
-                    <option value={UserRole.Administrator}>Administrador de Plataforma</option>
+                    <option value={UserRole.Administrator}>
+                      Administrador de Plataforma
+                    </option>
                     <option value={UserRole.Buyer}>Comprador</option>
                   </select>
                   {formErrors.role && (
@@ -294,7 +335,8 @@ export function CreateUserPage() {
                 >
                   {createMutation.isPending ? (
                     <>
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> Creando Usuario...
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> Creando
+                      Usuario...
                     </>
                   ) : (
                     <>
@@ -315,7 +357,9 @@ export function CreateUserPage() {
               Invariante de Sesión Activa (INV-APP-01)
             </h3>
             <p className="text-xs text-foreground-muted leading-relaxed">
-              La creación de usuarios por parte de un Administrador NO altera ni reemplaza la sesión activa en memoria RAM del operador actual. Las credenciales registradas quedan listas para su uso independiente.
+              La creación de usuarios por parte de un Administrador NO altera ni reemplaza
+              la sesión activa en memoria RAM del operador actual. Las credenciales
+              registradas quedan listas para su uso independiente.
             </p>
           </div>
 
@@ -326,19 +370,27 @@ export function CreateUserPage() {
             <div className="space-y-3 text-xs text-foreground-muted">
               <div>
                 <span className="font-semibold text-foreground block">Vendedor:</span>
-                Catálogo propio, variantes físicas, existencias por bodega y aprobación de devoluciones.
+                Catálogo propio, variantes físicas, existencias por bodega y aprobación de
+                devoluciones.
               </div>
               <div>
-                <span className="font-semibold text-foreground block">Operador Logístico:</span>
-                Empaque, despacho y certificación exclusiva de entrega, más inspección física.
+                <span className="font-semibold text-foreground block">
+                  Operador Logístico:
+                </span>
+                Empaque, despacho y certificación exclusiva de entrega, más inspección
+                física.
               </div>
               <div>
                 <span className="font-semibold text-foreground block">Supervisor:</span>
-                Auditoría transversal 360° en modo sólo lectura y ajuste por conteo físico (ADR-0021).
+                Auditoría transversal 360° en modo sólo lectura y ajuste por conteo físico
+                (ADR-0021).
               </div>
               <div>
-                <span className="font-semibold text-foreground block">Administrador:</span>
-                Control total RBAC, bodegas físicas, facturación split y acreditación de reembolsos.
+                <span className="font-semibold text-foreground block">
+                  Administrador:
+                </span>
+                Control total RBAC, bodegas físicas, facturación split y acreditación de
+                reembolsos.
               </div>
             </div>
           </div>

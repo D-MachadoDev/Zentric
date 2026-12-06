@@ -1,41 +1,44 @@
-import { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import {
-  useOrderQuery,
-  usePayOrderMutation,
-  useCheckoutOrderMutation,
-  useCancelOrderMutation,
-} from '../../core';
-import { useUserProfileQuery, useUpdateUserProfileMutation } from '../../core';
-import { OrderStatus, type Order, type OrderItem } from '../../core';
-import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
   Button,
   Input,
-  Badge,
-  Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
   MoneyAmount,
+  Skeleton,
 } from '@zentric/ui';
 import {
-  ArrowLeft,
-  CreditCard,
-  Clock,
-  ShieldCheck,
-  CheckCircle2,
   AlertCircle,
+  ArrowLeft,
+  Building2,
+  Check,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  Edit3,
   Lock,
   MapPin,
   Package,
   RefreshCw,
-  Edit3,
+  ShieldCheck,
+  Smartphone,
   Truck,
   XCircle,
-  Building2,
-  Smartphone,
-  Check,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  type Order,
+  type OrderItem,
+  OrderStatus,
+  useCancelOrderMutation,
+  useCheckoutOrderMutation,
+  useOrderQuery,
+  usePayOrderMutation,
+  useUpdateUserProfileMutation,
+  useUserProfileQuery,
+} from '../../core';
 
 /**
  * Consola de Pago y Reserva Atómica para el Comprador (Above the Fold / 2 Columnas).

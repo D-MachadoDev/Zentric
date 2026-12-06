@@ -1,5 +1,19 @@
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Skeleton,
+  StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@zentric/ui';
 import {
   Activity,
   AlertCircle,
@@ -13,28 +27,7 @@ import {
   ShoppingBag,
   Sliders,
 } from 'lucide-react';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Skeleton,
-  StatusBadge,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from '@zentric/ui';
-import {
-  useFulfillmentsPagedQuery,
-  useHealthQuery,
-  useInvoicesPagedQuery,
-  useOrdersPagedQuery,
-  useReturnsPagedQuery,
-} from '../../core';
+import { useState } from 'react';
 import type {
   FulfillmentOrder,
   Invoice,
@@ -48,12 +41,15 @@ import type {
 import {
   FulfillmentStatus,
   InvoiceType,
+  NOMBRES_DE_ESTADO_DE_PEDIDO,
   OrderStatus,
   ReturnStatus,
-} from '../../core';
-import {
-  NOMBRES_DE_ESTADO_DE_PEDIDO,
   TONOS_DE_ESTADO_DE_PEDIDO,
+  useFulfillmentsPagedQuery,
+  useHealthQuery,
+  useInvoicesPagedQuery,
+  useOrdersPagedQuery,
+  useReturnsPagedQuery,
 } from '../../core';
 
 /**
@@ -82,28 +78,48 @@ export function SupervisorDashboardPage() {
     page: ordersPage - 1,
     size: 10,
   };
-  const { data: ordersResult, isLoading: isLoadingOrders, isError: isErrorOrders, refetch: refetchOrders } = useOrdersPagedQuery(ordersParams);
+  const {
+    data: ordersResult,
+    isLoading: isLoadingOrders,
+    isError: isErrorOrders,
+    refetch: refetchOrders,
+  } = useOrdersPagedQuery(ordersParams);
   const orders = ordersResult?.items ?? [];
 
   const fulfillmentsParams: ListFulfillmentsPagedParams = {
     page: fulfillmentsPage - 1,
     size: 10,
   };
-  const { data: fulfillmentsResult, isLoading: isLoadingFulfillments, isError: isErrorFulfillments, refetch: refetchFulfillments } = useFulfillmentsPagedQuery(fulfillmentsParams);
+  const {
+    data: fulfillmentsResult,
+    isLoading: isLoadingFulfillments,
+    isError: isErrorFulfillments,
+    refetch: refetchFulfillments,
+  } = useFulfillmentsPagedQuery(fulfillmentsParams);
   const fulfillments = fulfillmentsResult?.items ?? [];
 
   const returnsParams: ListReturnsPagedParams = {
     page: returnsPage - 1,
     size: 10,
   };
-  const { data: returnsResult, isLoading: isLoadingReturns, isError: isErrorReturns, refetch: refetchReturns } = useReturnsPagedQuery(returnsParams);
+  const {
+    data: returnsResult,
+    isLoading: isLoadingReturns,
+    isError: isErrorReturns,
+    refetch: refetchReturns,
+  } = useReturnsPagedQuery(returnsParams);
   const returns = returnsResult?.items ?? [];
 
   const invoicesParams: ListInvoicesPagedParams = {
     page: invoicesPage - 1,
     size: 10,
   };
-  const { data: invoicesResult, isLoading: isLoadingInvoices, isError: isErrorInvoices, refetch: refetchInvoices } = useInvoicesPagedQuery(invoicesParams);
+  const {
+    data: invoicesResult,
+    isLoading: isLoadingInvoices,
+    isError: isErrorInvoices,
+    refetch: refetchInvoices,
+  } = useInvoicesPagedQuery(invoicesParams);
   const invoices = invoicesResult?.items ?? [];
 
   const isLoading =
@@ -134,7 +150,10 @@ export function SupervisorDashboardPage() {
         <Skeleton className="h-10 w-72 bg-surface rounded-none" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-28 rounded-none border border-border bg-surface" />
+            <Skeleton
+              key={i}
+              className="h-28 rounded-none border border-border bg-surface"
+            />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -146,41 +165,52 @@ export function SupervisorDashboardPage() {
   }
 
   // Cálculos de auditoría transversal
-  const masterInvoices = invoices.filter((inv: Invoice) => inv.type === InvoiceType.Master);
-  const zentricInvoices = invoices.filter((inv: Invoice) => inv.type === InvoiceType.ZentricDetail);
-  const vendorInvoices = invoices.filter((inv: Invoice) => inv.type === InvoiceType.VendorDetail);
+  const masterInvoices = invoices.filter(
+    (inv: Invoice) => inv.type === InvoiceType.Master,
+  );
+  const zentricInvoices = invoices.filter(
+    (inv: Invoice) => inv.type === InvoiceType.ZentricDetail,
+  );
+  const vendorInvoices = invoices.filter(
+    (inv: Invoice) => inv.type === InvoiceType.VendorDetail,
+  );
   const totalFacturado = masterInvoices.reduce((acc, inv) => acc + inv.totalAmount, 0);
   const totalComisiones = zentricInvoices.reduce((acc, inv) => acc + inv.totalAmount, 0);
-  const totalLiquidadoVendedor = vendorInvoices.reduce((acc, inv) => acc + inv.totalAmount, 0);
+  const totalLiquidadoVendedor = vendorInvoices.reduce(
+    (acc, inv) => acc + inv.totalAmount,
+    0,
+  );
   const sumaSplit = totalComisiones + totalLiquidadoVendedor;
   const cuadreSplitExacto = totalFacturado === sumaSplit;
 
-  const invoicedOrderIds = new Set(masterInvoices.map((inv: Invoice) => inv.customerOrderId));
+  const invoicedOrderIds = new Set(
+    masterInvoices.map((inv: Invoice) => inv.customerOrderId),
+  );
   const pedidosSinFacturaMaestra = orders.filter(
     (o: OrderListItem) =>
       (o.status === OrderStatus.Paid ||
         o.status === OrderStatus.Dispatched ||
         o.status === OrderStatus.Delivered) &&
-      !invoicedOrderIds.has(o.id)
+      !invoicedOrderIds.has(o.id),
   ).length;
   const approvedPendingRefunds = returns.filter(
-    (r: ReturnRequest) => r.status === ReturnStatus.Approved
+    (r: ReturnRequest) => r.status === ReturnStatus.Approved,
   ).length;
 
   const paidOrDeliveredOrders = orders.filter(
     (o: OrderListItem) =>
       o.status === OrderStatus.Paid ||
       o.status === OrderStatus.Dispatched ||
-      o.status === OrderStatus.Delivered
+      o.status === OrderStatus.Delivered,
   ).length;
 
   const cancelledFulfillmentsCount = fulfillments.filter(
-    (f: FulfillmentOrder) => f.status === FulfillmentStatus.Cancelled
+    (f: FulfillmentOrder) => f.status === FulfillmentStatus.Cancelled,
   ).length;
 
   const activeReturnsCount = returns.filter(
     (r: ReturnRequest) =>
-      r.status === ReturnStatus.Requested || r.status === ReturnStatus.Approved
+      r.status === ReturnStatus.Requested || r.status === ReturnStatus.Approved,
   ).length;
 
   const isHealthy = health?.status === 'healthy';
@@ -194,15 +224,24 @@ export function SupervisorDashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Consola de Fiscalización y Auditoría
             </h1>
-            <Badge variant="outline" pill={true} className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill={true}
+              className="border-border text-brand font-mono text-xs"
+            >
               Supervisor 360°
             </Badge>
-            <Badge variant="outline" pill={true} className="border-border text-warning font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill={true}
+              className="border-border text-warning font-mono text-xs"
+            >
               Sólo Lectura
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Monitoreo transversal de pedidos, logística particionada, devoluciones y libro mayor tributario sin acceso a PII.
+            Monitoreo transversal de pedidos, logística particionada, devoluciones y libro
+            mayor tributario sin acceso a PII.
           </p>
         </div>
 
@@ -219,12 +258,16 @@ export function SupervisorDashboardPage() {
 
       {/* ── Alerta de Fallo Parcial en Telemetría ───────────────────────── */}
       {hasAnyError && (
-        <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
+        <Alert
+          variant="destructive"
+          className="rounded-none border-destructive bg-destructive/10 text-destructive"
+        >
           <AlertCircle className="h-4 w-4 text-destructive" />
           <AlertTitle>Fallo parcial en telemetría de fiscalización</AlertTitle>
           <AlertDescription className="flex items-center justify-between gap-4">
             <span>
-              Uno o más flujos auditados reportaron error de comunicación. Puede reintentar la sincronización.
+              Uno o más flujos auditados reportaron error de comunicación. Puede
+              reintentar la sincronización.
             </span>
             <Button
               variant="outline"
@@ -347,14 +390,21 @@ export function SupervisorDashboardPage() {
                     <TableRow className="border-b border-border bg-surface-muted/40">
                       <TableHead className="py-2.5 px-3">ID Pedido</TableHead>
                       <TableHead className="py-2.5 px-3">Estado</TableHead>
-                      <TableHead numeric className="py-2.5 px-3 text-right">Líneas</TableHead>
-                      <TableHead numeric className="py-2.5 px-3 text-right">Importe</TableHead>
+                      <TableHead numeric className="py-2.5 px-3 text-right">
+                        Líneas
+                      </TableHead>
+                      <TableHead numeric className="py-2.5 px-3 text-right">
+                        Importe
+                      </TableHead>
                       <TableHead className="py-2.5 px-3 text-right">Expediente</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="divide-y divide-border/40">
                     {orders.slice(0, 6).map((ord: OrderListItem) => (
-                      <TableRow key={ord.id} className="hover:bg-surface-muted/40 transition-colors">
+                      <TableRow
+                        key={ord.id}
+                        className="hover:bg-surface-muted/40 transition-colors"
+                      >
                         <TableCell className="py-3 px-3 font-mono text-foreground">
                           #{ord.id.substring(0, 8)}
                         </TableCell>
@@ -363,10 +413,16 @@ export function SupervisorDashboardPage() {
                             {NOMBRES_DE_ESTADO_DE_PEDIDO[ord.status]}
                           </StatusBadge>
                         </TableCell>
-                        <TableCell numeric className="py-3 px-3 text-right font-mono text-foreground-muted tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-3 px-3 text-right font-mono text-foreground-muted tabular-nums"
+                        >
                           {ord.itemCount}
                         </TableCell>
-                        <TableCell numeric className="py-3 px-3 text-right font-mono font-semibold text-brand tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-3 px-3 text-right font-mono font-semibold text-brand tabular-nums"
+                        >
                           ${ord.totalAmount.toLocaleString('es-CO')}
                         </TableCell>
                         <TableCell className="py-3 px-3 text-right">
@@ -446,19 +502,25 @@ export function SupervisorDashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 font-mono text-xs">
               <div className="rounded-none border border-border bg-surface p-3 flex items-center justify-between">
                 <span className="text-foreground-muted">Pagados sin Factura:</span>
-                <span className={`font-bold tabular-nums ${pedidosSinFacturaMaestra > 0 ? 'text-warning' : 'text-brand'}`}>
+                <span
+                  className={`font-bold tabular-nums ${pedidosSinFacturaMaestra > 0 ? 'text-warning' : 'text-brand'}`}
+                >
                   {pedidosSinFacturaMaestra}
                 </span>
               </div>
               <div className="rounded-none border border-border bg-surface p-3 flex items-center justify-between">
                 <span className="text-foreground-muted">Quiebres Stock Fantasma:</span>
-                <span className={`font-bold tabular-nums ${cancelledFulfillmentsCount > 0 ? 'text-warning' : 'text-brand'}`}>
+                <span
+                  className={`font-bold tabular-nums ${cancelledFulfillmentsCount > 0 ? 'text-warning' : 'text-brand'}`}
+                >
                   {cancelledFulfillmentsCount}
                 </span>
               </div>
               <div className="rounded-none border border-border bg-surface p-3 flex items-center justify-between">
                 <span className="text-foreground-muted">Por Reembolsar (Admin):</span>
-                <span className={`font-bold tabular-nums ${approvedPendingRefunds > 0 ? 'text-warning' : 'text-brand'}`}>
+                <span
+                  className={`font-bold tabular-nums ${approvedPendingRefunds > 0 ? 'text-warning' : 'text-brand'}`}
+                >
                   {approvedPendingRefunds}
                 </span>
               </div>
@@ -477,7 +539,9 @@ export function SupervisorDashboardPage() {
               <div className="flex items-center gap-1.5">
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    isHealthy && !isErrorHealth ? 'bg-brand' : 'bg-destructive animate-pulse'
+                    isHealthy && !isErrorHealth
+                      ? 'bg-brand'
+                      : 'bg-destructive animate-pulse'
                   }`}
                 />
                 <span className="text-xs font-mono text-foreground">
@@ -509,7 +573,11 @@ export function SupervisorDashboardPage() {
               <span>Aislamiento de Privacidad (Sin PII)</span>
             </div>
             <p className="text-[11px] text-foreground-muted leading-relaxed">
-              Por cumplimiento de la política <code className="font-mono text-foreground">UserAdministration</code>, el Supervisor audita identificadores transaccionales sin consultar el directorio de datos personales (<code className="font-mono text-foreground">/api/users</code>).
+              Por cumplimiento de la política{' '}
+              <code className="font-mono text-foreground">UserAdministration</code>, el
+              Supervisor audita identificadores transaccionales sin consultar el
+              directorio de datos personales (
+              <code className="font-mono text-foreground">/api/users</code>).
             </p>
           </div>
 

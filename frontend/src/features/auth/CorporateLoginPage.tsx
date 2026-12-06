@@ -1,23 +1,23 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearch, Link } from '@tanstack/react-router';
-import { useLoginMutation, LoginSchema, UserRole, mensajeDeError } from '../../core';
-import { sanitizeRedirect } from './LoginPage';
-import { getRoleHomePath } from '../../app/guards/routeGuards';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import {
-  Button,
-  Input,
-  PasswordInput,
   BoundaryNoticeCard,
-  Label,
+  type BrandRole,
+  Button,
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
+  Input,
+  Label,
   LogoMark,
-  type BrandRole,
+  PasswordInput,
 } from '@zentric/ui';
-import { ArrowRight, AlertCircle, Lock } from 'lucide-react';
+import { AlertCircle, ArrowRight, Lock } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { getRoleHomePath } from '../../app/guards/routeGuards';
+import { LoginSchema, mensajeDeError, UserRole, useLoginMutation } from '../../core';
+import { sanitizeRedirect } from './LoginPage';
 
 interface CorporateRoleIdentity {
   role: Exclude<BrandRole, 'buyer'>;
@@ -193,7 +193,7 @@ export function CorporateLoginPage() {
                         : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                     }`}
                   >
-                    <LogoMark role={item.role} className="size-3.5 shrink-0" />
+                    <LogoMark userRole={item.role} className="size-3.5 shrink-0" />
                     <span className="truncate">{item.label}</span>
                   </button>
                 );

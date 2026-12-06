@@ -1,21 +1,21 @@
+import { Loader2, Package, ShieldCheck, Upload, X } from 'lucide-react';
 import * as React from 'react';
+import type {
+  ProductFeedbackSubmission,
+  Proposal1ProductReview,
+} from '@/features/buyer/types/feedback.types';
+import { Badge } from '@/ui/atoms/Badge';
+import { Button } from '@/ui/atoms/Button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from '@/ui/atoms/Dialog';
-import { Button } from '@/ui/atoms/Button';
 import { Textarea } from '@/ui/atoms/Textarea';
-import { Badge } from '@/ui/atoms/Badge';
-import { RatingStars } from '@/ui/molecules/RatingStars';
-import { ShieldCheck, Package, Upload, X, Loader2 } from 'lucide-react';
 import { cn } from '@/ui/lib/cn';
-import {
-  type ProductFeedbackSubmission,
-  type Proposal1ProductReview,
-} from '@/features/buyer/types/feedback.types';
+import { RatingStars } from '@/ui/molecules/RatingStars';
 
 export type { ProductFeedbackSubmission, Proposal1ProductReview };
 
@@ -246,9 +246,8 @@ export function ProductReviewModal({
             >
               Aspectos a destacar (opcional)
             </span>
-            <div
-              className="flex flex-wrap gap-1.5"
-              role="group"
+            <fieldset
+              className="m-0 flex min-w-0 flex-wrap gap-1.5 border-0 p-0"
               aria-labelledby="review-tags-label"
             >
               {PRODUCT_TAG_OPTIONS.map((tag) => {
@@ -269,7 +268,7 @@ export function ProductReviewModal({
                   </button>
                 );
               })}
-            </div>
+            </fieldset>
           </div>
 
           {/* Reseña escrita */}
@@ -306,9 +305,9 @@ export function ProductReviewModal({
           {/* Subida de fotos compacta (Sustracción: trigger plano, cero dropzones gigantes) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
+              <span className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
                 Fotos reales del producto ({photos.length}/4)
-              </label>
+              </span>
             </div>
             <input
               ref={fileInputRef}
@@ -318,6 +317,7 @@ export function ProductReviewModal({
               onChange={handleFileChange}
               className="hidden"
               id="proposal1-file-input"
+              aria-label="Fotos reales del producto"
             />
             {photos.length < 4 && (
               <Button
@@ -336,7 +336,7 @@ export function ProductReviewModal({
               <div className="flex flex-wrap gap-2 pt-1">
                 {photos.map((url, idx) => (
                   <div
-                    key={idx}
+                    key={url}
                     className="border-border relative size-14 overflow-hidden rounded-md border"
                   >
                     <img

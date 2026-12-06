@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { ImageOff } from 'lucide-react';
+import { useState } from 'react';
 
 /**
  * Galería de la ficha de producto: una foto protagonista y la tira de
@@ -25,7 +25,10 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
       <div className="relative w-full aspect-square sm:aspect-[4/3] lg:aspect-[4/5] max-h-[560px] mx-auto flex items-center justify-center overflow-hidden rounded-2xl sm:rounded-3xl border border-zinc-200/80 dark:border-zinc-800 bg-surface-muted dark:bg-surface-secondary shadow-xs group">
         {/* Badge flotante: Envío Gratuito (superficie opaca de alto contraste sobre fotos) */}
         <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-700/80 bg-white/95 dark:bg-zinc-900/95 px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 shadow-sm max-w-[calc(100%-1.5rem)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" aria-hidden="true" />
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse"
+            aria-hidden="true"
+          />
           <span className="truncate">Envío 100% Gratuito</span>
         </div>
 
@@ -57,16 +60,15 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
 
       {/* Tira inferior de miniaturas scrollable con snap (fila de 4-5 imágenes) */}
       {hasMany && (
-        <div
-          role="group"
+        <fieldset
           aria-label="Fotos del producto"
-          className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-2 pt-1 scrollbar-none snap-x snap-mandatory"
+          className="flex min-w-0 items-center gap-2.5 sm:gap-3 overflow-x-auto border-0 pb-2 pt-1 scrollbar-none snap-x snap-mandatory"
         >
           {images.map((src, index) => {
             const selected = index === safeIndex;
             return (
               <button
-                key={`${src}-${index}`}
+                key={src}
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 aria-label={`Ver foto ${index + 1} de ${images.length}`}
@@ -86,7 +88,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
               </button>
             );
           })}
-        </div>
+        </fieldset>
       )}
     </figure>
   );

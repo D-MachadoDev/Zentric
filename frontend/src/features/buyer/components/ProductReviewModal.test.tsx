@@ -1,10 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import {
-  ProductReviewModal,
-  type ProductFeedbackSubmission,
-} from './ProductReviewModal';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type ProductFeedbackSubmission, ProductReviewModal } from './ProductReviewModal';
 
 describe('ProductReviewModal Suite', () => {
   beforeEach(() => {
@@ -27,7 +24,7 @@ describe('ProductReviewModal Suite', () => {
 
     expect(screen.getByText('Calificar Producto')).toBeInTheDocument();
     expect(
-      screen.getByText('Apple iPhone 16 Pro Max — 256GB Titanio Natural')
+      screen.getByText('Apple iPhone 16 Pro Max — 256GB Titanio Natural'),
     ).toBeInTheDocument();
     expect(screen.getByText('Compra verificada')).toBeInTheDocument();
     expect(screen.getByText('Pedido #ZT-88492')).toBeInTheDocument();
@@ -51,14 +48,12 @@ describe('ProductReviewModal Suite', () => {
     const user = userEvent.setup();
     const handleSubmit = vi.fn();
 
-    render(
-      <ProductReviewModal {...defaultProps} onSubmitReview={handleSubmit} />
-    );
+    render(<ProductReviewModal {...defaultProps} onSubmitReview={handleSubmit} />);
 
     // Select 5 stars
-    const starButtons = screen.getAllByRole('button').filter((b) =>
-      b.getAttribute('aria-label')?.includes('estrella')
-    );
+    const starButtons = screen
+      .getAllByRole('button')
+      .filter((b) => b.getAttribute('aria-label')?.includes('estrella'));
     expect(starButtons.length).toBe(5);
     await user.click(starButtons[4]!); // 5th star
 
@@ -79,15 +74,12 @@ describe('ProductReviewModal Suite', () => {
     expect(tagDisplay).toHaveClass('bg-primary');
 
     // Type review
-    const reviewContent =
-      'Hardware extraordinario, acabado de titanio mate impecable.';
-    const textarea = screen.getByPlaceholderText(
-      /¿Qué tal fue el rendimiento/i
-    );
+    const reviewContent = 'Hardware extraordinario, acabado de titanio mate impecable.';
+    const textarea = screen.getByPlaceholderText(/¿Qué tal fue el rendimiento/i);
     await user.type(textarea, reviewContent);
 
     expect(
-      screen.getByText(new RegExp(`${reviewContent.length} / 500`))
+      screen.getByText(new RegExp(`${reviewContent.length} / 500`)),
     ).toBeInTheDocument();
 
     // Submit review
@@ -103,7 +95,7 @@ describe('ProductReviewModal Suite', () => {
     expect(payload.productTags).toContain('Calidad de materiales');
     expect(payload.productTags).toContain('Pantalla');
     expect(payload.reviewText).toBe(
-      'Hardware extraordinario, acabado de titanio mate impecable.'
+      'Hardware extraordinario, acabado de titanio mate impecable.',
     );
     expect(defaultProps.onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -111,9 +103,7 @@ describe('ProductReviewModal Suite', () => {
   it('enforces 500 characters limit on review text', () => {
     render(<ProductReviewModal {...defaultProps} />);
 
-    const textarea = screen.getByPlaceholderText(
-      /¿Qué tal fue el rendimiento/i
-    );
+    const textarea = screen.getByPlaceholderText(/¿Qué tal fue el rendimiento/i);
 
     const text550 = 'A'.repeat(550);
     fireEvent.change(textarea, { target: { value: text550 } });
@@ -136,20 +126,19 @@ describe('ProductReviewModal Suite', () => {
       <ProductReviewModal
         {...defaultProps}
         onSubmitProductFeedback={handleProductFeedback}
-      />
+      />,
     );
 
-    const starButtons = screen.getAllByRole('button').filter((b) =>
-      b.getAttribute('aria-label')?.includes('estrella')
-    );
+    const starButtons = screen
+      .getAllByRole('button')
+      .filter((b) => b.getAttribute('aria-label')?.includes('estrella'));
     await user.click(starButtons[3]!); // 4 stars
 
     const submitButton = screen.getByRole('button', { name: 'Publicar Reseña' });
     await user.click(submitButton);
 
     expect(handleProductFeedback).toHaveBeenCalledTimes(1);
-    const submission: ProductFeedbackSubmission =
-      handleProductFeedback.mock.calls[0]![0];
+    const submission: ProductFeedbackSubmission = handleProductFeedback.mock.calls[0]![0];
     expect(submission.orderId).toBe('ZT-88492');
     expect(submission.productId).toBe('iphone-16-pro-max');
     expect(submission.rating).toBe(4);
@@ -158,9 +147,7 @@ describe('ProductReviewModal Suite', () => {
   });
 
   it('does not display verified purchase badge when isVerifiedPurchase is false', () => {
-    render(
-      <ProductReviewModal {...defaultProps} isVerifiedPurchase={false} />
-    );
+    render(<ProductReviewModal {...defaultProps} isVerifiedPurchase={false} />);
 
     expect(screen.queryByText('Compra verificada')).not.toBeInTheDocument();
   });

@@ -1,24 +1,30 @@
-import { useState } from 'react';
-import { useSearch, Link, useNavigate } from '@tanstack/react-router';
-import { useOrdersQuery, useOrderQuery } from '../../core';
-import { useRequestReturnMutation } from '../../core';
-import { OrderStatus, type Order, type OrderItem, type OrderListItem } from '../../core';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Button,
   Input,
   Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
 } from '@zentric/ui';
 import {
-  ArrowLeft,
-  RotateCcw,
-  CheckCircle2,
   AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
   Package,
+  RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
+import { useState } from 'react';
+import {
+  type Order,
+  type OrderItem,
+  type OrderListItem,
+  OrderStatus,
+  useOrderQuery,
+  useOrdersQuery,
+  useRequestReturnMutation,
+} from '../../core';
 import { validateReturnRequest } from './returnValidation';
 
 /**

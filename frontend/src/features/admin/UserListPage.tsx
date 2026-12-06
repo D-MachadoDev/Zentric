@@ -1,24 +1,13 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
-  Users,
-  Search,
-  UserPlus,
-  ShieldAlert,
-  ShieldCheck,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle,
-} from 'lucide-react';
-import {
-  Button,
-  Badge,
-  Input,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
   Pagination,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
@@ -27,13 +16,24 @@ import {
   TableRow,
 } from '@zentric/ui';
 import {
-  useUsersPagedQuery,
-  useBlockUserMutation,
-  useActivateUserMutation,
-} from '../../core';
+  AlertCircle,
+  CheckCircle,
+  RefreshCw,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { useState } from 'react';
 import type { ListUsersPagedParams, User } from '../../core';
-import { UserRole } from '../../core';
-import { NOMBRES_DE_ROL } from '../../core';
+import {
+  NOMBRES_DE_ROL,
+  UserRole,
+  useActivateUserMutation,
+  useBlockUserMutation,
+  useUsersPagedQuery,
+} from '../../core';
 
 export function UserListPage() {
   const [roleFilter, setRoleFilter] = useState<string>('All');

@@ -1,5 +1,21 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  Pagination,
+  Skeleton,
+  StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@zentric/ui';
 import {
   AlertCircle,
   Eye,
@@ -8,29 +24,13 @@ import {
   ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Input,
-  Skeleton,
-  StatusBadge,
-  Pagination,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from '@zentric/ui';
-import { useOrdersPagedQuery } from '../../core';
+import { useState } from 'react';
 import type { ListOrdersPagedParams, OrderListItem } from '../../core';
-import { OrderStatus } from '../../core';
 import {
   NOMBRES_DE_ESTADO_DE_PEDIDO,
+  OrderStatus,
   TONOS_DE_ESTADO_DE_PEDIDO,
+  useOrdersPagedQuery,
 } from '../../core';
 
 /**
@@ -56,7 +56,14 @@ export function SupervisorOrdersPage() {
     size: 20,
   };
 
-  const { data: pagedResult, isLoading, isError, error, refetch, isFetching } = useOrdersPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useOrdersPagedQuery(params);
   const orders = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
@@ -92,11 +99,16 @@ export function SupervisorOrdersPage() {
   if (isError) {
     return (
       <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
+        <Alert
+          variant="destructive"
+          className="rounded-none border-destructive bg-destructive/10 text-destructive"
+        >
           <AlertCircle className="h-5 w-5 text-destructive" />
           <AlertTitle>Error al cargar pedidos globales</AlertTitle>
           <AlertDescription>
-            {error instanceof Error ? error.message : 'Ocurrió un error inesperado al consultar los pedidos.'}
+            {error instanceof Error
+              ? error.message
+              : 'Ocurrió un error inesperado al consultar los pedidos.'}
           </AlertDescription>
         </Alert>
         <Button
@@ -120,15 +132,24 @@ export function SupervisorOrdersPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Auditoría Global de Pedidos
             </h1>
-            <Badge variant="outline" pill={true} className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill={true}
+              className="border-border text-brand font-mono text-xs"
+            >
               {orders.length} Pedidos
             </Badge>
-            <Badge variant="outline" pill={true} className="border-border text-warning font-mono text-xs">
+            <Badge
+              variant="outline"
+              pill={true}
+              className="border-border text-warning font-mono text-xs"
+            >
               Sólo Lectura
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Inspección transversal de órdenes de compra en toda la plataforma sin acciones de alteración comercial.
+            Inspección transversal de órdenes de compra en toda la plataforma sin acciones
+            de alteración comercial.
           </p>
         </div>
 
@@ -169,7 +190,9 @@ export function SupervisorOrdersPage() {
             >
               <option value="All">Todos los Estados</option>
               <option value={OrderStatus.Cart}>En Carrito</option>
-              <option value={OrderStatus.PendingPayment}>Pendiente de Pago (15 min)</option>
+              <option value={OrderStatus.PendingPayment}>
+                Pendiente de Pago (15 min)
+              </option>
               <option value={OrderStatus.Paid}>Pagado</option>
               <option value={OrderStatus.Dispatched}>Despachado</option>
               <option value={OrderStatus.Delivered}>Entregado</option>
@@ -180,9 +203,12 @@ export function SupervisorOrdersPage() {
           {filteredOrders.length === 0 ? (
             <div className="rounded-none border border-border bg-surface p-12 text-center">
               <ShoppingBag className="h-10 w-10 text-foreground-muted mx-auto mb-3" />
-              <h3 className="text-sm font-semibold text-foreground">No se encontraron pedidos</h3>
+              <h3 className="text-sm font-semibold text-foreground">
+                No se encontraron pedidos
+              </h3>
               <p className="text-xs text-foreground-muted mt-1">
-                No existen órdenes que coincidan con el estado o término de búsqueda indicado.
+                No existen órdenes que coincidan con el estado o término de búsqueda
+                indicado.
               </p>
             </div>
           ) : (
@@ -193,8 +219,12 @@ export function SupervisorOrdersPage() {
                     <TableHead className="py-3 px-4">ID Pedido</TableHead>
                     <TableHead className="py-3 px-4">Comprador (Ref)</TableHead>
                     <TableHead className="py-3 px-4">Estado</TableHead>
-                    <TableHead numeric className="py-3 px-4 text-right">Líneas</TableHead>
-                    <TableHead numeric className="py-3 px-4 text-right">Total</TableHead>
+                    <TableHead numeric className="py-3 px-4 text-right">
+                      Líneas
+                    </TableHead>
+                    <TableHead numeric className="py-3 px-4 text-right">
+                      Total
+                    </TableHead>
                     <TableHead className="py-3 px-4 text-right">Auditoría</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -228,12 +258,20 @@ export function SupervisorOrdersPage() {
                             {NOMBRES_DE_ESTADO_DE_PEDIDO[ord.status]}
                           </StatusBadge>
                         </TableCell>
-                        <TableCell numeric className="py-4 px-4 text-right font-mono text-foreground-muted tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-4 px-4 text-right font-mono text-foreground-muted tabular-nums"
+                        >
                           {ord.itemCount}
                         </TableCell>
-                        <TableCell numeric className="py-4 px-4 text-right font-mono font-bold text-brand tabular-nums">
+                        <TableCell
+                          numeric
+                          className="py-4 px-4 text-right font-mono font-bold text-brand tabular-nums"
+                        >
                           ${ord.totalAmount.toLocaleString('es-CO')}{' '}
-                          <span className="text-[10px] text-foreground-muted">{ord.currency}</span>
+                          <span className="text-[10px] text-foreground-muted">
+                            {ord.currency}
+                          </span>
                         </TableCell>
                         <TableCell className="py-4 px-4 text-right">
                           <Link
@@ -262,7 +300,6 @@ export function SupervisorOrdersPage() {
               className="mt-6"
             />
           )}
-
         </section>
 
         {/* Lado Derecho (35%): Resumen de Orden Seleccionada ────────────── */}
@@ -288,22 +325,31 @@ export function SupervisorOrdersPage() {
               <div className="space-y-3 text-xs font-mono">
                 <div className="flex justify-between">
                   <span className="text-foreground-muted font-sans">Ref. Comprador:</span>
-                  <span className="text-foreground">{selectedOrder.buyerId ?? 'N/A'}</span>
+                  <span className="text-foreground">
+                    {selectedOrder.buyerId ?? 'N/A'}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-foreground-muted font-sans">Cantidad de Ítems:</span>
-                  <span className="text-foreground tabular-nums">{selectedOrder.itemCount}</span>
+                  <span className="text-foreground-muted font-sans">
+                    Cantidad de Ítems:
+                  </span>
+                  <span className="text-foreground tabular-nums">
+                    {selectedOrder.itemCount}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-foreground-muted font-sans">Importe Total:</span>
                   <span className="text-brand font-bold tabular-nums">
-                    ${selectedOrder.totalAmount.toLocaleString('es-CO')} {selectedOrder.currency}
+                    ${selectedOrder.totalAmount.toLocaleString('es-CO')}{' '}
+                    {selectedOrder.currency}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-foreground-muted font-sans">Fecha Registro:</span>
                   <span className="text-foreground">
-                    {selectedOrder.createdAt ? selectedOrder.createdAt.substring(0, 10) : '—'}
+                    {selectedOrder.createdAt
+                      ? selectedOrder.createdAt.substring(0, 10)
+                      : '—'}
                   </span>
                 </div>
               </div>
@@ -331,7 +377,9 @@ export function SupervisorOrdersPage() {
               <span>Política OrderRead (Sólo Lectura)</span>
             </div>
             <p className="text-[11px] text-foreground-muted leading-relaxed">
-              El Supervisor tiene visibilidad global sobre todos los estados del ciclo de compra sin permisos para cancelar órdenes, ejecutar pagos ni modificar direcciones de entrega.
+              El Supervisor tiene visibilidad global sobre todos los estados del ciclo de
+              compra sin permisos para cancelar órdenes, ejecutar pagos ni modificar
+              direcciones de entrega.
             </p>
           </div>
         </section>
