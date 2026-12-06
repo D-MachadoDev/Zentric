@@ -1,4 +1,4 @@
 {
-  "src/**/*.{ts,tsx}": ["eslint --quiet", "prettier --write"],
-  "**/*.{json,css}": ["prettier --write"]
+  "src/**/*.{ts,tsx}": ["biome check --write"],
+  "**/*.{json,css}": ["biome check --write"]
 }
