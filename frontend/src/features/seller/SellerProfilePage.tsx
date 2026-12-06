@@ -1,26 +1,26 @@
-import { useState, useEffect, useRef, useContext } from 'react';
-import { AuthContext } from '../../app/providers/authContext';
-import { appServices } from '../../app/providers/appServices';
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
   Button,
   Input,
-  Badge,
-  Alert,
-  AlertTitle,
-  AlertDescription,
   Skeleton,
 } from '@zentric/ui';
 import {
-  Store,
-  ShieldCheck,
+  AlertCircle,
   Camera,
   CheckCircle2,
-  AlertCircle,
   Clock,
+  ShieldCheck,
+  Store,
   Trash2,
 } from 'lucide-react';
-import { getSellerProfile, updateSellerProfile } from './sellerApi';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { appServices } from '../../app/providers/appServices';
+import { AuthContext } from '../../app/providers/authContext';
 import type { SellerProfilePayload as SellerProfileData } from './sellerApi';
+import { getSellerProfile, updateSellerProfile } from './sellerApi';
 
 const STORAGE_KEY = 'zentric_seller_profile_override';
 
@@ -40,7 +40,10 @@ export function SellerProfilePage() {
   const [storeName, setStoreName] = useState('');
   const [logoUrl, setLogoUrl] = useState<string>('');
   const [isVerified, setIsVerified] = useState(false);
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -70,14 +73,8 @@ export function SellerProfilePage() {
 
         if (isMounted) {
           const effectiveName =
-            remoteData?.storeName ||
-            localData?.storeName ||
-            user?.fullName ||
-            '';
-          const effectiveLogo =
-            remoteData?.logoUrl ||
-            localData?.logoUrl ||
-            '';
+            remoteData?.storeName || localData?.storeName || user?.fullName || '';
+          const effectiveLogo = remoteData?.logoUrl || localData?.logoUrl || '';
           const effectiveVerified =
             remoteData?.isVerified ?? localData?.isVerified ?? false;
 
@@ -121,7 +118,10 @@ export function SellerProfilePage() {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!storeName.trim()) {
-      setFeedback({ type: 'error', message: 'El nombre comercial de la tienda es obligatorio.' });
+      setFeedback({
+        type: 'error',
+        message: 'El nombre comercial de la tienda es obligatorio.',
+      });
       return;
     }
 
@@ -141,7 +141,8 @@ export function SellerProfilePage() {
         message: '¡Perfil de tienda y marca actualizado exitosamente!',
       });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al guardar los cambios de la tienda.';
+      const msg =
+        err instanceof Error ? err.message : 'Error al guardar los cambios de la tienda.';
       setFeedback({ type: 'error', message: msg });
     } finally {
       setIsSaving(false);
@@ -176,7 +177,8 @@ export function SellerProfilePage() {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-foreground-muted">
-            Configura la identidad oficial y el nombre con el que tus compradores reconocen tu catálogo.
+            Configura la identidad oficial y el nombre con el que tus compradores
+            reconocen tu catálogo.
           </p>
         </div>
 
@@ -222,7 +224,10 @@ export function SellerProfilePage() {
       )}
 
       {/* ── Formulario Minimalista ───────────────────────────────────────── */}
-      <form onSubmit={handleSaveProfile} className="rounded-2xl border border-border/80 bg-surface p-6 sm:p-8 space-y-6 shadow-xs">
+      <form
+        onSubmit={handleSaveProfile}
+        className="rounded-2xl border border-border/80 bg-surface p-6 sm:p-8 space-y-6 shadow-xs"
+      >
         {/* Avatar Circular con Selector y Preview Inmediata */}
         <div className="flex flex-col items-center justify-center space-y-3">
           <div className="relative">
@@ -306,7 +311,10 @@ export function SellerProfilePage() {
 
         {/* Input de Nombre Comercial Oficial */}
         <div className="space-y-1.5 pt-2">
-          <label htmlFor="store-name" className="text-xs font-semibold text-foreground block">
+          <label
+            htmlFor="store-name"
+            className="text-xs font-semibold text-foreground block"
+          >
             Nombre Comercial Oficial de la Tienda <span className="text-danger">*</span>
           </label>
           <Input

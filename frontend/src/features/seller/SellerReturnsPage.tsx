@@ -1,51 +1,45 @@
-import { useState, useMemo } from 'react';
 import {
-  useReturnsPagedQuery,
-  useApproveReturnMutation,
-  useRejectReturnMutation,
-} from '../../core';
-import { useWarehousesQuery } from '../../core';
-import { useProductsPagedQuery } from '../../core';
-
-import { Pagination } from '@zentric/ui';
-import {
-  ReturnStatus,
-  type ReturnRequest,
-  type Warehouse,
-  type Product,
-  type ProductVariant,
-  type ListReturnsPagedParams,
-} from '../../core';
-import {
-  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
-  TONOS_DE_ESTADO_DE_DEVOLUCION,
-} from '../../core';
-import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
   Button,
   Input,
-  Badge,
+  Pagination,
   Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  StatusBadge,
   StateView,
+  StatusBadge,
 } from '@zentric/ui';
 import {
-  Search,
-  RefreshCw,
   AlertCircle,
-  CheckCircle2,
-  XCircle,
-  ShieldAlert,
-  ShieldCheck,
   Check,
-  X,
+  CheckCircle2,
   ChevronRight,
   Filter,
+  RefreshCw,
   RotateCcw,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+  XCircle,
 } from 'lucide-react';
-
+import { useMemo, useState } from 'react';
+import {
+  type ListReturnsPagedParams,
+  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
+  type Product,
+  type ProductVariant,
+  type ReturnRequest,
+  ReturnStatus,
+  TONOS_DE_ESTADO_DE_DEVOLUCION,
+  useApproveReturnMutation,
+  useProductsPagedQuery,
+  useRejectReturnMutation,
+  useReturnsPagedQuery,
+  useWarehousesQuery,
+  type Warehouse,
+} from '../../core';
 
 /**
  * Resolución Comercial de Devoluciones del Vendedor (SellerReturnsPage - Frontend-Role-Modules sección 2.3).
@@ -61,11 +55,16 @@ export function SellerReturnsPage() {
   const [selectedReturnId, setSelectedReturnId] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const [inspectionFilter, setInspectionFilter] = useState<'All' | 'good' | 'damaged'>('All');
+  const [inspectionFilter, setInspectionFilter] = useState<'All' | 'good' | 'damaged'>(
+    'All',
+  );
   const [warehouseFilter, setWarehouseFilter] = useState<'All' | string>('All');
-  const [sortOrder, setSortOrder] = useState<'recent' | 'oldest' | 'highest-qty'>('recent');
+  const [sortOrder, setSortOrder] = useState<'recent' | 'oldest' | 'highest-qty'>(
+    'recent',
+  );
 
-  const parsedStatus = statusFilter === 'All' ? undefined : (statusFilter as ReturnStatus);
+  const parsedStatus =
+    statusFilter === 'All' ? undefined : (statusFilter as ReturnStatus);
 
   // Pagination params for server-side pagination
   const params: ListReturnsPagedParams = {
@@ -74,7 +73,14 @@ export function SellerReturnsPage() {
     size: 20,
   };
 
-  const { data: pagedResult, isLoading, isError, error, refetch, isFetching } = useReturnsPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useReturnsPagedQuery(params);
   const returns = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
@@ -89,7 +95,9 @@ export function SellerReturnsPage() {
   const allWarehouses = warehouses ?? [];
   const allProducts = products;
 
-  const warehouseMap = new Map<string, Warehouse>(allWarehouses.map((w: Warehouse) => [w.id, w]));
+  const warehouseMap = new Map<string, Warehouse>(
+    allWarehouses.map((w: Warehouse) => [w.id, w]),
+  );
   const variantMap = new Map<string, { sku: string; name: string }>();
 
   allProducts.forEach((p: Product) => {
@@ -128,7 +136,14 @@ export function SellerReturnsPage() {
       }
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
-  }, [allReturns, searchTerm, statusFilter, inspectionFilter, warehouseFilter, sortOrder]);
+  }, [
+    allReturns,
+    searchTerm,
+    statusFilter,
+    inspectionFilter,
+    warehouseFilter,
+    sortOrder,
+  ]);
 
   const activeFiltersCount =
     (searchTerm.trim() ? 1 : 0) +
@@ -157,7 +172,9 @@ export function SellerReturnsPage() {
     setActionSuccess(null);
     try {
       await approveMutation.mutateAsync(id);
-      setActionSuccess('Devolución aprobada exitosamente. Las unidades reingresan a stock usado (ADR-0006).');
+      setActionSuccess(
+        'Devolución aprobada exitosamente. Las unidades reingresan a stock usado (ADR-0006).',
+      );
     } catch {
       // Error manejado en query client
     }
@@ -193,7 +210,10 @@ export function SellerReturnsPage() {
   if (isError) {
     return (
       <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
+        <Alert
+          variant="destructive"
+          className="rounded-none border-destructive bg-destructive/10 text-destructive"
+        >
           <AlertCircle className="h-5 w-5 text-destructive" />
           <AlertTitle>Error al cargar devoluciones</AlertTitle>
           <AlertDescription>
@@ -223,12 +243,16 @@ export function SellerReturnsPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Resolución de Devoluciones
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-mono text-xs">
+            <Badge
+              variant="outline"
+              className="border-border text-brand font-mono text-xs"
+            >
               {allReturns.length} Solicitudes
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Aprobación o rechazo comercial de solicitudes tras la inspección física en bodega (ADR-0006).
+            Aprobación o rechazo comercial de solicitudes tras la inspección física en
+            bodega (ADR-0006).
           </p>
         </div>
 
@@ -363,7 +387,6 @@ export function SellerReturnsPage() {
               }
             />
           ) : (
-
             <div className="space-y-3">
               {filteredReturns.map((r: ReturnRequest) => {
                 const isSelected = r.id === currentId;
@@ -371,19 +394,12 @@ export function SellerReturnsPage() {
                 const warehouse = warehouseMap.get(r.warehouseId);
 
                 return (
-                  <div
+                  <button
                     key={r.id}
-                    role="button"
-                    tabIndex={0}
+                    type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedReturnId(r.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedReturnId(r.id);
-                      }
-                    }}
-                    className={`rounded-none border p-5 cursor-pointer transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                    className={`rounded-none border p-5 cursor-pointer block w-full text-left transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
                       isSelected
                         ? 'border-brand bg-surface-muted shadow-lg shadow-brand/5'
                         : 'border-border bg-surface hover:border-border/80 hover:bg-surface-muted/40'
@@ -400,10 +416,12 @@ export function SellerReturnsPage() {
                           </StatusBadge>
                         </div>
                         <div className="text-xs text-foreground-muted">
-                          {variantInfo?.name ?? 'Producto devuelto'} • {r.quantity} unidades
+                          {variantInfo?.name ?? 'Producto devuelto'} • {r.quantity}{' '}
+                          unidades
                         </div>
                         <div className="text-[11px] font-mono text-foreground-muted">
-                          Pedido: #{r.customerOrderId.substring(0, 8)} • Bodega: {warehouse?.location ?? r.warehouseId}
+                          Pedido: #{r.customerOrderId.substring(0, 8)} • Bodega:{' '}
+                          {warehouse?.location ?? r.warehouseId}
                         </div>
                       </div>
 
@@ -424,7 +442,7 @@ export function SellerReturnsPage() {
                         />
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -439,7 +457,6 @@ export function SellerReturnsPage() {
               className="mt-6"
             />
           )}
-
         </section>
 
         {/* Lado Derecho (35%): Ficha de Dictamen y Decisión Comercial ──── */}
@@ -451,7 +468,9 @@ export function SellerReturnsPage() {
                   <h2 className="text-base font-bold text-foreground font-sans">
                     Expediente de Devolución
                   </h2>
-                  <StatusBadge tone={TONOS_DE_ESTADO_DE_DEVOLUCION[selectedReturn.status]}>
+                  <StatusBadge
+                    tone={TONOS_DE_ESTADO_DE_DEVOLUCION[selectedReturn.status]}
+                  >
                     {NOMBRES_DE_ESTADO_DE_DEVOLUCION[selectedReturn.status]}
                   </StatusBadge>
                 </div>
@@ -513,7 +532,8 @@ export function SellerReturnsPage() {
                 <div className="flex justify-between">
                   <span className="text-foreground-muted">Bodega Receptora:</span>
                   <span className="text-foreground">
-                    {warehouseMap.get(selectedReturn.warehouseId)?.location ?? selectedReturn.warehouseId}
+                    {warehouseMap.get(selectedReturn.warehouseId)?.location ??
+                      selectedReturn.warehouseId}
                   </span>
                 </div>
               </div>
@@ -559,11 +579,10 @@ export function SellerReturnsPage() {
               {selectedReturn.status === ReturnStatus.Approved && (
                 <div className="rounded-none border border-brand/30 bg-brand/10 p-4 text-center space-y-1">
                   <CheckCircle2 className="h-6 w-6 text-brand mx-auto" />
-                  <p className="text-xs font-semibold text-brand">
-                    Devolución Aprobada
-                  </p>
+                  <p className="text-xs font-semibold text-brand">Devolución Aprobada</p>
                   <p className="text-[11px] text-foreground-muted">
-                    Pendiente de liquidación y desembolso de reembolso por el Administrador.
+                    Pendiente de liquidación y desembolso de reembolso por el
+                    Administrador.
                   </p>
                 </div>
               )}
@@ -595,8 +614,9 @@ export function SellerReturnsPage() {
               {/* Nota AD*/}
               <div className="rounded-none border border-border bg-surface-muted/30 p-3.5">
                 <p className="text-[11px] text-foreground-muted leading-relaxed">
-                  <strong>ADR-0006:</strong> Al aprobar una devolución sobre producto físico en buen estado,
-                  el backend reingresa automáticamente las existencias a la categoría de <em>Stock Usado</em> (usedQuantity).
+                  <strong>ADR-0006:</strong> Al aprobar una devolución sobre producto
+                  físico en buen estado, el backend reingresa automáticamente las
+                  existencias a la categoría de <em>Stock Usado</em> (usedQuantity).
                 </p>
               </div>
             </div>

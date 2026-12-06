@@ -1,45 +1,45 @@
 import { Link } from '@tanstack/react-router';
-import { useProductsPagedQuery } from '../../core';
-import { useOrdersQuery } from '../../core';
-import { useFulfillmentsQuery } from '../../core';
-import { useInvoicesQuery } from '../../core';
-import { useInventoriesQuery } from '../../core';
-import { useReturnsQuery } from '../../core';
-import { getDefaultSession } from '../../core';
 import {
-  OrderStatus,
-  ProductStatus,
-  FulfillmentStatus,
-  InvoiceType,
-  ReturnStatus,
-  type Product,
-  type OrderListItem,
-  type FulfillmentOrder,
-  type Invoice,
-  type Inventory,
-  type ReturnRequest,
-} from '../../core';
-import {
-  Button,
-  Badge,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
   MoneyAmount,
-  StatusBadge,
+  Skeleton,
   StatCard,
+  StatusBadge,
 } from '@zentric/ui';
 import {
-  Package,
-  Boxes,
-  Truck,
-  RotateCcw,
-  ArrowRight,
-  TrendingUp,
   AlertCircle,
+  ArrowRight,
+  Boxes,
+  Package,
   PlusCircle,
+  RotateCcw,
+  TrendingUp,
+  Truck,
 } from 'lucide-react';
+import {
+  type FulfillmentOrder,
+  FulfillmentStatus,
+  getDefaultSession,
+  type Inventory,
+  type Invoice,
+  InvoiceType,
+  type OrderListItem,
+  OrderStatus,
+  type Product,
+  ProductStatus,
+  type ReturnRequest,
+  ReturnStatus,
+  useFulfillmentsQuery,
+  useInventoriesQuery,
+  useInvoicesQuery,
+  useOrdersQuery,
+  useProductsPagedQuery,
+  useReturnsQuery,
+} from '../../core';
 
 /**
  * Panel Principal del Vendedor (SellerDashboardPage - Frontend-Role-Modules sección 2.3).
@@ -48,7 +48,11 @@ import {
  */
 export function SellerDashboardPage() {
   const vendorId = getDefaultSession()?.getUserId() ?? undefined;
-  const { data: productsResult, isLoading: isLoadingProducts, isError: isErrorProducts } = useProductsPagedQuery({ vendorId });
+  const {
+    data: productsResult,
+    isLoading: isLoadingProducts,
+    isError: isErrorProducts,
+  } = useProductsPagedQuery({ vendorId });
   const products = productsResult?.items ?? [];
   const { data: orders, isLoading: isLoadingOrders } = useOrdersQuery();
   const { data: pendingPaymentOrders } = useOrdersQuery(OrderStatus.PendingPayment);
@@ -58,25 +62,36 @@ export function SellerDashboardPage() {
   const { data: returns } = useReturnsQuery();
 
   const allProducts = products;
-  const publishedCount = allProducts.filter((p: Product) => p.status === ProductStatus.Published).length;
-  const suspendedCount = allProducts.filter((p: Product) => p.status === ProductStatus.Suspended).length;
+  const publishedCount = allProducts.filter(
+    (p: Product) => p.status === ProductStatus.Published,
+  ).length;
+  const suspendedCount = allProducts.filter(
+    (p: Product) => p.status === ProductStatus.Suspended,
+  ).length;
 
   const allFulfillments = fulfillments ?? [];
   const pendingPackCount = allFulfillments.filter(
-    (f: FulfillmentOrder) => f.status === FulfillmentStatus.PendingPack
+    (f: FulfillmentOrder) => f.status === FulfillmentStatus.PendingPack,
   ).length;
 
   // Facturas de vendedor (VendorDetail) para el consolidado financiero (95% neto)
-  const vendorInvoices = (invoices ?? []).filter((inv: Invoice) => inv.type === InvoiceType.VendorDetail);
-  const netSettledTotal = vendorInvoices.reduce((sum: number, inv: Invoice) => sum + inv.totalAmount, 0);
+  const vendorInvoices = (invoices ?? []).filter(
+    (inv: Invoice) => inv.type === InvoiceType.VendorDetail,
+  );
+  const netSettledTotal = vendorInvoices.reduce(
+    (sum: number, inv: Invoice) => sum + inv.totalAmount,
+    0,
+  );
   const grossSoldEstimated = Math.round(netSettledTotal / 0.95);
   const platformCommissionEstimated = Math.max(0, grossSoldEstimated - netSettledTotal);
 
   // Salud de stock y postventa del vendedor
   const allInventories = inventories ?? [];
-  const lowStockCount = allInventories.filter((inv: Inventory) => inv.availableQuantity <= 5).length;
+  const lowStockCount = allInventories.filter(
+    (inv: Inventory) => inv.availableQuantity <= 5,
+  ).length;
   const pendingReturnsCount = (returns ?? []).filter(
-    (r: ReturnRequest) => r.status === ReturnStatus.Requested
+    (r: ReturnRequest) => r.status === ReturnStatus.Requested,
   ).length;
 
   const recentOrders = (orders ?? []).slice(0, 5);
@@ -109,24 +124,36 @@ export function SellerDashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Consola del Vendedor
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-medium text-xs rounded-full">
+            <Badge
+              variant="outline"
+              className="border-border text-brand font-medium text-xs rounded-full"
+            >
               Portal Comercial
             </Badge>
           </div>
           <p className="text-sm text-foreground-muted">
-            Supervisión de catálogo propio, abastecimiento en bodegas físicas y empaque de despachos.
+            Supervisión de catálogo propio, abastecimiento en bodegas físicas y empaque de
+            despachos.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Link to="/seller/products/new">
-            <Button pill className="bg-brand hover:bg-brand/90 text-primary-foreground font-bold text-xs rounded-full shadow-xs">
+            <Button
+              pill
+              className="bg-brand hover:bg-brand/90 text-primary-foreground font-bold text-xs rounded-full shadow-xs"
+            >
               <PlusCircle className="h-4 w-4 mr-1.5" />
               Nuevo Producto
             </Button>
           </Link>
           <Link to="/seller/inventory">
-            <Button variant="outline" size="sm" pill className="border-border text-foreground-muted hover:text-foreground rounded-full">
+            <Button
+              variant="outline"
+              size="sm"
+              pill
+              className="border-border text-foreground-muted hover:text-foreground rounded-full"
+            >
               <Boxes className="h-4 w-4 mr-1.5" /> Cargar Stock
             </Button>
           </Link>
@@ -134,7 +161,10 @@ export function SellerDashboardPage() {
       </div>
 
       {isErrorProducts && (
-        <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive rounded-none">
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive rounded-none"
+        >
           <AlertCircle className="h-5 w-5 text-destructive" />
           <AlertTitle>Aviso del Catálogo</AlertTitle>
           <AlertDescription className="text-xs">
@@ -208,8 +238,14 @@ export function SellerDashboardPage() {
                 </p>
               </div>
               <Link to="/seller/orders">
-                <Button variant="ghost" size="sm" pill className="text-brand hover:text-brand/80 text-xs sm:text-sm font-semibold rounded-full">
-                  Ver Todos ({orders?.length ?? 0}) <ArrowRight className="h-4 w-4 ml-1" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  pill
+                  className="text-brand hover:text-brand/80 text-xs sm:text-sm font-semibold rounded-full"
+                >
+                  Ver Todos ({orders?.length ?? 0}){' '}
+                  <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
               </Link>
             </div>
@@ -221,7 +257,10 @@ export function SellerDashboardPage() {
             ) : (
               <div className="divide-y divide-border">
                 {recentOrders.map((order: OrderListItem) => (
-                  <div key={order.id} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface-muted/30 transition-colors">
+                  <div
+                    key={order.id}
+                    className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface-muted/30 transition-colors"
+                  >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2.5 flex-wrap">
                         <span className="text-sm sm:text-base font-bold text-foreground tracking-tight">
@@ -230,13 +269,17 @@ export function SellerDashboardPage() {
                         <StatusBadge tone="neutral">{order.status}</StatusBadge>
                       </div>
                       <p className="text-xs sm:text-sm text-foreground-muted font-sans">
-                        Fecha: {new Date(order.createdAt).toLocaleDateString('es-CO')} • {order.itemCount} línea(s)
+                        Fecha: {new Date(order.createdAt).toLocaleDateString('es-CO')} •{' '}
+                        {order.itemCount} línea(s)
                       </p>
                     </div>
 
                     <div className="text-left sm:text-right flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2">
                       <div className="text-base sm:text-lg font-bold font-sans text-foreground tabular-nums">
-                        <MoneyAmount amount={order.totalAmount} currency={order.currency} />
+                        <MoneyAmount
+                          amount={order.totalAmount}
+                          currency={order.currency}
+                        />
                       </div>
                       <Link to="/seller/orders">
                         <span className="text-xs sm:text-sm font-medium text-brand hover:underline cursor-pointer">
@@ -259,7 +302,10 @@ export function SellerDashboardPage() {
               <h2 className="text-sm font-bold font-sans tracking-wide text-foreground">
                 Liquidación Split (5% / 95%)
               </h2>
-              <Badge variant="outline" className="border-brand/40 text-brand font-medium text-xs rounded-full">
+              <Badge
+                variant="outline"
+                className="border-brand/40 text-brand font-medium text-xs rounded-full"
+              >
                 ADR-0023
               </Badge>
             </div>
@@ -277,7 +323,9 @@ export function SellerDashboardPage() {
                 </span>
               </div>
               <div className="flex items-center justify-between border-t border-border pt-3">
-                <span className="text-sm sm:text-base font-bold text-foreground">Neto Vendedor (95%):</span>
+                <span className="text-sm sm:text-base font-bold text-foreground">
+                  Neto Vendedor (95%):
+                </span>
                 <span className="text-xl sm:text-2xl font-black text-brand tabular-nums tracking-tight">
                   <MoneyAmount amount={netSettledTotal} currency="COP" />
                 </span>
@@ -298,10 +346,14 @@ export function SellerDashboardPage() {
                 <span className="text-xs font-semibold text-foreground-muted block uppercase tracking-wider">
                   Stock Crítico
                 </span>
-                <span className={`text-2xl sm:text-3xl font-extrabold tabular-nums my-1 block ${lowStockCount > 0 ? 'text-warning' : 'text-brand'}`}>
+                <span
+                  className={`text-2xl sm:text-3xl font-extrabold tabular-nums my-1 block ${lowStockCount > 0 ? 'text-warning' : 'text-brand'}`}
+                >
                   {lowStockCount}
                 </span>
-                <span className="text-xs text-foreground-muted block">variantes ≤ 5 uds</span>
+                <span className="text-xs text-foreground-muted block">
+                  variantes ≤ 5 uds
+                </span>
               </Link>
               <Link
                 to="/seller/returns"
@@ -310,7 +362,9 @@ export function SellerDashboardPage() {
                 <span className="text-xs font-semibold text-foreground-muted block uppercase tracking-wider">
                   Devoluciones
                 </span>
-                <span className={`text-2xl sm:text-3xl font-extrabold tabular-nums my-1 block ${pendingReturnsCount > 0 ? 'text-warning' : 'text-brand'}`}>
+                <span
+                  className={`text-2xl sm:text-3xl font-extrabold tabular-nums my-1 block ${pendingReturnsCount > 0 ? 'text-warning' : 'text-brand'}`}
+                >
                   {pendingReturnsCount}
                 </span>
                 <span className="text-xs text-foreground-muted block">por decidir</span>
@@ -325,25 +379,41 @@ export function SellerDashboardPage() {
 
             <div className="space-y-2.5">
               <Link to="/seller/products" className="block">
-                <Button variant="outline" pill className="w-full h-11 justify-start border-border text-foreground text-sm font-medium hover:bg-surface-muted rounded-full px-4 transition-colors">
+                <Button
+                  variant="outline"
+                  pill
+                  className="w-full h-11 justify-start border-border text-foreground text-sm font-medium hover:bg-surface-muted rounded-full px-4 transition-colors"
+                >
                   <Package className="h-4.5 w-4.5 mr-3 text-brand shrink-0" />
                   Gestionar Catálogo de Productos
                 </Button>
               </Link>
               <Link to="/seller/inventory" className="block">
-                <Button variant="outline" pill className="w-full h-11 justify-start border-border text-foreground text-sm font-medium hover:bg-surface-muted rounded-full px-4 transition-colors">
+                <Button
+                  variant="outline"
+                  pill
+                  className="w-full h-11 justify-start border-border text-foreground text-sm font-medium hover:bg-surface-muted rounded-full px-4 transition-colors"
+                >
                   <Boxes className="h-4.5 w-4.5 mr-3 text-brand shrink-0" />
                   Abastecimiento de Bodegas
                 </Button>
               </Link>
               <Link to="/seller/fulfillments" className="block">
-                <Button variant="outline" pill className="w-full h-11 justify-start border-border text-foreground text-sm font-medium hover:bg-surface-muted rounded-full px-4 transition-colors">
+                <Button
+                  variant="outline"
+                  pill
+                  className="w-full h-11 justify-start border-border text-foreground text-sm font-medium hover:bg-surface-muted rounded-full px-4 transition-colors"
+                >
                   <Truck className="h-4.5 w-4.5 mr-3 text-warning shrink-0" />
                   Cola de Empaque y Despachos
                 </Button>
               </Link>
               <Link to="/seller/returns" className="block">
-                <Button variant="outline" pill className="w-full h-11 justify-start border-border text-foreground text-sm font-medium hover:bg-surface-muted rounded-full px-4 transition-colors">
+                <Button
+                  variant="outline"
+                  pill
+                  className="w-full h-11 justify-start border-border text-foreground text-sm font-medium hover:bg-surface-muted rounded-full px-4 transition-colors"
+                >
                   <RotateCcw className="h-4.5 w-4.5 mr-3 text-brand shrink-0" />
                   Aprobación de Devoluciones
                 </Button>

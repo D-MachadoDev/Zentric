@@ -1,52 +1,52 @@
-import { useState, useMemo } from 'react';
-import { alertAdapter } from '../../app/providers/alertAdapter';
 import { useSearch } from '@tanstack/react-router';
 import {
-  useInventoriesPagedQuery,
-  useAddStockMutation,
-  useDeleteInventoryMutation,
-} from '../../core';
-import { useWarehousesQuery } from '../../core';
-import { useProductsPagedQuery } from '../../core';
-import { getDefaultSession } from '../../core';
-import { mensajeDeError } from '../../core';
-import type {
-  Inventory,
-  Warehouse,
-  Product,
-  ProductVariant,
-  ListInventoriesPagedParams,
-} from '../../core';
-import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
   Button,
   Input,
-  Badge,
-  Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  StateView,
-  Pagination,
-  useDebounce,
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-  StatusBadge,
   Label,
+  Pagination,
+  Skeleton,
+  StateView,
+  StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  useDebounce,
 } from '@zentric/ui';
 import {
-  Warehouse as WarehouseIcon,
-  PlusCircle,
-  Search,
-  RefreshCw,
   AlertCircle,
-  CheckCircle2,
   ArrowUpRight,
+  CheckCircle2,
+  PlusCircle,
+  RefreshCw,
+  Search,
   Trash2,
+  Warehouse as WarehouseIcon,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { alertAdapter } from '../../app/providers/alertAdapter';
+import type {
+  Inventory,
+  ListInventoriesPagedParams,
+  Product,
+  ProductVariant,
+  Warehouse,
+} from '../../core';
+import {
+  getDefaultSession,
+  mensajeDeError,
+  useAddStockMutation,
+  useDeleteInventoryMutation,
+  useInventoriesPagedQuery,
+  useProductsPagedQuery,
+  useWarehousesQuery,
+} from '../../core';
 
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -58,7 +58,12 @@ const SEARCH_DEBOUNCE_MS = 300;
  * Paginación server-side: el backend filtra, pagina y ordena; el frontend solo renderiza.
  */
 type StockLevelFilter =
-  'All' | 'available' | 'low-stock' | 'out-of-stock' | 'reserved' | 'damaged';
+  | 'All'
+  | 'available'
+  | 'low-stock'
+  | 'out-of-stock'
+  | 'reserved'
+  | 'damaged';
 
 export function SellerInventoryPage() {
   const search = useSearch({ strict: false }) as { variantId?: string };

@@ -1,11 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { SellerInventoryPage } from '../SellerInventoryPage';
-import { appServices } from '../../../app/providers/appServices';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { alertAdapter } from '../../../app/providers/alertAdapter';
-import { WarehouseType, type Inventory, type Warehouse } from '../../../core';
+import { appServices } from '../../../app/providers/appServices';
+import { type Inventory, type Warehouse, WarehouseType } from '../../../core';
+import { SellerInventoryPage } from '../SellerInventoryPage';
 
 let mockSearchValue: { variantId?: string } = {};
 
@@ -130,7 +130,9 @@ describe('SellerInventoryPage', () => {
 
     renderPage();
 
-    const variantInput = await screen.findByLabelText(/o ingresa el id si no aparece en el listado/i);
+    const variantInput = await screen.findByLabelText(
+      /o ingresa el id si no aparece en el listado/i,
+    );
     expect(variantInput).toHaveValue('var-deep-123');
 
     // Pulsar botón Limpiar
@@ -167,11 +169,15 @@ describe('SellerInventoryPage', () => {
     });
 
     vi.spyOn(alertAdapter, 'confirm').mockResolvedValue(true);
-    vi.spyOn(appServices.api, 'deleteInventory').mockRejectedValue(new Error('Fallo al conectar con el servidor'));
+    vi.spyOn(appServices.api, 'deleteInventory').mockRejectedValue(
+      new Error('Fallo al conectar con el servidor'),
+    );
 
     renderPage();
 
-    const deleteBtn = await screen.findByRole('button', { name: /eliminar inventario de/i });
+    const deleteBtn = await screen.findByRole('button', {
+      name: /eliminar inventario de/i,
+    });
     expect(deleteBtn).not.toBeDisabled();
     fireEvent.click(deleteBtn);
 
@@ -182,7 +188,9 @@ describe('SellerInventoryPage', () => {
     // Debe estar en la sección principal de la tabla (no en el aside del formulario de abastecer)
     const asideForm = screen.getByText('Ingreso de Stock').closest('aside');
     expect(asideForm).not.toBeNull();
-    expect(within(asideForm!).queryByText(/No se pudo completar la operación/i)).not.toBeInTheDocument();
+    expect(
+      within(asideForm!).queryByText(/No se pudo completar la operación/i),
+    ).not.toBeInTheDocument();
   });
 
   it('deshabilita la eliminacion de registros con existencias fisicas y previene el error 400', async () => {
@@ -207,7 +215,9 @@ describe('SellerInventoryPage', () => {
 
     renderPage();
 
-    const deleteBtn = await screen.findByRole('button', { name: /eliminar inventario de/i });
+    const deleteBtn = await screen.findByRole('button', {
+      name: /eliminar inventario de/i,
+    });
     expect(deleteBtn).toBeDisabled();
     expect(deleteBtn).toHaveAttribute(
       'title',
@@ -231,7 +241,9 @@ describe('SellerInventoryPage', () => {
 
     renderPage();
 
-    const variantInput = await screen.findByLabelText(/o ingresa el id si no aparece en el listado/i);
+    const variantInput = await screen.findByLabelText(
+      /o ingresa el id si no aparece en el listado/i,
+    );
     const quantityInput = screen.getByLabelText(/cantidad de unidades/i);
     const submitBtn = screen.getByRole('button', { name: /ingresar existencias/i });
 
@@ -242,19 +254,25 @@ describe('SellerInventoryPage', () => {
     // 1. Campo vacío
     fireEvent.change(quantityInput, { target: { value: '   ' } });
     fireEvent.click(submitBtn);
-    expect(await screen.findByText('Debe ingresar la cantidad de unidades.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Debe ingresar la cantidad de unidades.'),
+    ).toBeInTheDocument();
     expect(addStockSpy).not.toHaveBeenCalled();
 
     // 2. Número decimal
     fireEvent.change(quantityInput, { target: { value: '15.5' } });
     fireEvent.click(submitBtn);
-    expect(await screen.findByText('La cantidad debe ser un número entero sin decimales.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('La cantidad debe ser un número entero sin decimales.'),
+    ).toBeInTheDocument();
     expect(addStockSpy).not.toHaveBeenCalled();
 
     // 3. Cantidad cero o no positiva
     fireEvent.change(quantityInput, { target: { value: '0' } });
     fireEvent.click(submitBtn);
-    expect(await screen.findByText('La cantidad a ingresar debe ser mayor que cero (INV-01).')).toBeInTheDocument();
+    expect(
+      await screen.findByText('La cantidad a ingresar debe ser mayor que cero (INV-01).'),
+    ).toBeInTheDocument();
     expect(addStockSpy).not.toHaveBeenCalled();
   });
 
@@ -272,7 +290,9 @@ describe('SellerInventoryPage', () => {
     const row = await screen.findByRole('row', { name: /teclado mecánico rgb/i });
     expect(row).toHaveAttribute('tabIndex', '0');
 
-    const variantInput = screen.getByLabelText(/o ingresa el id si no aparece en el listado/i);
+    const variantInput = screen.getByLabelText(
+      /o ingresa el id si no aparece en el listado/i,
+    );
 
     // Presionar Enter en la fila
     fireEvent.keyDown(row, { key: 'Enter', code: 'Enter' });
@@ -298,21 +318,36 @@ describe('SellerInventoryPage', () => {
     renderPage();
 
     // Comprobar etiquetas htmlFor vinculadas a id
-    expect(await screen.findByLabelText('Variante a Abastecer')).toHaveAttribute('id', 'target-variant-select');
-    expect(screen.getByLabelText(/o ingresa el id si no aparece en el listado/i)).toHaveAttribute('id', 'target-variant-id');
-    expect(screen.getByLabelText(/bodega de recepción/i)).toHaveAttribute('id', 'target-warehouse-select');
-    expect(screen.getByLabelText(/cantidad de unidades/i)).toHaveAttribute('id', 'stock-quantity');
+    expect(await screen.findByLabelText('Variante a Abastecer')).toHaveAttribute(
+      'id',
+      'target-variant-select',
+    );
+    expect(
+      screen.getByLabelText(/o ingresa el id si no aparece en el listado/i),
+    ).toHaveAttribute('id', 'target-variant-id');
+    expect(screen.getByLabelText(/bodega de recepción/i)).toHaveAttribute(
+      'id',
+      'target-warehouse-select',
+    );
+    expect(screen.getByLabelText(/cantidad de unidades/i)).toHaveAttribute(
+      'id',
+      'stock-quantity',
+    );
 
     // Input de búsqueda con aria-label
     expect(screen.getByLabelText('Buscar por producto o SKU')).toBeInTheDocument();
 
     // Tabla con nombre accesible y columnas con scope="col"
-    const table = screen.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = screen.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     expect(table).toBeInTheDocument();
 
     const headers = screen.getAllByRole('columnheader');
     expect(headers).toHaveLength(7);
-    headers.forEach((th) => expect(th).toHaveAttribute('scope', 'col'));
+    headers.forEach((th) => {
+      expect(th).toHaveAttribute('scope', 'col');
+    });
 
     // StatusBadge accesible
     expect(screen.getByText('En Stock')).toBeInTheDocument();
