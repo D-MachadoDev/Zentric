@@ -16,7 +16,10 @@ export function mensajeDeError(error: unknown, opciones: OpcionesMensaje = {}): 
   const rawMessage =
     error instanceof Error
       ? error.message
-      : typeof error === 'object' && error !== null && 'message' in error && typeof (error as { message: unknown }).message === 'string'
+      : typeof error === 'object' &&
+          error !== null &&
+          'message' in error &&
+          typeof (error as { message: unknown }).message === 'string'
         ? (error as { message: string }).message
         : '';
 

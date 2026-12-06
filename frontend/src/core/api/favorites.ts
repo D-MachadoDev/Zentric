@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { FavoriteItem, ZentricApiPort } from '../types';
-import { queryKeys } from './queryKeys';
 import { resolveApi } from './apiContext';
+import { queryKeys } from './queryKeys';
 
 /**
  * Consulta de la lista de favoritos del comprador autenticado.

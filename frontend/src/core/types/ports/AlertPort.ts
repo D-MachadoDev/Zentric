@@ -22,7 +22,11 @@ export interface ShowNotificationOptions {
 
 export interface AlertPort {
   show(notification: ShowNotificationOptions): Promise<void> | void;
-  show(kind: Exclude<AlertKind, 'confirm'>, title: string, message?: string): Promise<void>;
+  show(
+    kind: Exclude<AlertKind, 'confirm'>,
+    title: string,
+    message?: string,
+  ): Promise<void>;
   confirm(options: ConfirmOptions): Promise<boolean>;
   confirm(title: string, message: string, confirmLabel?: string): Promise<boolean>;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { toApiError } from '../problemDetails';
 import { ProblemDetailsError } from '../../types';
+import { toApiError } from '../problemDetails';
 
 describe('toApiError — traducción de ProblemDetails y ValidationProblemDetails', () => {
   it('prefiere `detail` del ProblemDetails del controlador', () => {

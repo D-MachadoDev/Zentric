@@ -1,7 +1,6 @@
 import { createMemoryHistory, createRouter, isRedirect } from '@tanstack/react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { InMemorySession } from '../../core';
-import { UserRole } from '../../core';
+import { InMemorySession, UserRole } from '../../core';
 import { appServices } from '../providers/appServices';
 import {
   exigirRol,
@@ -18,8 +17,9 @@ import { routerOptions } from '../routes/routerOptions';
  */
 function redirectDe(error: unknown): { to?: string; search?: Record<string, unknown> } {
   if (!isRedirect(error)) throw new Error('Se esperaba una redirección');
-  return (error as unknown as { options: { to?: string; search?: Record<string, unknown> } })
-    .options;
+  return (
+    error as unknown as { options: { to?: string; search?: Record<string, unknown> } }
+  ).options;
 }
 
 /**
@@ -40,7 +40,10 @@ describe('guardas de rol (sección 3)', () => {
     } catch (error) {
       expect(isRedirect(error)).toBe(true);
       // Decisión A4 / sección 3: Redirección canónica a `/login` con aviso
-      expect(redirectDe(error)).toMatchObject({ to: '/login', search: { aviso: 'sin-sesion' } });
+      expect(redirectDe(error)).toMatchObject({
+        to: '/login',
+        search: { aviso: 'sin-sesion' },
+      });
     }
   });
 
@@ -79,7 +82,9 @@ describe('guardas de rol (sección 3)', () => {
     session.setAccessToken('token');
     session.setRole(UserRole.Buyer);
 
-    expect(() => exigirRol({ session }, UserRole.Administrator)).toThrow(RolNoAutorizadoError);
+    expect(() => exigirRol({ session }, UserRole.Administrator)).toThrow(
+      RolNoAutorizadoError,
+    );
 
     try {
       exigirRol({ session }, UserRole.Administrator);
@@ -273,13 +278,7 @@ describe('matriz de aislamiento de roles y superpotestad de Administrador', () =
     appServices.session.setAccessToken('admin-token');
     appServices.session.setRole(UserRole.Administrator);
 
-    const adminSubtrees = [
-      '/admin',
-      '/seller',
-      '/buyer',
-      '/logistics',
-      '/supervisor',
-    ];
+    const adminSubtrees = ['/admin', '/seller', '/buyer', '/logistics', '/supervisor'];
 
     for (const path of adminSubtrees) {
       const router = createRouter({

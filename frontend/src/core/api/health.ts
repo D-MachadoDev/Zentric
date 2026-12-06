@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { HealthStatus, ZentricApiPort } from '../types';
-import { queryKeys } from './queryKeys';
 import { resolveApi } from './apiContext';
+import { queryKeys } from './queryKeys';
 
 /**
  * Hook de consulta para la sonda de disponibilidad /health.

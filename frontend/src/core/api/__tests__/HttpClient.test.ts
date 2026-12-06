@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { HttpClient } from '../HttpClient';
 import { MemorySessionAdapter } from '../../session/MemorySessionAdapter';
 import { ProblemDetailsError, ProductType, UserRole, WarehouseType } from '../../types';
+import { HttpClient } from '../HttpClient';
 
 describe('HttpClient — transporte, autenticación, reintentos y endpoints', () => {
   const BASE_URL = 'http://api.zentric.test';

@@ -1,18 +1,27 @@
 import '@testing-library/jest-dom/vitest';
+import {
+  createMemoryHistory,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AlertHost } from './app/components/AlertHost';
 import { GlobalErrorBoundary } from './app/components/GlobalErrorBoundary';
+import { TableSkeleton } from './app/components/TableSkeleton';
 import { AppQueryClientProvider } from './app/providers/AppQueryClientProvider';
 import { AuthProvider } from './app/providers/AuthProvider';
 import { alertAdapter } from './app/providers/alertAdapter';
 import { appServices } from './app/providers/appServices';
 import { AppRouterProvider } from './app/routes/AppRouter';
-import * as routeDefs from './app/routes/routeTree';
 import { routerOptions } from './app/routes/routerOptions';
-import { AlertHost } from './app/components/AlertHost';
-import { TableSkeleton } from './app/components/TableSkeleton';
+import * as routeDefs from './app/routes/routeTree';
 import { UserRole } from './core';
+
+/** Componente que siempre falla al renderizar para probar GlobalErrorBoundary. */
+function BrokenChild(): never {
+  throw new Error('Error catastrófico simulado');
+}
 
 // Q11 (TanStack Router) se verifica contra una historia en memoria: en jsdom
 // no hay historial de navegador real, pero la resolución de rutas y las
@@ -55,7 +64,13 @@ describe('AppRouter', () => {
   });
 
   it('la raíz sin sesión lleva directamente al Marketplace como invitado (/buyer), no a una pantalla en blanco', async () => {
-    vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({ items: [], totalItems: 0, totalPages: 0, page: 0, size: 20 });
+    vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({
+      items: [],
+      totalItems: 0,
+      totalPages: 0,
+      page: 0,
+      size: 20,
+    });
     vi.spyOn(appServices.api, 'listCategories').mockResolvedValue([]);
 
     renderAt('/');
@@ -67,7 +82,13 @@ describe('AppRouter', () => {
     iniciarSesion(UserRole.Administrator);
     vi.spyOn(appServices.api, 'listUsers').mockResolvedValue([]);
     vi.spyOn(appServices.api, 'listWarehouses').mockResolvedValue([]);
-    vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({ items: [], totalItems: 0, totalPages: 0, page: 0, size: 20 });
+    vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({
+      items: [],
+      totalItems: 0,
+      totalPages: 0,
+      page: 0,
+      size: 20,
+    });
     vi.spyOn(appServices.api, 'getHealth').mockResolvedValue({
       status: 'healthy',
       database: 'up',
@@ -76,16 +97,26 @@ describe('AppRouter', () => {
 
     renderAt('/');
 
-    expect(await screen.findByRole('heading', { name: 'Panel general' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Panel general' }),
+    ).toBeInTheDocument();
   });
 
   it('la raíz despacha por rol: el Vendedor ve su panel y no el del Administrador', async () => {
     iniciarSesion(UserRole.Seller);
-    vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({ items: [], totalItems: 0, totalPages: 0, page: 0, size: 20 });
+    vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({
+      items: [],
+      totalItems: 0,
+      totalPages: 0,
+      page: 0,
+      size: 20,
+    });
 
     renderAt('/');
 
-    expect(await screen.findByRole('heading', { name: 'Mis productos' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Mis productos' }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Panel general' }),
     ).not.toBeInTheDocument();
@@ -97,8 +128,12 @@ describe('AppRouter', () => {
 
     renderAt('/');
 
-    expect(await screen.findByRole('heading', { name: 'Panel del Comprador' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Panel general' })).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Panel del Comprador' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Panel general' }),
+    ).not.toBeInTheDocument();
   });
 
   it('la raíz despacha por rol: el Operador Logístico ve su panel', async () => {
@@ -108,8 +143,12 @@ describe('AppRouter', () => {
 
     renderAt('/');
 
-    expect(await screen.findByRole('heading', { name: 'Panel Logístico' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Panel general' })).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Panel Logístico' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Panel general' }),
+    ).not.toBeInTheDocument();
   });
 
   it('un rol sin módulo (Supervisor) ve un estado explícito, no una pantalla en blanco', async () => {
@@ -128,9 +167,6 @@ describe('AppRouter', () => {
 
   it('GlobalErrorBoundary captura fallos de renderizado y permite reiniciar', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const BrokenChild = (): never => {
-      throw new Error('Error catastrófico simulado');
-    };
 
     render(
       <GlobalErrorBoundary>
@@ -155,7 +191,11 @@ describe('AppRouter', () => {
 
     let confirmPromise!: Promise<boolean>;
     act(() => {
-      confirmPromise = alertAdapter.confirm('Confirmar acción', '¿Desea continuar?', 'Sí, continuar');
+      confirmPromise = alertAdapter.confirm(
+        'Confirmar acción',
+        '¿Desea continuar?',
+        'Sí, continuar',
+      );
     });
 
     expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
@@ -179,7 +219,12 @@ describe('AppRouter', () => {
 
     // Verifica que todas las definiciones de ruta exportadas expongan su función component
     for (const [key, route] of Object.entries(routeDefs)) {
-      if (key.endsWith('Route') && route && typeof route === 'object' && 'options' in route) {
+      if (
+        key.endsWith('Route') &&
+        route &&
+        typeof route === 'object' &&
+        'options' in route
+      ) {
         const opts = (route as { options?: { component?: () => unknown } }).options;
         if (typeof opts?.component === 'function' && key !== 'indexRoute') {
           expect(opts.component()).toBeTruthy();

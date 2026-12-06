@@ -1,4 +1,3 @@
-import { ProblemDetailsError } from '../types';
 import type {
   AddCartItemInput,
   AddStockInput,
@@ -8,14 +7,12 @@ import type {
   AuthToken,
   CancelGhostStockInput,
   Category,
+  CreatedProduct,
   CreateFulfillmentInput,
   CreateProductInput,
   CreateProductVariantInput,
   CreateUserInput,
   CreateWarehouseInput,
-  UpdateProductInput,
-  UpdateWarehouseInput,
-  CreatedProduct,
   CurrentUser,
   FavoriteItem,
   FulfillmentOrder,
@@ -43,15 +40,18 @@ import type {
   ReturnStatus,
   SellerOrderView,
   SessionPort,
+  UpdateProductInput,
+  UpdateUserProfileInput,
+  UpdateWarehouseInput,
   User,
   UserProfile,
-  UpdateUserProfileInput,
   UserRole,
   Warehouse,
   ZentricApiPort,
 } from '../types';
-import { toApiError } from './problemDetails';
+import { ProblemDetailsError } from '../types';
 import { resolveApiBaseUrl } from './baseUrl';
+import { toApiError } from './problemDetails';
 
 const TIMEOUT_MS = 15_000;
 /**

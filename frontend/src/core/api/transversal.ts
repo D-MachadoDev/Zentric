@@ -15,7 +15,6 @@ export class VerificarEstadoServidorService {
   }
 }
 
-
 /**
  * Escapa un valor al formato CSV (RFC 4180): entrecomilla sólo lo que lo
  * necesita y duplica las comillas internas.
@@ -38,7 +37,9 @@ export class ExportarService {
     if (primera === undefined) return '';
 
     const columnas = Object.keys(primera);
-    const cuerpo = filas.map((fila) => columnas.map((columna) => escaparCsv(fila[columna])).join(','));
+    const cuerpo = filas.map((fila) =>
+      columnas.map((columna) => escaparCsv(fila[columna])).join(','),
+    );
 
     return [columnas.join(','), ...cuerpo].join('\r\n');
   }

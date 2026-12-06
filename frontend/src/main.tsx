@@ -1,11 +1,11 @@
-import { createRoot } from 'react-dom/client';
 import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { AlertHost } from './app/components/AlertHost';
 import { GlobalErrorBoundary } from './app/components/GlobalErrorBoundary';
 import { AppQueryClientProvider } from './app/providers/AppQueryClientProvider';
 import { AuthProvider } from './app/providers/AuthProvider';
-import { AppRouterProvider } from './app/routes/AppRouter';
-import { AlertHost } from './app/components/AlertHost';
 import { ThemeProvider } from './app/providers/ThemeProvider';
+import { AppRouterProvider } from './app/routes/AppRouter';
 import './styles/global.css';
 
 // Punto de entrada de la aplicación.

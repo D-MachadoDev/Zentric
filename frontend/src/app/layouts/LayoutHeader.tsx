@@ -1,10 +1,10 @@
-import { useState, useRef, type ReactNode } from 'react';
-import { LogOut, Menu } from 'lucide-react';
-import { useAuth } from '../providers/authContext';
-import { NOMBRES_DE_ROL } from '../../core';
 import { Button } from '@zentric/ui';
 import { LogoMark } from '@zentric/ui/logo';
+import { LogOut, Menu } from 'lucide-react';
+import { type ReactNode, useRef, useState } from 'react';
+import { NOMBRES_DE_ROL } from '../../core';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { useAuth } from '../providers/authContext';
 
 interface LayoutHeaderProps {
   title?: string;
@@ -24,12 +24,19 @@ interface LayoutHeaderProps {
  * - Identidad del usuario (nombre / correo) en Geist Sans y Geist Mono.
  * - Selector de tema dual y cierre de sesión en RAM (AD).
  */
-export function LayoutHeader({ title, onToggleSidebar, dense = false, children }: LayoutHeaderProps) {
+export function LayoutHeader({
+  title,
+  onToggleSidebar,
+  dense = false,
+  children,
+}: LayoutHeaderProps) {
   const { user, role, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const activeRole = role ?? user?.role ?? null;
-  const lastKnownRoleLabelRef = useRef<string>(activeRole ? NOMBRES_DE_ROL[activeRole] : 'Sin Rol');
+  const lastKnownRoleLabelRef = useRef<string>(
+    activeRole ? NOMBRES_DE_ROL[activeRole] : 'Sin Rol',
+  );
 
   if (activeRole) {
     lastKnownRoleLabelRef.current = NOMBRES_DE_ROL[activeRole];
@@ -54,7 +61,6 @@ export function LayoutHeader({ title, onToggleSidebar, dense = false, children }
 
   return (
     <header
-      aria-label="Cabecera operativa principal"
       className={`sticky top-0 z-20 flex w-full items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-md sm:px-6 overscroll-contain ${
         dense ? 'h-14' : 'h-16'
       }`}
@@ -71,7 +77,9 @@ export function LayoutHeader({ title, onToggleSidebar, dense = false, children }
             <Menu className="h-5 w-5" />
           </Button>
         )}
-        {title && <h2 className="text-base font-semibold text-foreground sm:text-lg">{title}</h2>}
+        {title && (
+          <h2 className="text-base font-semibold text-foreground sm:text-lg">{title}</h2>
+        )}
         {children}
       </div>
 
@@ -79,7 +87,9 @@ export function LayoutHeader({ title, onToggleSidebar, dense = false, children }
         {/* Identidad de usuario y rol con el isotipo Z coloreado por rol */}
         <div className="flex items-center gap-3">
           <div className="hidden text-right sm:block">
-            <p className="text-sm font-medium text-foreground">{user?.fullName ?? 'Usuario Zentric'}</p>
+            <p className="text-sm font-medium text-foreground">
+              {user?.fullName ?? 'Usuario Zentric'}
+            </p>
             <p className="font-mono text-xs text-foreground-muted">{user?.email ?? ''}</p>
           </div>
 

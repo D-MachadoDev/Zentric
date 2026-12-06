@@ -1,22 +1,21 @@
-import { useEffect } from 'react';
-import { useState, type ReactNode } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import {
+  Layers,
   LayoutDashboard,
   Package,
-  Layers,
-  Warehouse as WarehouseIcon,
-  ShoppingBag,
-  Truck,
   RotateCcw,
-  Wallet,
+  ShoppingBag,
   Store,
+  Truck,
+  Wallet,
+  Warehouse as WarehouseIcon,
 } from 'lucide-react';
-import { LayoutHeader } from './LayoutHeader';
-import { LayoutSidebar, type NavGroup, type NavItem } from './LayoutSidebar';
+import { type ReactNode, useEffect, useState } from 'react';
+import { UserRole } from '../../core';
 import { OperationalFooter } from '../components/OperationalFooter';
 import { useAuth } from '../providers/authContext';
-import { useNavigate } from '@tanstack/react-router';
-import { UserRole } from '../../core';
+import { LayoutHeader } from './LayoutHeader';
+import { LayoutSidebar, type NavGroup, type NavItem } from './LayoutSidebar';
 
 const sellerAnchor: NavItem[] = [
   { href: '/seller', label: 'Panel del Vendedor', icon: LayoutDashboard },

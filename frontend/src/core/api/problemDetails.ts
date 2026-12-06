@@ -1,5 +1,5 @@
-import { ProblemDetailsError } from '../types';
 import type { ProblemDetailsData } from '../types';
+import { ProblemDetailsError } from '../types';
 
 /**
  * Traducción de `ProblemDetails` a `ProblemDetailsError`.

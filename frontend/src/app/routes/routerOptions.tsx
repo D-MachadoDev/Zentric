@@ -1,7 +1,7 @@
 import type { createRouter } from '@tanstack/react-router';
+import { appServices } from '../providers/appServices';
 import { RouteErrorComponent } from './RouteErrorComponent';
 import { routeTree } from './routeTree';
-import { appServices } from '../providers/appServices';
 
 /**
  * Opciones compartidas del router.
@@ -23,7 +23,9 @@ export const routerOptions = {
       <div className="max-w-md space-y-3 rounded-xl border border-border bg-surface p-8 shadow-xl">
         <span className="font-mono text-sm font-semibold text-warning">404</span>
         <h1 className="text-2xl font-semibold">Página no encontrada</h1>
-        <p className="text-sm text-foreground-muted">La ruta solicitada no existe en la consola.</p>
+        <p className="text-sm text-foreground-muted">
+          La ruta solicitada no existe en la consola.
+        </p>
       </div>
     </main>
   ),

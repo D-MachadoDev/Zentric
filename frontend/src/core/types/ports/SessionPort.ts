@@ -1,5 +1,5 @@
-import type { CurrentUser } from '../models';
 import type { UserRole } from '../enums';
+import type { CurrentUser } from '../models';
 
 /**
  * Puerto de sesión.

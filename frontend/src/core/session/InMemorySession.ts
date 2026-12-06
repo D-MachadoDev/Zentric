@@ -1,1 +1,1 @@
-export { MemorySessionAdapter, InMemorySession } from './MemorySessionAdapter';
+export { InMemorySession, MemorySessionAdapter } from './MemorySessionAdapter';

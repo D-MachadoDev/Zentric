@@ -1,16 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  CreatedProduct,
   CreateProductInput,
   CreateProductVariantInput,
-  UpdateProductInput,
-  CreatedProduct,
   ListProductsPagedParams,
+  UpdateProductInput,
   ZentricApiPort,
 } from '../types';
-
-import { queryKeys } from './queryKeys';
-import { resolveApi, getDefaultSession } from './apiContext';
+import { getDefaultSession, resolveApi } from './apiContext';
 import { resolveApiBaseUrl } from './baseUrl';
+import { queryKeys } from './queryKeys';
 
 /**
  * Hook de consulta para listar productos paginados.

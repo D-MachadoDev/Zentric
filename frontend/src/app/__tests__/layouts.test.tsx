@@ -1,17 +1,42 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
 import {
   createMemoryHistory,
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, UserRole } from '../../core';
 import { AppQueryClientProvider } from '../providers/AppQueryClientProvider';
 import { AuthProvider } from '../providers/AuthProvider';
-import { useAuth } from '../providers/authContext';
 import { appServices } from '../providers/appServices';
+import { useAuth } from '../providers/authContext';
 import { routerOptions } from '../routes/routerOptions';
+
+function AuthHarness() {
+  const auth = useAuth();
+  return (
+    <div>
+      <span>{auth.expiredNotice ?? 'SIN_AVISO'}</span>
+      <button
+        type="button"
+        onClick={() => {
+          void auth.login({ email: 'admin@zentric.com', password: 'Password123!' });
+        }}
+      >
+        Login Directo
+      </button>
+      <button type="button" onClick={() => auth.clearExpiredNotice()}>
+        Limpiar Aviso
+      </button>
+    </div>
+  );
+}
+
+function OrphanConsumer() {
+  useAuth();
+  return null;
+}
 
 function renderAppAt(path: string) {
   const router = createRouter({
@@ -191,26 +216,6 @@ describe('Layouts de Rol y Componentes de Shell', () => {
       expiresAt: '2026-12-31T23:59:59Z',
     });
 
-    function AuthHarness() {
-      const auth = useAuth();
-      return (
-        <div>
-          <span>{auth.expiredNotice ?? 'SIN_AVISO'}</span>
-          <button
-            type="button"
-            onClick={() => {
-              void auth.login({ email: 'admin@zentric.com', password: 'Password123!' });
-            }}
-          >
-            Login Directo
-          </button>
-          <button type="button" onClick={() => auth.clearExpiredNotice()}>
-            Limpiar Aviso
-          </button>
-        </div>
-      );
-    }
-
     render(
       <AuthProvider>
         <AuthHarness />
@@ -232,11 +237,6 @@ describe('Layouts de Rol y Componentes de Shell', () => {
   });
 
   it('useAuth lanza error descriptivo si se invoca fuera de AuthProvider', () => {
-    function OrphanConsumer() {
-      useAuth();
-      return null;
-    }
-
     expect(() => render(<OrphanConsumer />)).toThrow(
       'useAuth() requiere <AuthProvider> en el árbol.',
     );

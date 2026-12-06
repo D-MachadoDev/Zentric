@@ -45,7 +45,11 @@ export class MemorySessionAdapter implements SessionPort {
       const savedUserRaw = window.localStorage.getItem(SESSION_USER_STORAGE_KEY);
       if (savedUserRaw) {
         const parsed = JSON.parse(savedUserRaw) as Partial<CurrentUser>;
-        if (parsed && typeof parsed.userId === 'string' && typeof parsed.role === 'string') {
+        if (
+          parsed &&
+          typeof parsed.userId === 'string' &&
+          typeof parsed.role === 'string'
+        ) {
           this.#user = {
             userId: parsed.userId,
             email: typeof parsed.email === 'string' ? parsed.email : '',
@@ -96,7 +100,7 @@ export class MemorySessionAdapter implements SessionPort {
             email: '',
             fullName: '',
             role: this.#role,
-          })
+          }),
         );
       } else {
         window.localStorage.removeItem(SESSION_USER_STORAGE_KEY);

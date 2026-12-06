@@ -1,6 +1,5 @@
 import { createApiClient, setDefaultApi, setDefaultSession } from '../../core';
 
-
 /**
  * Instancia única de servicios de la aplicación.
  *

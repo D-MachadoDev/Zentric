@@ -179,4 +179,3 @@ export interface PagedResult<T> {
   hasPrevious?: boolean;
   hasNext?: boolean;
 }
-

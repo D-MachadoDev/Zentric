@@ -1,6 +1,6 @@
-import { Sun, Moon } from 'lucide-react';
-import { useTheme } from '../providers/ThemeProvider';
 import { Button } from '@zentric/ui';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from '../providers/ThemeProvider';
 
 /**
  * Selector de tema dual accesible (sección 9 "Porcelana y Grafito").
@@ -23,11 +23,7 @@ export function ThemeToggle() {
       title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       className="h-8 w-8 rounded-full p-0 text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
     >
-      {theme === 'dark' ? (
-        <Sun className="h-4 w-4" />
-      ) : (
-        <Moon className="h-4 w-4" />
-      )}
+      {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </Button>
   );
 }

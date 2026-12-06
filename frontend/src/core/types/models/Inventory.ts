@@ -54,4 +54,3 @@ export interface AdjustInventoryResult {
   /** ISO-8601 (DateTime). */
   countedAt: string;
 }
-

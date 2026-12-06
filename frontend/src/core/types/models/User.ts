@@ -74,4 +74,3 @@ export interface UpdateUserProfileInput {
 }
 
 export type UpdateUserProfileRequest = UpdateUserProfileInput;
-

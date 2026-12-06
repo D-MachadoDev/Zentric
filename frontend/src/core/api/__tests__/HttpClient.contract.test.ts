@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { HttpClient } from '../HttpClient';
 import { MemorySessionAdapter } from '../../session/MemorySessionAdapter';
 import { ProblemDetailsError } from '../../types';
+import { HttpClient } from '../HttpClient';
 
 /**
  * Crea un fetch falso que respeta `init.signal` (tanto `AbortSignal.timeout` como

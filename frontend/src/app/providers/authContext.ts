@@ -1,5 +1,11 @@
 import { createContext, useContext } from 'react';
-import type { CurrentUser, LoginInput, SessionPort, UserRole, ZentricApiPort } from '../../core';
+import type {
+  CurrentUser,
+  LoginInput,
+  SessionPort,
+  UserRole,
+  ZentricApiPort,
+} from '../../core';
 
 /**
  * Estado compartido por Context (`AuthProvider` / `useAuth()`).

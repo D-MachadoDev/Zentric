@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ProductType, UserRole, WarehouseType } from '../../types';
 import {
   AddCartItemSchema,
   AddStockSchema,
@@ -13,18 +14,22 @@ import {
   LoginSchema,
   RequestReturnSchema,
 } from '../index';
-import { ProductType, UserRole, WarehouseType } from '../../types';
 
 describe('Zod Contracts Derived 1:1 from OpenAPI / FluentValidation', () => {
   describe('LoginSchema', () => {
     it('valida credenciales correctas', () => {
-      const res = LoginSchema.safeParse({ email: 'admin@zentric.test', password: 'secretpassword' });
+      const res = LoginSchema.safeParse({
+        email: 'admin@zentric.test',
+        password: 'secretpassword',
+      });
       expect(res.success).toBe(true);
     });
 
     it('rechaza email o password vacíos', () => {
       expect(LoginSchema.safeParse({ email: '', password: 'pwd' }).success).toBe(false);
-      expect(LoginSchema.safeParse({ email: 'admin@zentric.test', password: '' }).success).toBe(false);
+      expect(
+        LoginSchema.safeParse({ email: 'admin@zentric.test', password: '' }).success,
+      ).toBe(false);
     });
   });
 
@@ -109,8 +114,14 @@ describe('Zod Contracts Derived 1:1 from OpenAPI / FluentValidation', () => {
     });
 
     it('rechaza cantidades cero o negativas (ZENTRIC.md Dominio 6)', () => {
-      expect(AddStockSchema.safeParse({ variantId: 'v-1', warehouseId: 'w-1', quantity: 0 }).success).toBe(false);
-      expect(AddStockSchema.safeParse({ variantId: 'v-1', warehouseId: 'w-1', quantity: -5 }).success).toBe(false);
+      expect(
+        AddStockSchema.safeParse({ variantId: 'v-1', warehouseId: 'w-1', quantity: 0 })
+          .success,
+      ).toBe(false);
+      expect(
+        AddStockSchema.safeParse({ variantId: 'v-1', warehouseId: 'w-1', quantity: -5 })
+          .success,
+      ).toBe(false);
     });
   });
 
@@ -124,8 +135,12 @@ describe('Zod Contracts Derived 1:1 from OpenAPI / FluentValidation', () => {
     });
 
     it('rechaza conteos negativos o motivos vacíos', () => {
-      expect(AdjustInventorySchema.safeParse({ countedQuantity: -1, reason: 'Test' }).success).toBe(false);
-      expect(AdjustInventorySchema.safeParse({ countedQuantity: 10, reason: '   ' }).success).toBe(false);
+      expect(
+        AdjustInventorySchema.safeParse({ countedQuantity: -1, reason: 'Test' }).success,
+      ).toBe(false);
+      expect(
+        AdjustInventorySchema.safeParse({ countedQuantity: 10, reason: '   ' }).success,
+      ).toBe(false);
     });
   });
 
@@ -216,14 +231,21 @@ describe('Zod Contracts Derived 1:1 from OpenAPI / FluentValidation', () => {
 
     it('valida dictamen técnico booleano', () => {
       expect(InspectReturnSchema.safeParse({ isGoodCondition: true }).success).toBe(true);
-      expect(InspectReturnSchema.safeParse({ isGoodCondition: false }).success).toBe(true);
-      expect(InspectReturnSchema.safeParse({ isGoodCondition: 'si' as unknown as boolean }).success).toBe(false);
+      expect(InspectReturnSchema.safeParse({ isGoodCondition: false }).success).toBe(
+        true,
+      );
+      expect(
+        InspectReturnSchema.safeParse({ isGoodCondition: 'si' as unknown as boolean })
+          .success,
+      ).toBe(false);
     });
   });
 
   describe('AnnulInvoiceSchema', () => {
     it('exige motivo de anulación no vacío', () => {
-      expect(AnnulInvoiceSchema.safeParse({ reason: 'Facturación errónea' }).success).toBe(true);
+      expect(
+        AnnulInvoiceSchema.safeParse({ reason: 'Facturación errónea' }).success,
+      ).toBe(true);
       expect(AnnulInvoiceSchema.safeParse({ reason: '   ' }).success).toBe(false);
     });
   });

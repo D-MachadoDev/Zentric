@@ -22,11 +22,15 @@ export function getDefaultSession(): SessionPort | null {
 export function resolveApi(api?: ZentricApiPort): ZentricApiPort {
   if (api) return api;
   if (globalApi) return globalApi;
-  throw new Error('ZentricApiPort no configurado. Pase api al hook o invoque setDefaultApi.');
+  throw new Error(
+    'ZentricApiPort no configurado. Pase api al hook o invoque setDefaultApi.',
+  );
 }
 
 export function resolveSession(session?: SessionPort): SessionPort {
   if (session) return session;
   if (globalSession) return globalSession;
-  throw new Error('SessionPort no configurado. Pase session al hook o invoque setDefaultSession.');
+  throw new Error(
+    'SessionPort no configurado. Pase session al hook o invoque setDefaultSession.',
+  );
 }

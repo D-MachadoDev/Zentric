@@ -1,10 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { MockZentricApiAdapter } from '../MockZentricApiAdapter';
+import { describe, expect, it, vi } from 'vitest';
 import { MemorySessionAdapter } from '../../session/MemorySessionAdapter';
-import { queryKeys } from '../queryKeys';
+import { UserRole } from '../../types';
 import {
   useActivateUserMutation,
   useAddFavoriteMutation,
@@ -43,7 +42,8 @@ import {
   useUsersQuery,
   useWarehousesQuery,
 } from '../index';
-import { UserRole } from '../../types';
+import { MockZentricApiAdapter } from '../MockZentricApiAdapter';
+import { queryKeys } from '../queryKeys';
 
 function createWrapper() {
   const queryClient = new QueryClient({
