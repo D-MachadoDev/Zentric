@@ -1,8 +1,8 @@
-import type { ComponentType } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Activity, X } from 'lucide-react';
-import { LogoMark } from '@zentric/ui/logo';
 import { Button } from '@zentric/ui';
+import { LogoMark } from '@zentric/ui/logo';
+import { Activity, X } from 'lucide-react';
+import type { ComponentType } from 'react';
 
 export interface NavItem {
   href: string;
@@ -73,7 +73,8 @@ export function LayoutSidebar({
   const renderLink = (item: NavItem) => {
     const Icon = item.icon;
     const isActive =
-      currentPath === item.href || (item.href !== homeHref && currentPath.startsWith(item.href));
+      currentPath === item.href ||
+      (item.href !== homeHref && currentPath.startsWith(item.href));
 
     return (
       <Link
@@ -87,7 +88,9 @@ export function LayoutSidebar({
             : 'text-foreground-muted hover:bg-surface-muted hover:text-foreground'
         }`}
       >
-        <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-brand' : 'text-foreground-subtle'}`} />
+        <Icon
+          className={`h-4 w-4 shrink-0 ${isActive ? 'text-brand' : 'text-foreground-subtle'}`}
+        />
         <span className="truncate">{item.label}</span>
       </Link>
     );
@@ -97,6 +100,7 @@ export function LayoutSidebar({
     <>
       {/* Overlay oscuro para vista móvil */}
       {isOpen && (
+        // biome-ignore lint/a11y/noStaticElementInteractions: decorative mouse-only backdrop; the labelled close button inside the drawer is the accessible control
         <div
           role="presentation"
           onClick={onClose}
@@ -118,7 +122,11 @@ export function LayoutSidebar({
       >
         {/* Cabecera del sidebar con Logo */}
         <div className="flex h-16 items-center justify-between border-b border-border-subtle px-5">
-          <Link to={homeHref as never} className="flex items-center gap-2" onClick={onClose}>
+          <Link
+            to={homeHref as never}
+            className="flex items-center gap-2"
+            onClick={onClose}
+          >
             <LogoMark className="size-6 text-brand" />
             <span className="font-bold tracking-tight text-foreground">Zentric</span>
           </Link>
@@ -138,8 +146,11 @@ export function LayoutSidebar({
 
         {/* Secciones de navegación con rótulos mono-caps */}
         <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
-          {sections.map((section, i) => (
-            <div key={i} className="space-y-1">
+          {sections.map((section) => (
+            <div
+              key={section.label || section.items[0]?.href || 'anchor'}
+              className="space-y-1"
+            >
               {section.label && (
                 <span aria-hidden="true" className="nav-group-label">
                   {section.label}

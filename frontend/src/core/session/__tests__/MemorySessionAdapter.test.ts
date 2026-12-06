@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MemorySessionAdapter } from '../MemorySessionAdapter';
-import { UserRole } from '../../types';
 import type { CurrentUser } from '../../types';
+import { UserRole } from '../../types';
+import { MemorySessionAdapter } from '../MemorySessionAdapter';
 
 describe('MemorySessionAdapter ([Anexo funcional OWNER] ADR-0009)', () => {
   it('persiste el access token en localStorage y lo hidrata síncronamente al recargar', () => {

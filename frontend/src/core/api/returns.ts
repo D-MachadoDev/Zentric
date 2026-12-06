@@ -7,8 +7,8 @@ import type {
   ReturnStatus,
   ZentricApiPort,
 } from '../types';
-import { queryKeys } from './queryKeys';
 import { resolveApi } from './apiContext';
+import { queryKeys } from './queryKeys';
 
 /**
  * Hook de consulta para listar solicitudes de devolución (sin paginar - legacy).

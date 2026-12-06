@@ -1,3 +1,3 @@
-export * from './ZentricApiPort';
-export * from './SessionPort';
 export * from './AlertPort';
+export * from './SessionPort';
+export * from './ZentricApiPort';

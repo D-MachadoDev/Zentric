@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { CerrarSesionService, IniciarSesionService, RestaurarSesionService } from '../../core';
-import { isApiError } from '../../core';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CurrentUser, LoginInput } from '../../core';
+import {
+  CerrarSesionService,
+  IniciarSesionService,
+  isApiError,
+  RestaurarSesionService,
+} from '../../core';
 import { appServices } from './appServices';
-import { AuthContext } from './authContext';
 import type { AuthValue } from './authContext';
+import { AuthContext } from './authContext';
 
 /**
  * Comparte la sesión activa del usuario con toda la aplicación.
@@ -27,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       unsubscribe?.();
     };
-  }, [session]);
+  }, []);
 
   // Al abrir la app, sólo consultamos al servidor si ya hay un token en memoria.
   // Evitamos peticiones innecesarias si la persona todavía no ha iniciado sesión.
@@ -54,23 +58,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       activo = false;
     };
-  }, [api, session]);
+  }, []);
 
-  const login = useCallback(
-    async (input: LoginInput): Promise<CurrentUser> => {
-      const identity = await new IniciarSesionService(api, session).ejecutar(input);
-      setUser(identity);
-      setExpiredNotice(null);
-      return identity;
-    },
-    [api, session],
-  );
+  const login = useCallback(async (input: LoginInput): Promise<CurrentUser> => {
+    const identity = await new IniciarSesionService(api, session).ejecutar(input);
+    setUser(identity);
+    setExpiredNotice(null);
+    return identity;
+  }, []);
 
   const logout = useCallback(() => {
     new CerrarSesionService(session).ejecutar();
     setUser(null);
     setExpiredNotice(null);
-  }, [session]);
+  }, []);
 
   const clearExpiredNotice = useCallback(() => setExpiredNotice(null), []);
 
@@ -87,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       clearExpiredNotice,
     }),
-    [session, api, user, expiredNotice, login, logout, clearExpiredNotice],
+    [user, expiredNotice, login, logout, clearExpiredNotice],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

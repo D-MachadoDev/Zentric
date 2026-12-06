@@ -1,14 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Logo, Skeleton } from '@zentric/ui';
+import { Clock, CreditCard, FileText, Headphones, Lock, ShieldCheck } from 'lucide-react';
 import { useCategoriesQuery } from '../../core';
-import {
-  ShieldCheck,
-  CreditCard,
-  Headphones,
-  FileText,
-  Lock,
-  Clock,
-} from 'lucide-react';
 
 export function BuyerFooter() {
   const { data: categories, isLoading: areCategoriesLoading } = useCategoriesQuery();
@@ -27,8 +20,8 @@ export function BuyerFooter() {
               </span>
             </div>
             <p className="text-xs sm:text-sm text-foreground-muted leading-relaxed max-w-sm">
-              Plataforma centralizada de comercio electrónico con inventario físico garantizado,
-              despacho seguro y protección de compra integral.
+              Plataforma centralizada de comercio electrónico con inventario físico
+              garantizado, despacho seguro y protección de compra integral.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground-muted">
@@ -49,16 +42,21 @@ export function BuyerFooter() {
             </h5>
             <ul className="space-y-1 text-xs sm:text-sm text-foreground-muted">
               <li>
-                <Link to="/buyer" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/buyer"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Todo el Catálogo
                 </Link>
               </li>
               {areCategoriesLoading &&
-                Array.from({ length: 3 }).map((_, index) => (
-                  <li key={`category-skeleton-${index}`} aria-hidden="true">
-                    <Skeleton className="h-3.5 w-32 rounded" />
-                  </li>
-                ))}
+                Array.from({ length: 3 }, (_, index) => `category-skeleton-${index}`).map(
+                  (key) => (
+                    <li key={key} aria-hidden="true">
+                      <Skeleton className="h-3.5 w-32 rounded" />
+                    </li>
+                  ),
+                )}
               {(categories ?? []).map((category) => (
                 <li key={category.id}>
                   <Link
@@ -71,7 +69,11 @@ export function BuyerFooter() {
                 </li>
               ))}
               <li>
-                <Link to="/buyer" search={{ filter: 'ofertas' }} className="inline-flex min-h-7 py-0.5 items-center text-amber-700 hover:text-amber-800 font-semibold transition-colors">
+                <Link
+                  to="/buyer"
+                  search={{ filter: 'ofertas' }}
+                  className="inline-flex min-h-7 py-0.5 items-center text-amber-700 hover:text-amber-800 font-semibold transition-colors"
+                >
                   Ofertas Destacadas
                 </Link>
               </li>
@@ -85,27 +87,42 @@ export function BuyerFooter() {
             </h5>
             <ul className="space-y-1 text-xs sm:text-sm text-foreground-muted">
               <li>
-                <Link to="/buyer/orders" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/buyer/orders"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Mis Pedidos y Compras
                 </Link>
               </li>
               <li>
-                <Link to="/buyer/cart" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/buyer/cart"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Carrito Activo
                 </Link>
               </li>
               <li>
-                <Link to="/buyer/profile" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/buyer/profile"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Direcciones y Perfil
                 </Link>
               </li>
               <li>
-                <Link to="/buyer/returns/new" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/buyer/returns/new"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Solicitar Devolución
                 </Link>
               </li>
               <li>
-                <a href="mailto:ayuda@zentric.local" className="inline-flex min-h-7 py-0.5 items-center gap-1.5 text-foreground-muted hover:text-brand transition-colors">
+                <a
+                  href="mailto:ayuda@zentric.local"
+                  className="inline-flex min-h-7 py-0.5 items-center gap-1.5 text-foreground-muted hover:text-brand transition-colors"
+                >
                   <Headphones className="h-3.5 w-3.5 text-brand" />
                   Soporte al Comprador
                 </a>
@@ -121,25 +138,37 @@ export function BuyerFooter() {
             <ul className="space-y-1 text-xs sm:text-sm text-foreground-muted">
               <li className="flex items-center gap-1.5">
                 <FileText className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
-                <Link to="/legal" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/legal"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Aviso Legal y Estatuto
                 </Link>
               </li>
               <li className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
-                <Link to="/terms" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/terms"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Términos y Condiciones
                 </Link>
               </li>
               <li className="flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
-                <Link to="/privacy" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/privacy"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Política de Privacidad
                 </Link>
               </li>
               <li className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
-                <Link to="/cookies" className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors">
+                <Link
+                  to="/cookies"
+                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                >
                   Ventana de Compra Protegida
                 </Link>
               </li>
@@ -152,7 +181,10 @@ export function BuyerFooter() {
       <div className="border-t border-border/60 bg-surface-muted/30 px-4 py-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-foreground-muted">
           <div className="flex flex-wrap items-center gap-2">
-            <p>© {new Date().getFullYear()} Zentric Marketplace. Todos los derechos reservados.</p>
+            <p>
+              © {new Date().getFullYear()} Zentric Marketplace. Todos los derechos
+              reservados.
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs">
             <Link to="/buyer" className="hover:text-brand transition-colors">

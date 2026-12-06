@@ -1,11 +1,13 @@
-import { Shield, Activity } from 'lucide-react';
 import { LogoMark } from '@zentric/ui/logo';
+import { Activity, Shield } from 'lucide-react';
 
 interface OperationalFooterProps {
   roleLabel?: string;
 }
 
-export function OperationalFooter({ roleLabel = 'Consola Operativa' }: OperationalFooterProps) {
+export function OperationalFooter({
+  roleLabel = 'Consola Operativa',
+}: OperationalFooterProps) {
   return (
     <footer className="border-t border-border bg-surface px-4 py-3 sm:px-6 text-xs text-foreground-muted">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5">
@@ -37,7 +39,13 @@ export function OperationalFooter({ roleLabel = 'Consola Operativa' }: Operation
           <span className="text-foreground-subtle">·</span>
           <span className="inline-flex items-center gap-1 text-foreground-muted">
             <span>Developed with</span>
-            <span className="text-rose-500 motion-safe:animate-pulse" aria-label="love">❤️</span>
+            <span
+              className="text-rose-500 motion-safe:animate-pulse"
+              role="img"
+              aria-label="love"
+            >
+              ❤️
+            </span>
           </span>
           <span className="text-foreground-subtle">·</span>
           <span>© {new Date().getFullYear()} Zentric Inc.</span>

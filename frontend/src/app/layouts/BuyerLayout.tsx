@@ -1,22 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useRouterState, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import { Button } from '@zentric/ui';
 import {
+  Clock,
+  LogOut,
+  Search,
+  ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   User,
-  LogOut,
-  Clock,
-  ShieldCheck,
-  Search,
 } from 'lucide-react';
-import { useAuth } from '../providers/authContext';
-import { useOrdersQuery } from '../../core';
-import { useCategoriesQuery } from '../../core';
-import { Button } from '@zentric/ui';
-import { ThemeToggle } from '../components/ThemeToggle';
-import { BuyerFooter } from '../components/BuyerFooter';
-import { UserRole } from '../../core';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { UserRole, useCategoriesQuery, useOrdersQuery } from '../../core';
 import { getGuestCartCount, subscribeGuestCart } from '../../features/buyer/guestCart';
+import { BuyerFooter } from '../components/BuyerFooter';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { useAuth } from '../providers/authContext';
 
 interface BuyerLayoutProps {
   children?: ReactNode;
@@ -189,8 +187,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
 
       {/* ── 1. Cinta de Reserva Atómica Activa (15 min) ── */}
       {activePendingOrder && !currentPath.endsWith('/pay') && (
-        <div
-          role="region"
+        <section
           aria-label="Reserva de stock activa"
           className="border-warning/30 bg-warning/10 text-foreground border-b px-4 py-2 text-xs"
         >
@@ -216,7 +213,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
               Completar Pago Ahora →
             </Link>
           </div>
-        </div>
+        </section>
       )}
 
       {/* ── 2. Cabecera Comercial Principal (Mercado Libre / Amazon Mobile Pattern: Fila 1 acciones + Fila 2 buscador fijo) ── */}

@@ -1,19 +1,25 @@
-import { createRootRouteWithContext, createRoute, Link, Outlet, redirect } from '@tanstack/react-router';
-import { RootLayout } from '../layouts/RootLayout';
+import {
+  createRootRouteWithContext,
+  createRoute,
+  Link,
+  Outlet,
+  redirect,
+} from '@tanstack/react-router';
+import { type ComponentType, lazy, Suspense } from 'react';
 import { UserRole } from '../../core';
-import { type RouterContext, parseLoginSearch } from './routerContext';
-import { appServices } from '../providers/appServices';
+import { RouteLoading } from '../../ui/molecules/RouteLoading';
 import { exigirRol, exigirUnoDeRoles, RolNoAutorizadoError } from '../guards/routeGuards';
 import {
-  PublicLayout,
   AdminLayout,
-  SellerLayout,
   BuyerLayout,
   LogisticsLayout,
+  PublicLayout,
+  SellerLayout,
   SupervisorLayout,
 } from '../layouts';
-import { lazy, Suspense, type ComponentType } from 'react';
-import { RouteLoading } from '../../ui/molecules/RouteLoading';
+import { RootLayout } from '../layouts/RootLayout';
+import { appServices } from '../providers/appServices';
+import { parseLoginSearch, type RouterContext } from './routerContext';
 
 /**
  * Carga perezosa de una pagina de ruta.
@@ -26,6 +32,7 @@ function lazyPage(
   load: () => Promise<{ default: ComponentType<Record<string, never>> }>,
 ): ComponentType<Record<string, never>> {
   const Lazy = lazy(load);
+  // biome-ignore lint/correctness/noComponentHookFactories: this factory runs once at module init to bind each lazy chunk; it is not a render-time component factory
   return function LazyPage(props: Record<string, never>) {
     return (
       <Suspense fallback={<RouteLoading />}>
@@ -39,19 +46,29 @@ const LoginPage = lazyPage(() =>
   import('../../features/auth/LoginPage').then((m) => ({ default: m.LoginPage })),
 );
 const CorporateLoginPage = lazyPage(() =>
-  import('../../features/auth/CorporateLoginPage').then((m) => ({ default: m.CorporateLoginPage })),
+  import('../../features/auth/CorporateLoginPage').then((m) => ({
+    default: m.CorporateLoginPage,
+  })),
 );
 const RegisterBuyerPage = lazyPage(() =>
-  import('../../features/auth/RegisterBuyerPage').then((m) => ({ default: m.RegisterBuyerPage })),
+  import('../../features/auth/RegisterBuyerPage').then((m) => ({
+    default: m.RegisterBuyerPage,
+  })),
 );
 const ForgotPasswordPage = lazyPage(() =>
-  import('../../features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })),
+  import('../../features/auth/ForgotPasswordPage').then((m) => ({
+    default: m.ForgotPasswordPage,
+  })),
 );
 const ResetPasswordPage = lazyPage(() =>
-  import('../../features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
+  import('../../features/auth/ResetPasswordPage').then((m) => ({
+    default: m.ResetPasswordPage,
+  })),
 );
 const HealthStatusPage = lazyPage(() =>
-  import('../../features/auth/HealthStatusPage').then((m) => ({ default: m.HealthStatusPage })),
+  import('../../features/auth/HealthStatusPage').then((m) => ({
+    default: m.HealthStatusPage,
+  })),
 );
 const TermsPage = lazyPage(() =>
   import('../../features/buyer/TermsPage').then((m) => ({ default: m.TermsPage })),
@@ -73,114 +90,183 @@ const ConsumerPage = lazyPage(() =>
   })),
 );
 const BuyerCatalogPage = lazyPage(() =>
-  import('../../features/buyer/BuyerCatalogPage').then((m) => ({ default: m.BuyerCatalogPage })),
+  import('../../features/buyer/BuyerCatalogPage').then((m) => ({
+    default: m.BuyerCatalogPage,
+  })),
 );
 const BuyerProductDetailPage = lazyPage(() =>
-  import('../../features/buyer/BuyerProductDetailPage').then((m) => ({ default: m.BuyerProductDetailPage })),
+  import('../../features/buyer/BuyerProductDetailPage').then((m) => ({
+    default: m.BuyerProductDetailPage,
+  })),
 );
 const BuyerCartPage = lazyPage(() =>
-  import('../../features/buyer/BuyerCartPage').then((m) => ({ default: m.BuyerCartPage })),
+  import('../../features/buyer/BuyerCartPage').then((m) => ({
+    default: m.BuyerCartPage,
+  })),
 );
 const BuyerOrdersPage = lazyPage(() =>
-  import('../../features/buyer/BuyerOrdersPage').then((m) => ({ default: m.BuyerOrdersPage })),
+  import('../../features/buyer/BuyerOrdersPage').then((m) => ({
+    default: m.BuyerOrdersPage,
+  })),
 );
 const BuyerOrderDetailPage = lazyPage(() =>
-  import('../../features/buyer/BuyerOrderDetailPage').then((m) => ({ default: m.BuyerOrderDetailPage })),
+  import('../../features/buyer/BuyerOrderDetailPage').then((m) => ({
+    default: m.BuyerOrderDetailPage,
+  })),
 );
 const BuyerOrderPaymentPage = lazyPage(() =>
-  import('../../features/buyer/BuyerOrderPaymentPage').then((m) => ({ default: m.BuyerOrderPaymentPage })),
+  import('../../features/buyer/BuyerOrderPaymentPage').then((m) => ({
+    default: m.BuyerOrderPaymentPage,
+  })),
 );
 const RequestReturnPage = lazyPage(() =>
-  import('../../features/buyer/RequestReturnPage').then((m) => ({ default: m.RequestReturnPage })),
+  import('../../features/buyer/RequestReturnPage').then((m) => ({
+    default: m.RequestReturnPage,
+  })),
 );
 const BuyerProfilePage = lazyPage(() =>
-  import('../../features/buyer/BuyerProfilePage').then((m) => ({ default: m.BuyerProfilePage })),
+  import('../../features/buyer/BuyerProfilePage').then((m) => ({
+    default: m.BuyerProfilePage,
+  })),
 );
 const SellerDashboardPage = lazyPage(() =>
-  import('../../features/seller/SellerDashboardPage').then((m) => ({ default: m.SellerDashboardPage })),
+  import('../../features/seller/SellerDashboardPage').then((m) => ({
+    default: m.SellerDashboardPage,
+  })),
 );
 const SellerProductsPage = lazyPage(() =>
-  import('../../features/seller/SellerProductsPage').then((m) => ({ default: m.SellerProductsPage })),
+  import('../../features/seller/SellerProductsPage').then((m) => ({
+    default: m.SellerProductsPage,
+  })),
 );
 const CreateProductPage = lazyPage(() =>
-  import('../../features/seller/CreateProductPage').then((m) => ({ default: m.CreateProductPage })),
+  import('../../features/seller/CreateProductPage').then((m) => ({
+    default: m.CreateProductPage,
+  })),
 );
 const SellerProductDetailPage = lazyPage(() =>
-  import('../../features/seller/SellerProductDetailPage').then((m) => ({ default: m.SellerProductDetailPage })),
+  import('../../features/seller/SellerProductDetailPage').then((m) => ({
+    default: m.SellerProductDetailPage,
+  })),
 );
 const SellerInventoryPage = lazyPage(() =>
-  import('../../features/seller/SellerInventoryPage').then((m) => ({ default: m.SellerInventoryPage })),
+  import('../../features/seller/SellerInventoryPage').then((m) => ({
+    default: m.SellerInventoryPage,
+  })),
 );
 const SellerOrdersPage = lazyPage(() =>
-  import('../../features/seller/SellerOrdersPage').then((m) => ({ default: m.SellerOrdersPage })),
+  import('../../features/seller/SellerOrdersPage').then((m) => ({
+    default: m.SellerOrdersPage,
+  })),
 );
 const SellerFulfillmentsPage = lazyPage(() =>
-  import('../../features/seller/SellerFulfillmentsPage').then((m) => ({ default: m.SellerFulfillmentsPage })),
+  import('../../features/seller/SellerFulfillmentsPage').then((m) => ({
+    default: m.SellerFulfillmentsPage,
+  })),
 );
 const SellerReturnsPage = lazyPage(() =>
-  import('../../features/seller/SellerReturnsPage').then((m) => ({ default: m.SellerReturnsPage })),
+  import('../../features/seller/SellerReturnsPage').then((m) => ({
+    default: m.SellerReturnsPage,
+  })),
 );
 const SellerProfilePage = lazyPage(() =>
-  import('../../features/seller/SellerProfilePage').then((m) => ({ default: m.SellerProfilePage })),
+  import('../../features/seller/SellerProfilePage').then((m) => ({
+    default: m.SellerProfilePage,
+  })),
 );
 const SellerPayoutsPage = lazyPage(() =>
-  import('../../features/seller/SellerPayoutsPage').then((m) => ({ default: m.SellerPayoutsPage })),
+  import('../../features/seller/SellerPayoutsPage').then((m) => ({
+    default: m.SellerPayoutsPage,
+  })),
 );
 const AdminDashboardPage = lazyPage(() =>
-  import('../../features/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
+  import('../../features/admin/AdminDashboardPage').then((m) => ({
+    default: m.AdminDashboardPage,
+  })),
 );
 const UserListPage = lazyPage(() =>
   import('../../features/admin/UserListPage').then((m) => ({ default: m.UserListPage })),
 );
 const CreateUserPage = lazyPage(() =>
-  import('../../features/admin/CreateUserPage').then((m) => ({ default: m.CreateUserPage })),
+  import('../../features/admin/CreateUserPage').then((m) => ({
+    default: m.CreateUserPage,
+  })),
 );
 const WarehouseListPage = lazyPage(() =>
-  import('../../features/admin/WarehouseListPage').then((m) => ({ default: m.WarehouseListPage })),
+  import('../../features/admin/WarehouseListPage').then((m) => ({
+    default: m.WarehouseListPage,
+  })),
 );
 const InventoryAdjustPage = lazyPage(() =>
-  import('../../features/admin/InventoryAdjustPage').then((m) => ({ default: m.InventoryAdjustPage })),
+  import('../../features/admin/InventoryAdjustPage').then((m) => ({
+    default: m.InventoryAdjustPage,
+  })),
 );
 const RefundListPage = lazyPage(() =>
-  import('../../features/admin/RefundListPage').then((m) => ({ default: m.RefundListPage })),
+  import('../../features/admin/RefundListPage').then((m) => ({
+    default: m.RefundListPage,
+  })),
 );
 const InvoiceManagementPage = lazyPage(() =>
-  import('../../features/admin/InvoiceManagementPage').then((m) => ({ default: m.InvoiceManagementPage })),
+  import('../../features/admin/InvoiceManagementPage').then((m) => ({
+    default: m.InvoiceManagementPage,
+  })),
 );
 const LogisticsFulfillmentsPage = lazyPage(() =>
-  import('../../features/logistics/LogisticsFulfillmentsPage').then((m) => ({ default: m.LogisticsFulfillmentsPage })),
+  import('../../features/logistics/LogisticsFulfillmentsPage').then((m) => ({
+    default: m.LogisticsFulfillmentsPage,
+  })),
 );
 const FulfillmentOperationsPage = lazyPage(() =>
-  import('../../features/logistics/FulfillmentOperationsPage').then((m) => ({ default: m.FulfillmentOperationsPage })),
+  import('../../features/logistics/FulfillmentOperationsPage').then((m) => ({
+    default: m.FulfillmentOperationsPage,
+  })),
 );
 const GhostStockReportPage = lazyPage(() =>
-  import('../../features/logistics/GhostStockReportPage').then((m) => ({ default: m.GhostStockReportPage })),
+  import('../../features/logistics/GhostStockReportPage').then((m) => ({
+    default: m.GhostStockReportPage,
+  })),
 );
 const LogisticsReturnsInspectPage = lazyPage(() =>
-  import('../../features/logistics/LogisticsReturnsInspectPage').then((m) => ({ default: m.LogisticsReturnsInspectPage })),
+  import('../../features/logistics/LogisticsReturnsInspectPage').then((m) => ({
+    default: m.LogisticsReturnsInspectPage,
+  })),
 );
 const SupervisorDashboardPage = lazyPage(() =>
-  import('../../features/supervisor/SupervisorDashboardPage').then((m) => ({ default: m.SupervisorDashboardPage })),
+  import('../../features/supervisor/SupervisorDashboardPage').then((m) => ({
+    default: m.SupervisorDashboardPage,
+  })),
 );
 const SupervisorOrdersPage = lazyPage(() =>
-  import('../../features/supervisor/SupervisorOrdersPage').then((m) => ({ default: m.SupervisorOrdersPage })),
+  import('../../features/supervisor/SupervisorOrdersPage').then((m) => ({
+    default: m.SupervisorOrdersPage,
+  })),
 );
 const SupervisorOrderAuditPage = lazyPage(() =>
-  import('../../features/supervisor/SupervisorOrderAuditPage').then((m) => ({ default: m.SupervisorOrderAuditPage })),
+  import('../../features/supervisor/SupervisorOrderAuditPage').then((m) => ({
+    default: m.SupervisorOrderAuditPage,
+  })),
 );
 const SupervisorFulfillmentsPage = lazyPage(() =>
-  import('../../features/supervisor/SupervisorFulfillmentsPage').then((m) => ({ default: m.SupervisorFulfillmentsPage })),
+  import('../../features/supervisor/SupervisorFulfillmentsPage').then((m) => ({
+    default: m.SupervisorFulfillmentsPage,
+  })),
 );
 const SupervisorReturnsPage = lazyPage(() =>
-  import('../../features/supervisor/SupervisorReturnsPage').then((m) => ({ default: m.SupervisorReturnsPage })),
+  import('../../features/supervisor/SupervisorReturnsPage').then((m) => ({
+    default: m.SupervisorReturnsPage,
+  })),
 );
 const SupervisorInvoicesPage = lazyPage(() =>
-  import('../../features/supervisor/SupervisorInvoicesPage').then((m) => ({ default: m.SupervisorInvoicesPage })),
+  import('../../features/supervisor/SupervisorInvoicesPage').then((m) => ({
+    default: m.SupervisorInvoicesPage,
+  })),
 );
 const SupervisorInventoryAuditPage = lazyPage(() =>
-  import('../../features/supervisor/SupervisorInventoryAuditPage').then((m) => ({ default: m.SupervisorInventoryAuditPage })),
+  import('../../features/supervisor/SupervisorInventoryAuditPage').then((m) => ({
+    default: m.SupervisorInventoryAuditPage,
+  })),
 );
-
 
 /**
  * Raíz del árbol de rutas con contexto tipado de dependencias (SessionPort, ApiPort, QueryClient).
@@ -436,7 +522,10 @@ export const indexRoute = createRoute({
             <h1 className="text-2xl font-bold">Panel general</h1>
             <p className="text-sm text-foreground-muted">Consola de administración</p>
             <div className="mt-4">
-              <Link to="/admin" className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors">
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+              >
                 Ir a la Consola de Administración →
               </Link>
             </div>
@@ -446,9 +535,14 @@ export const indexRoute = createRoute({
         return (
           <main className="p-8">
             <h1 className="text-2xl font-bold">Mis productos</h1>
-            <p className="text-sm text-foreground-muted">Gestión de catálogo e inventario</p>
+            <p className="text-sm text-foreground-muted">
+              Gestión de catálogo e inventario
+            </p>
             <div className="mt-4">
-              <Link to="/seller" className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors">
+              <Link
+                to="/seller"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+              >
                 Ir al Panel del Vendedor →
               </Link>
             </div>
@@ -460,7 +554,10 @@ export const indexRoute = createRoute({
             <h1 className="text-2xl font-bold">Panel del Comprador</h1>
             <p className="text-sm text-foreground-muted">Mis pedidos y compras</p>
             <div className="mt-4">
-              <Link to="/buyer" className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors">
+              <Link
+                to="/buyer"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+              >
                 Explorar Catálogo de Productos →
               </Link>
             </div>
@@ -472,7 +569,10 @@ export const indexRoute = createRoute({
             <h1 className="text-2xl font-bold">Panel Logístico</h1>
             <p className="text-sm text-foreground-muted">Despachos y fulfillment</p>
             <div className="mt-4">
-              <Link to="/logistics" className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors">
+              <Link
+                to="/logistics"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+              >
                 Ir al Panel de Despachos →
               </Link>
             </div>
@@ -484,7 +584,10 @@ export const indexRoute = createRoute({
             <h1 className="text-2xl font-bold">Panel de Supervisión</h1>
             <p className="text-sm text-foreground-muted">Panel en preparación</p>
             <div className="mt-4">
-              <Link to="/supervisor" className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors">
+              <Link
+                to="/supervisor"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+              >
                 Ir al Panel de Supervisión →
               </Link>
             </div>
@@ -558,7 +661,8 @@ export const adminInvoicesRoute = createRoute({
 export const sellerLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/seller',
-  beforeLoad: ({ context }) => exigirUnoDeRoles(context, [UserRole.Seller, UserRole.Administrator]),
+  beforeLoad: ({ context }) =>
+    exigirUnoDeRoles(context, [UserRole.Seller, UserRole.Administrator]),
   component: () => (
     <SellerLayout>
       <Outlet />
@@ -632,7 +736,6 @@ export const sellerPayoutsRoute = createRoute({
   component: () => <SellerPayoutsPage />,
 });
 
-
 // Subarbol Comprador (/buyer): catalogo e invitado; exige sesion para compra y perfil.
 export const buyerLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -681,35 +784,40 @@ export const buyerCartRoute = createRoute({
 export const buyerOrdersRoute = createRoute({
   getParentRoute: () => buyerLayoutRoute,
   path: '/orders',
-  beforeLoad: ({ context }) => exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
+  beforeLoad: ({ context }) =>
+    exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
   component: () => <BuyerOrdersPage />,
 });
 
 export const buyerOrderDetailRoute = createRoute({
   getParentRoute: () => buyerLayoutRoute,
   path: '/orders/$orderId',
-  beforeLoad: ({ context }) => exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
+  beforeLoad: ({ context }) =>
+    exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
   component: () => <BuyerOrderDetailPage />,
 });
 
 export const buyerOrderPaymentRoute = createRoute({
   getParentRoute: () => buyerLayoutRoute,
   path: '/orders/$orderId/pay',
-  beforeLoad: ({ context }) => exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
+  beforeLoad: ({ context }) =>
+    exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
   component: () => <BuyerOrderPaymentPage />,
 });
 
 export const buyerReturnRequestRoute = createRoute({
   getParentRoute: () => buyerLayoutRoute,
   path: '/returns/new',
-  beforeLoad: ({ context }) => exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
+  beforeLoad: ({ context }) =>
+    exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
   component: () => <RequestReturnPage />,
 });
 
 export const buyerProfileRoute = createRoute({
   getParentRoute: () => buyerLayoutRoute,
   path: '/profile',
-  beforeLoad: ({ context }) => exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
+  beforeLoad: ({ context }) =>
+    exigirUnoDeRoles(context, [UserRole.Buyer, UserRole.Administrator]),
   component: () => <BuyerProfilePage />,
 });
 

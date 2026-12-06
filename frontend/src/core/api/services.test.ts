@@ -1,9 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createElement, type ReactNode } from 'react';
+import { renderHook, waitFor } from '@testing-library/react';
+import { createElement, type ReactNode, useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import type {
+  CreateProductInput,
+  SessionPort,
+  UserRole as UserRoleType,
+  ZentricApiPort,
+} from '../types';
 import { ProductType, UserRole } from '../types';
-import type { CreateProductInput, SessionPort, UserRole as UserRoleType, ZentricApiPort } from '../types';
+import { useCreateProductMutation, useProductsPagedQuery } from './catalog';
 import {
   AbrirCarritoService,
   AgregarLineaCarritoService,
@@ -13,8 +19,8 @@ import {
   ConsultarBodegasService,
   ConsultarDespachoService,
   ConsultarDespachosService,
-  ConsultarDevolucionService,
   ConsultarDevolucionesService,
+  ConsultarDevolucionService,
   ConsultarFacturasPorPedidoService,
   ConsultarPedidoService,
   ConsultarStockPorVarianteService,
@@ -24,6 +30,8 @@ import {
   EmpacarDespachoService,
   EntregarDespachoService,
   ExportarService,
+  getDefaultApi,
+  getDefaultSession,
   IngresarStockService,
   IniciarSesionService,
   InspeccionarDevolucionService,
@@ -33,33 +41,31 @@ import {
   RegistrarBodegaService,
   RegistrarUsuarioService,
   RestaurarSesionService,
-  SolicitarDevolucionService,
-  VerificarEstadoServidorService,
-  getDefaultApi,
-  getDefaultSession,
   resolveApi,
   resolveSession,
+  SolicitarDevolucionService,
   setDefaultApi,
   setDefaultSession,
+  VerificarEstadoServidorService,
 } from './index';
-import { useCreateProductMutation, useProductsPagedQuery } from './catalog';
 import { queryKeys } from './queryKeys';
 
 /** Envoltura de React Query para probar hooks sin montar la app. */
-function wrapperFactory() {
-  return function Wrapper({ children }: { children: ReactNode }) {
-    const client = new QueryClient({
-      defaultOptions: {
-        queries: { retry: false },
-        mutations: { retry: false },
-      },
-    });
-    return createElement(QueryClientProvider, { client }, children);
-  };
+function QueryClientWrapper({ children }: { children: ReactNode }) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { retry: false },
+          mutations: { retry: false },
+        },
+      }),
+  );
+  return createElement(QueryClientProvider, { client }, children);
 }
 
-const queryWrapper = wrapperFactory();
-const mutationWrapper = wrapperFactory();
+const queryWrapper = QueryClientWrapper;
+const mutationWrapper = QueryClientWrapper;
 
 /** Sesión en memoria real: el access token vive sólo ahí (AD). */
 function crearSesion(): SessionPort {
@@ -140,7 +146,10 @@ describe('IniciarSesionService (sección 2.1)', () => {
 describe('RestaurarSesionService (sección 2.1, ADR-0009)', () => {
   it('sin token no restaura nada y ni siquiera consulta al servidor', async () => {
     const currentUser = vi.fn();
-    const resultado = await new RestaurarSesionService(crearApi({ currentUser }), crearSesion()).ejecutar();
+    const resultado = await new RestaurarSesionService(
+      crearApi({ currentUser }),
+      crearSesion(),
+    ).ejecutar();
 
     expect(resultado).toBeNull();
     expect(currentUser).not.toHaveBeenCalled();
@@ -179,11 +188,15 @@ describe('CerrarSesionService (sección 2.1)', () => {
 
 describe('Alta de producto (sección 2.2, FR-03) — camino moderno (hooks)', () => {
   it('toma los variantId del propio alta en vez de depender del releer', async () => {
-    const createProduct = vi.fn().mockResolvedValue({ productId: 'p-1', variantIds: ['v-1', 'v-2'] });
+    const createProduct = vi
+      .fn()
+      .mockResolvedValue({ productId: 'p-1', variantIds: ['v-1', 'v-2'] });
     const getProduct = vi.fn();
     const api = crearApi({ createProduct, getProduct });
 
-    const { result } = renderHook(() => useCreateProductMutation(api), { wrapper: mutationWrapper });
+    const { result } = renderHook(() => useCreateProductMutation(api), {
+      wrapper: mutationWrapper,
+    });
 
     const created = await result.current.mutateAsync(entradaProducto());
 
@@ -197,7 +210,9 @@ describe('Alta de producto (sección 2.2, FR-03) — camino moderno (hooks)', ()
     const getProduct = vi.fn();
     const api = crearApi({ createProduct, getProduct });
 
-    const { result } = renderHook(() => useCreateProductMutation(api), { wrapper: mutationWrapper });
+    const { result } = renderHook(() => useCreateProductMutation(api), {
+      wrapper: mutationWrapper,
+    });
 
     const created = await result.current.mutateAsync({
       ...entradaProducto(),
@@ -221,18 +236,27 @@ describe('Casos de uso que no deben llevar identidad (Q-21b)', () => {
 
 describe('Listado de catalogo paginado (sección 2.2, Q-27) — camino moderno (hooks)', () => {
   it('con vendorId consulta la vista de gestión del dueño', async () => {
-    const listProductsPaged = vi.fn().mockResolvedValue({ Items: [], TotalItems: 0, TotalPages: 0, Page: 0, Size: 20 });
+    const listProductsPaged = vi
+      .fn()
+      .mockResolvedValue({ Items: [], TotalItems: 0, TotalPages: 0, Page: 0, Size: 20 });
     const api = crearApi({ listProductsPaged });
 
-    renderHook(() => useProductsPagedQuery({ vendorId: 'vendedor-1' }, api), { wrapper: queryWrapper });
+    renderHook(() => useProductsPagedQuery({ vendorId: 'vendedor-1' }, api), {
+      wrapper: queryWrapper,
+    });
 
     await waitFor(() => {
-      expect(listProductsPaged).toHaveBeenCalledWith({ vendorId: 'vendedor-1' }, expect.anything());
+      expect(listProductsPaged).toHaveBeenCalledWith(
+        { vendorId: 'vendedor-1' },
+        expect.anything(),
+      );
     });
   });
 
   it('sin vendorId es el catálogo comercial', async () => {
-    const listProductsPaged = vi.fn().mockResolvedValue({ Items: [], TotalItems: 0, TotalPages: 0, Page: 0, Size: 20 });
+    const listProductsPaged = vi
+      .fn()
+      .mockResolvedValue({ Items: [], TotalItems: 0, TotalPages: 0, Page: 0, Size: 20 });
     const api = crearApi({ listProductsPaged });
 
     renderHook(() => useProductsPagedQuery({}, api), { wrapper: queryWrapper });
@@ -315,7 +339,9 @@ describe('Devoluciones (sección 2.7)', () => {
 
 describe('ExportarService (sección 3)', () => {
   it('escapa comillas y comas según RFC 4180', () => {
-    const csv = new ExportarService().ejecutar([{ nombre: 'Café, con leche', total: 10 }]);
+    const csv = new ExportarService().ejecutar([
+      { nombre: 'Café, con leche', total: 10 },
+    ]);
 
     expect(csv).toBe('nombre,total\r\n"Café, con leche",10');
   });
@@ -328,7 +354,9 @@ describe('ExportarService (sección 3)', () => {
 describe('Servicios de dominio complementarios y apiContext', () => {
   it('ejercita los servicios de catálogo, inventario, pedidos, logística, devoluciones, facturación y salud', async () => {
     const api = crearApi({
-      getProductById: vi.fn().mockResolvedValue({ id: 'p-1', variants: [{ id: 'v-1', sku: 'SKU-1' }] }),
+      getProductById: vi
+        .fn()
+        .mockResolvedValue({ id: 'p-1', variants: [{ id: 'v-1', sku: 'SKU-1' }] }),
       createProduct: vi.fn().mockResolvedValue({ productId: 'p-1', variantIds: ['v-1'] }),
       publishProduct: vi.fn().mockResolvedValue(undefined),
       suspendProduct: vi.fn().mockResolvedValue(undefined),
@@ -352,7 +380,9 @@ describe('Servicios de dominio complementarios y apiContext', () => {
       listReturns: vi.fn().mockResolvedValue([]),
       getInvoicesByOrder: vi.fn().mockResolvedValue([]),
       listUsers: vi.fn().mockResolvedValue([]),
-      getHealth: vi.fn().mockResolvedValue({ status: 'healthy', database: 'up', timestamp: 'now' }),
+      getHealth: vi
+        .fn()
+        .mockResolvedValue({ status: 'healthy', database: 'up', timestamp: 'now' }),
     });
 
     await expect(api.getProductById('p-1')).resolves.toMatchObject({ id: 'p-1' });
@@ -364,25 +394,47 @@ describe('Servicios de dominio complementarios y apiContext', () => {
     await expect(api.suspendProduct('p-1')).resolves.toBeUndefined();
 
     await expect(
-      new IngresarStockService(api).ejecutar({ variantId: 'v-1', warehouseId: 'w-1', quantity: 5 }),
+      new IngresarStockService(api).ejecutar({
+        variantId: 'v-1',
+        warehouseId: 'w-1',
+        quantity: 5,
+      }),
     ).resolves.toBe('inv-1');
-    await expect(new ConsultarStockPorVarianteService(api).ejecutar('v-1')).resolves.toEqual([]);
+    await expect(
+      new ConsultarStockPorVarianteService(api).ejecutar('v-1'),
+    ).resolves.toEqual([]);
 
     await expect(
-      new AgregarLineaCarritoService(api).ejecutar({ orderId: 'o-1', variantId: 'v-1', quantity: 2 }),
+      new AgregarLineaCarritoService(api).ejecutar({
+        orderId: 'o-1',
+        variantId: 'v-1',
+        quantity: 2,
+      }),
     ).resolves.toBeUndefined();
-    await expect(new ConsultarPedidoService(api).ejecutar('o-1')).resolves.toEqual({ id: 'o-1' });
+    await expect(new ConsultarPedidoService(api).ejecutar('o-1')).resolves.toEqual({
+      id: 'o-1',
+    });
     await expect(new ListarPedidosService(api).ejecutar('Paid')).resolves.toEqual([]);
     await expect(new PagarPedidoService(api).ejecutar('o-1')).resolves.toBeUndefined();
 
     await expect(
       new CrearDespachoService(api).ejecutar({ customerOrderId: 'o-1', vendorId: 'v-1' }),
     ).resolves.toBe('f-1');
-    await expect(new ConsultarDespachosService(api).ejecutar('Packed')).resolves.toEqual([]);
-    await expect(new ConsultarDespachoService(api).ejecutar('f-1')).resolves.toEqual({ id: 'f-1' });
-    await expect(new EmpacarDespachoService(api).ejecutar('f-1')).resolves.toBeUndefined();
-    await expect(new DespacharDespachoService(api).ejecutar('f-1')).resolves.toBeUndefined();
-    await expect(new EntregarDespachoService(api).ejecutar('f-1')).resolves.toBeUndefined();
+    await expect(new ConsultarDespachosService(api).ejecutar('Packed')).resolves.toEqual(
+      [],
+    );
+    await expect(new ConsultarDespachoService(api).ejecutar('f-1')).resolves.toEqual({
+      id: 'f-1',
+    });
+    await expect(
+      new EmpacarDespachoService(api).ejecutar('f-1'),
+    ).resolves.toBeUndefined();
+    await expect(
+      new DespacharDespachoService(api).ejecutar('f-1'),
+    ).resolves.toBeUndefined();
+    await expect(
+      new EntregarDespachoService(api).ejecutar('f-1'),
+    ).resolves.toBeUndefined();
     await expect(
       new CancelarPorStockFantasmaService(api).ejecutar({
         fulfillmentOrderId: 'f-1',
@@ -402,13 +454,23 @@ describe('Servicios de dominio complementarios y apiContext', () => {
     await expect(
       new InspeccionarDevolucionService(api).ejecutar('r-1', { isGoodCondition: true }),
     ).resolves.toBeUndefined();
-    await expect(new AprobarDevolucionService(api).ejecutar('r-1')).resolves.toBeUndefined();
-    await expect(new ConsultarDevolucionService(api).ejecutar('r-1')).resolves.toEqual({ id: 'r-1' });
-    await expect(new ConsultarDevolucionesService(api).ejecutar('Requested')).resolves.toEqual([]);
+    await expect(
+      new AprobarDevolucionService(api).ejecutar('r-1'),
+    ).resolves.toBeUndefined();
+    await expect(new ConsultarDevolucionService(api).ejecutar('r-1')).resolves.toEqual({
+      id: 'r-1',
+    });
+    await expect(
+      new ConsultarDevolucionesService(api).ejecutar('Requested'),
+    ).resolves.toEqual([]);
 
-    await expect(new ConsultarFacturasPorPedidoService(api).ejecutar('o-1')).resolves.toEqual([]);
+    await expect(
+      new ConsultarFacturasPorPedidoService(api).ejecutar('o-1'),
+    ).resolves.toEqual([]);
     await expect(new ConsultarUsuariosService(api).ejecutar()).resolves.toEqual([]);
-    await expect(new VerificarEstadoServidorService(api).ejecutar()).resolves.toMatchObject({
+    await expect(
+      new VerificarEstadoServidorService(api).ejecutar(),
+    ).resolves.toMatchObject({
       status: 'healthy',
     });
   });
@@ -432,29 +494,64 @@ describe('Servicios de dominio complementarios y apiContext', () => {
     expect(queryKeys.health.all).toEqual(['health']);
     expect(queryKeys.auth.me()).toEqual(['auth', 'me']);
     expect(queryKeys.users.list()).toEqual(['users', 'list', {}]);
-    expect(queryKeys.users.list({ role: UserRole.Administrator })).toEqual(['users', 'list', { role: UserRole.Administrator }]);
+    expect(queryKeys.users.list({ role: UserRole.Administrator })).toEqual([
+      'users',
+      'list',
+      { role: UserRole.Administrator },
+    ]);
     expect(queryKeys.users.detail('u-1')).toEqual(['users', 'detail', 'u-1']);
     expect(queryKeys.warehouses.list()).toEqual(['warehouses', 'list', {}]);
-    expect(queryKeys.warehouses.list({ vendorId: 'v-1' })).toEqual(['warehouses', 'list', { vendorId: 'v-1' }]);
+    expect(queryKeys.warehouses.list({ vendorId: 'v-1' })).toEqual([
+      'warehouses',
+      'list',
+      { vendorId: 'v-1' },
+    ]);
     expect(queryKeys.warehouses.detail('w-1')).toEqual(['warehouses', 'detail', 'w-1']);
     expect(queryKeys.inventories.list()).toEqual(['inventories', 'list']);
-    expect(queryKeys.inventories.variant('var-1')).toEqual(['inventories', 'variant', 'var-1']);
+    expect(queryKeys.inventories.variant('var-1')).toEqual([
+      'inventories',
+      'variant',
+      'var-1',
+    ]);
     expect(queryKeys.products.list()).toEqual(['products', 'list', {}]);
-    expect(queryKeys.products.list({ vendorId: 'v-1' })).toEqual(['products', 'list', { vendorId: 'v-1' }]);
+    expect(queryKeys.products.list({ vendorId: 'v-1' })).toEqual([
+      'products',
+      'list',
+      { vendorId: 'v-1' },
+    ]);
     expect(queryKeys.products.paged()).toEqual(['products', 'paged', {}]);
-    expect(queryKeys.products.paged({ page: 1, size: 10 })).toEqual(['products', 'paged', { page: 1, size: 10 }]);
+    expect(queryKeys.products.paged({ page: 1, size: 10 })).toEqual([
+      'products',
+      'paged',
+      { page: 1, size: 10 },
+    ]);
     expect(queryKeys.products.detail('p-1')).toEqual(['products', 'detail', 'p-1']);
     expect(queryKeys.orders.list()).toEqual(['orders', 'list', {}]);
-    expect(queryKeys.orders.list({ status: 'Paid' })).toEqual(['orders', 'list', { status: 'Paid' }]);
+    expect(queryKeys.orders.list({ status: 'Paid' })).toEqual([
+      'orders',
+      'list',
+      { status: 'Paid' },
+    ]);
     expect(queryKeys.orders.detail('o-1')).toEqual(['orders', 'detail', 'o-1']);
     expect(queryKeys.fulfillments.list()).toEqual(['fulfillments', 'list', {}]);
-    expect(queryKeys.fulfillments.list({ status: 'Packed' })).toEqual(['fulfillments', 'list', { status: 'Packed' }]);
-    expect(queryKeys.fulfillments.detail('f-1')).toEqual(['fulfillments', 'detail', 'f-1']);
+    expect(queryKeys.fulfillments.list({ status: 'Packed' })).toEqual([
+      'fulfillments',
+      'list',
+      { status: 'Packed' },
+    ]);
+    expect(queryKeys.fulfillments.detail('f-1')).toEqual([
+      'fulfillments',
+      'detail',
+      'f-1',
+    ]);
     expect(queryKeys.returns.list()).toEqual(['returns', 'list', {}]);
-    expect(queryKeys.returns.list({ status: 'Requested' })).toEqual(['returns', 'list', { status: 'Requested' }]);
+    expect(queryKeys.returns.list({ status: 'Requested' })).toEqual([
+      'returns',
+      'list',
+      { status: 'Requested' },
+    ]);
     expect(queryKeys.returns.detail('r-1')).toEqual(['returns', 'detail', 'r-1']);
     expect(queryKeys.invoices.list()).toEqual(['invoices', 'list']);
     expect(queryKeys.invoices.order('o-1')).toEqual(['invoices', 'order', 'o-1']);
   });
 });
-

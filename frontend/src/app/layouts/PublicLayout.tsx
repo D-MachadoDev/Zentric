@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
+import { type ReactNode, useEffect } from 'react';
 import { PublicHeader } from '../components/PublicHeader';
 
 interface PublicLayoutProps {
@@ -71,21 +71,50 @@ export function PublicLayout({ children }: PublicLayoutProps) {
             </svg>
             <span>Compra protegida · Garantía Zentric</span>
           </div>
-          <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700" aria-hidden="true">·</span>
-          <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">© {new Date().getFullYear()} Zentric Marketplace Inc.</span>
+          <span
+            className="hidden sm:inline text-zinc-300 dark:text-zinc-700"
+            aria-hidden="true"
+          >
+            ·
+          </span>
+          <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+            © {new Date().getFullYear()} Zentric Marketplace Inc.
+          </span>
         </footer>
       ) : (
         <footer className="relative z-10 flex flex-col sm:flex-row min-h-14 items-center justify-between gap-3 border-t border-border bg-surface/95 px-6 py-3 font-mono text-xs text-foreground-subtle backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-3">
             <span>© {new Date().getFullYear()} Zentric Marketplace Inc.</span>
-            <span className="text-border" aria-hidden="true">·</span>
+            <span className="text-border" aria-hidden="true">
+              ·
+            </span>
             <span className="text-foreground-muted">Compra protegida</span>
           </div>
           <nav className="flex items-center gap-4 text-xs" aria-label="Enlaces legales">
-            <Link to="/terms" className="text-foreground-subtle hover:text-brand transition-colors">Términos</Link>
-            <Link to="/privacy" className="text-foreground-subtle hover:text-brand transition-colors">Privacidad</Link>
-            <Link to="/cookies" className="text-foreground-subtle hover:text-brand transition-colors">Cookies</Link>
-            <Link to="/legal" className="text-foreground-subtle hover:text-brand transition-colors">Aviso Legal</Link>
+            <Link
+              to="/terms"
+              className="text-foreground-subtle hover:text-brand transition-colors"
+            >
+              Términos
+            </Link>
+            <Link
+              to="/privacy"
+              className="text-foreground-subtle hover:text-brand transition-colors"
+            >
+              Privacidad
+            </Link>
+            <Link
+              to="/cookies"
+              className="text-foreground-subtle hover:text-brand transition-colors"
+            >
+              Cookies
+            </Link>
+            <Link
+              to="/legal"
+              className="text-foreground-subtle hover:text-brand transition-colors"
+            >
+              Aviso Legal
+            </Link>
           </nav>
         </footer>
       )}

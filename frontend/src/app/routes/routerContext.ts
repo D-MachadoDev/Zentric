@@ -20,7 +20,12 @@ export interface RouterContext {
 /**
  * Parámetros de búsqueda reconocidos en `/login` y `/entrar`.
  */
-export type LoginAviso = 'sin-sesion' | 'expirada' | 'desconectado' | 'cuenta-creada' | 'confirmar-compra';
+export type LoginAviso =
+  | 'sin-sesion'
+  | 'expirada'
+  | 'desconectado'
+  | 'cuenta-creada'
+  | 'confirmar-compra';
 
 export interface LoginSearch {
   aviso?: LoginAviso;
@@ -39,7 +44,10 @@ export function parseLoginSearch(search: Record<string, unknown>): LoginSearch {
       : undefined;
 
   const redirectRaw = search['redirect'];
-  const redirect = typeof redirectRaw === 'string' && redirectRaw.startsWith('/') ? redirectRaw : undefined;
+  const redirect =
+    typeof redirectRaw === 'string' && redirectRaw.startsWith('/')
+      ? redirectRaw
+      : undefined;
 
   return { aviso, redirect };
 }

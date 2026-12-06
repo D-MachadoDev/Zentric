@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { WarehouseType, isApiError } from '../../types';
 import type { ApiError, CurrentUser } from '../../types';
+import { isApiError, WarehouseType } from '../../types';
 import { createApiClient } from '../createApiClient';
 
 /**

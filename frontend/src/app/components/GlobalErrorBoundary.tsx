@@ -1,5 +1,5 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '@zentric/ui';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -29,7 +29,11 @@ export class GlobalErrorBoundary extends Component<Props, State> {
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     // Registro defensivo en telemetría de consola
-    console.error('[GlobalErrorBoundary] Error no controlado en render:', error, errorInfo);
+    console.error(
+      '[GlobalErrorBoundary] Error no controlado en render:',
+      error,
+      errorInfo,
+    );
   }
 
   handleReset = (): void => {
@@ -54,8 +58,8 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                 Algo interrumpió la consola
               </h1>
               <p className="text-sm text-foreground-muted">
-                Se produjo un fallo inesperado en el renderizado de la interfaz. La sesión en memoria
-                se mantiene protegida.
+                Se produjo un fallo inesperado en el renderizado de la interfaz. La sesión
+                en memoria se mantiene protegida.
               </p>
             </div>
 

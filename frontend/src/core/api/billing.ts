@@ -5,8 +5,8 @@ import type {
   ListInvoicesPagedParams,
   ZentricApiPort,
 } from '../types';
-import { queryKeys } from './queryKeys';
 import { resolveApi } from './apiContext';
+import { queryKeys } from './queryKeys';
 
 /**
  * Hook de consulta para listar facturas emitidas (sin paginar - legacy).

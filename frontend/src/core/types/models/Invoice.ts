@@ -22,4 +22,3 @@ export interface Invoice {
 export interface AnnulInvoiceInput {
   reason: string;
 }
-

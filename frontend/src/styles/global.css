@@ -1,4 +1,4 @@
-@import '@zentric/ui/styles/theme.css';
+@import "@zentric/ui/styles/theme.css";
 @source "../";
 
 /* ============================================================================
@@ -35,12 +35,15 @@ body {
 .surface-hairline {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 3px 0 color-mix(in srgb, var(--foreground) 4%, transparent),
+  box-shadow:
+    0 1px 3px 0 color-mix(in srgb, var(--foreground) 4%, transparent),
     0 1px 2px -1px color-mix(in srgb, var(--foreground) 4%, transparent);
 }
 
 .dark .surface-hairline {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 /* Wonder Theme Interior: Fill-on-Hover para botones pill */
@@ -89,7 +92,7 @@ body {
 }
 
 .kicker-spike::before {
-  content: '●';
+  content: "●";
   color: var(--brand);
   font-size: 0.625rem;
   line-height: 1;
@@ -132,7 +135,8 @@ body {
 
 /* Animaciones sutiles para fondos y elementos dinámicos */
 @keyframes ambient-glow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(0px, 0px) scale(1);
     opacity: 0.35;
   }
@@ -147,7 +151,8 @@ body {
 }
 
 @keyframes float-gentle {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -169,4 +174,3 @@ body {
     animation: none;
   }
 }
-

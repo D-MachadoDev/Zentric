@@ -30,14 +30,17 @@ export const queryKeys = {
   users: {
     all: ['users'] as const,
     list: (filters?: { role?: UserRole }) => ['users', 'list', filters ?? {}] as const,
-    listPaged: (params?: ListUsersPagedParams) => ['users', 'paged', params ?? {}] as const,
+    listPaged: (params?: ListUsersPagedParams) =>
+      ['users', 'paged', params ?? {}] as const,
     detail: (id: string) => ['users', 'detail', id] as const,
     profile: () => ['users', 'profile'] as const,
   },
   warehouses: {
     all: ['warehouses'] as const,
-    list: (filters?: { vendorId?: string }) => ['warehouses', 'list', filters ?? {}] as const,
-    listPaged: (params?: ListWarehousesPagedParams) => ['warehouses', 'paged', params ?? {}] as const,
+    list: (filters?: { vendorId?: string }) =>
+      ['warehouses', 'list', filters ?? {}] as const,
+    listPaged: (params?: ListWarehousesPagedParams) =>
+      ['warehouses', 'paged', params ?? {}] as const,
     detail: (id: string) => ['warehouses', 'detail', id] as const,
   },
   inventories: {
@@ -49,8 +52,10 @@ export const queryKeys = {
   },
   products: {
     all: ['products'] as const,
-    list: (filters?: { vendorId?: string }) => ['products', 'list', filters ?? {}] as const,
-    paged: (params?: ListProductsPagedParams) => ['products', 'paged', params ?? {}] as const,
+    list: (filters?: { vendorId?: string }) =>
+      ['products', 'list', filters ?? {}] as const,
+    paged: (params?: ListProductsPagedParams) =>
+      ['products', 'paged', params ?? {}] as const,
     detail: (id: string) => ['products', 'detail', id] as const,
     reviews: (productId: string) => ['products', 'reviews', productId] as const,
   },
@@ -69,8 +74,10 @@ export const queryKeys = {
   },
   orders: {
     all: ['orders'] as const,
-    list: (filters?: { status?: OrderStatus | string }) => ['orders', 'list', filters ?? {}] as const,
-    listPaged: (params?: ListOrdersPagedParams) => ['orders', 'paged', params ?? {}] as const,
+    list: (filters?: { status?: OrderStatus | string }) =>
+      ['orders', 'list', filters ?? {}] as const,
+    listPaged: (params?: ListOrdersPagedParams) =>
+      ['orders', 'paged', params ?? {}] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
   },
   fulfillments: {
@@ -83,14 +90,17 @@ export const queryKeys = {
   },
   returns: {
     all: ['returns'] as const,
-    list: (filters?: { status?: ReturnStatus | string }) => ['returns', 'list', filters ?? {}] as const,
-    listPaged: (params?: ListReturnsPagedParams) => ['returns', 'paged', params ?? {}] as const,
+    list: (filters?: { status?: ReturnStatus | string }) =>
+      ['returns', 'list', filters ?? {}] as const,
+    listPaged: (params?: ListReturnsPagedParams) =>
+      ['returns', 'paged', params ?? {}] as const,
     detail: (id: string) => ['returns', 'detail', id] as const,
   },
   invoices: {
     all: ['invoices'] as const,
     list: () => ['invoices', 'list'] as const,
-    listPaged: (params?: ListInvoicesPagedParams) => ['invoices', 'paged', params ?? {}] as const,
+    listPaged: (params?: ListInvoicesPagedParams) =>
+      ['invoices', 'paged', params ?? {}] as const,
     order: (orderId: string) => ['invoices', 'order', orderId] as const,
   },
   /** Favoritos del comprador autenticado (multidispositivo, en PostgreSQL). */
