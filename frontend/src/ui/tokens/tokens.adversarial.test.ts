@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
-  colors,
-  darkColors,
-  roleAccents,
-  neutralScale,
-  brandScales,
-  statusScales,
-} from './colors';
-import { space, spacing } from './spacing';
-import { radii, radiusValues, getRadius, getRadiusCss } from './radii';
-import { shadowsLight, shadowsDark } from './shadows';
-import {
   breakpoints,
   breakpointValues,
   mediaQueries,
   rangeMediaQueries,
 } from './breakpoints';
+import {
+  brandScales,
+  colors,
+  darkColors,
+  neutralScale,
+  roleAccents,
+  statusScales,
+} from './colors';
+import { getRadius, getRadiusCss, radii, radiusValues } from './radii';
+import { shadowsDark, shadowsLight } from './shadows';
+import { space, spacing } from './spacing';
 
 /**
  * Empirical Adversarial Challenge Suite: Design Tokens M2
@@ -41,7 +41,7 @@ function wcagRelativeLuminance(hex: string): number {
   const { r, g, b } = hexToRgb(hex);
   const toLinear = (val: number) => {
     const s = val / 255;
-    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
@@ -80,11 +80,17 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
       expect(ratioCard).toBeGreaterThanOrEqual(13.0); // AAA (15.5:1)
 
       // Dark muted text on canvas
-      const ratioMuted = wcagContrastRatio(darkColors.foregroundMuted, darkColors.background);
+      const ratioMuted = wcagContrastRatio(
+        darkColors.foregroundMuted,
+        darkColors.background,
+      );
       expect(ratioMuted).toBeGreaterThanOrEqual(4.5); // AA (7.57:1)
 
       // Dark subtle text on card
-      const ratioSubtleCard = wcagContrastRatio(darkColors.foregroundSubtle, darkColors.surface);
+      const ratioSubtleCard = wcagContrastRatio(
+        darkColors.foregroundSubtle,
+        darkColors.surface,
+      );
       expect(ratioSubtleCard).toBeGreaterThanOrEqual(3.5); // AA (subheadings / UI components)
     });
 
@@ -98,9 +104,18 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
       ];
 
       for (const { role, brand } of lightAccents) {
-        expect(wcagContrastRatio(brand, colors.background), `Light ${role} on canvas`).toBeGreaterThanOrEqual(4.5);
-        expect(wcagContrastRatio(brand, colors.surface), `Light ${role} on card`).toBeGreaterThanOrEqual(4.5);
-        expect(wcagContrastRatio('#FFFFFF', brand), `White text on light ${role} fill`).toBeGreaterThanOrEqual(4.5);
+        expect(
+          wcagContrastRatio(brand, colors.background),
+          `Light ${role} on canvas`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          wcagContrastRatio(brand, colors.surface),
+          `Light ${role} on card`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          wcagContrastRatio('#FFFFFF', brand),
+          `White text on light ${role} fill`,
+        ).toBeGreaterThanOrEqual(4.5);
       }
 
       const darkAccents = [
@@ -112,9 +127,18 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
       ];
 
       for (const { role, brand } of darkAccents) {
-        expect(wcagContrastRatio(brand, darkColors.background), `Dark ${role} on canvas`).toBeGreaterThanOrEqual(4.5);
-        expect(wcagContrastRatio(brand, darkColors.surface), `Dark ${role} on card`).toBeGreaterThanOrEqual(4.5);
-        expect(wcagContrastRatio('#121110', brand), `Ink text on dark ${role} fill`).toBeGreaterThanOrEqual(4.5);
+        expect(
+          wcagContrastRatio(brand, darkColors.background),
+          `Dark ${role} on canvas`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          wcagContrastRatio(brand, darkColors.surface),
+          `Dark ${role} on card`,
+        ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          wcagContrastRatio('#121110', brand),
+          `Ink text on dark ${role} fill`,
+        ).toBeGreaterThanOrEqual(4.5);
       }
     });
   });
@@ -157,7 +181,10 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
       const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
       for (const step of steps) {
         const { r, b } = hexToRgb(neutralScale[step]);
-        expect(b, `neutralScale[${step}] (${neutralScale[step]}) must have B > R`).toBeGreaterThan(r);
+        expect(
+          b,
+          `neutralScale[${step}] (${neutralScale[step]}) must have B > R`,
+        ).toBeGreaterThan(r);
       }
 
       const lightNeutrals = [
@@ -169,7 +196,9 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
       ];
       for (const hex of lightNeutrals) {
         const { r, g, b } = hexToRgb(hex);
-        expect(r === g && g === b, `Light neutral ${hex} must not be dead gray`).toBe(false);
+        expect(r === g && g === b, `Light neutral ${hex} must not be dead gray`).toBe(
+          false,
+        );
       }
 
       // Exemption: Light canvas and surface are crisp gallery white #FFFFFF, and subheading kicker is #A1A1AA
@@ -196,20 +225,43 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
           }
         }
       }
-      collectHexes({ colors, darkColors, roleAccents, neutralScale, brandScales, statusScales });
+      collectHexes({
+        colors,
+        darkColors,
+        roleAccents,
+        neutralScale,
+        brandScales,
+        statusScales,
+      });
 
       // Neon cyan v1 look
       expect(allHexValues).not.toContain('#00D4AA');
 
       // Electric indigo 500 & 600 (rejected in section 8 / theme.css line 132)
-      expect(allHexValues, 'Banned color #6366F1 found in colors.ts!').not.toContain('#6366F1');
-      expect(allHexValues, 'Banned color #4F46E5 found in colors.ts!').not.toContain('#4F46E5');
+      expect(allHexValues, 'Banned color #6366F1 found in colors.ts!').not.toContain(
+        '#6366F1',
+      );
+      expect(allHexValues, 'Banned color #4F46E5 found in colors.ts!').not.toContain(
+        '#4F46E5',
+      );
     });
   });
 
   describe('Challenge 4: Edge Cases in radii.ts, shadows.ts, and breakpoints.ts', () => {
     it('4.1 Radii tokens have exact pixel matches and standard CSS length syntax', () => {
-      const keys = ['none', 'button', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', 'full'] as const;
+      const keys = [
+        'none',
+        'button',
+        'xs',
+        'sm',
+        'md',
+        'lg',
+        'xl',
+        '2xl',
+        '3xl',
+        '4xl',
+        'full',
+      ] as const;
       for (const k of keys) {
         expect(radiusValues[k]).toBe(`${radii[k]}px`);
         expect(getRadius(k)).toBe(radii[k]);
@@ -219,7 +271,17 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
     });
 
     it('4.2 Shadows have valid CSS box-shadow syntax and light shadows use cold ink', () => {
-      const shadowKeys = ['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', 'inner', 'surfaceHairline'] as const;
+      const shadowKeys = [
+        'none',
+        'xs',
+        'sm',
+        'md',
+        'lg',
+        'xl',
+        '2xl',
+        'inner',
+        'surfaceHairline',
+      ] as const;
       for (const k of shadowKeys) {
         expect(shadowsLight[k]).toBeDefined();
         expect(shadowsDark[k]).toBeDefined();
@@ -245,7 +307,9 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
       }
 
       expect(rangeMediaQueries.mobileOnly).toBe('(max-width: 639px)');
-      expect(rangeMediaQueries.tabletOnly).toBe('(min-width: 768px) and (max-width: 1023px)');
+      expect(rangeMediaQueries.tabletOnly).toBe(
+        '(min-width: 768px) and (max-width: 1023px)',
+      );
       expect(rangeMediaQueries.desktopUp).toBe('(min-width: 1024px)');
     });
   });

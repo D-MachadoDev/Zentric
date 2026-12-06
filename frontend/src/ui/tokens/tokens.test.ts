@@ -2,39 +2,39 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  colors,
-  darkColors,
-  roleAccents,
-  neutralScale,
-  brandScales,
-  statusScales,
-} from './colors';
-import {
-  typography,
-  typeScale,
-  fontWeights,
-  lineHeights,
-  letterSpacing,
-  typographySpecs,
-  dataFontFamily,
-} from './typography';
-import {
-  space,
-  spacing,
-  density,
-  rowHeight,
-  rowHeightCompact,
-  durations,
-  transitions,
-} from './spacing';
-import { radii, radiusValues, getRadius, getRadiusCss } from './radii';
-import { shadows, shadowsLight, shadowsDark } from './shadows';
-import {
   breakpoints,
   breakpointValues,
   mediaQueries,
   rangeMediaQueries,
 } from './breakpoints';
+import {
+  brandScales,
+  colors,
+  darkColors,
+  neutralScale,
+  roleAccents,
+  statusScales,
+} from './colors';
+import { getRadius, getRadiusCss, radii, radiusValues } from './radii';
+import { shadows, shadowsDark, shadowsLight } from './shadows';
+import {
+  density,
+  durations,
+  rowHeight,
+  rowHeightCompact,
+  space,
+  spacing,
+  transitions,
+} from './spacing';
+import {
+  dataFontFamily,
+  fontWeights,
+  letterSpacing,
+  lineHeights,
+  typeScale,
+  typography,
+  typographySpecs,
+} from './typography';
 
 // Frontend-Design-System.md sección 9: "Si ambos divergen, MANDA EL CSS".
 // Esa precedencia no se puede hacer cumplir en tiempo de ejecucion, pero sí
@@ -62,10 +62,10 @@ function cssRoleToken(
   mode: 'light' | 'dark',
 ): string | undefined {
   const prefix =
-    mode === 'dark' ? `.dark [data-role='${role}']` : `[data-role='${role}']`;
-  const section = css.match(
-    new RegExp(`${prefix.replace(/[.[\]]/g, (m) => `\\${m}`)}\\s*\\{([\\s\\S]*?)\\}`),
-  );
+    mode === 'dark'
+      ? `\\.dark \\[data-role=['"]${role}['"]\\]`
+      : `\\[data-role=['"]${role}['"]\\]`;
+  const section = css.match(new RegExp(`${prefix}\\s*\\{([\\s\\S]*?)\\}`));
   if (!section) return undefined;
   const match = section[1]!.match(new RegExp(`--${name}:\\s*([^;]+);`));
   return match?.[1]?.trim();
@@ -88,7 +88,7 @@ function relativeLuminance(hex: string): number {
   const b = Number.parseInt(clean.substring(4, 6), 16) / 255;
 
   const toLinear = (c: number) =>
-    c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }

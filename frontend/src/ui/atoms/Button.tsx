@@ -1,6 +1,6 @@
-import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
+import * as React from 'react';
 import { cn } from '../lib/cn';
 import { Spinner, type SpinnerSize } from './Spinner';
 
@@ -10,57 +10,57 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground font-semibold shadow-xs hover:bg-brand-strong hover:brightness-105 active:scale-[0.98]",
+          'bg-primary text-primary-foreground font-semibold shadow-xs hover:bg-brand-strong hover:brightness-105 active:scale-[0.98]',
         default:
-          "bg-primary text-primary-foreground font-semibold shadow-xs hover:bg-brand-strong hover:brightness-105 active:scale-[0.98]",
+          'bg-primary text-primary-foreground font-semibold shadow-xs hover:bg-brand-strong hover:brightness-105 active:scale-[0.98]',
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-surface-muted/90 active:scale-[0.98]",
+          'bg-secondary text-secondary-foreground shadow-xs hover:bg-surface-muted/90 active:scale-[0.98]',
         outline:
-          "border border-border/80 bg-surface text-foreground shadow-xs hover:bg-surface-muted hover:border-border hover:text-foreground active:scale-[0.98]",
-        ghost:
-          "hover:bg-surface-muted hover:text-foreground active:scale-[0.98]",
+          'border border-border/80 bg-surface text-foreground shadow-xs hover:bg-surface-muted hover:border-border hover:text-foreground active:scale-[0.98]',
+        ghost: 'hover:bg-surface-muted hover:text-foreground active:scale-[0.98]',
         danger:
-          "bg-destructive/15 text-destructive border border-destructive/30 shadow-xs hover:bg-destructive/25 active:scale-[0.98]",
+          'bg-destructive/15 text-destructive border border-destructive/30 shadow-xs hover:bg-destructive/25 active:scale-[0.98]',
         destructive:
-          "bg-destructive/15 text-destructive border border-destructive/30 shadow-xs hover:bg-destructive/25 active:scale-[0.98]",
+          'bg-destructive/15 text-destructive border border-destructive/30 shadow-xs hover:bg-destructive/25 active:scale-[0.98]',
         subtle:
-          "bg-brand/10 text-brand border border-brand/20 shadow-xs hover:bg-brand/20 active:scale-[0.98]",
-        link:
-          "text-primary underline-offset-4 hover:underline",
+          'bg-brand/10 text-brand border border-brand/20 shadow-xs hover:bg-brand/20 active:scale-[0.98]',
+        link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        sm: "h-9 gap-1.5 px-3 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        md: "h-10 gap-2 px-4 text-sm in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
-        lg: "h-11 gap-2.5 px-5 text-base has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        icon: "size-10",
+        sm: 'h-9 gap-1.5 px-3 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        md: 'h-10 gap-2 px-4 text-sm in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5',
+        lg: 'h-11 gap-2.5 px-5 text-base has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3',
+        icon: 'size-10',
         // Backward-compatibility aliases
-        default: "h-9 gap-1.5 px-3 text-sm in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        default:
+          'h-9 gap-1.5 px-3 text-sm in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         xs: "h-6 gap-1 rounded-xs px-2 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        "icon-xs": "size-6 rounded-xs in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8 in-data-[slot=button-group]:rounded-md",
-        "icon-lg": "size-11",
+        'icon-xs':
+          "size-6 rounded-xs in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
+        'icon-sm': 'size-8 in-data-[slot=button-group]:rounded-md',
+        'icon-lg': 'size-11',
       },
       density: {
-        comfortable: "",
-        compact: "",
+        comfortable: '',
+        compact: '',
       },
     },
     compoundVariants: [
       // Compact density overrides
-      { density: "compact", size: "sm", className: "h-7 gap-1 px-2.5 text-2xs" },
-      { density: "compact", size: "md", className: "h-8 gap-1.5 px-3 text-xs" },
-      { density: "compact", size: "default", className: "h-8 gap-1.5 px-3 text-xs" },
-      { density: "compact", size: "lg", className: "h-9 gap-2 px-3.5 text-sm" },
-      { density: "compact", size: "icon", className: "size-8" },
-      { density: "compact", size: "icon-sm", className: "size-7" },
-      { density: "compact", size: "icon-lg", className: "size-9" },
+      { density: 'compact', size: 'sm', className: 'h-7 gap-1 px-2.5 text-2xs' },
+      { density: 'compact', size: 'md', className: 'h-8 gap-1.5 px-3 text-xs' },
+      { density: 'compact', size: 'default', className: 'h-8 gap-1.5 px-3 text-xs' },
+      { density: 'compact', size: 'lg', className: 'h-9 gap-2 px-3.5 text-sm' },
+      { density: 'compact', size: 'icon', className: 'size-8' },
+      { density: 'compact', size: 'icon-sm', className: 'size-7' },
+      { density: 'compact', size: 'icon-lg', className: 'size-9' },
     ],
     defaultVariants: {
-      variant: "primary",
-      size: "md",
-      density: "comfortable",
+      variant: 'primary',
+      size: 'md',
+      density: 'comfortable',
     },
-  }
+  },
 );
 
 export interface ButtonProps
@@ -128,7 +128,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       children,
       ...props
     },
-    ref
+    ref,
   ) => {
     const Comp = asChild ? Slot.Root : 'button';
     const isDisabled = disabled || isLoading;
@@ -145,10 +145,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const stateAttribute = isLoading
       ? 'loading'
       : isError || props['aria-invalid']
-      ? 'error'
-      : isNonIconEmpty
-      ? 'empty'
-      : undefined;
+        ? 'error'
+        : isNonIconEmpty
+          ? 'empty'
+          : undefined;
 
     return (
       <Comp
@@ -166,7 +166,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           buttonVariants({ variant, size, density }),
           pill && 'rounded-full rounded-[30px]',
           fillOnHover && 'btn-fill-hover',
-          className
+          className,
         )}
         {...props}
       >
@@ -187,7 +187,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
       </Comp>
     );
-  }
+  },
 );
 
 Button.displayName = 'Button';

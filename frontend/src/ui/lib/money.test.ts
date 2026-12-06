@@ -20,9 +20,9 @@ describe('formatMoney', () => {
   });
 
   it('respeta el numero de decimales que mande el llamador', () => {
-    expect(formatMoney({ amount: 1.5, currency: 'COP' }, { maximumFractionDigits: 0 })).not.toContain(
-      ',5',
-    );
+    expect(
+      formatMoney({ amount: 1.5, currency: 'COP' }, { maximumFractionDigits: 0 }),
+    ).not.toContain(',5');
   });
 });
 

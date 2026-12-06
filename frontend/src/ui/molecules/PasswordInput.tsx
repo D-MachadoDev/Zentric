@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
+import * as React from 'react';
 import { Input, type InputProps } from '../atoms/Input';
 import { cn } from '../lib/cn';
 
@@ -30,7 +30,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
       density = 'comfortable',
       ...props
     },
-    ref
+    ref,
   ) => {
     const [isVisible, setIsVisible] = React.useState(false);
 
@@ -60,7 +60,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           className={cn(
             showLeadingIcon ? 'pl-10' : 'pl-3.5',
             'pr-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
-            className
+            className,
           )}
           {...props}
         />
@@ -83,18 +83,24 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
             'rounded-md text-foreground-muted hover:text-foreground',
             'transition-colors duration-150',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1',
-            'disabled:pointer-events-none disabled:opacity-40 cursor-pointer'
+            'disabled:pointer-events-none disabled:opacity-40 cursor-pointer',
           )}
         >
           {isVisible ? (
-            <EyeOff className="size-4 transition-transform duration-150" aria-hidden="true" />
+            <EyeOff
+              className="size-4 transition-transform duration-150"
+              aria-hidden="true"
+            />
           ) : (
-            <Eye className="size-4 transition-transform duration-150" aria-hidden="true" />
+            <Eye
+              className="size-4 transition-transform duration-150"
+              aria-hidden="true"
+            />
           )}
         </button>
       </div>
     );
-  }
+  },
 );
 
 PasswordInput.displayName = 'PasswordInput';

@@ -29,7 +29,10 @@ export interface MoneyLike {
  * código tal cual, porque ocultarlo sería mentir sobre el dato que el backend
  * ya aceptó.
  */
-export function formatMoney(money: MoneyLike, options?: Intl.NumberFormatOptions): string {
+export function formatMoney(
+  money: MoneyLike,
+  options?: Intl.NumberFormatOptions,
+): string {
   const currency = money.currency.trim().toUpperCase();
   const locale = LOCALE_BY_CURRENCY[currency as SupportedCurrency] ?? 'es-CO';
 

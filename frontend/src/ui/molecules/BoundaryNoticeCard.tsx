@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { ArrowRight, Building2, ShoppingBag, X } from 'lucide-react';
+import type * as React from 'react';
 import { cn } from '../lib/cn';
 
 export type BoundaryPortalTarget = 'corporate' | 'buyer';
@@ -65,7 +65,7 @@ export function BoundaryNoticeCard({
         isCorporateTarget
           ? 'border-indigo-200/90 dark:border-indigo-900/60 bg-indigo-50/70 dark:bg-indigo-950/25 text-indigo-950 dark:text-indigo-100'
           : 'border-teal-200/90 dark:border-teal-900/60 bg-teal-50/70 dark:bg-teal-950/25 text-teal-950 dark:text-teal-100',
-        className
+        className,
       )}
       {...props}
     >
@@ -75,7 +75,7 @@ export function BoundaryNoticeCard({
             'flex size-9 shrink-0 items-center justify-center rounded-lg shadow-2xs',
             isCorporateTarget
               ? 'bg-indigo-600 text-white dark:bg-indigo-500'
-              : 'bg-teal-600 text-white dark:bg-teal-500'
+              : 'bg-teal-600 text-white dark:bg-teal-500',
           )}
           aria-hidden="true"
         >
@@ -93,7 +93,7 @@ export function BoundaryNoticeCard({
                 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider',
                 isCorporateTarget
                   ? 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300'
-                  : 'bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300'
+                  : 'bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300',
               )}
             >
               Frontera de Acceso
@@ -119,7 +119,7 @@ export function BoundaryNoticeCard({
                   'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-transform active:scale-[0.98] cursor-pointer',
                   isCorporateTarget
                     ? 'bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600'
-                    : 'bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-500 dark:hover:bg-teal-600'
+                    : 'bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-500 dark:hover:bg-teal-600',
                 )}
               >
                 <span>{resolvedJumpLabel}</span>
@@ -133,7 +133,7 @@ export function BoundaryNoticeCard({
                   'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-transform active:scale-[0.98] cursor-pointer',
                   isCorporateTarget
                     ? 'bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600'
-                    : 'bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-500 dark:hover:bg-teal-600'
+                    : 'bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-500 dark:hover:bg-teal-600',
                 )}
               >
                 <span>{resolvedJumpLabel}</span>

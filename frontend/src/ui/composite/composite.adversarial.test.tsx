@@ -1,15 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-
 import {
   DataTable,
   type DataTableColumn,
+  ModalDialog,
+  MoneyAmount,
+  ResponsiveDrawer,
+  StateView,
+  StatusBadge,
+  type StatusTone,
 } from './index';
-import { ModalDialog } from './index';
-import { ResponsiveDrawer } from './index';
-import { MoneyAmount } from './index';
-import { StatusBadge, type StatusTone } from './index';
-import { StateView } from './index';
 
 describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => {
   describe('Challenge 1: DataTable Boundary & Stress', () => {
@@ -24,8 +24,20 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
     const testColumns: DataTableColumn<TestItem>[] = [
       { id: 'sku', header: 'SKU', accessorKey: 'sku', sortable: true },
       { id: 'title', header: 'Título', accessorKey: 'title', sortable: true },
-      { id: 'stock', header: 'Stock', accessorKey: 'stock', numeric: true, sortable: true },
-      { id: 'price', header: 'Precio', accessorKey: 'price', numeric: true, sortable: true },
+      {
+        id: 'stock',
+        header: 'Stock',
+        accessorKey: 'stock',
+        numeric: true,
+        sortable: true,
+      },
+      {
+        id: 'price',
+        header: 'Precio',
+        accessorKey: 'price',
+        numeric: true,
+        sortable: true,
+      },
     ];
 
     it('1.1 Boundary: handles 0 items with empty state and zero-based pagination boundaries', () => {
@@ -46,7 +58,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
             totalItems: 0,
             onPageChange: handlePageChange,
           }}
-        />
+        />,
       );
 
       // Verify table headers still render cleanly
@@ -56,7 +68,9 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
       // Verify empty state is displayed with correct role
       expect(screen.getByRole('status')).toBeInTheDocument();
       expect(screen.getByText('Inventario vacío')).toBeInTheDocument();
-      expect(screen.getByText('No hay artículos registrados en esta bodega.')).toBeInTheDocument();
+      expect(
+        screen.getByText('No hay artículos registrados en esta bodega.'),
+      ).toBeInTheDocument();
 
       // Verify empty action works
       const createBtn = screen.getByRole('button', { name: 'Crear SKU' });
@@ -64,7 +78,9 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
       expect(emptyAction).toHaveBeenCalledTimes(1);
 
       // Verify pagination shows 0 a 0 de 0
-      expect(screen.getByText(/Mostrando/)).toHaveTextContent('Mostrando 0 a 0 de 0 resultados');
+      expect(screen.getByText(/Mostrando/)).toHaveTextContent(
+        'Mostrando 0 a 0 de 0 resultados',
+      );
       expect(screen.getByText(/Página/)).toHaveTextContent('Página 1 de 1');
 
       // Both pagination buttons must be disabled
@@ -101,14 +117,16 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
             totalItems: largeDataset.length,
             onPageChange: handlePageChange,
           }}
-        />
+        />,
       );
 
       const renderDuration = performance.now() - startTime;
       expect(renderDuration).toBeLessThan(1500); // Must render initial slice promptly
 
       // Verify pagination summary
-      expect(screen.getByText(/Mostrando/)).toHaveTextContent('Mostrando 1 a 50 de 10000 resultados');
+      expect(screen.getByText(/Mostrando/)).toHaveTextContent(
+        'Mostrando 1 a 50 de 10000 resultados',
+      );
       expect(screen.getByText(/Página/)).toHaveTextContent('Página 1 de 200');
 
       // Jump to last page (page 199 in 0-indexed)
@@ -123,75 +141,75 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
             totalItems: largeDataset.length,
             onPageChange: handlePageChange,
           }}
-        />
+        />,
       );
 
-      expect(screen.getByText(/Mostrando/)).toHaveTextContent('Mostrando 9951 a 10000 de 10000 resultados');
+      expect(screen.getByText(/Mostrando/)).toHaveTextContent(
+        'Mostrando 9951 a 10000 de 10000 resultados',
+      );
       expect(screen.getByText(/Página/)).toHaveTextContent('Página 200 de 200');
       expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Página anterior' })).toBeEnabled();
     });
 
-    it(
-      '1.3 Adversarial: local sorting of 10,000 items in-memory is deterministic and resilient under stress',
-      async () => {
-        // Generate 10,000 items
-        const items: TestItem[] = Array.from({ length: 10000 }, (_, i) => ({
-          id: `id-${i}`,
-          sku: `SKU-${i}`,
-          title: `Item ${10000 - i}`,
-          stock: (i * 13) % 1000,
-          price: i * 10,
-        }));
+    it('1.3 Adversarial: local sorting of 10,000 items in-memory is deterministic and resilient under stress', async () => {
+      // Generate 10,000 items
+      const items: TestItem[] = Array.from({ length: 10000 }, (_, i) => ({
+        id: `id-${i}`,
+        sku: `SKU-${i}`,
+        title: `Item ${10000 - i}`,
+        stock: (i * 13) % 1000,
+        price: i * 10,
+      }));
 
-        const handleSortChange = vi.fn();
+      const handleSortChange = vi.fn();
 
-        // High-stress test with controlled sort handler on 10,000 items
-        const { rerender } = render(
-          <DataTable
-            data={items.slice(0, 50)}
-            columns={testColumns}
-            keyExtractor={(item) => item.id}
-            sortColumn="stock"
-            sortDirection="asc"
-            onSortChange={handleSortChange}
-            pagination={{
-              page: 0,
-              pageSize: 50,
-              totalItems: 10000,
-              onPageChange: () => undefined,
-            }}
-          />
-        );
+      // High-stress test with controlled sort handler on 10,000 items
+      const { rerender } = render(
+        <DataTable
+          data={items.slice(0, 50)}
+          columns={testColumns}
+          keyExtractor={(item) => item.id}
+          sortColumn="stock"
+          sortDirection="asc"
+          onSortChange={handleSortChange}
+          pagination={{
+            page: 0,
+            pageSize: 50,
+            totalItems: 10000,
+            onPageChange: () => undefined,
+          }}
+        />,
+      );
 
-        const stockBtn = screen.getByRole('button', { name: /stock/i });
-        fireEvent.click(stockBtn);
-        expect(handleSortChange).toHaveBeenCalledWith('stock', 'desc');
+      const stockBtn = screen.getByRole('button', { name: /stock/i });
+      fireEvent.click(stockBtn);
+      expect(handleSortChange).toHaveBeenCalledWith('stock', 'desc');
 
-        // Verify that updating data slice with sorted 10,000 items maintains stable UI
-        const sortedDescSlice = [...items].sort((a, b) => (b.stock ?? 0) - (a.stock ?? 0)).slice(0, 50);
-        rerender(
-          <DataTable
-            data={sortedDescSlice}
-            columns={testColumns}
-            keyExtractor={(item) => item.id}
-            sortColumn="stock"
-            sortDirection="desc"
-            onSortChange={handleSortChange}
-            pagination={{
-              page: 0,
-              pageSize: 50,
-              totalItems: 10000,
-              onPageChange: () => undefined,
-            }}
-          />
-        );
+      // Verify that updating data slice with sorted 10,000 items maintains stable UI
+      const sortedDescSlice = [...items]
+        .sort((a, b) => (b.stock ?? 0) - (a.stock ?? 0))
+        .slice(0, 50);
+      rerender(
+        <DataTable
+          data={sortedDescSlice}
+          columns={testColumns}
+          keyExtractor={(item) => item.id}
+          sortColumn="stock"
+          sortDirection="desc"
+          onSortChange={handleSortChange}
+          pagination={{
+            page: 0,
+            pageSize: 50,
+            totalItems: 10000,
+            onPageChange: () => undefined,
+          }}
+        />,
+      );
 
-        const stockHeader = screen.getByRole('columnheader', { name: /stock/i });
-        expect(stockHeader).toHaveAttribute('aria-sort', 'descending');
-      },
-      15000
-    );
+      const stockHeader = screen.getByRole('columnheader', { name: /stock/i });
+      expect(stockHeader).toHaveAttribute('aria-sort', 'descending');
+    }, 15000);
 
     it('1.4 Adversarial: rapid column sort direction flipping across multiple columns', () => {
       const handleSortChange = vi.fn();
@@ -208,7 +226,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           sortColumn="sku"
           sortDirection="asc"
           onSortChange={handleSortChange}
-        />
+        />,
       );
 
       const skuHeaderBtn = screen.getByRole('button', { name: /sku/i });
@@ -233,11 +251,17 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           sortColumn="stock"
           sortDirection="desc"
           onSortChange={handleSortChange}
-        />
+        />,
       );
 
-      expect(screen.getByRole('columnheader', { name: /stock/i })).toHaveAttribute('aria-sort', 'descending');
-      expect(screen.getByRole('columnheader', { name: /sku/i })).toHaveAttribute('aria-sort', 'none');
+      expect(screen.getByRole('columnheader', { name: /stock/i })).toHaveAttribute(
+        'aria-sort',
+        'descending',
+      );
+      expect(screen.getByRole('columnheader', { name: /sku/i })).toHaveAttribute(
+        'aria-sort',
+        'none',
+      );
     });
 
     it('1.5 Adversarial: malformed data rows (null, undefined, missing fields, regex injection)', () => {
@@ -245,7 +269,13 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
         { id: 'row-1', sku: null, title: 'Item Null Sku', stock: null, price: undefined },
         { id: 'row-2', sku: undefined, title: null, stock: 40, price: 1500 },
         { id: 'row-3', foo: 'unexpected_extra_property' }, // missing testColumns
-        { id: 'row-4', sku: 'SPECIAL-[*+?^${}()|[]]', title: 'Regex test', stock: 10, price: 0 },
+        {
+          id: 'row-4',
+          sku: 'SPECIAL-[*+?^${}()|[]]',
+          title: 'Regex test',
+          stock: 10,
+          price: 0,
+        },
       ];
 
       const { container } = render(
@@ -254,7 +284,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           columns={testColumns}
           keyExtractor={(item, idx) => item?.id ?? `fallback-${idx}`}
           searchPlaceholder="Buscar malformados..."
-        />
+        />,
       );
 
       // Verify it renders 4 rows without throwing TypeError
@@ -282,7 +312,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           data={nullishData}
           columns={testColumns}
           keyExtractor={(item) => item.id}
-        />
+        />,
       );
 
       const stockBtn = screen.getByRole('button', { name: /stock/i });
@@ -305,7 +335,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           title="Reembolso Crítico"
           isLoading={false}
           onConfirm={onConfirmMock}
-        />
+        />,
       );
 
       const confirmBtn = screen.getByRole('button', { name: 'Confirmar' });
@@ -321,7 +351,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           title="Reembolso Crítico"
           isLoading={true}
           onConfirm={onConfirmMock}
-        />
+        />,
       );
 
       // Multiple rapid clicks while isLoading is active
@@ -341,7 +371,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           open={true}
           onOpenChange={handleOpenChange}
           title="Diálogo para Escape"
-        />
+        />,
       );
 
       const dialog = screen.getByRole('alertdialog');
@@ -358,13 +388,9 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
     it('2.3 ResponsiveDrawer: rapid Escape key spamming and close button spamming', () => {
       const handleClose = vi.fn();
       render(
-        <ResponsiveDrawer
-          open={true}
-          onClose={handleClose}
-          title="Drawer de Auditoría"
-        >
+        <ResponsiveDrawer open={true} onClose={handleClose} title="Drawer de Auditoría">
           <div>Contenido de auditoría</div>
-        </ResponsiveDrawer>
+        </ResponsiveDrawer>,
       );
 
       const drawer = screen.getByRole('dialog');
@@ -387,7 +413,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           open={true}
           title="Modal Desmontable"
           description="Verificación de limpieza al desmontar."
-        />
+        />,
       );
 
       expect(screen.getByRole('alertdialog')).toBeInTheDocument();
@@ -397,7 +423,9 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
 
   describe('Challenge 3: MoneyAmount Boundary & Robustness', () => {
     it('3.1 Negative amounts: formatted with proper sign and tabular figures', () => {
-      const { rerender } = render(<MoneyAmount amount={-150000.5} currency="COP" locale="es-CO" />);
+      const { rerender } = render(
+        <MoneyAmount amount={-150000.5} currency="COP" locale="es-CO" />,
+      );
       const el = screen.getByText(/-\$?\s?150\.000/);
       expect(el).toBeInTheDocument();
       expect(el).toHaveClass('font-semibold', 'tabular-nums');
@@ -407,7 +435,9 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
     });
 
     it('3.2 Zero amount: formats cleanly without negative zero or NaN', () => {
-      const { rerender } = render(<MoneyAmount amount={0} currency="COP" locale="es-CO" />);
+      const { rerender } = render(
+        <MoneyAmount amount={0} currency="COP" locale="es-CO" />,
+      );
       expect(screen.getByText(/0,00/)).toBeInTheDocument();
       expect(screen.queryByText(/NaN/)).not.toBeInTheDocument();
       expect(screen.queryByText(/-0/)).not.toBeInTheDocument();
@@ -420,7 +450,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
     it('3.3 Extreme decimal amounts: handles billions, large numbers and floating point decimals', () => {
       // 1,000,000,000.99 (One billion point 99)
       const { rerender } = render(
-        <MoneyAmount amount={1000000000.99} currency="COP" locale="es-CO" />
+        <MoneyAmount amount={1000000000.99} currency="COP" locale="es-CO" />,
       );
       expect(screen.getByText(/1\.000\.000\.000,99/)).toBeInTheDocument();
 
@@ -434,13 +464,17 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
 
       // Very large number (Number.MAX_SAFE_INTEGER)
       expect(() => {
-        rerender(<MoneyAmount amount={Number.MAX_SAFE_INTEGER} currency="COP" locale="es-CO" />);
+        rerender(
+          <MoneyAmount amount={Number.MAX_SAFE_INTEGER} currency="COP" locale="es-CO" />,
+        );
       }).not.toThrow();
     });
 
     it('3.4 Non-standard currency codes: fallback does not crash and preserves currency text', () => {
       // Lowercase valid currency
-      const { rerender } = render(<MoneyAmount amount={150} currency="cop" locale="es-CO" />);
+      const { rerender } = render(
+        <MoneyAmount amount={150} currency="cop" locale="es-CO" />,
+      );
       expect(screen.getByText(/150/)).toBeInTheDocument();
 
       // Custom non-ISO token
@@ -459,7 +493,11 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
 
   describe('Challenge 4: StatusBadge Domain Status Mapping & WCAG AA', () => {
     // Domain matrix based on ZENTRIC.md and apps/frontend/src/components/domainLabels.ts
-    const domainStatuses: { label: string; tone: StatusTone; expectedDotClass: string }[] = [
+    const domainStatuses: {
+      label: string;
+      tone: StatusTone;
+      expectedDotClass: string;
+    }[] = [
       // OrderStatus
       { label: 'Carrito', tone: 'neutral', expectedDotClass: 'bg-foreground/40' },
       { label: 'Pendiente de Pago', tone: 'warning', expectedDotClass: 'bg-warning' },
@@ -514,7 +552,10 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
       expect(badge).toHaveAttribute('data-tone', 'neutral');
 
       rerender(<StatusBadge tone={undefined}>Estado Undefined</StatusBadge>);
-      expect(screen.getByText('Estado Undefined')).toHaveAttribute('data-tone', 'neutral');
+      expect(screen.getByText('Estado Undefined')).toHaveAttribute(
+        'data-tone',
+        'neutral',
+      );
     });
   });
 
@@ -525,11 +566,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
 
       // Loading state
       const { rerender } = render(
-        <StateView
-          state="loading"
-          title="Consultando API Zentric..."
-          skeletonRows={2}
-        />
+        <StateView state="loading" title="Consultando API Zentric..." skeletonRows={2} />,
       );
       const loadingView = screen.getByLabelText('Consultando API Zentric...');
       expect(loadingView).toHaveAttribute('aria-busy', 'true');
@@ -544,7 +581,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           title="Error 504 Gateway Timeout"
           description="La base de datos demoró en responder."
           onRetry={handleRetry}
-        />
+        />,
       );
       expect(screen.queryByText('Cargando datos...')).not.toBeInTheDocument();
       const alert = screen.getByRole('alert');
@@ -561,7 +598,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
           title="Sin liquidaciones split"
           description="No hay movimientos facturados en el ciclo actual."
           action={{ label: 'Ver histórico', onClick: handleEmptyAction }}
-        />
+        />,
       );
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
       expect(screen.getByRole('status')).toBeInTheDocument();
@@ -574,7 +611,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
       rerender(
         <StateView state="data">
           <div data-testid="live-content">Tabla de liquidaciones cargada</div>
-        </StateView>
+        </StateView>,
       );
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -584,7 +621,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
     it('5.2 Priority and precedence when contradictory flags are passed', () => {
       // When both isLoading and isError are passed, isLoading takes precedence in resolution
       const { rerender } = render(
-        <StateView isLoading={true} isError={true} title="Conflicto" />
+        <StateView isLoading={true} isError={true} title="Conflicto" />,
       );
       const conflictLoading = screen.getByLabelText('Conflicto');
       expect(conflictLoading).toHaveAttribute('aria-busy', 'true');

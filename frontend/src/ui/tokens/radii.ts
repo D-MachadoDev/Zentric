@@ -9,14 +9,14 @@
 export const radii = {
   none: 0,
   button: 30, // Cápsulas pill táctiles (Wonder Theme Interior)
-  xs: 4,      // Sustituye los rounded-[4px] en Checkbox
-  sm: 6,      // Badges e insignias
-  md: 8,      // Inputs de formulario y botones
-  lg: 12,     // Tarjetas estándar y popovers
-  xl: 16,     // Modales y contenedores principales
-  '2xl': 20,  // Paneles de login y banners
-  '3xl': 24,  // Contenedores promocionales amplios
-  '4xl': 28,  // Tarjetas display de gran formato
+  xs: 4, // Sustituye los rounded-[4px] en Checkbox
+  sm: 6, // Badges e insignias
+  md: 8, // Inputs de formulario y botones
+  lg: 12, // Tarjetas estándar y popovers
+  xl: 16, // Modales y contenedores principales
+  '2xl': 20, // Paneles de login y banners
+  '3xl': 24, // Contenedores promocionales amplios
+  '4xl': 28, // Tarjetas display de gran formato
   full: 9999, // Píldoras, avatares y dots
 } as const;
 

@@ -14,13 +14,13 @@ export function space(step: number): number {
 /** Escala estática completa (0 a 24) con medios pasos intencionales. */
 export const spacing = {
   0: '0px',
-  0.5: '2px',    // Micro-gap, dot offsets, pill vertical padding
+  0.5: '2px', // Micro-gap, dot offsets, pill vertical padding
   1: '4px',
-  1.5: '6px',    // Button icon+text gap, compact badge padding
+  1.5: '6px', // Button icon+text gap, compact badge padding
   2: '8px',
-  2.5: '10px',   // Badge horizontal padding, compact table cell py
+  2.5: '10px', // Badge horizontal padding, compact table cell py
   3: '12px',
-  3.5: '14px',   // Compact card padding, alert internal padding
+  3.5: '14px', // Compact card padding, alert internal padding
   4: '16px',
   5: '20px',
   6: '24px',
