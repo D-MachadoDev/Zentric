@@ -2,13 +2,7 @@ name: frontend
 
 on:
     push:
-        paths:
-            - "frontend/**"
-            - ".github/workflows/frontend.yml"
     pull_request:
-        paths:
-            - "frontend/**"
-            - ".github/workflows/frontend.yml"
 
 jobs:
     build-test:
@@ -53,6 +47,7 @@ jobs:
                   args: >-
                       -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
                       -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }}
+                      -Dsonar.qualitygate.wait=true
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   SONAR_HOST_URL: https://sonarcloud.io
