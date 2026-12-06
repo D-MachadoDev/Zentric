@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { loginAsBuyer } from './support/auth';
 
 /**
@@ -195,7 +195,8 @@ async function waitForImages(page: Page) {
   await page.waitForLoadState('domcontentloaded');
   await page
     .waitForFunction(
-      () => Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0),
+      () =>
+        Array.from(document.images).every((img) => img.complete && img.naturalWidth > 0),
       undefined,
       { timeout: 20_000 },
     )
@@ -268,7 +269,9 @@ test.describe('Regresion visual por asercion', () => {
     );
   });
 
-  test('el catalogo en modo oscuro mantiene la identidad de rol', async ({ page }, testInfo) => {
+  test('el catalogo en modo oscuro mantiene la identidad de rol', async ({
+    page,
+  }, testInfo) => {
     // Un perfil de dispositivo movil no se fuerza a 1440 px: con
     // `isMobile: true` y `deviceScaleFactor: 3` esa combinacion describe un
     // equipo que no existe. El ancho de escritorio lo cubre el proyecto
@@ -297,7 +300,9 @@ test.describe('Regresion visual por asercion', () => {
 
     // La identidad de rol se mantiene: en modo oscuro el acento del comprador es blanco puro.
     const brand = await page.evaluate(() =>
-      getComputedStyle(document.querySelector('[data-role="buyer"]') ?? document.documentElement)
+      getComputedStyle(
+        document.querySelector('[data-role="buyer"]') ?? document.documentElement,
+      )
         .getPropertyValue('--brand')
         .trim(),
     );
@@ -336,7 +341,8 @@ test.describe('Regresion visual por asercion', () => {
     await expect(roleScope.first()).toBeVisible();
 
     const brand = await page.evaluate(() => {
-      const el = document.querySelector('[data-role="buyer"]') ?? document.documentElement;
+      const el =
+        document.querySelector('[data-role="buyer"]') ?? document.documentElement;
       return getComputedStyle(el).getPropertyValue('--brand').trim();
     });
     expect(brand.toUpperCase()).toBe('#09090B');

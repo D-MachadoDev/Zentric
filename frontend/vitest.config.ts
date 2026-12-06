@@ -1,6 +1,6 @@
-import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
@@ -33,7 +33,10 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
-      { find: /^@zentric\/ui\/(.*)$/, replacement: path.resolve(import.meta.dirname, './src/ui/$1') },
+      {
+        find: /^@zentric\/ui\/(.*)$/,
+        replacement: path.resolve(import.meta.dirname, './src/ui/$1'),
+      },
       { find: '@zentric/ui', replacement: path.resolve(import.meta.dirname, './src/ui') },
     ],
   },

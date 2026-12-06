@@ -1,8 +1,10 @@
-import { test, expect } from '@playwright/test';
-import { USERS, SESSION_TOKEN_KEY } from './support/auth';
+import { expect, test } from '@playwright/test';
+import { SESSION_TOKEN_KEY, USERS } from './support/auth';
 
 test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10)', () => {
-  test('Flujo 1: Validación cliente con Zod detiene el envío si los campos están vacíos (Cero llamadas de red)', async ({ page }) => {
+  test('Flujo 1: Validación cliente con Zod detiene el envío si los campos están vacíos (Cero llamadas de red)', async ({
+    page,
+  }) => {
     let networkCallMade = false;
     page.on('request', (req) => {
       if (req.url().includes('/api/auth/login')) {
@@ -23,7 +25,9 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     expect(networkCallMade).toBe(false);
   });
 
-  test('Flujo 2: Rechazo real en backend (PostgreSQL + PBKDF2) ante credenciales erróneas', async ({ page }) => {
+  test('Flujo 2: Rechazo real en backend (PostgreSQL + PBKDF2) ante credenciales erróneas', async ({
+    page,
+  }) => {
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
 
     // Escribimos credenciales con contraseña falsa
@@ -32,7 +36,10 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
 
     // Disparamos clic y esperamos la respuesta HTTP real de .NET 10 con Promise.all
     const [response] = await Promise.all([
-      page.waitForResponse((res) => res.url().includes('/api/auth/login') && res.request().method() === 'POST'),
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/auth/login') && res.request().method() === 'POST',
+      ),
       page.getByRole('button', { name: /Continuar/i }).click(),
     ]);
 
@@ -52,7 +59,9 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     expect(page.url()).toContain('/login');
   });
 
-  test('Flujo 3: Cadena completa real (Form -> Zod -> HttpClient -> Controller -> MediatR -> PBKDF2 -> Postgres -> JWT -> /buyer)', async ({ page }) => {
+  test('Flujo 3: Cadena completa real (Form -> Zod -> HttpClient -> Controller -> MediatR -> PBKDF2 -> Postgres -> JWT -> /buyer)', async ({
+    page,
+  }) => {
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
 
     // 1. Llenar el formulario con el usuario sembrado en PostgreSQL asegurando disponibilidad
@@ -71,7 +80,10 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
 
     // 2. Disparar el clic y capturar la respuesta HTTP 200 de la base de datos
     const [response] = await Promise.all([
-      page.waitForResponse((res) => res.url().includes('/api/auth/login') && res.request().method() === 'POST'),
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/auth/login') && res.request().method() === 'POST',
+      ),
       submitBtn.click(),
     ]);
     expect(response.status()).toBe(200);
@@ -87,11 +99,16 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     expect(page.url()).toContain('/buyer');
 
     // 4. Validar que la sesión está persistida con el token legítimo emitido por .NET
-    const storedToken = await page.evaluate((key) => window.localStorage.getItem(key), SESSION_TOKEN_KEY);
+    const storedToken = await page.evaluate(
+      (key) => window.localStorage.getItem(key),
+      SESSION_TOKEN_KEY,
+    );
     expect(storedToken).toBe(body.token);
   });
 
-  test('Flujo 4: Cero 404 — Clic en "¿Olvidaste tu contraseña?" navega limpiamente a /recuperar-contrasena', async ({ page }) => {
+  test('Flujo 4: Cero 404 — Clic en "¿Olvidaste tu contraseña?" navega limpiamente a /recuperar-contrasena', async ({
+    page,
+  }) => {
     await page.goto('/login', { waitUntil: 'domcontentloaded' });
 
     // Ubicamos el enlace / botón "¿Olvidaste tu contraseña?" en LoginPage
@@ -104,9 +121,13 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     expect(page.url()).toContain('/recuperar-contrasena');
 
     // Verificamos los átomos visuales Polaris de ForgotPasswordPage
-    await expect(page.getByRole('heading', { name: /Recuperar contraseña/i, level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Recuperar contraseña/i, level: 1 }),
+    ).toBeVisible();
     await expect(page.getByLabel(/Correo electrónico/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: /Enviar instrucciones/i })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Enviar instrucciones/i }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: /Inicia sesión aquí/i })).toBeVisible();
 
     // Verificamos que no existe ningún rastro de pantalla 404
@@ -114,16 +135,22 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     await expect(page.getByText(/Página no encontrada/i)).not.toBeVisible();
   });
 
-  test('Flujo 5: Cero 404 — Ruta /restablecer-contrasena renderiza la tarjeta Polaris y campos seguros', async ({ page }) => {
+  test('Flujo 5: Cero 404 — Ruta /restablecer-contrasena renderiza la tarjeta Polaris y campos seguros', async ({
+    page,
+  }) => {
     await page.goto('/restablecer-contrasena', { waitUntil: 'domcontentloaded' });
 
     expect(page.url()).toContain('/restablecer-contrasena');
 
     // Verificamos los átomos visuales Polaris de ResetPasswordPage
-    await expect(page.getByRole('heading', { name: /Nueva contraseña/i, level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Nueva contraseña/i, level: 1 }),
+    ).toBeVisible();
     await expect(page.getByLabel(/^Nueva contraseña$/i)).toBeVisible();
     await expect(page.getByLabel(/Confirmar nueva contraseña/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: /Guardar nueva contraseña/i })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Guardar nueva contraseña/i }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: /Inicia sesión aquí/i })).toBeVisible();
 
     // Comprobamos que no hay 404
@@ -131,7 +158,9 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     await expect(page.getByText(/Página no encontrada/i)).not.toBeVisible();
   });
 
-  test('Flujo 6: Recuperación de contraseña real (Formulario -> API .NET -> Resend/Mock -> Vista confirmación)', async ({ page }) => {
+  test('Flujo 6: Recuperación de contraseña real (Formulario -> API .NET -> Resend/Mock -> Vista confirmación)', async ({
+    page,
+  }) => {
     await page.goto('/recuperar-contrasena', { waitUntil: 'domcontentloaded' });
 
     // 1. Ingresar correo de comprador existente
@@ -144,18 +173,28 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
 
     // 2. Disparar envío y capturar respuesta HTTP 200 del backend .NET
     const [response] = await Promise.all([
-      page.waitForResponse((res) => res.url().includes('/api/auth/forgot-password') && res.request().method() === 'POST'),
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/auth/forgot-password') &&
+          res.request().method() === 'POST',
+      ),
       submitBtn.click(),
     ]);
     expect(response.status()).toBe(200);
 
     // 3. Validar estado visual de confirmación en la UI
-    await expect(page.getByRole('heading', { name: /Revisa tu bandeja de entrada/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Revisa tu bandeja de entrada/i }),
+    ).toBeVisible();
     await expect(page.getByText(USERS.buyer.email)).toBeVisible();
-    await expect(page.getByRole('button', { name: /Volver a iniciar sesión/i })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Volver a iniciar sesión/i }),
+    ).toBeVisible();
   });
 
-  test('Flujo 7: Reintento de envío de correo — Permite resetear formulario y reintentar el envío sin recargar página', async ({ page }) => {
+  test('Flujo 7: Reintento de envío de correo — Permite resetear formulario y reintentar el envío sin recargar página', async ({
+    page,
+  }) => {
     await page.goto('/recuperar-contrasena', { waitUntil: 'domcontentloaded' });
 
     // Primer envío
@@ -164,36 +203,56 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     const submitBtn = page.getByRole('button', { name: /Enviar instrucciones/i });
 
     const [firstResponse] = await Promise.all([
-      page.waitForResponse((res) => res.url().includes('/api/auth/forgot-password') && res.request().method() === 'POST'),
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/auth/forgot-password') &&
+          res.request().method() === 'POST',
+      ),
       submitBtn.click(),
     ]);
     expect(firstResponse.status()).toBe(200);
-    await expect(page.getByRole('heading', { name: /Revisa tu bandeja de entrada/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Revisa tu bandeja de entrada/i }),
+    ).toBeVisible();
 
     // Clic en reintentar
-    const retryBtn = page.getByRole('button', { name: /¿No recibiste el correo\? Intentar con otra dirección/i });
+    const retryBtn = page.getByRole('button', {
+      name: /¿No recibiste el correo\? Intentar con otra dirección/i,
+    });
     await expect(retryBtn).toBeVisible();
     await retryBtn.click();
 
     // Validar retorno al formulario
-    await expect(page.getByRole('heading', { name: /Recuperar contraseña/i, level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Recuperar contraseña/i, level: 1 }),
+    ).toBeVisible();
     const emailInputRetry = page.getByLabel(/Correo electrónico/i);
     await expect(emailInputRetry).toHaveValue('');
 
     // Segundo envío (reintento)
     await emailInputRetry.fill(USERS.buyer.email);
     const [secondResponse] = await Promise.all([
-      page.waitForResponse((res) => res.url().includes('/api/auth/forgot-password') && res.request().method() === 'POST'),
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/auth/forgot-password') &&
+          res.request().method() === 'POST',
+      ),
       page.getByRole('button', { name: /Enviar instrucciones/i }).click(),
     ]);
     expect(secondResponse.status()).toBe(200);
-    await expect(page.getByRole('heading', { name: /Revisa tu bandeja de entrada/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Revisa tu bandeja de entrada/i }),
+    ).toBeVisible();
   });
 
-  test('Flujo 8: Registro Completo de Comprador (/register), Persistencia Real en Base de Datos y Login Inmediato', async ({ page }) => {
+  test('Flujo 8: Registro Completo de Comprador (/register), Persistencia Real en Base de Datos y Login Inmediato', async ({
+    page,
+  }) => {
     // 1. Navegar a /register
     await page.goto('/register', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: /Registro de Comprador/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /Registro de Comprador/i }),
+    ).toBeVisible();
 
     // 2. Generar datos únicos de prueba para evitar colisiones
     const suffix = Date.now().toString().slice(-6);
@@ -211,7 +270,9 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
 
     // 4. Enviar formulario y capturar la respuesta HTTP 200 real del backend (POST /api/Users)
     const [createResponse] = await Promise.all([
-      page.waitForResponse((res) => res.url().includes('/api/Users') && res.request().method() === 'POST'),
+      page.waitForResponse(
+        (res) => res.url().includes('/api/Users') && res.request().method() === 'POST',
+      ),
       page.getByRole('button', { name: /Crear Cuenta de Comprador/i }).click(),
     ]);
 
@@ -220,7 +281,10 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     expect(createdUserId).toMatch(/^[0-9a-f-]{36}$/i);
 
     // 5. Verificar redirección automática a /login con aviso de cuenta creada
-    await page.waitForURL((url) => url.pathname === '/login' && url.searchParams.get('aviso') === 'cuenta-creada');
+    await page.waitForURL(
+      (url) =>
+        url.pathname === '/login' && url.searchParams.get('aviso') === 'cuenta-creada',
+    );
     await expect(page.getByText(/Cuenta Creada Exitosamente/i)).toBeVisible();
 
     // 6. Realizar login con el usuario recién registrado
@@ -228,7 +292,10 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     await page.getByLabel(/^Contraseña$/i).fill(testPassword);
 
     const [loginResponse] = await Promise.all([
-      page.waitForResponse((res) => res.url().includes('/api/auth/login') && res.request().method() === 'POST'),
+      page.waitForResponse(
+        (res) =>
+          res.url().includes('/api/auth/login') && res.request().method() === 'POST',
+      ),
       page.getByRole('button', { name: /Continuar/i }).click(),
     ]);
 
@@ -242,8 +309,10 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
     // 7. Validar redirección al layout protegido de Comprador (/buyer)
     await page.waitForURL(/\/buyer/);
     expect(page.url()).toContain('/buyer');
-    const token = await page.evaluate((key) => window.localStorage.getItem(key), SESSION_TOKEN_KEY);
+    const token = await page.evaluate(
+      (key) => window.localStorage.getItem(key),
+      SESSION_TOKEN_KEY,
+    );
     expect(token).toBeTruthy();
   });
 });
-

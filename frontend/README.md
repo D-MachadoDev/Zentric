@@ -4,17 +4,17 @@ React 19 + TypeScript + Vite web console for the Zentric marketplace. Consumes t
 
 ## Stack
 
-| Element | Version | Notes |
-|---------|---------|-------|
-| React | 19.3 | |
-| Vite | 8.x | dev server on port `15434` |
-| TypeScript | 5.x | strict, `tsc --noEmit` typecheck |
-| TanStack Router | 1.170 | type-safe routes |
-| TanStack Query | 5.104 | server state |
-| Tailwind CSS | v4 | theme via CSS `@theme` (no `tailwind.config.ts`) |
-| shadcn/ui | — | configured via `components.json` |
-| Vitest + Testing Library | — | unit tests |
-| Playwright | — | e2e browser tests |
+| Element                  | Version | Notes                                            |
+| ------------------------ | ------- | ------------------------------------------------ |
+| React                    | 19.3    |                                                  |
+| Vite                     | 8.x     | dev server on port `15434`                       |
+| TypeScript               | 5.x     | strict, `tsc --noEmit` typecheck                 |
+| TanStack Router          | 1.170   | type-safe routes                                 |
+| TanStack Query           | 5.104   | server state                                     |
+| Tailwind CSS             | v4      | theme via CSS `@theme` (no `tailwind.config.ts`) |
+| shadcn/ui                | —       | configured via `components.json`                 |
+| Vitest + Testing Library | —       | unit tests                                       |
+| Playwright               | —       | e2e browser tests                                |
 
 ## Structure
 
@@ -56,7 +56,7 @@ Requires Node >= 24. The pnpm version is pinned via `package.json#packageManager
 
 ## Ports
 
-| Environment | Port |
-|-------------|------|
-| Dev (Vite) | `15434` |
+| Environment    | Port                              |
+| -------------- | --------------------------------- |
+| Dev (Vite)     | `15434`                           |
 | Docker (nginx) | `15435` (host) → `80` (container) |

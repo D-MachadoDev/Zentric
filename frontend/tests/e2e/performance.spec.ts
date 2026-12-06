@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { expect, test } from '@playwright/test';
 import { loginAsBuyer } from './support/auth';
 
 /**
@@ -36,7 +36,14 @@ test.describe('Core Web Vitals', () => {
           } catch {
             // El navegador no soporta LCP: se usa la marca de navegacion.
           }
-          setTimeout(() => resolve(value || performance.timing.responseEnd - performance.timing.navigationStart), 2500);
+          setTimeout(
+            () =>
+              resolve(
+                value ||
+                  performance.timing.responseEnd - performance.timing.navigationStart,
+              ),
+            2500,
+          );
         }),
     );
 
@@ -45,7 +52,9 @@ test.describe('Core Web Vitals', () => {
     // corre contra el servidor de desarrollo de Vite, que sirve el codigo en
     // cientos de modulos sin agrupar: medir 2.5s ahi seria medir otra
     // aplicacion. Este limite solo evita una regresion grossera.
-    expect(lcp, 'LCP en desarrollo (presupuesto real en Lighthouse CI)').toBeLessThan(8000);
+    expect(lcp, 'LCP en desarrollo (presupuesto real en Lighthouse CI)').toBeLessThan(
+      8000,
+    );
   });
 
   test('CLS por debajo de 0.1 durante la carga del catalogo', async ({ page }) => {
@@ -58,7 +67,10 @@ test.describe('Core Web Vitals', () => {
           let total = 0;
           const observer = new PerformanceObserver((list) => {
             for (const entry of list.getEntries()) {
-              const shift = entry as unknown as { value: number; hadRecentInput: boolean };
+              const shift = entry as unknown as {
+                value: number;
+                hadRecentInput: boolean;
+              };
               if (!shift.hadRecentInput) total += shift.value;
             }
           });
@@ -73,7 +85,9 @@ test.describe('Core Web Vitals', () => {
     expect(cls, 'CLS debe estar por debajo de 0.1').toBeLessThan(0.1);
   });
 
-  test('no hay shift de layout al navegar entre paginas de comprador', async ({ page }) => {
+  test('no hay shift de layout al navegar entre paginas de comprador', async ({
+    page,
+  }) => {
     await page.goto('/buyer/catalog');
     await page.waitForLoadState('networkidle');
 
@@ -83,7 +97,10 @@ test.describe('Core Web Vitals', () => {
           let total = 0;
           const observer = new PerformanceObserver((list) => {
             for (const entry of list.getEntries()) {
-              const shift = entry as unknown as { value: number; hadRecentInput: boolean };
+              const shift = entry as unknown as {
+                value: number;
+                hadRecentInput: boolean;
+              };
               if (!shift.hadRecentInput) total += shift.value;
             }
           });
@@ -104,7 +121,10 @@ test.describe('Core Web Vitals', () => {
     // la suma no significa nada.
     const distDir = path.resolve(import.meta.dirname, '..', '..', 'dist', 'assets');
     if (!existsSync(distDir)) {
-      test.skip(true, 'No hay build de produccion. Ejecuta `pnpm build` antes de este test.');
+      test.skip(
+        true,
+        'No hay build de produccion. Ejecuta `pnpm build` antes de este test.',
+      );
       return;
     }
 
@@ -125,13 +145,19 @@ test.describe('Core Web Vitals', () => {
     // navegador): es el que fija Lighthouse en lighthouserc.json. El peso
     // sin comprimir se vigila aparte, mas alto, porque es una senal de
     // complejidad del bundle, no de lo que sufre el usuario.
-    expect(gzipKb, `el bundle JS comprime pesa ${gzipKb.toFixed(0)} KB`).toBeLessThan(350);
-    expect(rawKb, `el bundle JS sin comprimir pesa ${rawKb.toFixed(0)} KB`).toBeLessThan(1400);
+    expect(gzipKb, `el bundle JS comprime pesa ${gzipKb.toFixed(0)} KB`).toBeLessThan(
+      350,
+    );
+    expect(rawKb, `el bundle JS sin comprimir pesa ${rawKb.toFixed(0)} KB`).toBeLessThan(
+      1400,
+    );
   });
 });
 
 test.describe('Resiliencia de red', () => {
-  test('el catalogo muestra estado de error recuperable si la API cae', async ({ page }) => {
+  test('el catalogo muestra estado de error recuperable si la API cae', async ({
+    page,
+  }) => {
     await loginAsBuyer(page);
     await page.route('**/api/Catalog/products/paged*', (route) => route.abort('failed'));
 
