@@ -62,7 +62,12 @@ function walk(dir, exts) {
         continue;
       }
       if (st.isDirectory()) {
-        if (!entry.startsWith('.') && entry !== 'node_modules' && entry !== 'dist' && entry !== 'build') {
+        if (
+          !entry.startsWith('.') &&
+          entry !== 'node_modules' &&
+          entry !== 'dist' &&
+          entry !== 'build'
+        ) {
           stack.push(full);
         }
       } else if (!exts || exts.includes(path.extname(full))) {
@@ -87,7 +92,11 @@ const TEST_SUFFIXES = ['.test.ts', '.test.tsx', '.spec.ts', '.spec.tsx'];
 // Validacion de contraste WCAG 2.1
 function hexToRgb(hex) {
   let h = hex.replace('#', '').trim();
-  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  if (h.length === 3)
+    h = h
+      .split('')
+      .map((c) => c + c)
+      .join('');
   if (h.length !== 6 || /[^0-9a-f]/i.test(h)) return null;
   return {
     r: parseInt(h.slice(0, 2), 16),
@@ -101,7 +110,7 @@ function relativeLuminance(hex) {
   if (!rgb) return null;
   const channel = (v) => {
     const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * channel(rgb.r) + 0.7152 * channel(rgb.g) + 0.0722 * channel(rgb.b);
 }
@@ -145,7 +154,10 @@ for (const line of section91.split(/\r?\n/)) {
   const light = (cells[2] ?? '').match(/`?(#[0-9A-Fa-f]{6})`?/);
   const dark = (cells[3] ?? '').match(/`?(#[0-9A-Fa-f]{6})`?/);
   if (light && dark) {
-    PALETTE[tokenMatch[1]] = { light: light[1].toUpperCase(), dark: dark[1].toUpperCase() };
+    PALETTE[tokenMatch[1]] = {
+      light: light[1].toUpperCase(),
+      dark: dark[1].toUpperCase(),
+    };
   }
 }
 
@@ -156,7 +168,11 @@ for (const line of section92.split(/\r?\n/)) {
   const cells = line.split('|').map((c) => c.trim());
   const roleMatch = (cells[1] ?? '').match(/\*\*(\w+)\*\*/);
   if (!roleMatch) continue;
-  const hexes = cells.slice(2, 6).join(' ').match(/#[0-9A-Fa-f]{6}/g) ?? [];
+  const hexes =
+    cells
+      .slice(2, 6)
+      .join(' ')
+      .match(/#[0-9A-Fa-f]{6}/g) ?? [];
   if (hexes.length < 4) continue;
   ROLE_ACCENTS[roleMatch[1].toLowerCase()] = {
     light: hexes[0].toUpperCase(),
@@ -183,7 +199,11 @@ if (paletteTokens.length >= 8) {
 
 const roleNames = Object.keys(ROLE_ACCENTS);
 if (roleNames.length === 5) {
-  pass(`Matriz de rol §9.2 parseada (${roleNames.length} roles)`, `Roles: ${roleNames.join(', ')}`, SPEC);
+  pass(
+    `Matriz de rol §9.2 parseada (${roleNames.length} roles)`,
+    `Roles: ${roleNames.join(', ')}`,
+    SPEC,
+  );
 } else {
   fail(
     'Matriz de rol §9.2 parseada',
@@ -243,7 +263,11 @@ if (!exists(THEME)) {
     });
   desaturated.length === 0
     ? pass('Sin grises desaturados (R=G=B), excepcion §9.3 para #FFFFFF', 'OK', THEME)
-    : fail('Sin grises desaturados (R=G=B), excepcion §9.3 para #FFFFFF', `Detectados: ${[...new Set(desaturated)].join(', ')}`, THEME);
+    : fail(
+        'Sin grises desaturados (R=G=B), excepcion §9.3 para #FFFFFF',
+        `Detectados: ${[...new Set(desaturated)].join(', ')}`,
+        THEME,
+      );
 
   // El acento cian neon #00D4AA y el indigo electrico estan prohibidos (§9.1).
   // Se evalua SOLO el CSS efectivo: los comentarios que documentan el rechazo
@@ -257,7 +281,11 @@ if (!exists(THEME)) {
   for (const { hex, why } of banned) {
     const found = cssEffective.toUpperCase().includes(hex.toUpperCase());
     found
-      ? fail(`Prohibido ausente: ${hex}`, `DETECTADO ${hex} en CSS efectivo - ${why}`, THEME)
+      ? fail(
+          `Prohibido ausente: ${hex}`,
+          `DETECTADO ${hex} en CSS efectivo - ${why}`,
+          THEME,
+        )
       : pass(`Prohibido ausente: ${hex}`, `OK - ${why}`, THEME);
   }
 }
@@ -271,8 +299,10 @@ if (exists(THEME)) {
     // §9.2: el jade Comprador es la identidad por DEFECTO (rige sin scope en
     // paginas publicas), por lo que vive en :root y no en un [data-role].
     if (role === 'buyer') {
-      const rootHas = rootBlock.includes(accents.light) && rootBlock.includes(accents.lightHover);
-      const darkHas = darkBlock.includes(accents.dark) && darkBlock.includes(accents.darkHover);
+      const rootHas =
+        rootBlock.includes(accents.light) && rootBlock.includes(accents.lightHover);
+      const darkHas =
+        darkBlock.includes(accents.dark) && darkBlock.includes(accents.darkHover);
       rootHas && darkHas
         ? pass(
             `Identidad por defecto Buyer (jade) declarada en :root/.dark - ${accents.light} / ${accents.dark}`,
@@ -290,7 +320,11 @@ if (exists(THEME)) {
     const scopeRe = new RegExp(`\\[data-role=['"]${role}['"]\\]\\s*\\{([^}]*)\\}`, 'i');
     const scope = css.match(scopeRe);
     if (!scope) {
-      fail(`Scope [data-role='${role}'] existe`, `FALTA scope para el rol ${role}`, THEME);
+      fail(
+        `Scope [data-role='${role}'] existe`,
+        `FALTA scope para el rol ${role}`,
+        THEME,
+      );
       continue;
     }
     const block = scope[1];
@@ -300,7 +334,8 @@ if (exists(THEME)) {
     const darkBlockRole = darkScope ? darkScope[1] : '';
 
     const lightOk = block.includes(accents.light) && block.includes(accents.lightHover);
-    const darkOk = darkBlockRole.includes(accents.dark) && darkBlockRole.includes(accents.darkHover);
+    const darkOk =
+      darkBlockRole.includes(accents.dark) && darkBlockRole.includes(accents.darkHover);
 
     if (lightOk && darkOk) {
       pass(
@@ -318,9 +353,14 @@ if (exists(THEME)) {
   }
 
   // El acento debe derivar de --brand (no de un literal disperso).
-  const bridgeOk = /--primary:\s*var\(--brand\)/.test(css) && /--ring:\s*var\(--brand\)/.test(css);
+  const bridgeOk =
+    /--primary:\s*var\(--brand\)/.test(css) && /--ring:\s*var\(--brand\)/.test(css);
   bridgeOk
-    ? pass('--primary y --ring derivan de --brand (identidad por rol sin tocar componentes)', 'OK', THEME)
+    ? pass(
+        '--primary y --ring derivan de --brand (identidad por rol sin tocar componentes)',
+        'OK',
+        THEME,
+      )
     : fail(
         '--primary y --ring derivan de --brand (identidad por rol sin tocar componentes)',
         'Falta el puente var(--brand) en --primary o --ring',
@@ -345,7 +385,12 @@ if (paletteTokens.length >= 8) {
 
   const PAIRS = [
     { fg: 'foreground', bg: 'background', min: 4.5, label: 'texto primario / lienzo' },
-    { fg: 'foreground-muted', bg: 'background', min: 4.5, label: 'texto secundario / lienzo' },
+    {
+      fg: 'foreground-muted',
+      bg: 'background',
+      min: 4.5,
+      label: 'texto secundario / lienzo',
+    },
     { fg: 'foreground-subtle', bg: 'background', min: 4.5, label: 'metadatos / lienzo' },
     { fg: 'foreground', bg: 'surface', min: 4.5, label: 'texto primario / superficie' },
     { fg: 'success', bg: 'background', min: 4.5, label: 'success / lienzo' },
@@ -366,7 +411,10 @@ if (paletteTokens.length >= 8) {
       }
       const ok = ratio >= p.min;
       const declared = declaredRatios[p.fg];
-      const drift = declared && Math.abs(ratio - declared) > 0.15 ? ` (spec declara ${declared}:1)` : '';
+      const drift =
+        declared && Math.abs(ratio - declared) > 0.15
+          ? ` (spec declara ${declared}:1)`
+          : '';
       const status = ok ? 'pass' : 'fail';
       check(
         `[${mode}] ${p.label} >= ${p.min}:1`,
@@ -429,11 +477,23 @@ for (const layer of LAYERS) {
 
   if (layer.label === 'tokens' || layer.label === 'logo') {
     tests.length > 0
-      ? pass(`Capa ${layer.label}/ tiene suite de tests (${tests.length})`, 'OK', layer.dir)
-      : warn(`Capa ${layer.label}/ sin suite de tests`, 'Sin cobertura de tests en esta capa', layer.dir);
+      ? pass(
+          `Capa ${layer.label}/ tiene suite de tests (${tests.length})`,
+          'OK',
+          layer.dir,
+        )
+      : warn(
+          `Capa ${layer.label}/ sin suite de tests`,
+          'Sin cobertura de tests en esta capa',
+          layer.dir,
+        );
   } else {
     tests.length > 0
-      ? pass(`Capa ${layer.label}/ tiene suite de tests (${tests.length})`, 'OK', layer.dir)
+      ? pass(
+          `Capa ${layer.label}/ tiene suite de tests (${tests.length})`,
+          'OK',
+          layer.dir,
+        )
       : fail(`Capa ${layer.label}/ sin suite de tests`, 'Capa sin cobertura', layer.dir);
   }
 }
@@ -471,7 +531,6 @@ if (!exists(MODULES_DIR)) {
         !f.includes(`${path.sep}components${path.sep}`),
     );
     const tests = walkBySuffix(dir, TEST_SUFFIXES);
-  
 
     pages.length > 0
       ? pass(`Modulo ${role}/ tiene ${pages.length} paginas`, 'OK', dir)
@@ -480,8 +539,6 @@ if (!exists(MODULES_DIR)) {
     tests.length > 0
       ? pass(`Modulo ${role}/ tiene suite de tests (${tests.length})`, 'OK', dir)
       : fail(`Modulo ${role}/ sin suite de tests`, 'Modulo sin cobertura', dir);
-
-
   }
 }
 
@@ -490,10 +547,22 @@ category('7. Reglas Anti-IA generica (busqueda estatica)');
 
 const APP_FILES = walk(APP_SRC, ['.tsx', '.ts', '.css']);
 const ANTI_IA = [
-  { re: /bg-clip-text/, label: 'Texto degradado multicolor (AI gradient text)', severity: 'fail' },
-  { re: /text-transparent\s+bg-gradient-|bg-gradient-[^\s"']*[\s"']+text-transparent/, label: 'Degradado en texto', severity: 'fail' },
+  {
+    re: /bg-clip-text/,
+    label: 'Texto degradado multicolor (AI gradient text)',
+    severity: 'fail',
+  },
+  {
+    re: /text-transparent\s+bg-gradient-|bg-gradient-[^\s"']*[\s"']+text-transparent/,
+    label: 'Degradado en texto',
+    severity: 'fail',
+  },
   { re: /border-l-4/, label: 'Barra lateral de acento chillon', severity: 'fail' },
-  { re: /\bneon\b|drop-shadow-\[0_0_\d+px_#/, label: 'Resplandor neon', severity: 'fail' },
+  {
+    re: /\bneon\b|drop-shadow-\[0_0_\d+px_#/,
+    label: 'Resplandor neon',
+    severity: 'fail',
+  },
 ];
 
 for (const rule of ANTI_IA) {
@@ -558,7 +627,11 @@ for (const layer of LAYERS_APP) {
 const uiFiles = walk(UI_SRC, ['.ts', '.tsx']);
 const uiLeaks = uiFiles.filter((f) => /from\s+['"].*apps\/frontend/.test(read(f)));
 uiLeaks.length === 0
-  ? pass('packages/ui no importa de apps/frontend (regla de dependencia Clean)', 'OK', UI_SRC)
+  ? pass(
+      'packages/ui no importa de apps/frontend (regla de dependencia Clean)',
+      'OK',
+      UI_SRC,
+    )
   : fail(
       'packages/ui no importa de apps/frontend (regla de dependencia Clean)',
       `${uiLeaks.length} archivo(s) filtran hacia apps/frontend`,
@@ -577,7 +650,10 @@ directFetch.length === 0
   ? pass('modules/ no hace fetch directo (consume hooks/adapters)', 'OK', MODULES_DIR)
   : fail(
       'modules/ no hace fetch directo (consume hooks/adapters)',
-      `${directFetch.length} archivo(s): ${directFetch.slice(0, 5).map((f) => path.relative(REPO, f)).join(', ')}`,
+      `${directFetch.length} archivo(s): ${directFetch
+        .slice(0, 5)
+        .map((f) => path.relative(REPO, f))
+        .join(', ')}`,
     );
 
 // Configuracion de compuertas de calidad
@@ -588,34 +664,52 @@ const PW = path.join(ROOT, 'apps', 'frontend', 'playwright.config.ts');
 const LHCI = path.join(ROOT, 'apps', 'frontend', 'lighthouserc.json');
 const PKG = path.join(ROOT, 'apps', 'frontend', 'package.json');
 
-exists(VITEST) ? pass('vitest.config.ts existe', 'OK', VITEST) : fail('vitest.config.ts existe', 'FALTA', VITEST);
+exists(VITEST)
+  ? pass('vitest.config.ts existe', 'OK', VITEST)
+  : fail('vitest.config.ts existe', 'FALTA', VITEST);
 if (exists(VITEST)) {
   const c = read(VITEST);
   c.includes('vmThreads')
     ? pass('Vitest usa pool vmThreads (sin worker timeouts)', 'OK', VITEST)
-    : fail('Vitest usa pool vmThreads (sin worker timeouts)', 'Falta pool: vmThreads', VITEST);
+    : fail(
+        'Vitest usa pool vmThreads (sin worker timeouts)',
+        'Falta pool: vmThreads',
+        VITEST,
+      );
   c.includes('lines: 90') && c.includes('branches: 90')
     ? pass('Umbrales de cobertura 90% configurados', 'OK', VITEST)
     : fail('Umbrales de cobertura 90% configurados', 'Falta thresholds', VITEST);
 }
 
-exists(PW) ? pass('playwright.config.ts existe', 'OK', PW) : fail('playwright.config.ts existe', 'FALTA', PW);
+exists(PW)
+  ? pass('playwright.config.ts existe', 'OK', PW)
+  : fail('playwright.config.ts existe', 'FALTA', PW);
 if (exists(PW)) {
   const c = read(PW);
   c.includes('toHaveScreenshot')
     ? pass('Playwright tiene comparacion visual (snapshots)', 'OK', PW)
-    : fail('Playwright tiene comparacion visual (snapshots)', 'Falta toHaveScreenshot', PW);
+    : fail(
+        'Playwright tiene comparacion visual (snapshots)',
+        'Falta toHaveScreenshot',
+        PW,
+      );
   ['chromium', 'firefox', 'webkit'].every((b) => c.includes(`'${b}'`))
     ? pass('Playwright cubre chromium + firefox + webkit', 'OK', PW)
     : fail('Playwright cubre chromium + firefox + webkit', 'Falta un navegador', PW);
 }
 
-exists(LHCI) ? pass('lighthouserc.json existe', 'OK', LHCI) : fail('lighthouserc.json existe', 'FALTA', LHCI);
+exists(LHCI)
+  ? pass('lighthouserc.json existe', 'OK', LHCI)
+  : fail('lighthouserc.json existe', 'FALTA', LHCI);
 if (exists(LHCI)) {
   const c = read(LHCI);
   c.includes('categories:accessibility')
     ? pass('Lighthouse asserta accesibilidad = 1.0', 'OK', LHCI)
-    : fail('Lighthouse asserta accesibilidad = 1.0', 'Falta assert de accessibility', LHCI);
+    : fail(
+        'Lighthouse asserta accesibilidad = 1.0',
+        'Falta assert de accessibility',
+        LHCI,
+      );
 }
 
 if (exists(PKG)) {
@@ -653,7 +747,11 @@ if (!exists(SDD_DIR)) {
       SPEC,
     );
   } else {
-    pass('§7 (compuerta) marca trazabilidad hacia §9 (Anexo funcional Owner)', 'OK', SPEC);
+    pass(
+      '§7 (compuerta) marca trazabilidad hacia §9 (Anexo funcional Owner)',
+      'OK',
+      SPEC,
+    );
   }
 }
 
@@ -670,7 +768,9 @@ function report() {
 
   for (const cat of results) {
     const icon = cat.fail > 0 ? 'X' : cat.warn > 0 ? '!' : 'o';
-    console.log(`\n[${icon}] ${cat.name}  --  ${cat.pass} ok, ${cat.fail} fallo(s), ${cat.warn} aviso(s)`);
+    console.log(
+      `\n[${icon}] ${cat.name}  --  ${cat.pass} ok, ${cat.fail} fallo(s), ${cat.warn} aviso(s)`,
+    );
     for (const c of cat.checks) {
       if (c.status === 'pass') continue;
       const mark = c.status === 'fail' ? '  FALLA' : '  AVISO';

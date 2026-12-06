@@ -63,8 +63,12 @@ function parseFromThemeCss() {
   };
 
   for (const role of ['seller', 'admin', 'logistics', 'supervisor']) {
-    const lightScope = css.match(new RegExp(`\\[data-role=['"]${role}['"]\\]\\s*\\{([^}]*)\\}`, 'i'));
-    const darkScope = css.match(new RegExp(`\\.dark\\s+\\[data-role=['"]${role}['"]\\]\\s*\\{([^}]*)\\}`, 'i'));
+    const lightScope = css.match(
+      new RegExp(`\\[data-role=['"]${role}['"]\\]\\s*\\{([^}]*)\\}`, 'i'),
+    );
+    const darkScope = css.match(
+      new RegExp(`\\.dark\\s+\\[data-role=['"]${role}['"]\\]\\s*\\{([^}]*)\\}`, 'i'),
+    );
     const lv = parseVars(lightScope?.[1] ?? '');
     const dv = parseVars(darkScope?.[1] ?? '');
     if (lv['brand'] && dv['brand']) {
@@ -97,7 +101,8 @@ function parseLaw() {
     if (!m) continue;
     const light = (cells[2] ?? '').match(/`?(#[0-9A-Fa-f]{6})`?/);
     const dark = (cells[3] ?? '').match(/`?(#[0-9A-Fa-f]{6})`?/);
-    if (light && dark) palette[m[1]] = { light: light[1].toUpperCase(), dark: dark[1].toUpperCase() };
+    if (light && dark)
+      palette[m[1]] = { light: light[1].toUpperCase(), dark: dark[1].toUpperCase() };
   }
 
   const roles = {};
@@ -106,7 +111,11 @@ function parseLaw() {
     const cells = line.split('|').map((c) => c.trim());
     const m = (cells[1] ?? '').match(/\*\*(\w+)\*\*/);
     if (!m) continue;
-    const hexes = cells.slice(2, 6).join(' ').match(/#[0-9A-Fa-f]{6}/g) ?? [];
+    const hexes =
+      cells
+        .slice(2, 6)
+        .join(' ')
+        .match(/#[0-9A-Fa-f]{6}/g) ?? [];
     if (hexes.length < 4) continue;
     roles[m[1].toLowerCase()] = {
       light: hexes[0].toUpperCase(),
@@ -120,7 +129,12 @@ function parseLaw() {
 }
 
 const { palette: P, roles: R } = parseLaw();
-const brand = R.buyer ?? { light: '#0F766E', lightHover: '#0B5D56', dark: '#2DD4BF', darkHover: '#5EEAD4' };
+const brand = R.buyer ?? {
+  light: '#0F766E',
+  lightHover: '#0B5D56',
+  dark: '#2DD4BF',
+  darkHover: '#5EEAD4',
+};
 
 if (Object.keys(P).length < 8) {
   console.error('ERROR: no se pudo parsear la paleta §9.1. Revisa theme.css o el spec.');
@@ -143,7 +157,16 @@ const designTokens = {
       { light: a.light, lightHover: a.lightHover, dark: a.dark, darkHover: a.darkHover },
     ]),
   ),
-  radius: { sm: '6px', md: '8px', lg: '12px', xl: '16px', '2xl': '20px', '3xl': '24px', '4xl': '28px', full: '9999px' },
+  radius: {
+    sm: '6px',
+    md: '8px',
+    lg: '12px',
+    xl: '16px',
+    '2xl': '20px',
+    '3xl': '24px',
+    '4xl': '28px',
+    full: '9999px',
+  },
   font: {
     sans: "'Geist Variable', system-ui, sans-serif",
     mono: "'Geist Mono Variable', ui-monospace, monospace",
@@ -192,7 +215,10 @@ function buildVariablesCss() {
 
 function buildTailwindConfig() {
   const roleColors = Object.entries(R)
-    .map(([role, a]) => `        '${role}': { light: '${a.light}', lightHover: '${a.lightHover}', dark: '${a.dark}', darkHover: '${a.darkHover}' },`)
+    .map(
+      ([role, a]) =>
+        `        '${role}': { light: '${a.light}', lightHover: '${a.lightHover}', dark: '${a.dark}', darkHover: '${a.darkHover}' },`,
+    )
     .join('\n');
 
   return `/** Brandkit Zentric - generado desde packages/ui/src/styles/theme.css (§9).
@@ -263,8 +289,18 @@ function buildManifest() {
       lang: 'es-CO',
       dir: 'ltr',
       icons: [
-        { src: '/brandkit/favicon/favicon-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: '/brandkit/favicon/favicon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        {
+          src: '/brandkit/favicon/favicon-192x192.png',
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'any',
+        },
+        {
+          src: '/brandkit/favicon/favicon-512x512.png',
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'any',
+        },
       ],
       categories: ['shopping', 'business', 'finance'],
       shortcuts: [
@@ -285,7 +321,8 @@ function buildFaviconHtml() {
   for (const s of sizes) {
     html += `<link rel="icon" type="image/png" sizes="${s}x${s}" href="/brandkit/favicon/favicon-${s}x${s}.png" />\n`;
   }
-  html += '<link rel="apple-touch-icon" sizes="180x180" href="/brandkit/favicon/apple-touch-icon-180x180.png" />\n';
+  html +=
+    '<link rel="apple-touch-icon" sizes="180x180" href="/brandkit/favicon/apple-touch-icon-180x180.png" />\n';
   html += '<link rel="manifest" href="/brandkit/manifest.json" />\n';
   html += `<meta name="theme-color" content="${P.background.dark}" />\n`;
   html += `<meta name="msapplication-TileColor" content="${P.background.dark}" />\n`;

@@ -1,4 +1,4 @@
-import { expect, type Page, type APIRequestContext } from '@playwright/test';
+import { type APIRequestContext, expect, type Page } from '@playwright/test';
 
 /**
  * Soporte de autenticacion para los E2E de Zentric.
@@ -82,7 +82,10 @@ export async function loginAs(
  * el `CurrentUser` antes de la primera navegacion, de modo que el guard de
  * rol (`exigirUnoDeRoles`) deja pasar al usuario correcto.
  */
-export async function seedSession(page: Page, kind: UserKind): Promise<AuthTokenResponse> {
+export async function seedSession(
+  page: Page,
+  kind: UserKind,
+): Promise<AuthTokenResponse> {
   const token = await loginAs(page.request, kind);
 
   await page.addInitScript(
