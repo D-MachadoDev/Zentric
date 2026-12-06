@@ -1,41 +1,41 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import * as sellerApi from '../sellerApi';
-import * as SellerExports from '../index';
-import {
-  SellerDashboardPage,
-  SellerProductsPage,
-  CreateProductPage,
-  SellerProductDetailPage,
-  SellerInventoryPage,
-  SellerOrdersPage,
-  SellerFulfillmentsPage,
-  SellerReturnsPage,
-  SellerProfilePage,
-  SellerPayoutsPage,
-} from '../index';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appServices } from '../../../app/providers/appServices';
 import {
-  OrderStatus,
-  ProductType,
-  ProductStatus,
-  InvoiceType,
-  FulfillmentStatus,
-  ReturnStatus,
-  WarehouseType,
   ApiError,
-  type Order,
-  type Product,
-  type OrderListItem,
-  type SellerOrderView,
-  type Invoice,
   type FulfillmentOrder,
-  type ReturnRequest,
+  FulfillmentStatus,
   type Inventory,
+  type Invoice,
+  InvoiceType,
+  type Order,
+  type OrderListItem,
+  OrderStatus,
+  type Product,
+  ProductStatus,
+  ProductType,
+  type ReturnRequest,
+  ReturnStatus,
+  type SellerOrderView,
   type Warehouse,
+  WarehouseType,
 } from '../../../core';
+import * as SellerExports from '../index';
+import {
+  CreateProductPage,
+  SellerDashboardPage,
+  SellerFulfillmentsPage,
+  SellerInventoryPage,
+  SellerOrdersPage,
+  SellerPayoutsPage,
+  SellerProductDetailPage,
+  SellerProductsPage,
+  SellerProfilePage,
+  SellerReturnsPage,
+} from '../index';
+import * as sellerApi from '../sellerApi';
 
 // Mock de TanStack Router
 const mockNavigate = vi.fn();

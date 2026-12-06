@@ -1,37 +1,40 @@
-import { useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  MoneyAmount,
+  Skeleton,
+  StateView,
+  StatusBadge,
+} from '@zentric/ui';
+import {
+  CheckCircle,
+  Copy,
+  Eye,
+  FileCode,
+  Package,
+  PauseCircle,
+  PlusCircle,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  getDefaultSession,
+  NOMBRES_DE_ESTADO_DE_PRODUCTO,
+  type Product,
+  ProductStatus,
+  ProductType,
+  TONOS_DE_ESTADO_DE_PRODUCTO,
   useProductsPagedQuery,
   usePublishProductMutation,
   useSuspendProductMutation,
 } from '../../core';
-import { getDefaultSession } from '../../core';
-import { ProductStatus, ProductType, type Product } from '../../core';
-import { NOMBRES_DE_ESTADO_DE_PRODUCTO, TONOS_DE_ESTADO_DE_PRODUCTO } from '../../core';
-import {
-  Button,
-  Input,
-  Badge,
-  Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  MoneyAmount,
-  StatusBadge,
-  StateView,
-} from '@zentric/ui';
-import {
-  PlusCircle,
-  Search,
-  Eye,
-  CheckCircle,
-  PauseCircle,
-  Package,
-  FileCode,
-  RefreshCw,
-  Copy,
-  X,
-} from 'lucide-react';
 
 /**
  * Catálogo Propio del Vendedor (SellerProductsPage - Frontend-Role-Modules sección 2.3).

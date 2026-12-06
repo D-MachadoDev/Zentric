@@ -1,42 +1,33 @@
-import { useState } from 'react';
-import { useOrdersPagedQuery, useOrderQuery } from '../../core';
-import { useProductsPagedQuery } from '../../core';
-
-import { Pagination } from '@zentric/ui';
 import {
-  OrderStatus,
-  type OrderListItem,
-  type OrderItem,
-  type SellerOrderView,
-  type Order,
-  type Product,
-  type ProductVariant,
-  type ListOrdersPagedParams,
-} from '../../core';
-import {
-  NOMBRES_DE_ESTADO_DE_PEDIDO,
-  TONOS_DE_ESTADO_DE_PEDIDO,
-} from '../../core';
-import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
   Button,
   Input,
-  Badge,
-  Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
   MoneyAmount,
-  StatusBadge,
+  Pagination,
+  Skeleton,
   StateView,
+  StatusBadge,
 } from '@zentric/ui';
+import { AlertCircle, ChevronRight, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
 import {
-  Search,
-  RefreshCw,
-  AlertCircle,
-  ShieldCheck,
-  ChevronRight,
-} from 'lucide-react';
-
+  type ListOrdersPagedParams,
+  NOMBRES_DE_ESTADO_DE_PEDIDO,
+  type Order,
+  type OrderItem,
+  type OrderListItem,
+  OrderStatus,
+  type Product,
+  type ProductVariant,
+  type SellerOrderView,
+  TONOS_DE_ESTADO_DE_PEDIDO,
+  useOrderQuery,
+  useOrdersPagedQuery,
+  useProductsPagedQuery,
+} from '../../core';
 
 /**
  * Vista de Pedidos para el Vendedor (SellerOrdersPage - Frontend-Role-Modules sección 2.3).
@@ -48,9 +39,15 @@ import {
 export function SellerOrdersPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | OrderStatus>('All');
-  const [amountRangeFilter, setAmountRangeFilter] = useState<'All' | 'under-100k' | '100k-500k' | 'over-500k'>('All');
-  const [itemCountFilter, setItemCountFilter] = useState<'All' | 'single' | 'multiple'>('All');
-  const [sortOrder, setSortOrder] = useState<'recent' | 'highest-amount' | 'lowest-amount'>('recent');
+  const [amountRangeFilter, setAmountRangeFilter] = useState<
+    'All' | 'under-100k' | '100k-500k' | 'over-500k'
+  >('All');
+  const [itemCountFilter, setItemCountFilter] = useState<'All' | 'single' | 'multiple'>(
+    'All',
+  );
+  const [sortOrder, setSortOrder] = useState<
+    'recent' | 'highest-amount' | 'lowest-amount'
+  >('recent');
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
@@ -63,15 +60,21 @@ export function SellerOrdersPage() {
     size: 20,
   };
 
-  const { data: pagedResult, isLoading: isLoadingOrders, isError: isErrorOrders, error: errorOrders, refetch: refetchOrders, isFetching: isFetchingOrders } = useOrdersPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading: isLoadingOrders,
+    isError: isErrorOrders,
+    error: errorOrders,
+    refetch: refetchOrders,
+    isFetching: isFetchingOrders,
+  } = useOrdersPagedQuery(params);
   const orders = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
 
-  const {
-    data: selectedOrderDetail,
-    isLoading: isLoadingDetail,
-  } = useOrderQuery(selectedOrderId ?? '');
+  const { data: selectedOrderDetail, isLoading: isLoadingDetail } = useOrderQuery(
+    selectedOrderId ?? '',
+  );
 
   const { data: productsResult } = useProductsPagedQuery();
   const products = productsResult?.items ?? [];
@@ -84,7 +87,9 @@ export function SellerOrdersPage() {
     });
   });
 
-  const allOrders = (orders ?? []).filter((order: OrderListItem) => order.status !== OrderStatus.PendingPayment);
+  const allOrders = (orders ?? []).filter(
+    (order: OrderListItem) => order.status !== OrderStatus.PendingPayment,
+  );
 
   const hasFilters =
     searchTerm.trim() !== '' ||
@@ -105,15 +110,15 @@ export function SellerOrdersPage() {
   const filteredOrders = allOrders
     .filter((order: OrderListItem) => {
       const matchesSearch =
-        !searchTerm.trim() ||
-        order.id.toLowerCase().includes(searchTerm.toLowerCase());
+        !searchTerm.trim() || order.id.toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesStatus = statusFilter === 'All' || order.status === statusFilter;
 
       const total = order.totalAmount ?? 0;
       let matchesAmount = true;
       if (amountRangeFilter === 'under-100k') matchesAmount = total < 100000;
-      else if (amountRangeFilter === '100k-500k') matchesAmount = total >= 100000 && total <= 500000;
+      else if (amountRangeFilter === '100k-500k')
+        matchesAmount = total >= 100000 && total <= 500000;
       else if (amountRangeFilter === 'over-500k') matchesAmount = total > 500000;
 
       const items = order.itemCount ?? 1;
@@ -124,8 +129,10 @@ export function SellerOrdersPage() {
       return matchesSearch && matchesStatus && matchesAmount && matchesItems;
     })
     .sort((a, b) => {
-      if (sortOrder === 'highest-amount') return (b.totalAmount ?? 0) - (a.totalAmount ?? 0);
-      if (sortOrder === 'lowest-amount') return (a.totalAmount ?? 0) - (b.totalAmount ?? 0);
+      if (sortOrder === 'highest-amount')
+        return (b.totalAmount ?? 0) - (a.totalAmount ?? 0);
+      if (sortOrder === 'lowest-amount')
+        return (a.totalAmount ?? 0) - (b.totalAmount ?? 0);
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 
@@ -133,8 +140,8 @@ export function SellerOrdersPage() {
   const activeOrder = selectedOrderId
     ? (selectedOrderDetail as (Order | SellerOrderView) | undefined)
     : filteredOrders.length > 0
-    ? (filteredOrders[0] as unknown as (Order | SellerOrderView))
-    : null;
+      ? (filteredOrders[0] as unknown as Order | SellerOrderView)
+      : null;
 
   const currentOrderId = selectedOrderId ?? filteredOrders[0]?.id;
 
@@ -158,7 +165,10 @@ export function SellerOrdersPage() {
   if (isErrorOrders) {
     return (
       <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
-        <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive rounded-none">
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive rounded-none"
+        >
           <AlertCircle className="h-5 w-5 text-destructive" />
           <AlertTitle>Error al cargar pedidos</AlertTitle>
           <AlertDescription>
@@ -184,8 +194,8 @@ export function SellerOrdersPage() {
     activeOrder && 'vendorSubtotal' in activeOrder
       ? activeOrder.vendorSubtotal
       : activeOrder && 'totalAmount' in activeOrder
-      ? activeOrder.totalAmount
-      : 0;
+        ? activeOrder.totalAmount
+        : 0;
 
   return (
     <div className="space-y-8 w-full max-w-full">
@@ -196,7 +206,10 @@ export function SellerOrdersPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
               Pedidos Recibidos
             </h1>
-            <Badge variant="outline" className="border-border text-brand font-mono text-xs rounded-full">
+            <Badge
+              variant="outline"
+              className="border-border text-brand font-mono text-xs rounded-full"
+            >
               {allOrders.length} Totales
             </Badge>
           </div>
@@ -213,7 +226,9 @@ export function SellerOrdersPage() {
           disabled={isFetchingOrders}
           className="border-border text-foreground-muted hover:text-foreground rounded-full"
         >
-          <RefreshCw className={`h-4 w-4 mr-2 ${isFetchingOrders ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`h-4 w-4 mr-2 ${isFetchingOrders ? 'animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -245,10 +260,10 @@ export function SellerOrdersPage() {
                 {Object.values(OrderStatus)
                   .filter((status) => status !== OrderStatus.PendingPayment)
                   .map((status) => (
-                  <option key={status} value={status}>
-                    {NOMBRES_DE_ESTADO_DE_PEDIDO[status]}
-                  </option>
-                ))}
+                    <option key={status} value={status}>
+                      {NOMBRES_DE_ESTADO_DE_PEDIDO[status]}
+                    </option>
+                  ))}
               </select>
             </div>
 
@@ -261,7 +276,11 @@ export function SellerOrdersPage() {
                 <select
                   aria-label="Filtrar por rango de monto"
                   value={amountRangeFilter}
-                  onChange={(e) => setAmountRangeFilter(e.target.value as any)}
+                  onChange={(e) =>
+                    setAmountRangeFilter(
+                      e.target.value as 'All' | 'under-100k' | '100k-500k' | 'over-500k',
+                    )
+                  }
                   className="rounded-lg border border-border bg-background/80 px-2.5 py-1 text-xs text-foreground focus:border-brand focus:outline-none"
                 >
                   <option value="All">Todos los montos</option>
@@ -273,7 +292,9 @@ export function SellerOrdersPage() {
                 <select
                   aria-label="Filtrar por volumen de ítems"
                   value={itemCountFilter}
-                  onChange={(e) => setItemCountFilter(e.target.value as any)}
+                  onChange={(e) =>
+                    setItemCountFilter(e.target.value as 'All' | 'single' | 'multiple')
+                  }
                   className="rounded-lg border border-border bg-background/80 px-2.5 py-1 text-xs text-foreground focus:border-brand focus:outline-none"
                 >
                   <option value="All">Todos los volúmenes</option>
@@ -284,7 +305,11 @@ export function SellerOrdersPage() {
                 <select
                   aria-label="Ordenar pedidos"
                   value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value as any)}
+                  onChange={(e) =>
+                    setSortOrder(
+                      e.target.value as 'recent' | 'highest-amount' | 'lowest-amount',
+                    )
+                  }
                   className="rounded-lg border border-border bg-background/80 px-2.5 py-1 text-xs text-foreground focus:border-brand focus:outline-none"
                 >
                   <option value="recent">Más recientes</option>
@@ -308,7 +333,11 @@ export function SellerOrdersPage() {
           {filteredOrders.length === 0 ? (
             <StateView
               state="empty"
-              title={hasFilters ? 'No hay pedidos registrados' : 'No tienes pedidos recibidos todavía'}
+              title={
+                hasFilters
+                  ? 'No hay pedidos registrados'
+                  : 'No tienes pedidos recibidos todavía'
+              }
               description={
                 hasFilters
                   ? 'No hay pedidos que coincidan con los filtros aplicados.'
@@ -316,25 +345,17 @@ export function SellerOrdersPage() {
               }
             />
           ) : (
-
             <div className="space-y-3">
               {filteredOrders.map((order: OrderListItem) => {
                 const isSelected = order.id === currentOrderId;
 
                 return (
-                  <div
+                  <button
                     key={order.id}
-                    role="button"
-                    tabIndex={0}
+                    type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedOrderId(order.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedOrderId(order.id);
-                      }
-                    }}
-                    className={`rounded-none border p-5 cursor-pointer transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                    className={`rounded-none border p-5 cursor-pointer block w-full text-left transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
                       isSelected
                         ? 'border-brand bg-surface-muted/60 shadow-md shadow-brand/5'
                         : 'border-border bg-surface hover:border-brand/40 hover:bg-surface-muted/30'
@@ -353,7 +374,9 @@ export function SellerOrdersPage() {
                         <div className="text-xs text-foreground-muted flex items-center gap-2">
                           <span>{new Date(order.createdAt).toLocaleString()}</span>
                           <span>•</span>
-                          <span>{order.itemCount ?? (order.items ?? []).length} ítems</span>
+                          <span>
+                            {order.itemCount ?? (order.items ?? []).length} ítems
+                          </span>
                         </div>
                       </div>
 
@@ -361,13 +384,18 @@ export function SellerOrdersPage() {
                         <div className="text-right">
                           <div className="text-xs text-foreground-muted">Monto Total</div>
                           <div className="text-sm font-mono font-semibold text-brand">
-                            <MoneyAmount amount={order.totalAmount} currency={order.currency} />
+                            <MoneyAmount
+                              amount={order.totalAmount}
+                              currency={order.currency}
+                            />
                           </div>
                         </div>
-                        <ChevronRight className={`h-5 w-5 ${isSelected ? 'text-brand' : 'text-foreground-muted'}`} />
+                        <ChevronRight
+                          className={`h-5 w-5 ${isSelected ? 'text-brand' : 'text-foreground-muted'}`}
+                        />
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -382,7 +410,6 @@ export function SellerOrdersPage() {
               className="mt-6"
             />
           )}
-
         </section>
 
         {/* Lado Derecho (35%): Ficha SellerOrderView (AD) ──────── */}
@@ -418,7 +445,7 @@ export function SellerOrdersPage() {
                   Mis productos vendidos
                 </h3>
 
-                {(!activeOrder.items || activeOrder.items.length === 0) ? (
+                {!activeOrder.items || activeOrder.items.length === 0 ? (
                   <p className="text-xs text-foreground-muted italic">
                     Sin líneas de variantes especificadas.
                   </p>
@@ -437,13 +464,22 @@ export function SellerOrdersPage() {
                               {info?.name ?? 'Variante en Pedido'}
                             </span>
                             <span className="text-xs font-mono font-semibold text-brand">
-                              <MoneyAmount amount={item.totalPrice} currency={activeOrder.currency} />
+                              <MoneyAmount
+                                amount={item.totalPrice}
+                                currency={activeOrder.currency}
+                              />
                             </span>
                           </div>
                           <div className="flex justify-between text-[11px] text-foreground-muted font-mono">
-                            <span>SKU: {info?.sku ?? item.variantId.substring(0, 8)}</span>
                             <span>
-                              {item.quantity} × <MoneyAmount amount={item.unitPrice} currency={activeOrder.currency} />
+                              SKU: {info?.sku ?? item.variantId.substring(0, 8)}
+                            </span>
+                            <span>
+                              {item.quantity} ×{' '}
+                              <MoneyAmount
+                                amount={item.unitPrice}
+                                currency={activeOrder.currency}
+                              />
                             </span>
                           </div>
                         </div>
@@ -460,7 +496,10 @@ export function SellerOrdersPage() {
                     Subtotal Vendedor
                   </span>
                   <span className="text-base font-mono font-bold text-foreground">
-                    <MoneyAmount amount={vendorSubtotal} currency={activeOrder.currency} />
+                    <MoneyAmount
+                      amount={vendorSubtotal}
+                      currency={activeOrder.currency}
+                    />
                   </span>
                 </div>
                 <p className="text-[11px] text-foreground-muted">
@@ -472,7 +511,9 @@ export function SellerOrdersPage() {
               <div className="flex items-start gap-2.5 rounded-none border border-border bg-surface-muted/30 p-3.5">
                 <ShieldCheck className="h-4 w-4 text-brand shrink-0 mt-0.5" />
                 <p className="text-[11px] text-foreground-muted leading-relaxed">
-                  Tus datos están protegidos: Los datos del comprador y los importes de otros vendedores no se muestran en tu panel, garantizando la privacidad en tu liquidación.
+                  Tus datos están protegidos: Los datos del comprador y los importes de
+                  otros vendedores no se muestran en tu panel, garantizando la privacidad
+                  en tu liquidación.
                 </p>
               </div>
             </div>

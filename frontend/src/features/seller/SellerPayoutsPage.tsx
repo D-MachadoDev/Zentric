@@ -1,28 +1,28 @@
-import { useState, useEffect, useContext } from 'react';
-import { AuthContext } from '../../app/providers/authContext';
-import { appServices } from '../../app/providers/appServices';
 import {
-  Badge,
-  Skeleton,
-  MoneyAmount,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
   Button,
+  MoneyAmount,
+  Skeleton,
 } from '@zentric/ui';
 import {
-  Wallet,
-  TrendingUp,
-  ShoppingBag,
-  History,
   AlertCircle,
+  History,
   RefreshCw,
+  ShoppingBag,
+  TrendingUp,
+  Wallet,
 } from 'lucide-react';
-import { getSellerPayoutsSummary, getSellerPayoutsHistory } from './sellerApi';
+import { useContext, useEffect, useState } from 'react';
+import { appServices } from '../../app/providers/appServices';
+import { AuthContext } from '../../app/providers/authContext';
 import type {
-  PayoutSummaryPayload as PayoutSummary,
   BalanceMovementPayload as BalanceMovement,
+  PayoutSummaryPayload as PayoutSummary,
 } from './sellerApi';
+import { getSellerPayoutsHistory, getSellerPayoutsSummary } from './sellerApi';
 
 const STORAGE_SUMMARY_KEY = 'zentric_seller_wallet_summary';
 const STORAGE_MOVEMENTS_KEY = 'zentric_seller_wallet_movements';
@@ -58,6 +58,7 @@ export function SellerPayoutsPage() {
 
   const [movements, setMovements] = useState<BalanceMovement[]>([]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reloadToken is an intentional refetch trigger
   useEffect(() => {
     let isMounted = true;
 
