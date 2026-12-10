@@ -22,19 +22,19 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
   return (
     <figure className="space-y-3 sm:space-y-4">
       {/* Marco de fotografía de estudio de borde a borde (lleno y limpio, sin padding envolvente) */}
-      <div className="relative w-full aspect-square sm:aspect-[4/3] lg:aspect-[4/5] max-h-[560px] mx-auto flex items-center justify-center overflow-hidden rounded-2xl sm:rounded-3xl border border-zinc-200/80 dark:border-zinc-800 bg-surface-muted dark:bg-surface-secondary shadow-xs group">
+      <div className="bg-surface-muted dark:bg-surface-secondary group relative mx-auto flex aspect-square max-h-[560px] w-full items-center justify-center overflow-hidden rounded-2xl border border-zinc-200/80 shadow-xs sm:aspect-[4/3] sm:rounded-3xl lg:aspect-[4/5] dark:border-zinc-800">
         {/* Badge flotante: Envío Gratuito (superficie opaca de alto contraste sobre fotos) */}
-        <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-700/80 bg-white/95 dark:bg-zinc-900/95 px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 shadow-sm max-w-[calc(100%-1.5rem)]">
+        <div className="absolute top-2.5 left-2.5 z-10 inline-flex max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full border border-emerald-200 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-emerald-800 shadow-sm sm:top-3.5 sm:left-3.5 sm:text-[11px] dark:border-emerald-700/80 dark:bg-zinc-900/95 dark:text-emerald-300">
           <span
-            className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse"
+            className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500"
             aria-hidden="true"
           />
           <span className="truncate">Envío 100% Gratuito</span>
         </div>
 
         {isBroken ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-foreground-muted">
-            <ImageOff className="h-8 w-8 text-foreground-subtle" aria-hidden="true" />
+          <div className="text-foreground-muted flex h-full w-full flex-col items-center justify-center gap-2">
+            <ImageOff className="text-foreground-subtle h-8 w-8" aria-hidden="true" />
             <span className="text-xs">Imagen no disponible</span>
           </div>
         ) : (
@@ -52,7 +52,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
         )}
 
         {hasMany && (
-          <span className="absolute bottom-3.5 right-3.5 rounded-full bg-black/60 backdrop-blur-md px-3 py-0.5 text-[11px] font-semibold tabular-nums text-white shadow-xs border border-white/20">
+          <span className="absolute right-3.5 bottom-3.5 rounded-full border border-white/20 bg-black/60 px-3 py-0.5 text-[11px] font-semibold text-white tabular-nums shadow-xs backdrop-blur-md">
             {safeIndex + 1} / {images.length}
           </span>
         )}
@@ -62,7 +62,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
       {hasMany && (
         <fieldset
           aria-label="Fotos del producto"
-          className="flex min-w-0 items-center gap-2.5 sm:gap-3 overflow-x-auto border-0 pb-2 pt-1 scrollbar-none snap-x snap-mandatory"
+          className="flex min-w-0 snap-x snap-mandatory scrollbar-none items-center gap-2.5 overflow-x-auto border-0 pt-1 pb-2 sm:gap-3"
         >
           {images.map((src, index) => {
             const selected = index === safeIndex;
@@ -73,10 +73,10 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
                 onClick={() => setActiveIndex(index)}
                 aria-label={`Ver foto ${index + 1} de ${images.length}`}
                 aria-pressed={selected}
-                className={`relative size-18 sm:size-22 shrink-0 overflow-hidden rounded-xl sm:rounded-2xl border transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none bg-surface-muted dark:bg-surface-secondary snap-start cursor-pointer p-0 ${
+                className={`focus-visible:ring-brand bg-surface-muted dark:bg-surface-secondary relative size-18 shrink-0 cursor-pointer snap-start overflow-hidden rounded-xl border p-0 transition-all focus-visible:ring-2 focus-visible:outline-none sm:size-22 sm:rounded-2xl ${
                   selected
-                    ? 'border-zinc-950 dark:border-white ring-2 ring-brand/30 shadow-xs scale-102 opacity-100'
-                    : 'border-zinc-200 dark:border-zinc-800 opacity-60 hover:opacity-100 hover:border-zinc-400'
+                    ? 'ring-brand/30 scale-102 border-zinc-950 opacity-100 shadow-xs ring-2 dark:border-white'
+                    : 'border-zinc-200 opacity-60 hover:border-zinc-400 hover:opacity-100 dark:border-zinc-800'
                 }`}
               >
                 <img

@@ -71,7 +71,7 @@ function StatCard({
       data-slot="stat-card"
       data-variant={variant}
       className={cn(
-        'group relative flex flex-col justify-between overflow-hidden rounded-xl border bg-surface transition-all duration-150',
+        'group bg-surface relative flex flex-col justify-between overflow-hidden rounded-xl border transition-all duration-150',
         isHero
           ? 'border-border/90 bg-surface/95 p-6 shadow-md md:p-7'
           : 'border-border/70 bg-surface/80 p-4 shadow-xs md:p-5',
@@ -82,11 +82,11 @@ function StatCard({
       {/* Cabecera de la métrica: Título + Ícono / Badge */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <p className="font-sans text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <p className="text-muted-foreground font-sans text-xs font-medium tracking-wide uppercase">
             {title}
           </p>
           {subtitle && (
-            <span className="text-xs text-muted-foreground/80">{subtitle}</span>
+            <span className="text-muted-foreground/80 text-xs">{subtitle}</span>
           )}
         </div>
 
@@ -95,7 +95,7 @@ function StatCard({
             <StatusBadge tone={badge.tone ?? 'neutral'}>{badge.label}</StatusBadge>
           )}
           {Icon && (
-            <div className="flex size-8 items-center justify-center rounded-lg border border-border/80 bg-surface-muted/60 text-muted-foreground">
+            <div className="border-border/80 bg-surface-muted/60 text-muted-foreground flex size-8 items-center justify-center rounded-lg border">
               <Icon className="size-4" />
             </div>
           )}
@@ -107,7 +107,7 @@ function StatCard({
         <div
           data-slot="stat-value"
           className={cn(
-            'font-sans font-semibold tracking-tight text-foreground tabular-nums',
+            'text-foreground font-sans font-semibold tracking-tight tabular-nums',
             isHero ? 'text-3xl md:text-4xl' : 'text-2xl',
           )}
         >
@@ -133,7 +133,7 @@ function StatCard({
             {trend.direction === 'neutral' && <Minus className="size-3" />}
             <span>{trend.value}</span>
             {trend.label && (
-              <span className="text-xs text-muted-foreground">{trend.label}</span>
+              <span className="text-muted-foreground text-xs">{trend.label}</span>
             )}
           </div>
         )}
@@ -142,7 +142,7 @@ function StatCard({
       {/* Barra de progreso analítica opcional */}
       {progress && progressPercent !== null && (
         <div className="mt-4 flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="text-muted-foreground flex items-center justify-between text-xs">
             <span>{progress.label ?? 'Meta'}</span>
             <span className="font-sans font-semibold tabular-nums">
               {Math.round(progressPercent)}%
@@ -154,10 +154,10 @@ function StatCard({
             aria-valuemin={0}
             aria-valuemax={progress.max ?? 100}
             aria-label={progress.label ?? title}
-            className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+            className="bg-surface-muted h-1.5 w-full overflow-hidden rounded-full"
           >
             <div
-              className="h-full bg-primary transition-all duration-300"
+              className="bg-primary h-full transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>

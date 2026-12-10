@@ -19,11 +19,11 @@ export const routerOptions = {
   },
   defaultPreload: 'intent',
   defaultNotFoundComponent: () => (
-    <main className="grid place-items-center gap-4 p-12 text-center text-foreground">
-      <div className="max-w-md space-y-3 rounded-xl border border-border bg-surface p-8 shadow-xl">
-        <span className="font-mono text-sm font-semibold text-warning">404</span>
+    <main className="text-foreground grid place-items-center gap-4 p-12 text-center">
+      <div className="border-border bg-surface max-w-md space-y-3 rounded-xl border p-8 shadow-xl">
+        <span className="text-warning font-mono text-sm font-semibold">404</span>
         <h1 className="text-2xl font-semibold">Página no encontrada</h1>
-        <p className="text-sm text-foreground-muted">
+        <p className="text-foreground-muted text-sm">
           La ruta solicitada no existe en la consola.
         </p>
       </div>

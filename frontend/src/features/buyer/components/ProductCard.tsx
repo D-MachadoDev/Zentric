@@ -115,11 +115,11 @@ export function ProductCard({
       <Link
         to="/buyer/catalog/$productId"
         params={{ productId: product.id }}
-        className={`group flex items-center gap-3 w-full rounded-xl border border-border bg-surface p-3 transition-colors hover:border-brand/50 ${
+        className={`group border-border bg-surface hover:border-brand/50 flex w-full items-center gap-3 rounded-xl border p-3 transition-colors ${
           className ?? ''
         }`}
       >
-        <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-muted/30">
+        <div className="border-border bg-surface-muted/30 relative size-16 shrink-0 overflow-hidden rounded-lg border">
           <img
             src={primaryImageUrl}
             alt={product.name}
@@ -130,18 +130,18 @@ export function ProductCard({
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           {vendorName && (
-            <div className="truncate text-[9px] font-semibold uppercase tracking-[0.12em] text-foreground-muted">
+            <div className="text-foreground-muted truncate text-[9px] font-semibold tracking-[0.12em] uppercase">
               {vendorName}
             </div>
           )}
-          <h4 className="line-clamp-1 text-xs font-semibold text-foreground transition-colors group-hover:text-brand">
+          <h4 className="text-foreground group-hover:text-brand line-clamp-1 text-xs font-semibold transition-colors">
             {product.name}
           </h4>
-          <div className="text-xs font-bold tabular-nums text-foreground">
+          <div className="text-foreground text-xs font-bold tabular-nums">
             <MoneyAmount amount={product.price} currency={product.currency ?? 'COP'} />
           </div>
         </div>
-        <ArrowRight className="h-4 w-4 shrink-0 text-foreground-muted transition-colors group-hover:text-brand" />
+        <ArrowRight className="text-foreground-muted group-hover:text-brand h-4 w-4 shrink-0 transition-colors" />
       </Link>
     );
   }
@@ -151,21 +151,21 @@ export function ProductCard({
 
   return (
     <article
-      className={`group relative h-full flex flex-col justify-between rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-2.5 sm:p-4 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg dark:hover:border-zinc-700 ${containerClasses} ${
+      className={`group relative flex h-full flex-col justify-between rounded-xl border border-zinc-200 bg-white p-2.5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700 ${containerClasses} ${
         className ?? ''
       }`}
     >
-      <div className="flex flex-col flex-1">
+      <div className="flex flex-1 flex-col">
         {/* Marco de Imagen de Estudio Cuadrado */}
-        <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 mb-2 sm:mb-2.5">
+        <div className="relative mb-2 aspect-square w-full overflow-hidden rounded-lg border border-zinc-200 bg-white sm:mb-2.5 dark:border-zinc-800 dark:bg-zinc-950">
           {/* Botón de Favoritos (Corazón) circular en esquina superior derecha */}
           <button
             type="button"
             onClick={handleFavoriteClick}
             aria-label={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
-            className={`absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-red-500 transition-colors shadow-xs cursor-pointer ${
+            className={`absolute top-1.5 right-1.5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white/95 text-zinc-600 shadow-xs transition-colors hover:text-red-500 sm:top-2 sm:right-2 sm:h-9 sm:w-9 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-300 ${
               isFavorite
-                ? 'text-red-500 dark:text-red-500 border-red-200 dark:border-red-900/60'
+                ? 'border-red-200 text-red-500 dark:border-red-900/60 dark:text-red-500'
                 : ''
             }`}
           >
@@ -178,8 +178,8 @@ export function ProductCard({
 
           {/* Badges Pill Flotantes en esquina superior izquierda */}
           {resolveProductAvailability(product) === 'low-stock' && (
-            <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10 max-w-[calc(100%-3.25rem)]">
-              <span className="inline-block max-w-full truncate rounded-full bg-rose-700 text-white px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase shadow-sm">
+            <div className="absolute top-1.5 left-1.5 z-10 max-w-[calc(100%-3.25rem)] sm:top-2 sm:left-2">
+              <span className="inline-block max-w-full truncate rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-sm">
                 Últimas unidades
               </span>
             </div>
@@ -194,11 +194,11 @@ export function ProductCard({
             aria-hidden="true"
           >
             {imageFailed ? (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-zinc-300 dark:text-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 select-none">
+              <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-zinc-50 text-zinc-300 select-none dark:bg-zinc-900/50 dark:text-zinc-700">
                 <span className="text-xl font-bold tracking-tight opacity-40">
                   zentric<span className="text-emerald-500">.</span>
                 </span>
-                <span className="text-[10px] text-zinc-400 dark:text-zinc-500 font-medium tracking-wider uppercase">
+                <span className="text-[10px] font-medium tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
                   Fotografía de Estudio
                 </span>
               </div>
@@ -209,7 +209,7 @@ export function ProductCard({
                 loading="lazy"
                 decoding="async"
                 onError={() => setImageFailed(true)}
-                className={`h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out ${
+                className={`h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105 ${
                   secondaryImageUrl ? 'group-hover:opacity-0' : ''
                 }`}
               />
@@ -221,20 +221,20 @@ export function ProductCard({
                 loading="lazy"
                 decoding="async"
                 aria-hidden="true"
-                className="absolute inset-0 m-auto h-full w-full object-cover object-center opacity-0 transition-all duration-300 ease-out group-hover:opacity-100 group-hover:scale-105"
+                className="absolute inset-0 m-auto h-full w-full object-cover object-center opacity-0 transition-all duration-300 ease-out group-hover:scale-105 group-hover:opacity-100"
               />
             )}
           </Link>
         </div>
 
         {/* Metadatos superiores: Categoría / Tipo + Disponibilidad adaptables en móvil */}
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] mb-1.5 min-w-0">
-          <span className="text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-medium truncate max-w-full">
+        <div className="mb-1.5 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px]">
+          <span className="max-w-full truncate font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
             {categoryTitle}
           </span>
-          <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium shrink-0">
+          <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
             <span
-              className={`h-1.5 w-1.5 rounded-full shrink-0 ${availability.dot || 'bg-emerald-500'}`}
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${availability.dot || 'bg-emerald-500'}`}
             />
             <span>{availability.label}</span>
           </span>
@@ -244,19 +244,19 @@ export function ProductCard({
         <Link
           to="/buyer/catalog/$productId"
           params={{ productId: product.id }}
-          className="block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 rounded"
+          className="block rounded focus-visible:ring-1 focus-visible:ring-zinc-400 focus-visible:outline-none"
         >
-          <h3 className="min-h-9 sm:min-h-10 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug break-words hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+          <h3 className="min-h-9 text-xs leading-snug font-semibold break-words text-zinc-900 transition-colors hover:text-emerald-600 sm:min-h-10 sm:text-sm dark:text-zinc-100 dark:hover:text-emerald-400">
             {product.name}
           </h3>
         </Link>
 
         {/* Calificación: Honesta y de altura fija a 20px (h-5) para evitar desfase vertical */}
-        <div className="mt-1 h-5 flex items-center gap-1 text-[11px] sm:text-xs">
+        <div className="mt-1 flex h-5 items-center gap-1 text-[11px] sm:text-xs">
           {hasRating ? (
             <>
               <Star
-                className="h-3 w-3 sm:h-3.5 sm:w-3.5 fill-amber-400 text-amber-400 shrink-0"
+                className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400 sm:h-3.5 sm:w-3.5"
                 aria-hidden="true"
               />
               <span className="font-semibold text-zinc-900 dark:text-zinc-100">
@@ -269,9 +269,9 @@ export function ProductCard({
               )}
             </>
           ) : (
-            <span className="text-zinc-600 dark:text-zinc-400 flex items-center gap-1 text-[10px] sm:text-[11px]">
+            <span className="flex items-center gap-1 text-[10px] text-zinc-600 sm:text-[11px] dark:text-zinc-400">
               <Star
-                className="h-3 w-3 text-zinc-400 dark:text-zinc-600 shrink-0"
+                className="h-3 w-3 shrink-0 text-zinc-400 dark:text-zinc-600"
                 aria-hidden="true"
               />
               Sin reseñas
@@ -281,12 +281,12 @@ export function ProductCard({
       </div>
 
       {/* Fila Inferior Anclada (mt-auto): Precio responsivo + Botón Agregar sin desfase */}
-      <div className="mt-auto pt-2 sm:pt-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-col justify-end">
-        <div className="mb-2 sm:mb-2.5 flex items-baseline gap-1 min-w-0 truncate">
-          <span className="font-sans text-sm sm:text-base lg:text-lg font-bold text-zinc-950 dark:text-white tracking-tight truncate">
+      <div className="mt-auto flex flex-col justify-end border-t border-zinc-200 pt-2 sm:pt-3 dark:border-zinc-800">
+        <div className="mb-2 flex min-w-0 items-baseline gap-1 truncate sm:mb-2.5">
+          <span className="truncate font-sans text-sm font-bold tracking-tight text-zinc-950 sm:text-base lg:text-lg dark:text-white">
             $ {Math.round(product.price).toLocaleString('es-CO')}
           </span>
-          <span className="font-sans text-[9px] sm:text-[10px] font-medium text-zinc-600 dark:text-zinc-400 shrink-0">
+          <span className="shrink-0 font-sans text-[9px] font-medium text-zinc-600 sm:text-[10px] dark:text-zinc-400">
             COP
           </span>
         </div>
@@ -297,7 +297,7 @@ export function ProductCard({
             disabled
             aria-disabled="true"
             aria-label={`Producto ${product.name} agotado`}
-            className="w-full h-10 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 text-xs font-semibold cursor-not-allowed opacity-75 whitespace-nowrap overflow-hidden"
+            className="inline-flex h-10 w-full cursor-not-allowed items-center justify-center gap-1.5 overflow-hidden rounded-md bg-zinc-100 px-2.5 text-xs font-semibold whitespace-nowrap text-zinc-500 opacity-75 dark:bg-zinc-800 dark:text-zinc-400"
           >
             <span className="truncate">Agotado</span>
           </button>
@@ -313,7 +313,7 @@ export function ProductCard({
                   ? 'No fue posible agregar el producto'
                   : `Agregar ${product.name} al carrito`
             }
-            className="w-full h-10 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-sm cursor-pointer disabled:opacity-50 whitespace-nowrap overflow-hidden"
+            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-md bg-zinc-900 px-2.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">

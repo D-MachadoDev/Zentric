@@ -244,22 +244,22 @@ export function AdminDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <div className="space-y-2.5 pb-6 border-b border-border">
+      <div className="w-full max-w-full space-y-8">
+        <div className="border-border space-y-2.5 border-b pb-6">
           <Skeleton className="h-4 w-64" />
           <Skeleton className="h-8 w-72" />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <Skeleton className="lg:col-span-6 h-44 rounded-none" />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:col-span-6">
+          <Skeleton className="h-44 rounded-none lg:col-span-6" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-6">
             <Skeleton className="h-28 rounded-none" />
             <Skeleton className="h-28 rounded-none" />
             <Skeleton className="h-28 rounded-none" />
           </div>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Skeleton className="lg:col-span-8 h-80 rounded-none" />
-          <div className="lg:col-span-4 space-y-6">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <Skeleton className="h-80 rounded-none lg:col-span-8" />
+          <div className="space-y-6 lg:col-span-4">
             <Skeleton className="h-44 rounded-none" />
             <Skeleton className="h-72 rounded-none" />
           </div>
@@ -269,15 +269,15 @@ export function AdminDashboardPage() {
   }
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado del Centro de Mando ─────────────────────────────────── */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <header className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-2">
           <span className="kicker-spike">Gobernanza del marketplace</span>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+          <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
             Centro de Mando
           </h1>
-          <p className="text-sm text-foreground-muted">
+          <p className="text-foreground-muted text-sm">
             Panorama del marketplace en vivo: ventas facturadas, vendedores, bodegas y
             pedidos en curso.
           </p>
@@ -327,7 +327,7 @@ export function AdminDashboardPage() {
           } en la plataforma`}
           icon={ReceiptIcon}
         />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:col-span-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-6">
           <StatCard
             variant="compact"
             title="Vendedores activos"
@@ -353,25 +353,25 @@ export function AdminDashboardPage() {
       </section>
 
       {/* ── Split-Frame 65/35 (Frontend-Design-System sección 2.1) ────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Izquierda (65%): Actividad Reciente de la Plataforma ─────────── */}
         <section className="lg:col-span-8" aria-labelledby="actividad-reciente">
-          <div className="rounded-none border border-border bg-surface overflow-hidden">
-            <div className="flex items-center justify-between border-b border-border bg-surface-muted/40 px-5 py-4">
+          <div className="border-border bg-surface overflow-hidden rounded-none border">
+            <div className="border-border bg-surface-muted/40 flex items-center justify-between border-b px-5 py-4">
               <h2
                 id="actividad-reciente"
-                className="text-sm font-semibold text-foreground flex items-center gap-2 font-sans"
+                className="text-foreground flex items-center gap-2 font-sans text-sm font-semibold"
               >
-                <Activity className="h-4 w-4 text-brand" aria-hidden="true" />
+                <Activity className="text-brand h-4 w-4" aria-hidden="true" />
                 Actividad Reciente de la Plataforma
               </h2>
-              <span className="font-mono text-xs text-foreground-muted tabular-nums">
+              <span className="text-foreground-muted font-mono text-xs tabular-nums">
                 {orders.length} {orders.length === 1 ? 'pedido' : 'pedidos'}
               </span>
             </div>
 
             {actividadReciente.length === 0 ? (
-              <p className="px-5 py-12 text-center text-sm text-foreground-muted">
+              <p className="text-foreground-muted px-5 py-12 text-center text-sm">
                 Sin pedidos registrados en la plataforma.
               </p>
             ) : (
@@ -393,9 +393,9 @@ export function AdminDashboardPage() {
                   {actividadReciente.map((order: OrderListItem) => (
                     <TableRow
                       key={order.id}
-                      className="transition-colors hover:bg-surface-muted/40"
+                      className="hover:bg-surface-muted/40 transition-colors"
                     >
-                      <TableCell className="px-5 py-3 font-mono font-semibold text-foreground">
+                      <TableCell className="text-foreground px-5 py-3 font-mono font-semibold">
                         #{order.id.slice(0, 8)}
                       </TableCell>
                       <TableCell className="px-5 py-3">
@@ -403,19 +403,19 @@ export function AdminDashboardPage() {
                           {NOMBRES_DE_ESTADO_DE_PEDIDO[order.status]}
                         </StatusBadge>
                       </TableCell>
-                      <TableCell className="px-5 py-3 text-foreground-muted max-w-40 truncate">
+                      <TableCell className="text-foreground-muted max-w-40 truncate px-5 py-3">
                         {vendedorDelPedido(order)}
                       </TableCell>
                       <TableCell numeric className="px-5 py-3">
                         <MoneyAmount
                           amount={order.totalAmount}
                           currency={order.currency}
-                          className="font-semibold text-foreground"
+                          className="text-foreground font-semibold"
                         />
                       </TableCell>
                       <TableCell
                         numeric
-                        className="px-5 py-3 font-mono text-foreground-muted tabular-nums"
+                        className="text-foreground-muted px-5 py-3 font-mono tabular-nums"
                       >
                         {fechaCorta(order.createdAt)}
                       </TableCell>
@@ -428,29 +428,29 @@ export function AdminDashboardPage() {
         </section>
 
         {/* Derecha (35%): Split Financiero, Salud Operativa + Accesos de Gestión ──────────── */}
-        <aside className="lg:col-span-4 space-y-6">
+        <aside className="space-y-6 lg:col-span-4">
           {/* Consolidado Financiero Split (5% / 95%) & Cola de Reembolsos */}
-          <div className="rounded-none border border-border bg-surface p-5 space-y-3">
+          <div className="border-border bg-surface space-y-3 rounded-none border p-5">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-foreground font-sans">
+              <h3 className="text-foreground font-sans text-sm font-semibold">
                 Libro Mayor Split (5% / 95%)
               </h3>
-              <span className="font-mono text-[10px] text-brand uppercase">ADR-0023</span>
+              <span className="text-brand font-mono text-[10px] uppercase">ADR-0023</span>
             </div>
-            <dl className="space-y-2 border-t border-border-subtle pt-3 font-mono text-xs tabular-nums">
+            <dl className="border-border-subtle space-y-2 border-t pt-3 font-mono text-xs tabular-nums">
               <div className="flex items-center justify-between">
                 <dt className="text-foreground-muted">Comisión Zentric (5%)</dt>
-                <dd className="font-semibold text-brand">
+                <dd className="text-brand font-semibold">
                   <MoneyAmount amount={ingresosComision} currency={gmvCurrency} />
                 </dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-foreground-muted">Liquidación Vendedores (95%)</dt>
-                <dd className="font-semibold text-foreground">
+                <dd className="text-foreground font-semibold">
                   <MoneyAmount amount={liquidacionVendedores} currency={gmvCurrency} />
                 </dd>
               </div>
-              <div className="flex items-center justify-between border-t border-border-subtle pt-2">
+              <div className="border-border-subtle flex items-center justify-between border-t pt-2">
                 <dt className="text-foreground-muted">Reembolsos por desembolsar</dt>
                 <dd
                   className={`font-bold ${reembolsosPendientes > 0 ? 'text-warning' : 'text-foreground'}`}
@@ -462,8 +462,8 @@ export function AdminDashboardPage() {
           </div>
 
           {/* Salud Operativa: indicadores simples, sin telemetría de servidor */}
-          <div className="rounded-none border border-border bg-surface p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-foreground font-sans">
+          <div className="border-border bg-surface space-y-4 rounded-none border p-5">
+            <h3 className="text-foreground font-sans text-sm font-semibold">
               Salud Operativa
             </h3>
 
@@ -481,7 +481,7 @@ export function AdminDashboardPage() {
               </span>
             </div>
 
-            <dl className="space-y-2 border-t border-border-subtle pt-3 font-mono text-xs tabular-nums">
+            <dl className="border-border-subtle space-y-2 border-t pt-3 font-mono text-xs tabular-nums">
               <div className="flex items-center justify-between">
                 <dt className="text-foreground-muted">Latencia API</dt>
                 <dd className="text-foreground">
@@ -490,7 +490,7 @@ export function AdminDashboardPage() {
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-foreground-muted">PostgreSQL</dt>
-                <dd className="flex items-center gap-1.5 text-foreground">
+                <dd className="text-foreground flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
                     className={`size-1.5 rounded-full ${
@@ -514,8 +514,8 @@ export function AdminDashboardPage() {
           </div>
 
           {/* Accesos de Gestión: las cinco estaciones de operación */}
-          <div className="rounded-none border border-border bg-surface p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-foreground font-sans">
+          <div className="border-border bg-surface space-y-3 rounded-none border p-5">
+            <h3 className="text-foreground font-sans text-sm font-semibold">
               Accesos de Gestión
             </h3>
             <nav aria-label="Accesos de gestión" className="space-y-1.5">
@@ -523,14 +523,14 @@ export function AdminDashboardPage() {
                 <Link
                   key={acceso.to}
                   to={acceso.to}
-                  className="group flex items-center justify-between gap-3 rounded-none border border-border bg-surface-muted/40 px-3.5 py-2.5 transition-colors hover:border-brand/40 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="group border-border bg-surface-muted/40 hover:border-brand/40 hover:bg-surface-muted focus-visible:outline-ring flex items-center justify-between gap-3 rounded-none border px-3.5 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
-                  <span className="flex items-center gap-2.5 text-xs font-medium text-foreground">
-                    <acceso.icon className="h-4 w-4 text-brand" aria-hidden="true" />
+                  <span className="text-foreground flex items-center gap-2.5 text-xs font-medium">
+                    <acceso.icon className="text-brand h-4 w-4" aria-hidden="true" />
                     {acceso.label}
                   </span>
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 text-foreground-subtle transition-colors group-hover:text-brand"
+                    className="text-foreground-subtle group-hover:text-brand h-3.5 w-3.5 transition-colors"
                     aria-hidden="true"
                   />
                 </Link>

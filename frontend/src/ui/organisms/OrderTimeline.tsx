@@ -156,10 +156,10 @@ function OrderTimeline({
                   data-slot="timeline-dot"
                   data-status={step.status}
                   className={cn(
-                    'relative flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors shadow-xs',
+                    'relative flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums shadow-xs transition-colors',
                     isCompleted && 'border-primary bg-primary text-primary-foreground',
                     isCurrent &&
-                      'border-primary bg-primary/20 text-primary ring-4 ring-primary/20',
+                      'border-primary bg-primary/20 text-primary ring-primary/20 ring-4',
                     isCancelled &&
                       'border-destructive bg-destructive/20 text-destructive',
                     isUpcoming &&
@@ -167,31 +167,31 @@ function OrderTimeline({
                   )}
                 >
                   {isCompleted && <Check className="size-4 stroke-[2.5]" />}
-                  {isCurrent && <span className="size-2 rounded-full bg-primary" />}
+                  {isCurrent && <span className="bg-primary size-2 rounded-full" />}
                   {isCancelled && <Ban className="size-4 stroke-[2.5]" />}
                   {isUpcoming && <span>{index + 1}</span>}
                 </div>
 
                 {/* Textos del nodo: Rótulo + Descripción/Fecha */}
-                <div className="flex flex-col gap-0.5 min-w-[80px]">
+                <div className="flex min-w-[80px] flex-col gap-0.5">
                   <span
                     className={cn(
                       'font-sans text-xs font-medium tracking-tight',
                       isCompleted && 'text-foreground',
-                      isCurrent && 'font-semibold text-primary',
-                      isCancelled && 'font-semibold text-destructive',
+                      isCurrent && 'text-primary font-semibold',
+                      isCancelled && 'text-destructive font-semibold',
                       isUpcoming && 'text-muted-foreground',
                     )}
                   >
                     {step.label}
                   </span>
                   {step.description && (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs">
                       {step.description}
                     </span>
                   )}
                   {step.timestamp && (
-                    <span className="text-xs text-muted-foreground tabular-nums">
+                    <span className="text-muted-foreground text-xs tabular-nums">
                       {step.timestamp instanceof Date
                         ? step.timestamp.toLocaleDateString('es-CO', {
                             day: '2-digit',
@@ -211,8 +211,8 @@ function OrderTimeline({
                   aria-hidden="true"
                   className={cn(
                     isHorizontal
-                      ? 'hidden h-0.5 flex-1 sm:block mx-3'
-                      : 'absolute left-4 top-8 -bottom-6 w-0.5',
+                      ? 'mx-3 hidden h-0.5 flex-1 sm:block'
+                      : 'absolute top-8 -bottom-6 left-4 w-0.5',
                     isCompleted ? 'bg-primary' : 'bg-border/70',
                   )}
                 />

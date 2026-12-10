@@ -520,11 +520,11 @@ export const indexRoute = createRoute({
         return (
           <main className="p-8">
             <h1 className="text-2xl font-bold">Panel general</h1>
-            <p className="text-sm text-foreground-muted">Consola de administración</p>
+            <p className="text-foreground-muted text-sm">Consola de administración</p>
             <div className="mt-4">
               <Link
                 to="/admin"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+                className="bg-brand text-primary-foreground hover:bg-brand/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
               >
                 Ir a la Consola de Administración →
               </Link>
@@ -535,13 +535,13 @@ export const indexRoute = createRoute({
         return (
           <main className="p-8">
             <h1 className="text-2xl font-bold">Mis productos</h1>
-            <p className="text-sm text-foreground-muted">
+            <p className="text-foreground-muted text-sm">
               Gestión de catálogo e inventario
             </p>
             <div className="mt-4">
               <Link
                 to="/seller"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+                className="bg-brand text-primary-foreground hover:bg-brand/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
               >
                 Ir al Panel del Vendedor →
               </Link>
@@ -552,11 +552,11 @@ export const indexRoute = createRoute({
         return (
           <main className="p-8">
             <h1 className="text-2xl font-bold">Panel del Comprador</h1>
-            <p className="text-sm text-foreground-muted">Mis pedidos y compras</p>
+            <p className="text-foreground-muted text-sm">Mis pedidos y compras</p>
             <div className="mt-4">
               <Link
                 to="/buyer"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+                className="bg-brand text-primary-foreground hover:bg-brand/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
               >
                 Explorar Catálogo de Productos →
               </Link>
@@ -567,11 +567,11 @@ export const indexRoute = createRoute({
         return (
           <main className="p-8">
             <h1 className="text-2xl font-bold">Panel Logístico</h1>
-            <p className="text-sm text-foreground-muted">Despachos y fulfillment</p>
+            <p className="text-foreground-muted text-sm">Despachos y fulfillment</p>
             <div className="mt-4">
               <Link
                 to="/logistics"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+                className="bg-brand text-primary-foreground hover:bg-brand/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
               >
                 Ir al Panel de Despachos →
               </Link>
@@ -582,11 +582,11 @@ export const indexRoute = createRoute({
         return (
           <main className="p-8">
             <h1 className="text-2xl font-bold">Panel de Supervisión</h1>
-            <p className="text-sm text-foreground-muted">Panel en preparación</p>
+            <p className="text-foreground-muted text-sm">Panel en preparación</p>
             <div className="mt-4">
               <Link
                 to="/supervisor"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand/90 transition-colors"
+                className="bg-brand text-primary-foreground hover:bg-brand/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
               >
                 Ir al Panel de Supervisión →
               </Link>
@@ -596,7 +596,7 @@ export const indexRoute = createRoute({
       default:
         return (
           <main className="p-8">
-            <p className="text-sm text-foreground-muted">Panel en preparación</p>
+            <p className="text-foreground-muted text-sm">Panel en preparación</p>
           </main>
         );
     }

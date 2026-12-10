@@ -14,13 +14,13 @@ export function RouteLoading({ message = 'Cargando contenido…' }: RouteLoading
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-1 w-full min-h-[85dvh] items-center justify-center p-4 select-none opacity-60 transition-opacity duration-300"
+      className="flex min-h-[85dvh] w-full flex-1 items-center justify-center p-4 opacity-60 transition-opacity duration-300 select-none"
     >
       <span className="sr-only">{message}</span>
 
       {/* Indicador minimalista y sereno: solo el punto de acento Zentric en pulso tenue */}
       <div className="flex items-center gap-2" aria-hidden="true">
-        <span className="size-2 rounded-full bg-teal-600/40 dark:bg-teal-400/40 animate-ping" />
+        <span className="size-2 animate-ping rounded-full bg-teal-600/40 dark:bg-teal-400/40" />
         <span className="size-1.5 rounded-full bg-teal-600 dark:text-teal-400" />
       </div>
     </div>

@@ -83,7 +83,7 @@ export function LogoMark({ title, userRole, className, alt, ...props }: LogoMark
       data-testid="logo-mark"
       data-role={userRole ? normalizeRole(userRole) : undefined}
       draggable={false}
-      className={cn('inline-block select-none object-contain', className)}
+      className={cn('inline-block object-contain select-none', className)}
       {...props}
     />
   );

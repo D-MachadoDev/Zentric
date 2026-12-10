@@ -41,10 +41,10 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
     const toggleAriaLabel = isVisible ? hidePasswordLabel : showPasswordLabel;
 
     return (
-      <div className="relative flex items-center w-full">
+      <div className="relative flex w-full items-center">
         {showLeadingIcon && (
           <span
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted select-none flex items-center justify-center z-10"
+            className="text-foreground-muted pointer-events-none absolute top-1/2 left-3.5 z-10 flex -translate-y-1/2 items-center justify-center select-none"
             aria-hidden="true"
           >
             <Lock className="size-4 shrink-0" />
@@ -59,7 +59,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           density={density}
           className={cn(
             showLeadingIcon ? 'pl-10' : 'pl-3.5',
-            'pr-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
+            'focus-visible:ring-brand pr-12 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-offset-2',
             className,
           )}
           {...props}
@@ -78,12 +78,12 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
           aria-pressed={isVisible}
           tabIndex={0}
           className={cn(
-            'absolute right-1 top-1/2 -translate-y-1/2 z-10',
-            'flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center',
-            'rounded-md text-foreground-muted hover:text-foreground',
+            'absolute top-1/2 right-1 z-10 -translate-y-1/2',
+            'flex h-11 min-h-[44px] w-11 min-w-[44px] items-center justify-center',
+            'text-foreground-muted hover:text-foreground rounded-md',
             'transition-colors duration-150',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1',
-            'disabled:pointer-events-none disabled:opacity-40 cursor-pointer',
+            'focus-visible:ring-brand focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none',
+            'cursor-pointer disabled:pointer-events-none disabled:opacity-40',
           )}
         >
           {isVisible ? (

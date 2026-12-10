@@ -26,7 +26,7 @@ function Card({ className, size = 'default', surface = 'default', ...props }: Ca
       data-size={size}
       data-surface={surface}
       className={cn(
-        'group/card relative flex flex-col gap-(--card-spacing) overflow-hidden rounded-none border border-border/80 py-(--card-spacing) text-sm text-foreground shadow-xs [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-none *:[img:last-child]:rounded-none',
+        'group/card border-border/80 text-foreground relative flex flex-col gap-(--card-spacing) overflow-hidden rounded-none border py-(--card-spacing) text-sm shadow-xs [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] *:[img:first-child]:rounded-none *:[img:last-child]:rounded-none',
         surfaceClasses[surface],
         className,
       )}
@@ -53,7 +53,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="card-title"
       className={cn(
-        'font-heading text-base leading-normal font-semibold text-foreground group-data-[size=sm]/card:text-sm',
+        'font-heading text-foreground text-base leading-normal font-semibold group-data-[size=sm]/card:text-sm',
         className,
       )}
       {...props}
@@ -65,7 +65,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="card-description"
-      className={cn('text-sm text-muted-foreground', className)}
+      className={cn('text-muted-foreground text-sm', className)}
       {...props}
     />
   );

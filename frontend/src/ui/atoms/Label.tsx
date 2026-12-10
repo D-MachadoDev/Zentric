@@ -20,7 +20,7 @@ function Label({
     <LabelPrimitive.Root
       data-slot="label"
       className={cn(
-        'flex items-center gap-1.5 text-sm leading-none font-medium text-foreground select-none cursor-pointer group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
+        'text-foreground flex cursor-pointer items-center gap-1.5 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
         className,
       )}
       {...props}
@@ -29,7 +29,7 @@ function Label({
       {required && (
         <span
           data-slot="label-required"
-          className="text-danger font-bold ml-0.5"
+          className="text-danger ml-0.5 font-bold"
           aria-hidden="true"
         >
           *
@@ -38,7 +38,7 @@ function Label({
       {optional && (
         <span
           data-slot="label-optional"
-          className="text-caption font-normal text-foreground-muted ml-1"
+          className="text-caption text-foreground-muted ml-1 font-normal"
           aria-hidden="true"
         >
           {optionalText}

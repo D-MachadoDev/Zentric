@@ -95,18 +95,18 @@ export function CreateUserPage() {
   };
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Link
               to="/admin/users"
-              className="text-foreground-muted hover:text-foreground transition-colors mr-1"
+              className="text-foreground-muted hover:text-foreground mr-1 transition-colors"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Alta de Usuario en Plataforma
             </h1>
             <Badge
@@ -116,7 +116,7 @@ export function CreateUserPage() {
               Autoridad Administrativa
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
+          <p className="text-foreground-muted text-sm">
             Incorporación controlada de roles de negocio (Vendedor, Operador Logístico,
             Supervisor o Administrador).
           </p>
@@ -124,24 +124,24 @@ export function CreateUserPage() {
       </div>
 
       {/* ── Split-Frame (60% / 40%) ─────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Lado Izquierdo (60%): Formulario ─────────────────────────────── */}
-        <section className="lg:col-span-7 space-y-6">
+        <section className="space-y-6 lg:col-span-7">
           {successUserId ? (
-            <div className="rounded-none border border-brand/40 bg-surface p-8 space-y-6">
-              <div className="flex items-center gap-3 text-brand">
+            <div className="border-brand/40 bg-surface space-y-6 rounded-none border p-8">
+              <div className="text-brand flex items-center gap-3">
                 <CheckCircle className="h-7 w-7" />
-                <h3 className="text-lg font-bold text-foreground font-sans">
+                <h3 className="text-foreground font-sans text-lg font-bold">
                   ¡Usuario Registrado Exitosamente!
                 </h3>
               </div>
 
-              <p className="text-xs text-foreground-muted leading-relaxed">
+              <p className="text-foreground-muted text-xs leading-relaxed">
                 El usuario ha sido aprovisionado en la base de datos central con el rol
                 asignado. Puede iniciar sesión de inmediato con sus credenciales.
               </p>
 
-              <div className="p-4 rounded-none bg-surface-muted border border-border space-y-2 text-xs font-mono">
+              <div className="bg-surface-muted border-border space-y-2 rounded-none border p-4 font-mono text-xs">
                 <div className="flex justify-between">
                   <span className="text-foreground-muted">UUID Asignado:</span>
                   <span className="text-foreground">{successUserId}</span>
@@ -165,14 +165,14 @@ export function CreateUserPage() {
                   onClick={handleReset}
                   variant="outline"
                   pill={true}
-                  className="flex-1 border-border text-foreground-muted hover:text-foreground"
+                  className="border-border text-foreground-muted hover:text-foreground flex-1"
                 >
                   Registrar Otro Usuario
                 </Button>
                 <Link to="/admin/users" className="flex-1">
                   <Button
                     pill={true}
-                    className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-semibold"
+                    className="bg-brand text-primary-foreground hover:bg-brand/90 w-full font-semibold"
                   >
                     Ir al Directorio
                   </Button>
@@ -180,13 +180,13 @@ export function CreateUserPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-none border border-border bg-surface p-6 sm:p-8 space-y-6">
+            <div className="border-border bg-surface space-y-6 rounded-none border p-6 sm:p-8">
               {serverError && (
                 <Alert
                   variant="destructive"
                   className="border-destructive bg-destructive/10 text-destructive"
                 >
-                  <AlertCircle className="h-4 w-4 text-destructive" />
+                  <AlertCircle className="text-destructive h-4 w-4" />
                   <AlertTitle>Error al registrar usuario</AlertTitle>
                   <AlertDescription>{serverError}</AlertDescription>
                 </Alert>
@@ -197,9 +197,9 @@ export function CreateUserPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="identity-document"
-                    className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5"
+                    className="text-foreground-muted flex items-center gap-1.5 text-xs font-semibold"
                   >
-                    <FileText className="h-3.5 w-3.5 text-brand" />
+                    <FileText className="text-brand h-3.5 w-3.5" />
                     Documento de Identidad (Cédula / NIT / Pasaporte)
                   </label>
                   <Input
@@ -212,7 +212,7 @@ export function CreateUserPage() {
                     aria-describedby={
                       formErrors.identityDocument ? 'identity-document-error' : undefined
                     }
-                    className="rounded-none bg-surface-muted border-border text-foreground font-mono text-sm placeholder:text-foreground-muted focus:border-brand"
+                    className="bg-surface-muted border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-none font-mono text-sm"
                   />
                   {formErrors.identityDocument && (
                     <p
@@ -228,9 +228,9 @@ export function CreateUserPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="full-name"
-                    className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5"
+                    className="text-foreground-muted flex items-center gap-1.5 text-xs font-semibold"
                   >
-                    <UserIcon className="h-3.5 w-3.5 text-brand" />
+                    <UserIcon className="text-brand h-3.5 w-3.5" />
                     Nombre Completo o Razón Social
                   </label>
                   <Input
@@ -241,7 +241,7 @@ export function CreateUserPage() {
                     onChange={(e) => handleChange('fullName', e.target.value)}
                     aria-invalid={Boolean(formErrors.fullName)}
                     aria-describedby={formErrors.fullName ? 'full-name-error' : undefined}
-                    className="rounded-none bg-surface-muted border-border text-foreground text-sm placeholder:text-foreground-muted focus:border-brand"
+                    className="bg-surface-muted border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-none text-sm"
                   />
                   {formErrors.fullName && (
                     <p id="full-name-error" className="text-caption text-destructive">
@@ -254,9 +254,9 @@ export function CreateUserPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="email"
-                    className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5"
+                    className="text-foreground-muted flex items-center gap-1.5 text-xs font-semibold"
                   >
-                    <Mail className="h-3.5 w-3.5 text-brand" />
+                    <Mail className="text-brand h-3.5 w-3.5" />
                     Correo Electrónico Institucional
                   </label>
                   <Input
@@ -267,7 +267,7 @@ export function CreateUserPage() {
                     onChange={(e) => handleChange('email', e.target.value)}
                     aria-invalid={Boolean(formErrors.email)}
                     aria-describedby={formErrors.email ? 'email-error' : undefined}
-                    className="rounded-none bg-surface-muted border-border text-foreground text-sm placeholder:text-foreground-muted focus:border-brand"
+                    className="bg-surface-muted border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-none text-sm"
                   />
                   {formErrors.email && (
                     <p id="email-error" className="text-caption text-destructive">
@@ -280,9 +280,9 @@ export function CreateUserPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="password"
-                    className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5"
+                    className="text-foreground-muted flex items-center gap-1.5 text-xs font-semibold"
                   >
-                    <Lock className="h-3.5 w-3.5 text-brand" />
+                    <Lock className="text-brand h-3.5 w-3.5" />
                     Contraseña Inicial
                   </label>
                   <PasswordInput
@@ -292,7 +292,7 @@ export function CreateUserPage() {
                     onChange={(e) => handleChange('password', e.target.value)}
                     aria-invalid={Boolean(formErrors.password)}
                     aria-describedby={formErrors.password ? 'password-error' : undefined}
-                    className="rounded-none bg-surface-muted border-border text-foreground text-sm placeholder:text-foreground-muted focus:border-brand"
+                    className="bg-surface-muted border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-none text-sm"
                   />
                   {formErrors.password && (
                     <p id="password-error" className="text-caption text-destructive">
@@ -303,15 +303,15 @@ export function CreateUserPage() {
 
                 {/* Rol de Usuario */}
                 <div className="space-y-1.5">
-                  <span className="text-xs font-semibold text-foreground-muted flex items-center gap-1.5">
-                    <Shield className="h-3.5 w-3.5 text-brand" />
+                  <span className="text-foreground-muted flex items-center gap-1.5 text-xs font-semibold">
+                    <Shield className="text-brand h-3.5 w-3.5" />
                     Rol en la Plataforma
                   </span>
                   <select
                     value={formData.role}
                     onChange={(e) => handleChange('role', e.target.value as UserRole)}
                     aria-label="Seleccionar rol de usuario"
-                    className="w-full bg-surface-muted border border-border text-foreground text-sm rounded-none px-3 py-2.5 outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="bg-surface-muted border-border text-foreground focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-offset-background w-full rounded-none border px-3 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                   >
                     <option value={UserRole.Seller}>Vendedor</option>
                     <option value={UserRole.LogisticsOperator}>Operador Logístico</option>
@@ -322,7 +322,7 @@ export function CreateUserPage() {
                     <option value={UserRole.Buyer}>Comprador</option>
                   </select>
                   {formErrors.role && (
-                    <p className="text-[11px] text-destructive">{formErrors.role}</p>
+                    <p className="text-destructive text-[11px]">{formErrors.role}</p>
                   )}
                 </div>
 
@@ -331,16 +331,16 @@ export function CreateUserPage() {
                   disabled={createMutation.isPending}
                   pill={true}
                   fillOnHover={true}
-                  className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-semibold"
+                  className="bg-brand text-primary-foreground hover:bg-brand/90 w-full font-semibold"
                 >
                   {createMutation.isPending ? (
                     <>
-                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> Creando
+                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Creando
                       Usuario...
                     </>
                   ) : (
                     <>
-                      <UserPlus className="h-4 w-4 mr-2" /> Crear Usuario
+                      <UserPlus className="mr-2 h-4 w-4" /> Crear Usuario
                     </>
                   )}
                 </Button>
@@ -350,43 +350,43 @@ export function CreateUserPage() {
         </section>
 
         {/* Lado Derecho (40%): Políticas RBAC y Garantías ──────────────── */}
-        <section className="lg:col-span-5 space-y-6">
-          <div className="rounded-none border border-border bg-surface p-6 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-brand font-sans flex items-center gap-2">
+        <section className="space-y-6 lg:col-span-5">
+          <div className="border-border bg-surface space-y-4 rounded-none border p-6">
+            <h3 className="text-brand flex items-center gap-2 font-sans text-xs font-bold tracking-wider uppercase">
               <Shield className="h-4 w-4" />
               Invariante de Sesión Activa (INV-APP-01)
             </h3>
-            <p className="text-xs text-foreground-muted leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               La creación de usuarios por parte de un Administrador NO altera ni reemplaza
               la sesión activa en memoria RAM del operador actual. Las credenciales
               registradas quedan listas para su uso independiente.
             </p>
           </div>
 
-          <div className="rounded-none border border-border bg-surface p-6 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground font-sans">
+          <div className="border-border bg-surface space-y-4 rounded-none border p-6">
+            <h3 className="text-foreground font-sans text-xs font-bold tracking-wider uppercase">
               Matriz Canónica de Roles Zentric
             </h3>
-            <div className="space-y-3 text-xs text-foreground-muted">
+            <div className="text-foreground-muted space-y-3 text-xs">
               <div>
-                <span className="font-semibold text-foreground block">Vendedor:</span>
+                <span className="text-foreground block font-semibold">Vendedor:</span>
                 Catálogo propio, variantes físicas, existencias por bodega y aprobación de
                 devoluciones.
               </div>
               <div>
-                <span className="font-semibold text-foreground block">
+                <span className="text-foreground block font-semibold">
                   Operador Logístico:
                 </span>
                 Empaque, despacho y certificación exclusiva de entrega, más inspección
                 física.
               </div>
               <div>
-                <span className="font-semibold text-foreground block">Supervisor:</span>
+                <span className="text-foreground block font-semibold">Supervisor:</span>
                 Auditoría transversal 360° en modo sólo lectura y ajuste por conteo físico
                 (ADR-0021).
               </div>
               <div>
-                <span className="font-semibold text-foreground block">
+                <span className="text-foreground block font-semibold">
                   Administrador:
                 </span>
                 Control total RBAC, bodegas físicas, facturación split y acreditación de

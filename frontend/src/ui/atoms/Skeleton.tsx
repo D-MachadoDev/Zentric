@@ -2,7 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type * as React from 'react';
 import { cn } from '../lib/cn';
 
-export const skeletonVariants = cva('animate-pulse bg-surface-muted', {
+export const skeletonVariants = cva('bg-surface-muted animate-pulse', {
   variants: {
     radius: {
       none: 'rounded-none',

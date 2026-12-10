@@ -7,28 +7,28 @@ export function BuyerFooter() {
   const { data: categories, isLoading: areCategoriesLoading } = useCategoriesQuery();
 
   return (
-    <footer className="border-t border-border/80 bg-surface text-foreground transition-colors duration-200">
+    <footer className="border-border/80 bg-surface text-foreground border-t transition-colors duration-200">
       {/* ── 1. Columnas Principales de Enlaces y Recursos ── */}
-      <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 2xl:max-w-[1600px]">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-5">
           {/* Columna de Marca (2 slots en lg) */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="space-y-4 lg:col-span-2">
             <div className="flex items-center gap-2.5">
               <Logo className="h-7" />
-              <span className="rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand tracking-wide uppercase">
+              <span className="border-brand/30 bg-brand/10 text-brand rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide uppercase">
                 Marketplace Oficial
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-foreground-muted leading-relaxed max-w-sm">
+            <p className="text-foreground-muted max-w-sm text-xs leading-relaxed sm:text-sm">
               Plataforma centralizada de comercio electrónico con inventario físico
               garantizado, despacho seguro y protección de compra integral.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground-muted">
-                <Lock className="h-3.5 w-3.5 text-brand" />
+              <span className="border-border bg-surface text-foreground-muted inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium">
+                <Lock className="text-brand h-3.5 w-3.5" />
                 Conexión Segura SSL
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground-muted">
+              <span className="border-border bg-surface text-foreground-muted inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium">
                 <CreditCard className="h-3.5 w-3.5 text-emerald-600" />
                 Pagos Certificados
               </span>
@@ -37,14 +37,14 @@ export function BuyerFooter() {
 
           {/* Columna: Explorar Catálogo */}
           <div className="space-y-3">
-            <h5 className="text-xs font-bold tracking-wider uppercase text-foreground">
+            <h5 className="text-foreground text-xs font-bold tracking-wider uppercase">
               Comprar
             </h5>
-            <ul className="space-y-1 text-xs sm:text-sm text-foreground-muted">
+            <ul className="text-foreground-muted space-y-1 text-xs sm:text-sm">
               <li>
                 <Link
                   to="/buyer"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Todo el Catálogo
                 </Link>
@@ -62,7 +62,7 @@ export function BuyerFooter() {
                   <Link
                     to="/buyer"
                     search={{ cat: category.id } as never}
-                    className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                    className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                   >
                     {category.name}
                   </Link>
@@ -72,7 +72,7 @@ export function BuyerFooter() {
                 <Link
                   to="/buyer"
                   search={{ filter: 'ofertas' }}
-                  className="inline-flex min-h-7 py-0.5 items-center text-amber-700 hover:text-amber-800 font-semibold transition-colors"
+                  className="inline-flex min-h-7 items-center py-0.5 font-semibold text-amber-700 transition-colors hover:text-amber-800"
                 >
                   Ofertas Destacadas
                 </Link>
@@ -82,14 +82,14 @@ export function BuyerFooter() {
 
           {/* Columna: Mi Cuenta y Soporte */}
           <div className="space-y-3">
-            <h5 className="text-xs font-bold tracking-wider uppercase text-foreground">
+            <h5 className="text-foreground text-xs font-bold tracking-wider uppercase">
               Mi Cuenta
             </h5>
-            <ul className="space-y-1 text-xs sm:text-sm text-foreground-muted">
+            <ul className="text-foreground-muted space-y-1 text-xs sm:text-sm">
               <li>
                 <Link
                   to="/buyer/orders"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Mis Pedidos y Compras
                 </Link>
@@ -97,7 +97,7 @@ export function BuyerFooter() {
               <li>
                 <Link
                   to="/buyer/cart"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Carrito Activo
                 </Link>
@@ -105,7 +105,7 @@ export function BuyerFooter() {
               <li>
                 <Link
                   to="/buyer/profile"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Direcciones y Perfil
                 </Link>
@@ -113,7 +113,7 @@ export function BuyerFooter() {
               <li>
                 <Link
                   to="/buyer/returns/new"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Solicitar Devolución
                 </Link>
@@ -121,9 +121,9 @@ export function BuyerFooter() {
               <li>
                 <a
                   href="mailto:ayuda@zentric.local"
-                  className="inline-flex min-h-7 py-0.5 items-center gap-1.5 text-foreground-muted hover:text-brand transition-colors"
+                  className="text-foreground-muted hover:text-brand inline-flex min-h-7 items-center gap-1.5 py-0.5 transition-colors"
                 >
-                  <Headphones className="h-3.5 w-3.5 text-brand" />
+                  <Headphones className="text-brand h-3.5 w-3.5" />
                   Soporte al Comprador
                 </a>
               </li>
@@ -132,42 +132,42 @@ export function BuyerFooter() {
 
           {/* Columna: Confianza y Legal */}
           <div className="space-y-3">
-            <h5 className="text-xs font-bold tracking-wider uppercase text-foreground">
+            <h5 className="text-foreground text-xs font-bold tracking-wider uppercase">
               Transparencia
             </h5>
-            <ul className="space-y-1 text-xs sm:text-sm text-foreground-muted">
+            <ul className="text-foreground-muted space-y-1 text-xs sm:text-sm">
               <li className="flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
+                <FileText className="text-foreground-subtle h-3.5 w-3.5 shrink-0" />
                 <Link
                   to="/legal"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Aviso Legal y Estatuto
                 </Link>
               </li>
               <li className="flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
+                <ShieldCheck className="text-foreground-subtle h-3.5 w-3.5 shrink-0" />
                 <Link
                   to="/terms"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Términos y Condiciones
                 </Link>
               </li>
               <li className="flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
+                <Lock className="text-foreground-subtle h-3.5 w-3.5 shrink-0" />
                 <Link
                   to="/privacy"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Política de Privacidad
                 </Link>
               </li>
               <li className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-foreground-subtle shrink-0" />
+                <Clock className="text-foreground-subtle h-3.5 w-3.5 shrink-0" />
                 <Link
                   to="/cookies"
-                  className="inline-flex min-h-7 py-0.5 items-center hover:text-brand transition-colors"
+                  className="hover:text-brand inline-flex min-h-7 items-center py-0.5 transition-colors"
                 >
                   Ventana de Compra Protegida
                 </Link>
@@ -178,8 +178,8 @@ export function BuyerFooter() {
       </div>
 
       {/* ── 2. Barra Final de Derechos y Enlaces Institucionales ── */}
-      <div className="border-t border-border/60 bg-surface-muted/30 px-4 py-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-[1440px] 2xl:max-w-[1600px] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-foreground-muted">
+      <div className="border-border/60 bg-surface-muted/30 border-t px-4 py-4 sm:px-6 lg:px-8">
+        <div className="text-foreground-muted mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 text-xs sm:flex-row 2xl:max-w-[1600px]">
           <div className="flex flex-wrap items-center gap-2">
             <p>
               © {new Date().getFullYear()} Zentric Marketplace. Todos los derechos
@@ -197,7 +197,7 @@ export function BuyerFooter() {
             <span>·</span>
             <Link
               to="/acceso-corporativo"
-              className="text-foreground-muted hover:text-brand transition-colors font-medium"
+              className="text-foreground-muted hover:text-brand font-medium transition-colors"
             >
               Portal Operativo (Vendedores y Logística)
             </Link>

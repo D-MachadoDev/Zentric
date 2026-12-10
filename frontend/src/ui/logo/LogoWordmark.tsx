@@ -9,7 +9,7 @@ export function LogoWordmark({ className, ...props }: LogoWordmarkProps) {
   return (
     <span
       className={cn(
-        'font-bold tracking-tight text-foreground select-none inline-flex items-baseline',
+        'text-foreground inline-flex items-baseline font-bold tracking-tight select-none',
         className,
       )}
       data-testid="logo-wordmark"
@@ -17,7 +17,7 @@ export function LogoWordmark({ className, ...props }: LogoWordmarkProps) {
     >
       <span>zentric</span>
       <span
-        className="text-teal-600 dark:text-teal-400 font-extrabold"
+        className="font-extrabold text-teal-600 dark:text-teal-400"
         aria-hidden="true"
       >
         .

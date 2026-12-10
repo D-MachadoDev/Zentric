@@ -87,11 +87,11 @@ export function RefundListPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <Skeleton className="h-10 w-64 bg-surface rounded-none" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Skeleton className="lg:col-span-8 h-96 rounded-none bg-surface" />
-          <Skeleton className="lg:col-span-4 h-96 rounded-none bg-surface" />
+      <div className="w-full max-w-full space-y-8">
+        <Skeleton className="bg-surface h-10 w-64 rounded-none" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <Skeleton className="bg-surface h-96 rounded-none lg:col-span-8" />
+          <Skeleton className="bg-surface h-96 rounded-none lg:col-span-4" />
         </div>
       </div>
     );
@@ -99,12 +99,12 @@ export function RefundListPage() {
 
   if (isError) {
     return (
-      <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-6 sm:p-10">
         <Alert
           variant="destructive"
           className="border-destructive bg-destructive/10 text-destructive"
         >
-          <AlertCircle className="h-5 w-5 text-destructive" />
+          <AlertCircle className="text-destructive h-5 w-5" />
           <AlertTitle>Error al cargar devoluciones</AlertTitle>
           <AlertDescription>
             {error instanceof Error ? error.message : 'Ocurrió un error inesperado.'}
@@ -116,19 +116,19 @@ export function RefundListPage() {
           pill={true}
           className="border-border text-foreground hover:bg-border"
         >
-          <RefreshCw className="h-4 w-4 mr-2" /> Reintentar
+          <RefreshCw className="mr-2 h-4 w-4" /> Reintentar
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Reembolsos y Liquidación de Devoluciones
             </h1>
             <Badge
@@ -138,7 +138,7 @@ export function RefundListPage() {
               {returns.length} Casos
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
+          <p className="text-foreground-muted text-sm">
             Acreditación financiera de fondos al comprador tras la aprobación comercial
             del vendedor titular.
           </p>
@@ -152,7 +152,7 @@ export function RefundListPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
           Refrescar
         </Button>
       </div>
@@ -160,7 +160,7 @@ export function RefundListPage() {
       {/* ── Feedback ────────────────────────────────────────────────────── */}
       {actionSuccess && (
         <Alert className="border-brand/40 bg-brand/10 text-brand">
-          <CheckCircle className="h-4 w-4 text-brand" />
+          <CheckCircle className="text-brand h-4 w-4" />
           <AlertTitle>Reembolso Liquidado</AlertTitle>
           <AlertDescription className="text-xs">{actionSuccess}</AlertDescription>
         </Alert>
@@ -171,26 +171,26 @@ export function RefundListPage() {
           variant="destructive"
           className="border-destructive bg-destructive/10 text-destructive"
         >
-          <AlertCircle className="h-4 w-4 text-destructive" />
+          <AlertCircle className="text-destructive h-4 w-4" />
           <AlertTitle>Error en Liquidación</AlertTitle>
           <AlertDescription className="text-xs">{actionError}</AlertDescription>
         </Alert>
       )}
 
       {/* ── Split-Frame (65% / 35%) ─────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Lado Izquierdo (65%): Bandeja de Devoluciones ────────────────── */}
-        <section className="lg:col-span-8 space-y-6">
+        <section className="space-y-6 lg:col-span-8">
           {/* Controles de Búsqueda y Pestañas de Estado */}
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted" />
+              <Search className="text-foreground-muted absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
               <Input
                 type="text"
                 placeholder="Buscar por ID de devolución, pedido o variante..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-surface border-border text-foreground placeholder:text-foreground-muted focus:border-brand"
+                className="bg-surface border-border text-foreground placeholder:text-foreground-muted focus:border-brand pl-10"
               />
             </div>
 
@@ -198,7 +198,7 @@ export function RefundListPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filtrar por estado de devolución"
-              className="bg-surface border border-border text-foreground text-sm rounded-none px-3 py-2 outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="bg-surface border-border text-foreground focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-offset-background rounded-none border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             >
               <option value={ReturnStatus.Approved}>
                 Pendientes de Reembolso (Aprobadas)
@@ -211,28 +211,28 @@ export function RefundListPage() {
           </div>
 
           {filteredReturns.length === 0 ? (
-            <div className="rounded-none border border-border bg-surface p-12 text-center">
-              <RotateCcw className="h-10 w-10 text-foreground-muted mx-auto mb-3" />
-              <h3 className="text-sm font-semibold text-foreground">
+            <div className="border-border bg-surface rounded-none border p-12 text-center">
+              <RotateCcw className="text-foreground-muted mx-auto mb-3 h-10 w-10" />
+              <h3 className="text-foreground text-sm font-semibold">
                 No hay devoluciones en este estado
               </h3>
-              <p className="text-xs text-foreground-muted mt-1">
+              <p className="text-foreground-muted mt-1 text-xs">
                 Todas las solicitudes aprobadas han sido reembolsadas o no coinciden con
                 los filtros.
               </p>
             </div>
           ) : (
-            <div className="rounded-none border border-border bg-surface overflow-hidden">
+            <div className="border-border bg-surface overflow-hidden rounded-none border">
               <Table density="compact" aria-label="Devoluciones para reembolso">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="py-3 px-4">Devolución</TableHead>
-                    <TableHead className="py-3 px-4">Pedido Original</TableHead>
-                    <TableHead numeric className="py-3 px-4">
+                    <TableHead className="px-4 py-3">Devolución</TableHead>
+                    <TableHead className="px-4 py-3">Pedido Original</TableHead>
+                    <TableHead numeric className="px-4 py-3">
                       Cantidad
                     </TableHead>
-                    <TableHead className="py-3 px-4">Dictamen Físico</TableHead>
-                    <TableHead className="py-3 px-4">Estado</TableHead>
+                    <TableHead className="px-4 py-3">Dictamen Físico</TableHead>
+                    <TableHead className="px-4 py-3">Estado</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -250,25 +250,25 @@ export function RefundListPage() {
                           }
                         }}
                         aria-selected={isSelected}
-                        className={`cursor-pointer transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+                        className={`focus-visible:outline-ring cursor-pointer transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${
                           isSelected
-                            ? 'bg-surface-muted border-l-2 border-l-brand'
+                            ? 'bg-surface-muted border-l-brand border-l-2'
                             : 'hover:bg-surface-muted/40'
                         }`}
                       >
-                        <TableCell className="py-4 px-4 font-mono text-foreground">
+                        <TableCell className="text-foreground px-4 py-4 font-mono">
                           #{ret.id.substring(0, 8)}
                         </TableCell>
-                        <TableCell className="py-4 px-4 font-mono text-foreground-muted">
+                        <TableCell className="text-foreground-muted px-4 py-4 font-mono">
                           #{ret.customerOrderId.substring(0, 8)}
                         </TableCell>
                         <TableCell
                           numeric
-                          className="py-4 px-4 font-mono font-semibold text-foreground tabular-nums"
+                          className="text-foreground px-4 py-4 font-mono font-semibold tabular-nums"
                         >
                           {ret.quantity}
                         </TableCell>
-                        <TableCell className="py-4 px-4">
+                        <TableCell className="px-4 py-4">
                           {ret.isGoodCondition === true ? (
                             <Badge
                               variant="outline"
@@ -284,12 +284,12 @@ export function RefundListPage() {
                               Dañado
                             </Badge>
                           ) : (
-                            <span className="text-[11px] text-foreground-muted">
+                            <span className="text-foreground-muted text-[11px]">
                               Pendiente
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="py-4 px-4">
+                        <TableCell className="px-4 py-4">
                           <StatusBadge tone={TONOS_DE_ESTADO_DE_DEVOLUCION[ret.status]}>
                             {NOMBRES_DE_ESTADO_DE_DEVOLUCION[ret.status]}
                           </StatusBadge>
@@ -304,24 +304,24 @@ export function RefundListPage() {
         </section>
 
         {/* Lado Derecho (35%): Panel de Liquidación y Desembolso ────────── */}
-        <section className="lg:col-span-4 space-y-6">
+        <section className="space-y-6 lg:col-span-4">
           {selectedReturn ? (
-            <div className="rounded-none border border-border bg-surface p-6 space-y-6">
-              <div className="border-b border-border pb-4">
-                <span className="text-[11px] font-mono text-foreground-muted block">
+            <div className="border-border bg-surface space-y-6 rounded-none border p-6">
+              <div className="border-border border-b pb-4">
+                <span className="text-foreground-muted block font-mono text-[11px]">
                   EXPEDIENTE DE REEMBOLSO
                 </span>
-                <h3 className="text-lg font-bold text-foreground mt-1">
+                <h3 className="text-foreground mt-1 text-lg font-bold">
                   Devolución #{selectedReturn.id.substring(0, 8)}
                 </h3>
-                <span className="text-xs font-mono text-brand">
+                <span className="text-brand font-mono text-xs">
                   Estado: {NOMBRES_DE_ESTADO_DE_DEVOLUCION[selectedReturn.status]}
                 </span>
               </div>
 
-              <div className="space-y-3 text-xs font-mono">
+              <div className="space-y-3 font-mono text-xs">
                 <div>
-                  <span className="text-foreground-muted block text-[11px] font-sans">
+                  <span className="text-foreground-muted block font-sans text-[11px]">
                     Pedido Asociado
                   </span>
                   <span className="text-foreground">
@@ -330,14 +330,14 @@ export function RefundListPage() {
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block text-[11px] font-sans">
+                  <span className="text-foreground-muted block font-sans text-[11px]">
                     Variante / SKU
                   </span>
                   <span className="text-brand">#{selectedReturn.variantId}</span>
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block text-[11px] font-sans">
+                  <span className="text-foreground-muted block font-sans text-[11px]">
                     Cantidad a Reembolsar
                   </span>
                   <span className="text-foreground font-bold tabular-nums">
@@ -346,7 +346,7 @@ export function RefundListPage() {
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block text-[11px] font-sans">
+                  <span className="text-foreground-muted block font-sans text-[11px]">
                     Veredicto Físico de Recepción
                   </span>
                   <span className="text-foreground font-sans">
@@ -357,7 +357,7 @@ export function RefundListPage() {
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block text-[11px] font-sans">
+                  <span className="text-foreground-muted block font-sans text-[11px]">
                     Aprobación Comercial del Vendedor
                   </span>
                   <span className="text-foreground font-sans">
@@ -369,27 +369,27 @@ export function RefundListPage() {
               </div>
 
               {/* Botón Destructivo de Reembolso */}
-              <div className="pt-2 border-t border-border">
+              <div className="border-border border-t pt-2">
                 {selectedReturn.status === ReturnStatus.Approved ? (
                   <Button
                     onClick={() => handleRefund(selectedReturn.id)}
                     disabled={refundMutation.isPending}
                     pill={true}
                     fillOnHover={true}
-                    className="w-full bg-brand text-primary-foreground hover:bg-brand/90 font-bold text-xs"
+                    className="bg-brand text-primary-foreground hover:bg-brand/90 w-full text-xs font-bold"
                   >
-                    <DollarSign className="h-4 w-4 mr-1.5" />
+                    <DollarSign className="mr-1.5 h-4 w-4" />
                     {refundMutation.isPending
                       ? 'Liquidando Reembolso...'
                       : 'Acreditar Reembolso'}
                   </Button>
                 ) : selectedReturn.status === ReturnStatus.Refunded ? (
-                  <div className="p-3 rounded-none bg-brand/10 border border-brand/30 text-center text-xs text-brand font-semibold flex items-center justify-center gap-2">
+                  <div className="bg-brand/10 border-brand/30 text-brand flex items-center justify-center gap-2 rounded-none border p-3 text-center text-xs font-semibold">
                     <CheckCircle className="h-4 w-4" />
                     Reembolso Acreditado al Comprador
                   </div>
                 ) : (
-                  <div className="p-3 rounded-none bg-surface-muted border border-border text-center text-xs text-foreground-muted">
+                  <div className="bg-surface-muted border-border text-foreground-muted rounded-none border p-3 text-center text-xs">
                     No elegible para desembolso directo. Requiere aprobación comercial
                     previa.
                   </div>
@@ -397,17 +397,17 @@ export function RefundListPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-none border border-border bg-surface p-8 text-center text-xs text-foreground-muted">
+            <div className="border-border bg-surface text-foreground-muted rounded-none border p-8 text-center text-xs">
               Seleccione una devolución de la lista para gestionar su reembolso.
             </div>
           )}
 
-          <div className="rounded-none border border-border bg-surface p-5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-brand">
+          <div className="border-border bg-surface space-y-2 rounded-none border p-5">
+            <div className="text-brand flex items-center gap-2 text-xs font-semibold">
               <ShieldCheck className="h-4 w-4" />
               <span>Gobernanza Financiera (ADR-0006)</span>
             </div>
-            <p className="text-[11px] text-foreground-muted leading-relaxed">
+            <p className="text-foreground-muted text-[11px] leading-relaxed">
               El desembolso financiero sólo puede ser ejecutado por el Administrador una
               vez que el vendedor titular emitió su aprobación formal, protegiendo los
               balances de liquidación comercial.

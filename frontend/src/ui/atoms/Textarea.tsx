@@ -3,12 +3,12 @@ import type * as React from 'react';
 import { cn } from '../lib/cn';
 
 export const textareaVariants = cva(
-  'flex w-full field-sizing-content rounded-md border border-border/90 bg-surface/90 text-foreground transition-all outline-none shadow-inner placeholder:text-foreground-muted hover:border-foreground-muted/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-surface-muted/60 disabled:border-border/60 aria-invalid:border-destructive aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-destructive/30 aria-invalid:ring-danger/30 md:text-sm',
+  'border-border/90 bg-surface/90 text-foreground placeholder:text-foreground-muted hover:border-foreground-muted/50 focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-offset-background disabled:bg-surface-muted/60 disabled:border-border/60 aria-invalid:border-destructive aria-invalid:border-danger aria-invalid:ring-destructive/30 aria-invalid:ring-danger/30 flex field-sizing-content w-full rounded-md border shadow-inner transition-all outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-2 md:text-sm',
   {
     variants: {
       density: {
         comfortable: 'min-h-24 p-3 text-sm leading-relaxed',
-        compact: 'min-h-16 p-2 text-xs md:text-sm leading-normal',
+        compact: 'min-h-16 p-2 text-xs leading-normal md:text-sm',
       },
     },
     defaultVariants: {

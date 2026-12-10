@@ -3,7 +3,7 @@ import * as React from 'react';
 import { cn } from '../lib/cn';
 
 const spinnerVariants = cva(
-  'inline-block shrink-0 motion-safe:animate-spin select-none pointer-events-none',
+  'pointer-events-none inline-block shrink-0 select-none motion-safe:animate-spin',
   {
     variants: {
       size: {

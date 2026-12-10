@@ -61,10 +61,10 @@ export function BoundaryNoticeCard({
       role="alert"
       aria-live="polite"
       className={cn(
-        'relative overflow-hidden rounded-xl border p-4 sm:p-5 transition-all duration-200 shadow-xs',
+        'relative overflow-hidden rounded-xl border p-4 shadow-xs transition-all duration-200 sm:p-5',
         isCorporateTarget
-          ? 'border-indigo-200/90 dark:border-indigo-900/60 bg-indigo-50/70 dark:bg-indigo-950/25 text-indigo-950 dark:text-indigo-100'
-          : 'border-teal-200/90 dark:border-teal-900/60 bg-teal-50/70 dark:bg-teal-950/25 text-teal-950 dark:text-teal-100',
+          ? 'border-indigo-200/90 bg-indigo-50/70 text-indigo-950 dark:border-indigo-900/60 dark:bg-indigo-950/25 dark:text-indigo-100'
+          : 'border-teal-200/90 bg-teal-50/70 text-teal-950 dark:border-teal-900/60 dark:bg-teal-950/25 dark:text-teal-100',
         className,
       )}
       {...props}
@@ -86,28 +86,28 @@ export function BoundaryNoticeCard({
           )}
         </div>
 
-        <div className="flex-1 min-w-0 pr-6">
+        <div className="min-w-0 flex-1 pr-6">
           <div className="flex items-center gap-2">
             <span
               className={cn(
-                'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider',
+                'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase',
                 isCorporateTarget
-                  ? 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300'
-                  : 'bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300',
+                  ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300'
+                  : 'bg-teal-100 text-teal-700 dark:bg-teal-900/60 dark:text-teal-300',
               )}
             >
               Frontera de Acceso
             </span>
-            <span className="text-xs text-foreground-muted font-mono">
+            <span className="text-foreground-muted font-mono text-xs">
               {isCorporateTarget ? 'PORTAL-B2B' : 'PORTAL-B2C'}
             </span>
           </div>
 
-          <h4 className="mt-1.5 text-sm font-semibold tracking-tight text-foreground">
+          <h4 className="text-foreground mt-1.5 text-sm font-semibold tracking-tight">
             {resolvedTitle}
           </h4>
 
-          <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-foreground-muted">
+          <p className="text-foreground-muted mt-1 text-xs leading-relaxed sm:text-[13px]">
             {resolvedDescription}
           </p>
 
@@ -116,10 +116,10 @@ export function BoundaryNoticeCard({
               <a
                 href={jumpUrl}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-transform active:scale-[0.98] cursor-pointer',
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-transform active:scale-[0.98]',
                   isCorporateTarget
-                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600'
-                    : 'bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-500 dark:hover:bg-teal-600',
+                    ? 'bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600'
+                    : 'bg-teal-600 text-white hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600',
                 )}
               >
                 <span>{resolvedJumpLabel}</span>
@@ -130,10 +130,10 @@ export function BoundaryNoticeCard({
                 type="button"
                 onClick={onJump}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-transform active:scale-[0.98] cursor-pointer',
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-transform active:scale-[0.98]',
                   isCorporateTarget
-                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600'
-                    : 'bg-teal-600 hover:bg-teal-700 text-white dark:bg-teal-500 dark:hover:bg-teal-600',
+                    ? 'bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600'
+                    : 'bg-teal-600 text-white hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-600',
                 )}
               >
                 <span>{resolvedJumpLabel}</span>
@@ -148,7 +148,7 @@ export function BoundaryNoticeCard({
             type="button"
             onClick={onDismiss}
             aria-label="Cerrar aviso de frontera"
-            className="absolute right-2.5 top-2.5 p-1 rounded-md text-foreground-muted hover:text-foreground hover:bg-surface/50 transition-colors cursor-pointer"
+            className="text-foreground-muted hover:text-foreground hover:bg-surface/50 absolute top-2.5 right-2.5 cursor-pointer rounded-md p-1 transition-colors"
           >
             <X className="size-4" aria-hidden="true" />
           </button>

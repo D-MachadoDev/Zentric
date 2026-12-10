@@ -322,7 +322,7 @@ export function DataTable<T>({
                   setLocalQuery(value);
                 }
               }}
-              className="h-8 min-w-56 rounded-md border border-border bg-background px-2.5 text-xs text-foreground placeholder:text-foreground-muted focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
+              className="border-border bg-background text-foreground placeholder:text-foreground-muted focus:border-brand focus:ring-brand h-8 min-w-56 rounded-md border px-2.5 text-xs focus:ring-1 focus:outline-none"
             />
           )}
 
@@ -332,7 +332,7 @@ export function DataTable<T>({
               value={filter.selected}
               aria-label={filter.label}
               onChange={(event) => filter.onChange(event.target.value)}
-              className="h-8 rounded-md border border-border bg-surface px-2 text-xs text-foreground focus:ring-1 focus:ring-brand focus:outline-none"
+              className="border-border bg-surface text-foreground focus:ring-brand h-8 rounded-md border px-2 text-xs focus:ring-1 focus:outline-none"
             >
               {filter.options.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -349,14 +349,14 @@ export function DataTable<T>({
       )}
 
       {showSelectionBar && (
-        <div className="flex items-center gap-3 border-t border-border-subtle pt-3">
-          <span className="text-xs font-medium text-foreground">
+        <div className="border-border-subtle flex items-center gap-3 border-t pt-3">
+          <span className="text-foreground text-xs font-medium">
             {`${localSelection.length} seleccionados`}
           </span>
           <button
             type="button"
             onClick={clearSelection}
-            className="inline-flex items-center gap-1 text-xs text-foreground-muted transition-colors hover:text-danger"
+            className="text-foreground-muted hover:text-danger inline-flex items-center gap-1 text-xs transition-colors"
           >
             <X className="h-3 w-3" aria-hidden="true" />
             Limpiar
@@ -367,14 +367,14 @@ export function DataTable<T>({
       {error ? (
         <div
           role="alert"
-          className="flex flex-col items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4"
+          className="border-destructive/30 bg-destructive/10 flex flex-col items-start gap-3 rounded-lg border p-4"
         >
-          <p className="text-sm font-medium text-destructive">{error.message}</p>
+          <p className="text-destructive text-sm font-medium">{error.message}</p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-destructive/30 px-3 text-xs font-medium text-destructive transition-colors hover:bg-destructive/15"
+              className="border-destructive/30 text-destructive hover:bg-destructive/15 inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Reintentar
@@ -382,11 +382,11 @@ export function DataTable<T>({
           )}
         </div>
       ) : (
-        <div className="w-full overflow-auto rounded-md border border-border/80 bg-surface">
-          <table className="w-full text-sm text-foreground">
+        <div className="border-border/80 bg-surface w-full overflow-auto rounded-md border">
+          <table className="text-foreground w-full text-sm">
             <thead
               className={cn(
-                'bg-surface-muted text-xs font-medium text-muted-foreground uppercase',
+                'bg-surface-muted text-muted-foreground text-xs font-medium uppercase',
                 stickyHeader && 'sticky top-0 z-10',
               )}
             >
@@ -428,7 +428,7 @@ export function DataTable<T>({
                           type="button"
                           onClick={() => handleSort(column.id)}
                           className={cn(
-                            'inline-flex items-center gap-1 transition-colors hover:text-foreground',
+                            'hover:text-foreground inline-flex items-center gap-1 transition-colors',
                             column.numeric && 'flex-row-reverse',
                           )}
                         >
@@ -455,7 +455,7 @@ export function DataTable<T>({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-border/80">
+            <tbody className="divide-border/80 divide-y">
               {isLoading ? (
                 Array.from({ length: 5 }, (_, rowIndex) => `skeleton-${rowIndex}`).map(
                   (key) => (
@@ -483,17 +483,17 @@ export function DataTable<T>({
                       role="status"
                       className="flex flex-col items-center gap-2 text-center"
                     >
-                      <p className="text-sm font-semibold text-foreground">
+                      <p className="text-foreground text-sm font-semibold">
                         {emptyTitle}
                       </p>
-                      <p className="max-w-md text-xs text-foreground-muted">
+                      <p className="text-foreground-muted max-w-md text-xs">
                         {emptyDescription}
                       </p>
                       {emptyAction && (
                         <button
                           type="button"
                           onClick={emptyAction.onClick}
-                          className="mt-1 inline-flex h-8 items-center rounded-md border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted"
+                          className="border-border bg-surface text-foreground hover:bg-surface-muted mt-1 inline-flex h-8 items-center rounded-md border px-3 text-xs font-medium transition-colors"
                         >
                           {emptyAction.label}
                         </button>
@@ -524,7 +524,7 @@ export function DataTable<T>({
                           <td
                             key={column.id}
                             className={cn(
-                              'px-4 py-3 text-foreground/90',
+                              'text-foreground/90 px-4 py-3',
                               column.numeric && 'text-right font-medium tabular-nums',
                             )}
                           >
@@ -546,8 +546,8 @@ export function DataTable<T>({
       )}
 
       {pagination && !error && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-4">
-          <span className="text-xs text-muted-foreground">
+        <div className="border-border/80 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+          <span className="text-muted-foreground text-xs">
             {`Mostrando ${rangeFrom} a ${rangeTo} de ${totalItems} resultados`}
           </span>
 
@@ -559,7 +559,7 @@ export function DataTable<T>({
                 onChange={(event) =>
                   pagination.onPageSizeChange?.(Number(event.target.value))
                 }
-                className="h-8 rounded-md border border-border bg-surface px-2 text-xs text-foreground focus:ring-1 focus:ring-brand focus:outline-none"
+                className="border-border bg-surface text-foreground focus:ring-brand h-8 rounded-md border px-2 text-xs focus:ring-1 focus:outline-none"
               >
                 {pagination.pageSizeOptions.map((option) => (
                   <option key={option} value={option}>
@@ -569,7 +569,7 @@ export function DataTable<T>({
               </select>
             )}
 
-            <span className="text-xs text-muted-foreground">
+            <span className="text-muted-foreground text-xs">
               {`Página ${page + 1} de ${totalPages}`}
             </span>
 
@@ -578,7 +578,7 @@ export function DataTable<T>({
               aria-label="Página anterior"
               onClick={() => pagination.onPageChange(page - 1)}
               disabled={!canGoBack}
-              className="rounded border border-border/80 px-3 py-1 text-xs transition-colors hover:bg-surface-muted disabled:opacity-50"
+              className="border-border/80 hover:bg-surface-muted rounded border px-3 py-1 text-xs transition-colors disabled:opacity-50"
             >
               Anterior
             </button>
@@ -587,7 +587,7 @@ export function DataTable<T>({
               aria-label="Página siguiente"
               onClick={() => pagination.onPageChange(page + 1)}
               disabled={!canGoForward}
-              className="rounded border border-border/80 px-3 py-1 text-xs transition-colors hover:bg-surface-muted disabled:opacity-50"
+              className="border-border/80 hover:bg-surface-muted rounded border px-3 py-1 text-xs transition-colors disabled:opacity-50"
             >
               Siguiente
             </button>

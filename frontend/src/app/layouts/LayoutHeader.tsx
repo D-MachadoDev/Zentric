@@ -61,7 +61,7 @@ export function LayoutHeader({
 
   return (
     <header
-      className={`sticky top-0 z-20 flex w-full items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-md sm:px-6 overscroll-contain ${
+      className={`border-border bg-surface/95 sticky top-0 z-20 flex w-full items-center justify-between overscroll-contain border-b px-4 backdrop-blur-md sm:px-6 ${
         dense ? 'h-14' : 'h-16'
       }`}
     >
@@ -78,7 +78,7 @@ export function LayoutHeader({
           </Button>
         )}
         {title && (
-          <h2 className="text-base font-semibold text-foreground sm:text-lg">{title}</h2>
+          <h2 className="text-foreground text-base font-semibold sm:text-lg">{title}</h2>
         )}
         {children}
       </div>
@@ -87,18 +87,18 @@ export function LayoutHeader({
         {/* Identidad de usuario y rol con el isotipo Z coloreado por rol */}
         <div className="flex items-center gap-3">
           <div className="hidden text-right sm:block">
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-foreground text-sm font-medium">
               {user?.fullName ?? 'Usuario Zentric'}
             </p>
-            <p className="font-mono text-xs text-foreground-muted">{user?.email ?? ''}</p>
+            <p className="text-foreground-muted font-mono text-xs">{user?.email ?? ''}</p>
           </div>
 
           <div
-            className="flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/10 px-2.5 py-1"
+            className="border-brand/25 bg-brand/10 flex items-center gap-1.5 rounded-full border px-2.5 py-1"
             title={`Rol: ${roleLabel}`}
           >
-            <LogoMark className="size-3.5 shrink-0 text-brand" />
-            <span className="text-xs font-medium text-brand">{roleLabel}</span>
+            <LogoMark className="text-brand size-3.5 shrink-0" />
+            <span className="text-brand text-xs font-medium">{roleLabel}</span>
           </div>
         </div>
 

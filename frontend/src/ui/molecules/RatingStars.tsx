@@ -139,10 +139,10 @@ export const RatingStars = React.forwardRef<HTMLDivElement, RatingStarsProps>(
         onKeyDown={handleKeyDown}
         onMouseLeave={() => isInteractive && setHoverValue(null)}
         className={cn(
-          'inline-flex items-center gap-1 select-none outline-none transition-all',
+          'inline-flex items-center gap-1 transition-all outline-none select-none',
           isInteractive &&
-            'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md',
-          disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
+            'focus-visible:ring-ring rounded-md focus-visible:ring-2 focus-visible:ring-offset-2',
+          disabled && 'pointer-events-none cursor-not-allowed opacity-50',
           readOnly && 'cursor-default',
           className,
         )}
@@ -164,17 +164,17 @@ export const RatingStars = React.forwardRef<HTMLDivElement, RatingStarsProps>(
               className={cn(
                 'inline-flex items-center justify-center rounded-sm transition-transform duration-150',
                 BUTTON_PADDING[size],
-                isInteractive && 'hover:scale-115 active:scale-95 cursor-pointer',
+                isInteractive && 'cursor-pointer hover:scale-115 active:scale-95',
                 !isInteractive && 'cursor-default',
               )}
             >
               <Star
                 className={cn(
                   STAR_SIZES[size],
-                  'transition-colors duration-150 stroke-[1.5]',
+                  'stroke-[1.5] transition-colors duration-150',
                   isFilled
                     ? 'text-accent-gold fill-accent-gold drop-shadow-xs'
-                    : 'text-foreground-muted/30 fill-transparent hover:text-accent-gold/50',
+                    : 'text-foreground-muted/30 hover:text-accent-gold/50 fill-transparent',
                 )}
                 aria-hidden="true"
               />
