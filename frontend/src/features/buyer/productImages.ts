@@ -214,7 +214,7 @@ function curatedPhotos(name: string, type: ProductType): readonly string[] {
 }
 
 function isHttpUrl(value: string | null | undefined): value is string {
-  return Boolean(value && value.trim().startsWith('http'));
+  return Boolean(value?.trim().startsWith('http'));
 }
 
 /**

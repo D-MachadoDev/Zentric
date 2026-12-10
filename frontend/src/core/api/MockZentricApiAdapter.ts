@@ -578,7 +578,7 @@ export class MockZentricApiAdapter implements ZentricApiPort {
         (p) =>
           (p.category && p.category.toLowerCase() === cat) ||
           p.name.toLowerCase().includes(cat) ||
-          (p.description && p.description.toLowerCase().includes(cat)),
+          p.description?.toLowerCase().includes(cat),
       );
     }
     if (params?.search) {

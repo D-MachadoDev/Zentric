@@ -58,7 +58,7 @@ test.describe('Buyer journey', () => {
       .filter({ hasText: /, \d+ productos?$/ })
       .first();
     if (await category.isVisible()) {
-      const name = await category.innerText();
+      const name = (await category.textContent()) ?? '';
       const slug = name.split(',')[0]?.trim().toLowerCase() ?? '';
       await category.click();
       await page.waitForLoadState('networkidle');
@@ -124,7 +124,7 @@ test.describe('Buyer journey', () => {
 
     // El nombre del producto se captura ANTES de agregar, para poder
     // comprobar despues que aparece en el carrito.
-    const productName = (await page.locator('h1').first().innerText()).trim();
+    const productName = ((await page.locator('h1').first().textContent()) ?? '').trim();
 
     await addButton.click();
 
@@ -246,7 +246,7 @@ test.describe('Accesibilidad WCAG 2.2 AA', () => {
         const target = document.getElementById(labelledby);
         if (target?.textContent) return target.textContent.trim();
       }
-      const text = (el as HTMLElement).innerText?.trim() ?? '';
+      const text = (el as HTMLElement).textContent?.trim() ?? '';
       if (text.length > 0) return text;
       const title = el.getAttribute('title');
       if (title) return title.trim();

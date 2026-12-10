@@ -71,7 +71,7 @@ export function SellerProductsPage() {
   const availableCategories = useMemo(() => {
     const categoriesSet = new Set<string>();
     allProducts.forEach((p: Product) => {
-      if (p.category && p.category.trim()) {
+      if (p.category?.trim()) {
         categoriesSet.add(p.category.trim());
       }
     });
@@ -105,11 +105,11 @@ export function SellerProductsPage() {
         const matchesSearch =
           !term ||
           product.name.toLowerCase().includes(term) ||
-          (product.description && product.description.toLowerCase().includes(term)) ||
-          (product.category && product.category.toLowerCase().includes(term)) ||
-          (product.type && product.type.toLowerCase().includes(term)) ||
-          (product.status && product.status.toLowerCase().includes(term)) ||
-          (product.id && product.id.toLowerCase().includes(term)) ||
+          product.description?.toLowerCase().includes(term) ||
+          product.category?.toLowerCase().includes(term) ||
+          product.type?.toLowerCase().includes(term) ||
+          product.status?.toLowerCase().includes(term) ||
+          product.id?.toLowerCase().includes(term) ||
           (cleanPrice.length > 0 && String(product.price).includes(cleanPrice)) ||
           (product.variants ?? []).some(
             (v) =>
