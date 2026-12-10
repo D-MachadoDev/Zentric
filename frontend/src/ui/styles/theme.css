@@ -363,9 +363,13 @@
     *,
     *::before,
     *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: required to override all motion for accessibility */
       animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: required to override all motion for accessibility */
       animation-iteration-count: 1 !important;
+      /* biome-ignore lint/complexity/noImportantStyles: required to override all motion for accessibility */
       transition-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: required to override all motion for accessibility */
       scroll-behavior: auto !important;
     }
   }
