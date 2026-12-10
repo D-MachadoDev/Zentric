@@ -271,7 +271,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
         { id: 'row-3', foo: 'unexpected_extra_property' }, // missing testColumns
         {
           id: 'row-4',
-          sku: 'SPECIAL-[*+?^${}()|[]]',
+          sku: 'SPECIAL-[*+?^$' + '{}()|[]]',
           title: 'Regex test',
           stock: 10,
           price: 0,
@@ -293,7 +293,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
 
       // Search for regex special characters without crashing
       const searchInput = screen.getByPlaceholderText('Buscar malformados...');
-      fireEvent.change(searchInput, { target: { value: '[*+?^${}()|[]]' } });
+      fireEvent.change(searchInput, { target: { value: '[*+?^$' + '{}()|[]]' } });
 
       expect(screen.getByText('Regex test')).toBeInTheDocument();
       expect(screen.queryByText('Item Null Sku')).not.toBeInTheDocument();
