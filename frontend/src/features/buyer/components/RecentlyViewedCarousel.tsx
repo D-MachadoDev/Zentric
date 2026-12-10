@@ -60,8 +60,8 @@ export function RecentlyViewedCarousel({
     <section aria-label={title} className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Clock className="h-5 w-5 text-brand" aria-hidden="true" />
-          <h2 className="text-lg font-bold text-foreground sm:text-xl">{title}</h2>
+          <Clock className="text-brand h-5 w-5" aria-hidden="true" />
+          <h2 className="text-foreground text-lg font-bold sm:text-xl">{title}</h2>
         </div>
         {hasProducts && (
           <div className="hidden items-center gap-2 sm:flex">
@@ -102,7 +102,7 @@ export function RecentlyViewedCarousel({
           ).map((key) => (
             <Skeleton
               key={key}
-              className="h-80 w-72 sm:w-80 shrink-0 rounded-none bg-surface-muted"
+              className="bg-surface-muted h-80 w-72 shrink-0 rounded-none sm:w-80"
             />
           ))}
         </div>
@@ -110,7 +110,7 @@ export function RecentlyViewedCarousel({
         <ul
           ref={railRef}
           aria-label={title}
-          className="flex list-none gap-4 overflow-x-auto pb-2 scrollbar-none"
+          className="flex scrollbar-none list-none gap-4 overflow-x-auto pb-2"
         >
           {products.map((product) => (
             <li key={product.id} className="shrink-0">
@@ -119,16 +119,16 @@ export function RecentlyViewedCarousel({
           ))}
         </ul>
       ) : (
-        <div className="flex items-start gap-3.5 rounded-none border border-dashed border-border bg-surface-muted/30 p-5">
+        <div className="border-border bg-surface-muted/30 flex items-start gap-3.5 rounded-none border border-dashed p-5">
           <Clock
-            className="mt-0.5 h-4 w-4 shrink-0 text-foreground-subtle"
+            className="text-foreground-subtle mt-0.5 h-4 w-4 shrink-0"
             aria-hidden="true"
           />
           <div className="space-y-1.5">
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-foreground text-sm font-medium">
               {isError ? 'No pudimos cargar tu historial' : 'Aún no has visto productos'}
             </p>
-            <p className="text-xs text-foreground-muted">
+            <p className="text-foreground-muted text-xs">
               {isError
                 ? 'El resto del catálogo sigue disponible más abajo.'
                 : 'Los productos que visites aparecerán aquí para que los encuentres rápido.'}

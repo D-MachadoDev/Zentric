@@ -70,7 +70,7 @@ function ResponsiveDrawer({
         {/* Telón de fondo con desenfoque de 4px (Wonder Theme Interior) */}
         <DialogPrimitive.Overlay
           data-slot="responsive-drawer-overlay"
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[4px] duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+          className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-black/50 backdrop-blur-[4px] duration-200"
         />
 
         {/* Panel lateral con curva --ease-out-expo y max-width 500px */}
@@ -79,21 +79,21 @@ function ResponsiveDrawer({
           role="dialog"
           aria-modal="true"
           className={cn(
-            'fixed inset-y-0 z-50 flex h-full w-full flex-col bg-surface border-border/80 shadow-2xl duration-300 outline-none ease-[cubic-bezier(0.16,1,0.3,1)] rounded-none',
+            'bg-surface border-border/80 fixed inset-y-0 z-50 flex h-full w-full flex-col rounded-none shadow-2xl duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] outline-none',
             isRight
-              ? 'right-0 border-l data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right'
-              : 'left-0 border-r data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left',
+              ? 'data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right right-0 border-l'
+              : 'data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left left-0 border-r',
             'sm:max-w-[500px]',
             widthClassName,
             className,
           )}
         >
           {/* Cabecera del panel */}
-          <div className="flex items-start justify-between border-b border-border/80 p-5 md:p-6">
+          <div className="border-border/80 flex items-start justify-between border-b p-5 md:p-6">
             <div className="flex flex-col gap-1 pr-6">
               <DialogPrimitive.Title
                 data-slot="responsive-drawer-title"
-                className="font-heading text-lg font-semibold tracking-tight text-foreground"
+                className="font-heading text-foreground text-lg font-semibold tracking-tight"
               >
                 {title}
               </DialogPrimitive.Title>
@@ -101,7 +101,7 @@ function ResponsiveDrawer({
               {description && (
                 <DialogPrimitive.Description
                   data-slot="responsive-drawer-description"
-                  className="text-xs text-muted-foreground leading-relaxed"
+                  className="text-muted-foreground text-xs leading-relaxed"
                 >
                   {description}
                 </DialogPrimitive.Description>
@@ -113,7 +113,7 @@ function ResponsiveDrawer({
                 variant="ghost"
                 size="icon-sm"
                 aria-label="Cerrar panel lateral"
-                className="size-8 rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+                className="text-muted-foreground hover:bg-surface-muted hover:text-foreground size-8 rounded-lg"
               >
                 <X className="size-4" />
               </Button>
@@ -121,13 +121,13 @@ function ResponsiveDrawer({
           </div>
 
           {/* Cuerpo deslizable del panel */}
-          <div className="flex-1 overflow-y-auto p-5 md:p-6 text-sm text-foreground">
+          <div className="text-foreground flex-1 overflow-y-auto p-5 text-sm md:p-6">
             {children}
           </div>
 
           {/* Pie del panel opcional */}
           {footer && (
-            <div className="border-t border-border/80 bg-surface-muted/30 p-4 md:p-5">
+            <div className="border-border/80 bg-surface-muted/30 border-t p-4 md:p-5">
               {footer}
             </div>
           )}

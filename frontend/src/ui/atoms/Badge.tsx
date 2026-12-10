@@ -4,7 +4,7 @@ import type * as React from 'react';
 import { cn } from '../lib/cn';
 
 export const badgeVariants = cva(
-  'group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden border border-transparent font-medium whitespace-nowrap shadow-xs transition-all focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!',
+  'group/badge focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-offset-background inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden border border-transparent font-medium whitespace-nowrap shadow-xs transition-all focus-visible:ring-2 focus-visible:ring-offset-2 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!',
   {
     variants: {
       variant: {
@@ -28,7 +28,7 @@ export const badgeVariants = cva(
         link: 'text-primary underline-offset-4 hover:underline',
 
         // Wonder Theme Interior: Sale Burgundy / Terracotta & Gold
-        sale: 'border-accent-burgundy/30 bg-accent-burgundy text-white dark:bg-accent-burgundy dark:text-foreground [a]:hover:brightness-110',
+        sale: 'border-accent-burgundy/30 bg-accent-burgundy dark:bg-accent-burgundy dark:text-foreground text-white [a]:hover:brightness-110',
         gold: 'border-accent-gold/40 bg-accent-gold/20 text-accent-gold dark:text-accent-gold [a]:hover:bg-accent-gold/30',
 
         // Role-Specific Accents (Multi-Tenant Marketplace Governance)

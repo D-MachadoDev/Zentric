@@ -70,7 +70,7 @@ export function TopProgressBar({ className = '' }: TopProgressBarProps) {
       aria-label="Progreso de navegación"
       aria-hidden="true"
       style={{ display: 'none' }}
-      className={`fixed top-0 left-0 right-0 z-[9999] h-[2.5px] pointer-events-none overflow-hidden bg-transparent ${className}`}
+      className={`pointer-events-none fixed top-0 right-0 left-0 z-[9999] h-[2.5px] overflow-hidden bg-transparent ${className}`}
     >
       <div
         ref={barRef}

@@ -82,15 +82,15 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
   return (
     <div
       data-role={isSellerPortal ? 'seller' : 'buyer'}
-      className="w-full max-w-[420px] mx-auto py-2 sm:py-3"
+      className="mx-auto w-full max-w-[420px] py-2 sm:py-3"
     >
       <Card
         surface="secondary"
-        className="p-6 sm:p-7 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs gap-0"
+        className="gap-0 rounded-xl border border-zinc-200/80 p-6 shadow-xs sm:p-7 dark:border-zinc-800/80"
       >
         {!isSubmitted ? (
           <>
-            <CardHeader className="p-0 pb-3 space-y-1">
+            <CardHeader className="space-y-1 p-0 pb-3">
               {isSellerPortal && (
                 <div className="mb-1">
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/30 bg-teal-500/5 px-2.5 py-1 text-xs font-medium text-teal-600 dark:text-teal-400">
@@ -100,21 +100,21 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                 </div>
               )}
               <CardTitle className="p-0">
-                <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground leading-tight">
+                <h1 className="font-heading text-foreground text-2xl leading-tight font-bold tracking-tight">
                   Recuperar contraseña
                 </h1>
               </CardTitle>
-              <CardDescription className="text-xs text-foreground-muted leading-relaxed pt-0.5">
+              <CardDescription className="text-foreground-muted pt-0.5 text-xs leading-relaxed">
                 Ingresa tu correo electrónico registrado y te enviaremos las instrucciones
                 para restablecer tu acceso.
               </CardDescription>
             </CardHeader>
 
-            <CardContent className="p-0 flex flex-col gap-3.5">
+            <CardContent className="flex flex-col gap-3.5 p-0">
               {submitError && (
                 <div
                   role="alert"
-                  className="flex items-center gap-2.5 rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-xs text-destructive dark:text-red-400"
+                  className="border-destructive/25 bg-destructive/10 text-destructive flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs dark:text-red-400"
                 >
                   <AlertCircle className="size-4 shrink-0" />
                   <span className="leading-snug">{submitError}</span>
@@ -130,12 +130,12 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="email"
-                    className="text-xs font-medium text-foreground tracking-wide"
+                    className="text-foreground text-xs font-medium tracking-wide"
                   >
                     Correo electrónico
                   </Label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted pointer-events-none" />
+                    <Mail className="text-foreground-muted pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
                     <Input
                       id="email"
                       name="email"
@@ -152,13 +152,13 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                       disabled={isPending}
                       aria-invalid={Boolean(fieldError)}
                       aria-describedby={fieldError ? 'email-error' : undefined}
-                      className="pl-10 h-10 rounded-lg border border-border bg-surface text-sm text-foreground placeholder:text-foreground-muted transition-colors focus:border-teal-600 dark:focus:border-teal-400 focus:ring-1 focus:ring-teal-500/20 focus:outline-none"
+                      className="border-border bg-surface text-foreground placeholder:text-foreground-muted h-10 rounded-lg border pl-10 text-sm transition-colors focus:border-teal-600 focus:ring-1 focus:ring-teal-500/20 focus:outline-none dark:focus:border-teal-400"
                     />
                   </div>
                   {fieldError && (
                     <p
                       id="email-error"
-                      className="text-[11px] font-medium text-destructive"
+                      className="text-destructive text-[11px] font-medium"
                     >
                       {fieldError}
                     </p>
@@ -169,7 +169,7 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                   type="submit"
                   disabled={isPending}
                   size="lg"
-                  className="w-full h-10 rounded-lg bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-100 dark:text-zinc-900 font-semibold text-sm transition-colors cursor-pointer shadow-xs active:scale-[0.99] mt-1.5 focus-visible:ring-2 focus-visible:ring-zinc-950 dark:focus-visible:ring-zinc-100 focus-visible:ring-offset-2"
+                  className="mt-1.5 h-10 w-full cursor-pointer rounded-lg bg-zinc-900 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 dark:focus-visible:ring-zinc-100"
                 >
                   {isPending ? (
                     <span className="flex items-center justify-center gap-2">
@@ -187,15 +187,15 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
 
               <div className="relative my-2">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-border" />
+                  <div className="border-border w-full border-t" />
                 </div>
               </div>
 
-              <div className="text-center text-xs text-foreground-muted [text-wrap:balance]">
+              <div className="text-foreground-muted text-center text-xs [text-wrap:balance]">
                 <span>¿Recordaste tu contraseña? </span>
                 <Link
                   to={loginPath}
-                  className="font-semibold text-foreground hover:underline transition-colors"
+                  className="text-foreground font-semibold transition-colors hover:underline"
                 >
                   Inicia sesión aquí
                 </Link>
@@ -204,22 +204,22 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
           </>
         ) : (
           /* Estado Enviado / Confirmación de Envío */
-          <div className="text-center py-2 space-y-4">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/25">
+          <div className="space-y-4 py-2 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-teal-500/25 bg-teal-500/10 text-teal-600 dark:text-teal-400">
               <MailCheck className="h-6 w-6" aria-hidden="true" />
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="font-heading text-xl font-bold tracking-tight text-foreground">
+              <h2 className="font-heading text-foreground text-xl font-bold tracking-tight">
                 Revisa tu bandeja de entrada
               </h2>
-              <p className="text-xs text-foreground-muted leading-relaxed max-w-xs mx-auto [text-wrap:balance]">
+              <p className="text-foreground-muted mx-auto max-w-xs text-xs leading-relaxed [text-wrap:balance]">
                 Hemos enviado las instrucciones para restablecer tu contraseña a{' '}
                 <strong className="text-foreground font-semibold">{email}</strong>.
               </p>
             </div>
 
-            <div className="rounded-lg bg-surface border border-border p-3 text-xs text-foreground-muted text-left">
+            <div className="bg-surface border-border text-foreground-muted rounded-lg border p-3 text-left text-xs">
               <p className="leading-snug">
                 Si no encuentras el correo en los próximos minutos, revisa tu carpeta de
                 spam o correo no deseado.
@@ -231,7 +231,7 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                 type="button"
                 onClick={() => navigate({ to: loginPath })}
                 size="lg"
-                className="w-full h-10 rounded-lg bg-zinc-900 hover:bg-black text-white dark:bg-white dark:hover:bg-zinc-100 dark:text-zinc-900 font-semibold text-sm transition-colors cursor-pointer shadow-xs active:scale-[0.99]"
+                className="h-10 w-full cursor-pointer rounded-lg bg-zinc-900 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-black active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
               >
                 <span className="flex items-center justify-center gap-2">
                   <ArrowLeft className="h-4 w-4" />
@@ -242,7 +242,7 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
               <button
                 type="button"
                 onClick={handleResetForm}
-                className="text-xs font-medium text-foreground-muted hover:text-teal-600 dark:hover:text-teal-400 hover:underline cursor-pointer transition-colors pt-1"
+                className="text-foreground-muted cursor-pointer pt-1 text-xs font-medium transition-colors hover:text-teal-600 hover:underline dark:hover:text-teal-400"
               >
                 ¿No recibiste el correo? Intentar con otra dirección
               </button>
@@ -252,13 +252,13 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
       </Card>
 
       {!isSellerPortal && (
-        <div className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-foreground-muted">
-          <Store className="size-3.5 text-foreground-muted shrink-0" />
+        <div className="text-foreground-muted mt-3 flex items-center justify-center gap-2 text-center text-xs">
+          <Store className="text-foreground-muted size-3.5 shrink-0" />
           <span>¿Eres vendedor? </span>
           <Link
             to={'/recuperar-contrasena' as never}
             search={{ portal: 'seller' } as never}
-            className="font-medium text-foreground hover:underline transition-colors"
+            className="text-foreground font-medium transition-colors hover:underline"
           >
             Recuperar acceso corporativo →
           </Link>

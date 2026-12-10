@@ -148,15 +148,15 @@ export function SellerOrdersPage() {
   if (isLoadingOrders) {
     return (
       <div
-        className="space-y-8 w-full max-w-full"
+        className="w-full max-w-full space-y-8"
         role="status"
         aria-busy="true"
         aria-label="Cargando pedidos recibidos..."
       >
-        <Skeleton className="h-8 w-48 bg-surface" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Skeleton className="lg:col-span-8 h-96 rounded-none bg-surface" />
-          <Skeleton className="lg:col-span-4 h-96 rounded-none bg-surface" />
+        <Skeleton className="bg-surface h-8 w-48" />
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <Skeleton className="bg-surface h-96 rounded-none lg:col-span-8" />
+          <Skeleton className="bg-surface h-96 rounded-none lg:col-span-4" />
         </div>
       </div>
     );
@@ -164,12 +164,12 @@ export function SellerOrdersPage() {
 
   if (isErrorOrders) {
     return (
-      <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-6 sm:p-10">
         <Alert
           variant="destructive"
           className="border-destructive bg-destructive/10 text-destructive rounded-none"
         >
-          <AlertCircle className="h-5 w-5 text-destructive" />
+          <AlertCircle className="text-destructive h-5 w-5" />
           <AlertTitle>Error al cargar pedidos</AlertTitle>
           <AlertDescription>
             {errorOrders instanceof Error
@@ -183,7 +183,7 @@ export function SellerOrdersPage() {
           pill
           className="border-border text-foreground hover:bg-border rounded-full"
         >
-          <RefreshCw className="h-4 w-4 mr-2" /> Reintentar
+          <RefreshCw className="mr-2 h-4 w-4" /> Reintentar
         </Button>
       </div>
     );
@@ -198,22 +198,22 @@ export function SellerOrdersPage() {
         : 0;
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado de Pedidos ───────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <div className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Pedidos Recibidos
             </h1>
             <Badge
               variant="outline"
-              className="border-border text-brand font-mono text-xs rounded-full"
+              className="border-border text-brand rounded-full font-mono text-xs"
             >
               {allOrders.length} Totales
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
+          <p className="text-foreground-muted text-sm">
             Líneas vendidas, liquidación subtotal y estado de orden de compra (ADR-0013).
           </p>
         </div>
@@ -227,34 +227,34 @@ export function SellerOrdersPage() {
           className="border-border text-foreground-muted hover:text-foreground rounded-full"
         >
           <RefreshCw
-            className={`h-4 w-4 mr-2 ${isFetchingOrders ? 'animate-spin' : ''}`}
+            className={`mr-2 h-4 w-4 ${isFetchingOrders ? 'animate-spin' : ''}`}
           />
           Refrescar
         </Button>
       </div>
 
       {/* ── Composición Asimétrica Split-Frame (65% / 35%) ────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Lado Izquierdo (65%): Listado de Pedidos ────────────────────── */}
-        <section className="lg:col-span-8 space-y-6">
+        <section className="space-y-6 lg:col-span-8">
           {/* Filtros */}
-          <div className="space-y-3 rounded-none border border-border bg-surface p-3.5 shadow-2xs">
-            <div className="flex flex-col sm:flex-row gap-3">
+          <div className="border-border bg-surface space-y-3 rounded-none border p-3.5 shadow-2xs">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted" />
+                <Search className="text-foreground-muted absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
                 <Input
                   type="text"
                   placeholder="Buscar por ID de pedido..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-surface-muted/50 border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-full text-sm"
+                  className="bg-surface-muted/50 border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-full pl-10 text-sm"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as 'All' | OrderStatus)}
                 aria-label="Filtrar por estado del pedido"
-                className="bg-surface-muted/50 border border-border text-foreground text-xs rounded-full px-3.5 py-2 focus:outline-none focus:border-brand"
+                className="bg-surface-muted/50 border-border text-foreground focus:border-brand rounded-full border px-3.5 py-2 text-xs focus:outline-none"
               >
                 <option value="All">Todos los estados</option>
                 {Object.values(OrderStatus)
@@ -268,9 +268,9 @@ export function SellerOrdersPage() {
             </div>
 
             {/* Fila Secundaria: Filtros de Rango de Monto, Volumen y Orden */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-border/60 text-xs">
+            <div className="border-border/60 flex flex-wrap items-center justify-between gap-2.5 border-t pt-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-foreground-muted">
+                <span className="text-foreground-muted font-mono text-[11px] font-medium tracking-wider uppercase">
                   Filtros:
                 </span>
                 <select
@@ -281,7 +281,7 @@ export function SellerOrdersPage() {
                       e.target.value as 'All' | 'under-100k' | '100k-500k' | 'over-500k',
                     )
                   }
-                  className="rounded-lg border border-border bg-background/80 px-2.5 py-1 text-xs text-foreground focus:border-brand focus:outline-none"
+                  className="border-border bg-background/80 text-foreground focus:border-brand rounded-lg border px-2.5 py-1 text-xs focus:outline-none"
                 >
                   <option value="All">Todos los montos</option>
                   <option value="under-100k">Micro-ventas (&lt; $100.000)</option>
@@ -295,7 +295,7 @@ export function SellerOrdersPage() {
                   onChange={(e) =>
                     setItemCountFilter(e.target.value as 'All' | 'single' | 'multiple')
                   }
-                  className="rounded-lg border border-border bg-background/80 px-2.5 py-1 text-xs text-foreground focus:border-brand focus:outline-none"
+                  className="border-border bg-background/80 text-foreground focus:border-brand rounded-lg border px-2.5 py-1 text-xs focus:outline-none"
                 >
                   <option value="All">Todos los volúmenes</option>
                   <option value="single">Pedido simple (1 ítem)</option>
@@ -310,7 +310,7 @@ export function SellerOrdersPage() {
                       e.target.value as 'recent' | 'highest-amount' | 'lowest-amount',
                     )
                   }
-                  className="rounded-lg border border-border bg-background/80 px-2.5 py-1 text-xs text-foreground focus:border-brand focus:outline-none"
+                  className="border-border bg-background/80 text-foreground focus:border-brand rounded-lg border px-2.5 py-1 text-xs focus:outline-none"
                 >
                   <option value="recent">Más recientes</option>
                   <option value="highest-amount">Mayor importe</option>
@@ -322,7 +322,7 @@ export function SellerOrdersPage() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="text-xs text-foreground-muted hover:text-danger flex items-center gap-1 font-mono"
+                  className="text-foreground-muted hover:text-danger flex items-center gap-1 font-mono text-xs"
                 >
                   Limpiar filtros
                 </button>
@@ -355,23 +355,23 @@ export function SellerOrdersPage() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedOrderId(order.id)}
-                    className={`rounded-none border p-5 cursor-pointer block w-full text-left transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                    className={`focus-visible:ring-brand block w-full cursor-pointer rounded-none border p-5 text-left transition-all focus-visible:ring-2 focus-visible:outline-none ${
                       isSelected
-                        ? 'border-brand bg-surface-muted/60 shadow-md shadow-brand/5'
+                        ? 'border-brand bg-surface-muted/60 shadow-brand/5 shadow-md'
                         : 'border-border bg-surface hover:border-brand/40 hover:bg-surface-muted/30'
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm font-bold text-foreground">
+                          <span className="text-foreground font-mono text-sm font-bold">
                             #{order.id.substring(0, 8)}
                           </span>
                           <StatusBadge tone={TONOS_DE_ESTADO_DE_PEDIDO[order.status]}>
                             {NOMBRES_DE_ESTADO_DE_PEDIDO[order.status]}
                           </StatusBadge>
                         </div>
-                        <div className="text-xs text-foreground-muted flex items-center gap-2">
+                        <div className="text-foreground-muted flex items-center gap-2 text-xs">
                           <span>{new Date(order.createdAt).toLocaleString()}</span>
                           <span>•</span>
                           <span>
@@ -380,10 +380,10 @@ export function SellerOrdersPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-4">
+                      <div className="flex items-center justify-between gap-4 sm:justify-end">
                         <div className="text-right">
-                          <div className="text-xs text-foreground-muted">Monto Total</div>
-                          <div className="text-sm font-mono font-semibold text-brand">
+                          <div className="text-foreground-muted text-xs">Monto Total</div>
+                          <div className="text-brand font-mono text-sm font-semibold">
                             <MoneyAmount
                               amount={order.totalAmount}
                               currency={order.currency}
@@ -413,40 +413,40 @@ export function SellerOrdersPage() {
         </section>
 
         {/* Lado Derecho (35%): Ficha SellerOrderView (AD) ──────── */}
-        <aside className="lg:col-span-4 space-y-6">
+        <aside className="space-y-6 lg:col-span-4">
           {isLoadingDetail ? (
-            <div className="rounded-none border border-border bg-surface p-6 space-y-4 shadow-2xs">
-              <Skeleton className="h-6 w-32 bg-surface-muted" />
-              <Skeleton className="h-24 rounded-none bg-surface-muted" />
-              <Skeleton className="h-40 rounded-none bg-surface-muted" />
+            <div className="border-border bg-surface space-y-4 rounded-none border p-6 shadow-2xs">
+              <Skeleton className="bg-surface-muted h-6 w-32" />
+              <Skeleton className="bg-surface-muted h-24 rounded-none" />
+              <Skeleton className="bg-surface-muted h-40 rounded-none" />
             </div>
           ) : activeOrder ? (
-            <div className="rounded-none border border-border bg-surface p-6 space-y-6 shadow-2xs">
-              <div className="space-y-1 pb-4 border-b border-border">
+            <div className="border-border bg-surface space-y-6 rounded-none border p-6 shadow-2xs">
+              <div className="border-border space-y-1 border-b pb-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-foreground font-sans">
+                  <h2 className="text-foreground font-sans text-base font-bold">
                     Detalle de Liquidación
                   </h2>
                   <StatusBadge tone={TONOS_DE_ESTADO_DE_PEDIDO[activeOrder.status]}>
                     {NOMBRES_DE_ESTADO_DE_PEDIDO[activeOrder.status]}
                   </StatusBadge>
                 </div>
-                <p className="font-mono text-xs text-brand truncate">
+                <p className="text-brand truncate font-mono text-xs">
                   ID: {activeOrder.id}
                 </p>
-                <p className="text-[11px] text-foreground-muted">
+                <p className="text-foreground-muted text-[11px]">
                   Creado: {new Date(activeOrder.createdAt).toLocaleString()}
                 </p>
               </div>
 
               {/* Líneas Propias Vendidas */}
               <div className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground-muted">
+                <h3 className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
                   Mis productos vendidos
                 </h3>
 
                 {!activeOrder.items || activeOrder.items.length === 0 ? (
-                  <p className="text-xs text-foreground-muted italic">
+                  <p className="text-foreground-muted text-xs italic">
                     Sin líneas de variantes especificadas.
                   </p>
                 ) : (
@@ -457,20 +457,20 @@ export function SellerOrdersPage() {
                       return (
                         <div
                           key={item.id ?? item.variantId}
-                          className="rounded-none border border-border bg-surface-muted/30 p-3 space-y-1"
+                          className="border-border bg-surface-muted/30 space-y-1 rounded-none border p-3"
                         >
-                          <div className="flex justify-between items-start gap-2">
-                            <span className="text-xs font-medium text-foreground">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-foreground text-xs font-medium">
                               {info?.name ?? 'Variante en Pedido'}
                             </span>
-                            <span className="text-xs font-mono font-semibold text-brand">
+                            <span className="text-brand font-mono text-xs font-semibold">
                               <MoneyAmount
                                 amount={item.totalPrice}
                                 currency={activeOrder.currency}
                               />
                             </span>
                           </div>
-                          <div className="flex justify-between text-[11px] text-foreground-muted font-mono">
+                          <div className="text-foreground-muted flex justify-between font-mono text-[11px]">
                             <span>
                               SKU: {info?.sku ?? item.variantId.substring(0, 8)}
                             </span>
@@ -490,27 +490,27 @@ export function SellerOrdersPage() {
               </div>
 
               {/* Subtotal Liquidable del Vendedor */}
-              <div className="rounded-none border border-border bg-surface-muted/40 p-4 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-medium text-foreground-muted">
+              <div className="border-border bg-surface-muted/40 space-y-2 rounded-none border p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-foreground-muted text-xs font-medium">
                     Subtotal Vendedor
                   </span>
-                  <span className="text-base font-mono font-bold text-foreground">
+                  <span className="text-foreground font-mono text-base font-bold">
                     <MoneyAmount
                       amount={vendorSubtotal}
                       currency={activeOrder.currency}
                     />
                   </span>
                 </div>
-                <p className="text-[11px] text-foreground-muted">
+                <p className="text-foreground-muted text-[11px]">
                   Monto bruto atribuido a tus productos antes de comisiones de plataforma.
                 </p>
               </div>
 
               {/* Cumplimiento AD*/}
-              <div className="flex items-start gap-2.5 rounded-none border border-border bg-surface-muted/30 p-3.5">
-                <ShieldCheck className="h-4 w-4 text-brand shrink-0 mt-0.5" />
-                <p className="text-[11px] text-foreground-muted leading-relaxed">
+              <div className="border-border bg-surface-muted/30 flex items-start gap-2.5 rounded-none border p-3.5">
+                <ShieldCheck className="text-brand mt-0.5 h-4 w-4 shrink-0" />
+                <p className="text-foreground-muted text-[11px] leading-relaxed">
                   Tus datos están protegidos: Los datos del comprador y los importes de
                   otros vendedores no se muestran en tu panel, garantizando la privacidad
                   en tu liquidación.
@@ -518,7 +518,7 @@ export function SellerOrdersPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-none border border-border bg-surface p-8 text-center text-sm text-foreground-muted shadow-2xs">
+            <div className="border-border bg-surface text-foreground-muted rounded-none border p-8 text-center text-sm shadow-2xs">
               Selecciona un pedido para inspeccionar su liquidación.
             </div>
           )}

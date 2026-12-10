@@ -21,7 +21,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
       title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      className="h-8 w-8 rounded-full p-0 text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+      className="text-foreground-muted hover:bg-surface-muted hover:text-foreground h-8 w-8 rounded-full p-0 transition-colors"
     >
       {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </Button>

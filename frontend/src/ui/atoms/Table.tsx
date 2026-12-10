@@ -31,7 +31,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
     <thead
       data-slot="table-header"
       className={cn(
-        '[&_tr]:border-b [&_tr]:border-border bg-surface-muted/50',
+        '[&_tr]:border-border bg-surface-muted/50 [&_tr]:border-b',
         className,
       )}
       {...props}
@@ -43,7 +43,7 @@ function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn('[&_tr:last-child]:border-0 divide-y divide-border', className)}
+      className={cn('divide-border divide-y [&_tr:last-child]:border-0', className)}
       {...props}
     />
   );
@@ -54,7 +54,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        'border-t border-border bg-surface-muted/50 font-medium [&>tr]:last:border-b-0',
+        'border-border bg-surface-muted/50 border-t font-medium [&>tr]:last:border-b-0',
         className,
       )}
       {...props}
@@ -67,7 +67,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot="table-row"
       className={cn(
-        'border-b border-border transition-colors hover:bg-surface-muted/40 has-aria-expanded:bg-surface-muted/50 data-[state=selected]:bg-surface-muted/60',
+        'border-border hover:bg-surface-muted/40 has-aria-expanded:bg-surface-muted/50 data-[state=selected]:bg-surface-muted/60 border-b transition-colors',
         className,
       )}
       {...props}
@@ -96,8 +96,8 @@ function TableHead({
       data-density={density}
       scope={scope}
       className={`${cn(
-        'align-middle font-semibold uppercase tracking-[0.08em] text-foreground-muted whitespace-nowrap [&:has([role=checkbox])]:pr-0',
-        numeric ? 'text-right tabular-nums font-mono' : 'text-left',
+        'text-foreground-muted align-middle font-semibold tracking-[0.08em] whitespace-nowrap uppercase [&:has([role=checkbox])]:pr-0',
+        numeric ? 'text-right font-mono tabular-nums' : 'text-left',
         density === 'compact' ? 'h-8 px-3 py-1.5' : 'h-10 px-4 py-2.5',
         className,
       )} text-caption`}
@@ -125,9 +125,9 @@ function TableCell({
       data-slot="table-cell"
       data-density={density}
       className={cn(
-        'align-middle whitespace-nowrap text-sm text-foreground [&:has([role=checkbox])]:pr-0',
+        'text-foreground align-middle text-sm whitespace-nowrap [&:has([role=checkbox])]:pr-0',
         density === 'compact' ? 'px-3 py-1.5' : 'px-4 py-2.5',
-        numeric && 'text-right tabular-nums font-mono',
+        numeric && 'text-right font-mono tabular-nums',
         className,
       )}
       {...props}
@@ -139,7 +139,7 @@ function TableCaption({ className, ...props }: React.ComponentProps<'caption'>) 
   return (
     <caption
       data-slot="table-caption"
-      className={`${cn('mt-4 text-foreground-muted', className)} text-caption`}
+      className={`${cn('text-foreground-muted mt-4', className)} text-caption`}
       {...props}
     />
   );

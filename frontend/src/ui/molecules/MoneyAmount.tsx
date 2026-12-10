@@ -42,7 +42,7 @@ function MoneyAmount({
       data-slot="money-amount"
       data-currency={currency}
       className={cn(
-        'tabular-nums font-semibold tracking-tight inline-flex items-baseline',
+        'inline-flex items-baseline font-semibold tracking-tight tabular-nums',
         className,
       )}
       {...props}

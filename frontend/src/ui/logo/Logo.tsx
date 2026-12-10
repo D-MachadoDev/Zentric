@@ -18,17 +18,17 @@ export const Logo = forwardRef<HTMLSpanElement, LogoProps>(function Logo(
       data-role={
         normalizedRole && normalizedRole !== 'buyer' ? normalizedRole : undefined
       }
-      className={cn('inline-flex items-center text-foreground', className)}
+      className={cn('text-foreground inline-flex items-center', className)}
       data-testid="logo"
       {...props}
     >
       {showMark ? (
-        <LogoMark userRole={userRole} className="size-7 shrink-0 mr-2" />
+        <LogoMark userRole={userRole} className="mr-2 size-7 shrink-0" />
       ) : null}
       <span className="flex flex-col leading-none">
         <LogoWordmark className="text-2xl sm:text-[1.75rem]" />
         {showTagline ? (
-          <span className="mt-1 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-foreground/55">
+          <span className="text-foreground/55 mt-1 font-mono text-[0.625rem] tracking-[0.14em] uppercase">
             Sistema Operativo para Comercio
           </span>
         ) : null}

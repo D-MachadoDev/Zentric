@@ -59,11 +59,11 @@ export function Pagination({
   return (
     <nav
       aria-label={ariaLabel}
-      className={`flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between ${className ?? ''}`}
+      className={`border-border flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between ${className ?? ''}`}
     >
-      <p className="text-xs text-foreground-muted tabular-nums" aria-live="polite">
-        Página <span className="font-semibold text-foreground">{activePage}</span> de{' '}
-        <span className="font-semibold text-foreground">{totalPages}</span>
+      <p className="text-foreground-muted text-xs tabular-nums" aria-live="polite">
+        Página <span className="text-foreground font-semibold">{activePage}</span> de{' '}
+        <span className="text-foreground font-semibold">{totalPages}</span>
         <span aria-hidden="true"> · </span>
         <span className="text-foreground">{totalItems}</span> {itemLabel}
       </p>
@@ -86,7 +86,7 @@ export function Pagination({
               <li
                 key={key}
                 aria-hidden="true"
-                className="px-1 text-xs text-foreground-subtle"
+                className="text-foreground-subtle px-1 text-xs"
               >
                 …
               </li>
@@ -99,7 +99,7 @@ export function Pagination({
                   aria-current={slot === activePage ? 'page' : undefined}
                   className={`h-8 min-w-8 rounded-full px-2 text-xs font-medium tabular-nums transition-colors ${
                     slot === activePage
-                      ? 'bg-brand font-semibold text-primary-foreground'
+                      ? 'bg-brand text-primary-foreground font-semibold'
                       : 'text-foreground-muted hover:bg-surface-muted hover:text-foreground'
                   }`}
                 >

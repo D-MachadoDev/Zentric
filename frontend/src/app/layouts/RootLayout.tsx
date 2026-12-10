@@ -23,7 +23,7 @@ const TanStackRouterDevtools = import.meta.env.DEV
  */
 export function RootLayout({ children }: { children?: ReactNode }) {
   return (
-    <div className="flex min-h-full flex-col bg-background text-foreground antialiased">
+    <div className="bg-background text-foreground flex min-h-full flex-col antialiased">
       <TopProgressBar />
       {children}
       {import.meta.env.DEV && (

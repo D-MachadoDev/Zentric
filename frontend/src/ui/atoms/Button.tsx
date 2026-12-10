@@ -5,25 +5,25 @@ import { cn } from '../lib/cn';
 import { Spinner, type SpinnerSize } from './Spinner';
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:not-aria-[haspopup]:translate-y-px active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-destructive/30 aria-invalid:ring-danger/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-offset-background aria-invalid:border-destructive aria-invalid:border-danger aria-invalid:ring-destructive/30 aria-invalid:ring-danger/30 inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98] active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         primary:
-          'bg-primary text-primary-foreground font-semibold shadow-xs hover:bg-brand-strong hover:brightness-105 active:scale-[0.98]',
+          'bg-primary text-primary-foreground hover:bg-brand-strong font-semibold shadow-xs hover:brightness-105 active:scale-[0.98]',
         default:
-          'bg-primary text-primary-foreground font-semibold shadow-xs hover:bg-brand-strong hover:brightness-105 active:scale-[0.98]',
+          'bg-primary text-primary-foreground hover:bg-brand-strong font-semibold shadow-xs hover:brightness-105 active:scale-[0.98]',
         secondary:
-          'bg-secondary text-secondary-foreground shadow-xs hover:bg-surface-muted/90 active:scale-[0.98]',
+          'bg-secondary text-secondary-foreground hover:bg-surface-muted/90 shadow-xs active:scale-[0.98]',
         outline:
-          'border border-border/80 bg-surface text-foreground shadow-xs hover:bg-surface-muted hover:border-border hover:text-foreground active:scale-[0.98]',
+          'border-border/80 bg-surface text-foreground hover:bg-surface-muted hover:border-border hover:text-foreground border shadow-xs active:scale-[0.98]',
         ghost: 'hover:bg-surface-muted hover:text-foreground active:scale-[0.98]',
         danger:
-          'bg-destructive/15 text-destructive border border-destructive/30 shadow-xs hover:bg-destructive/25 active:scale-[0.98]',
+          'bg-destructive/15 text-destructive border-destructive/30 hover:bg-destructive/25 border shadow-xs active:scale-[0.98]',
         destructive:
-          'bg-destructive/15 text-destructive border border-destructive/30 shadow-xs hover:bg-destructive/25 active:scale-[0.98]',
+          'bg-destructive/15 text-destructive border-destructive/30 hover:bg-destructive/25 border shadow-xs active:scale-[0.98]',
         subtle:
-          'bg-brand/10 text-brand border border-brand/20 shadow-xs hover:bg-brand/20 active:scale-[0.98]',
+          'bg-brand/10 text-brand border-brand/20 hover:bg-brand/20 border shadow-xs active:scale-[0.98]',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
@@ -47,7 +47,7 @@ const buttonVariants = cva(
     },
     compoundVariants: [
       // Compact density overrides
-      { density: 'compact', size: 'sm', className: 'h-7 gap-1 px-2.5 text-2xs' },
+      { density: 'compact', size: 'sm', className: 'text-2xs h-7 gap-1 px-2.5' },
       { density: 'compact', size: 'md', className: 'h-8 gap-1.5 px-3 text-xs' },
       { density: 'compact', size: 'default', className: 'h-8 gap-1.5 px-3 text-xs' },
       { density: 'compact', size: 'lg', className: 'h-9 gap-2 px-3.5 text-sm' },
@@ -164,7 +164,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-invalid={isError ? 'true' : props['aria-invalid']}
         className={cn(
           buttonVariants({ variant, size, density }),
-          pill && 'rounded-full rounded-[30px]',
+          pill && 'rounded-[30px] rounded-full',
           fillOnHover && 'btn-fill-hover',
           className,
         )}
