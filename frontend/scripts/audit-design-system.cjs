@@ -6,8 +6,8 @@
  * Retorna codigo 0 si todas las validaciones son exitosas, o 1 en caso de fallos.
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const REPO = path.resolve(ROOT, '..');
@@ -237,7 +237,7 @@ if (!exists(THEME)) {
     } else {
       fail(
         `${token} declara ${light} (claro) y ${dark} (oscuro)`,
-        `Claro=${inLight ? 'OK' : 'FALTA ' + light} | Oscuro=${inDark ? 'OK' : 'FALTA ' + dark}`,
+        `Claro=${inLight ? 'OK' : `FALTA ${light}`} | Oscuro=${inDark ? 'OK' : `FALTA ${dark}`}`,
         THEME,
       );
     }
@@ -757,7 +757,7 @@ if (!exists(SDD_DIR)) {
 
 // Generacion de reporte de auditoria
 function report() {
-  console.log('\n' + '='.repeat(78));
+  console.log(`\n${'='.repeat(78)}`);
   console.log('  AUDITORIA DE DESIGN SYSTEM - ZENTRIC');
   console.log('  Ley: frontendSDD/Frontend-Design-System.md §9 (Anexo funcional Owner)');
   console.log('='.repeat(78));
@@ -782,7 +782,7 @@ function report() {
     tw += cat.warn;
   }
 
-  console.log('\n' + '='.repeat(78));
+  console.log(`\n${'='.repeat(78)}`);
   console.log(`  TOTAL  ${tp} ok  |  ${tf} fallo(s)  |  ${tw} aviso(s)`);
   console.log('='.repeat(78));
 

@@ -817,7 +817,7 @@ if (rmq.mobileOnly.includes('639px') && rmq.tabletOnly.includes('768px')) {
 // ============================================================================
 // Summary and Verdict
 // ============================================================================
-console.log('\n' + '='.repeat(80));
+console.log(`\n${'='.repeat(80)}`);
 console.log('CHALLENGE EXECUTION SUMMARY');
 console.log('='.repeat(80));
 console.log(

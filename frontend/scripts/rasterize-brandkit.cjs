@@ -5,9 +5,9 @@
  * estandar (16x16 a 512x512) y assets de Open Graph.
  */
 
-const fs = require('fs');
-const path = require('path');
-const { createRequire } = require('module');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createRequire } = require('node:module');
 
 const appRequire = createRequire(
   path.join(__dirname, '..', 'apps', 'frontend', 'package.json'),

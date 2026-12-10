@@ -330,7 +330,7 @@ export function CategoryCircleRail({
         >
           {itemsToRender.slice(0, 10).map((cat) => {
             const isSelected = selectedCategory === cat.id;
-            const meta = getCategoryMeta(cat.id + ' ' + cat.name);
+            const meta = getCategoryMeta(`${cat.id} ${cat.name}`);
 
             return (
               <button
