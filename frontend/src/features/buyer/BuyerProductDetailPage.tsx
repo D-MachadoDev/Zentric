@@ -199,9 +199,7 @@ export function BuyerProductDetailPage() {
   const availableStock = activeVariant?.availableStock;
   const maxStock = availableStock !== undefined ? availableStock : 999;
   const isSoldOut =
-    !activeVariant ||
-    !activeVariant.canBeSold ||
-    (availableStock !== undefined && availableStock <= 0);
+    !activeVariant?.canBeSold || (availableStock !== undefined && availableStock <= 0);
   const isExceedingStock = !isSoldOut && quantity > maxStock;
 
   const { mutate: trackProductView } = useTrackProductViewMutation();
@@ -218,7 +216,7 @@ export function BuyerProductDetailPage() {
   const unitPrice = activeVariant?.price ?? product?.price ?? 0;
 
   const handleAddToCart = async () => {
-    if (!activeVariant || !activeVariant.canBeSold || !product) return;
+    if (!activeVariant?.canBeSold || !product) return;
 
     if (availableStock !== undefined && availableStock <= 0) {
       setFeedback({
@@ -282,7 +280,7 @@ export function BuyerProductDetailPage() {
   const [isBuyingNow, setIsBuyingNow] = useState(false);
 
   const handleBuyNow = async () => {
-    if (!activeVariant || !activeVariant.canBeSold || !product) return;
+    if (!activeVariant?.canBeSold || !product) return;
 
     if (availableStock !== undefined && availableStock <= 0) {
       setFeedback({

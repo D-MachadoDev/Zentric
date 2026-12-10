@@ -127,11 +127,11 @@ export function SellerFulfillmentsPage() {
 
       const matchesWarehouse =
         warehouseFilter === 'All' ||
-        (f.shipments && f.shipments.some((s) => s.warehouseId === warehouseFilter));
+        f.shipments?.some((s) => s.warehouseId === warehouseFilter);
 
-      const hasTracking =
-        f.shipments &&
-        f.shipments.some((s) => !!s.trackingNumber && s.trackingNumber.trim() !== '');
+      const hasTracking = f.shipments?.some(
+        (s) => !!s.trackingNumber && s.trackingNumber.trim() !== '',
+      );
 
       const matchesTracking =
         trackingFilter === 'All' ||
