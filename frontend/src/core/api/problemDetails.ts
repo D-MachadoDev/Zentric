@@ -24,21 +24,21 @@ export function toApiError(status: number, body: string): ProblemDetailsError {
   }
 
   const detail =
-    firstString(problem['detail']) ??
-    firstString(problem['title']) ??
-    flattenValidationErrors(problem['errors']) ??
+    firstString(problem.detail) ??
+    firstString(problem.title) ??
+    flattenValidationErrors(problem.errors) ??
     fallback;
 
   const title =
-    firstString(problem['title']) ??
+    firstString(problem.title) ??
     (status >= 500 ? 'Error del servidor' : 'Error de solicitud');
 
-  const traceId = firstString(problem['traceId']);
-  const code = firstString(problem['code']);
-  const type = firstString(problem['type']);
-  const instance = firstString(problem['instance']);
-  const errors = isRecord(problem['errors'])
-    ? (problem['errors'] as Record<string, string[]>)
+  const traceId = firstString(problem.traceId);
+  const code = firstString(problem.code);
+  const type = firstString(problem.type);
+  const instance = firstString(problem.instance);
+  const errors = isRecord(problem.errors)
+    ? (problem.errors as Record<string, string[]>)
     : undefined;
 
   const data: ProblemDetailsData = {

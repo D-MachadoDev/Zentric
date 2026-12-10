@@ -5,8 +5,8 @@
  * y produce tokens consumibles en formato JSON, CSS y configuracion de Tailwind.
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const REPO = path.resolve(ROOT, '..');
@@ -55,9 +55,9 @@ function parseFromThemeCss() {
 
   const roles = {
     buyer: {
-      light: lightVars['brand'] ?? '#0F766E',
+      light: lightVars.brand ?? '#0F766E',
       lightHover: lightVars['brand-strong'] ?? '#0B5D56',
-      dark: darkVars['brand'] ?? '#2DD4BF',
+      dark: darkVars.brand ?? '#2DD4BF',
       darkHover: darkVars['brand-strong'] ?? '#5EEAD4',
     },
   };
@@ -71,12 +71,12 @@ function parseFromThemeCss() {
     );
     const lv = parseVars(lightScope?.[1] ?? '');
     const dv = parseVars(darkScope?.[1] ?? '');
-    if (lv['brand'] && dv['brand']) {
+    if (lv.brand && dv.brand) {
       roles[role] = {
-        light: lv['brand'],
-        lightHover: lv['brand-strong'] ?? lv['brand'],
-        dark: dv['brand'],
-        darkHover: dv['brand-strong'] ?? dv['brand'],
+        light: lv.brand,
+        lightHover: lv['brand-strong'] ?? lv.brand,
+        dark: dv.brand,
+        darkHover: dv['brand-strong'] ?? dv.brand,
       };
     }
   }

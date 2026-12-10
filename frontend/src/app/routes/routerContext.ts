@@ -33,7 +33,7 @@ export interface LoginSearch {
 }
 
 export function parseLoginSearch(search: Record<string, unknown>): LoginSearch {
-  const avisoRaw = search['aviso'];
+  const avisoRaw = search.aviso;
   const aviso: LoginAviso | undefined =
     avisoRaw === 'sin-sesion' ||
     avisoRaw === 'expirada' ||
@@ -43,7 +43,7 @@ export function parseLoginSearch(search: Record<string, unknown>): LoginSearch {
       ? (avisoRaw as LoginAviso)
       : undefined;
 
-  const redirectRaw = search['redirect'];
+  const redirectRaw = search.redirect;
   const redirect =
     typeof redirectRaw === 'string' && redirectRaw.startsWith('/')
       ? redirectRaw
