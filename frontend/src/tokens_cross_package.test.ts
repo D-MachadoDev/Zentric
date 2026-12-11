@@ -1,67 +1,66 @@
-import { describe, it, expect } from 'vitest';
+// Test consumer imports from @zentric/ui root
+import {
+  breakpointValues as rootBreakpointValues,
+  colors as rootColors,
+  density as rootDensity,
+  mediaQueries as rootMediaQueries,
+  radii as rootRadii,
+  radiusValues as rootRadiusValues,
+  rangeMediaQueries as rootRangeMediaQueries,
+  screenBreakpoints as rootScreenBreakpoints,
+  shadows as rootShadows,
+  spacing as rootSpacing,
+  tokenBreakpoints as rootTokenBreakpoints,
+  typography as rootTypography,
+} from '@zentric/ui';
 
 // Test consumer imports from @zentric/ui/tokens
 import {
-  colors,
-  darkColors,
-  roleAccents,
-  neutralScale,
+  type BreakpointToken,
   brandScales,
-  statusScales,
-  typography,
-  typeScale,
-  typographySpecs,
-  fontWeights,
-  lineHeights,
-  letterSpacing,
+  breakpointValues,
+  type ColorScale,
+  type ColorScaleStep,
+  type ColorToken,
+  colors,
+  type DarkColorToken,
+  darkColors,
   dataFontFamily,
-  space,
-  spacing,
   density,
-  rowHeight,
-  rowHeightCompact,
   durations,
-  transitions,
-  radii,
-  radiusValues,
+  fontWeights,
   getRadius,
   getRadiusCss,
-  shadows,
-  shadowsLight,
-  shadowsDark,
-  tokenBreakpoints,
-  screenBreakpoints,
-  breakpointValues,
+  letterSpacing,
+  lineHeights,
   mediaQueries,
-  rangeMediaQueries,
-  type ColorToken,
-  type DarkColorToken,
-  type RoleAccent,
-  type ColorScaleStep,
-  type ColorScale,
-  type SemanticStatus,
-  type TypeScaleToken,
-  type SpacingToken,
+  neutralScale,
   type RadiusToken,
+  type RoleAccent,
+  radii,
+  radiusValues,
+  rangeMediaQueries,
+  roleAccents,
+  rowHeight,
+  rowHeightCompact,
+  type SemanticStatus,
   type ShadowToken,
-  type BreakpointToken,
+  type SpacingToken,
+  screenBreakpoints,
+  shadows,
+  shadowsDark,
+  shadowsLight,
+  space,
+  spacing,
+  statusScales,
+  type TypeScaleToken,
+  tokenBreakpoints,
+  transitions,
+  typeScale,
+  typography,
+  typographySpecs,
 } from '@zentric/ui/tokens';
-
-// Test consumer imports from @zentric/ui root
-import {
-  colors as rootColors,
-  typography as rootTypography,
-  spacing as rootSpacing,
-  radii as rootRadii,
-  shadows as rootShadows,
-  density as rootDensity,
-  mediaQueries as rootMediaQueries,
-  radiusValues as rootRadiusValues,
-  tokenBreakpoints as rootTokenBreakpoints,
-  screenBreakpoints as rootScreenBreakpoints,
-  breakpointValues as rootBreakpointValues,
-  rangeMediaQueries as rootRangeMediaQueries,
-} from '@zentric/ui';
+import { describe, expect, it } from 'vitest';
 
 describe('Cross-Package Consumer Imports (@zentric/frontend -> @zentric/ui)', () => {
   it('successfully consumes tokens from @zentric/ui/tokens in frontend app', () => {
@@ -102,7 +101,9 @@ describe('Cross-Package Consumer Imports (@zentric/frontend -> @zentric/ui)', ()
     expect(screenBreakpoints.md).toBe(768);
     expect(breakpointValues.lg).toBe('1024px');
     expect(mediaQueries.xl).toBe('(min-width: 1280px)');
-    expect(rangeMediaQueries.tabletOnly).toBe('(min-width: 768px) and (max-width: 1023px)');
+    expect(rangeMediaQueries.tabletOnly).toBe(
+      '(min-width: 768px) and (max-width: 1023px)',
+    );
   });
 
   it('successfully consumes re-exported tokens from @zentric/ui root in frontend app', () => {

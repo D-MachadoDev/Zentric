@@ -1,4 +1,4 @@
-import { RotateCcw, ShieldCheck, Truck, type LucideIcon } from 'lucide-react';
+import { type LucideIcon, RotateCcw, ShieldCheck, Truck } from 'lucide-react';
 
 interface Guarantee {
   Icon: LucideIcon;
@@ -35,19 +35,23 @@ export function CatalogTrustStrip() {
   return (
     <section
       aria-label="Garantías Institucionales"
-      className="rounded-2xl border border-border/80 bg-surface p-6 sm:p-8 shadow-2xs"
+      className="border-border/80 bg-surface rounded-2xl border p-6 shadow-2xs sm:p-8"
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
         {GUARANTEES.map(({ Icon, label, detail }) => (
           <div key={label} className="flex items-start gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-foreground">
-              <Icon className="h-5 w-5 text-foreground" strokeWidth={1.75} aria-hidden="true" />
+            <div className="text-foreground flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+              <Icon
+                className="text-foreground h-5 w-5"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+              <h4 className="text-foreground text-xs font-bold tracking-wider uppercase">
                 {label}
               </h4>
-              <p className="mt-1 text-xs text-foreground-muted leading-relaxed">
+              <p className="text-foreground-muted mt-1 text-xs leading-relaxed">
                 {detail}
               </p>
             </div>

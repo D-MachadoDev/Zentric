@@ -1,56 +1,56 @@
-import { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import {
-  useProductQuery,
-  useTrackProductViewMutation,
-  useSubmitProductReviewMutation,
-  useProductReviewsQuery,
-} from '../../core';
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  RatingStars,
+  Skeleton,
+} from '@zentric/ui';
 import {
-  useOrdersQuery,
-  useCreateCartMutation,
+  AlertCircle,
+  ArrowLeft,
+  Camera,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  FileCode,
+  Heart,
+  Package,
+  RotateCcw,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+  X,
+  Zap,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../app/providers/authContext';
+import {
+  getDefaultSession,
+  ProductType,
+  type ProductVariant,
   useAddCartItemMutation,
+  useCreateCartMutation,
+  useOrdersQuery,
+  useProductQuery,
+  useProductReviewsQuery,
+  useSubmitProductReviewMutation,
+  useTrackProductViewMutation,
 } from '../../core';
-import { getDefaultSession } from '../../core';
-import { ProductType, type ProductVariant } from '../../core';
+import { ProductGallery } from './components/ProductGallery';
+import { RecentlyViewedCarousel } from './components/RecentlyViewedCarousel';
+import { SlowWakeNotice } from './components/SlowWakeNotice';
+import { addGuestCartItem, setPendingGuestCheckout } from './guestCart';
 import {
   getProductImageUrl,
   getProductImageUrls,
   saveRecentlyViewedProduct,
 } from './productImages';
-import { addGuestCartItem, setPendingGuestCheckout } from './guestCart';
-import { ProductGallery } from './components/ProductGallery';
-import { RecentlyViewedCarousel } from './components/RecentlyViewedCarousel';
-import { SlowWakeNotice } from './components/SlowWakeNotice';
-import { useAuth } from '../../app/providers/authContext';
-import {
-  Button,
-  Badge,
-  Input,
-  Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  RatingStars,
-} from '@zentric/ui';
-import {
-  ArrowLeft,
-  ShoppingBag,
-  Package,
-  FileCode,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  ShieldCheck,
-  Truck,
-  RotateCcw,
-  Zap,
-  Heart,
-  ChevronDown,
-  Camera,
-  X,
-} from 'lucide-react';
 import { useFavorite } from './useFavorite';
+
 /**
  * Etiqueta legible de una variante para el comprador.
  *
@@ -124,6 +124,7 @@ export function BuyerProductDetailPage() {
   const buyBoxCtaRef = useRef<HTMLDivElement | null>(null);
   const [showStickyBuyBar, setShowStickyBuyBar] = useState(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-attach the observer when the product changes so it tracks the new Buy Box node
   useEffect(() => {
     const target = buyBoxCtaRef.current;
     if (!target || typeof IntersectionObserver === 'undefined') return;
@@ -198,9 +199,7 @@ export function BuyerProductDetailPage() {
   const availableStock = activeVariant?.availableStock;
   const maxStock = availableStock !== undefined ? availableStock : 999;
   const isSoldOut =
-    !activeVariant ||
-    !activeVariant.canBeSold ||
-    (availableStock !== undefined && availableStock <= 0);
+    !activeVariant?.canBeSold || (availableStock !== undefined && availableStock <= 0);
   const isExceedingStock = !isSoldOut && quantity > maxStock;
 
   const { mutate: trackProductView } = useTrackProductViewMutation();
@@ -217,7 +216,7 @@ export function BuyerProductDetailPage() {
   const unitPrice = activeVariant?.price ?? product?.price ?? 0;
 
   const handleAddToCart = async () => {
-    if (!activeVariant || !activeVariant.canBeSold || !product) return;
+    if (!activeVariant?.canBeSold || !product) return;
 
     if (availableStock !== undefined && availableStock <= 0) {
       setFeedback({
@@ -281,7 +280,7 @@ export function BuyerProductDetailPage() {
   const [isBuyingNow, setIsBuyingNow] = useState(false);
 
   const handleBuyNow = async () => {
-    if (!activeVariant || !activeVariant.canBeSold || !product) return;
+    if (!activeVariant?.canBeSold || !product) return;
 
     if (availableStock !== undefined && availableStock <= 0) {
       setFeedback({
@@ -488,6 +487,7 @@ export function BuyerProductDetailPage() {
               {product.averageRating !== undefined && product.averageRating > 0 ? (
                 <div
                   className="flex items-center gap-1.5"
+                  role="img"
                   aria-label={`Calificación promedio ${product.averageRating} de 5 estrellas`}
                 >
                   <RatingStars value={product.averageRating} readOnly size="sm" />
@@ -911,7 +911,7 @@ export function BuyerProductDetailPage() {
 
       {/* ── 4. BARRA CONTEXTUAL INFERIOR EN MÓVIL (solo aparece cuando el Buy Box sale de pantalla) ── */}
       {showStickyBuyBar && (
-        <div
+        <section
           aria-label="Barra de compra rápida móvil"
           className="border-border bg-surface fixed right-0 bottom-0 left-0 z-40 flex items-center justify-between gap-3 border-t px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] sm:hidden"
         >
@@ -941,7 +941,7 @@ export function BuyerProductDetailPage() {
             <ShoppingBag className="h-4 w-4" />
             {isSoldOut ? 'Agotado' : 'Agregar'}
           </Button>
-        </div>
+        </section>
       )}
 
       {/* ── 4. SECCIÓN INLINE DE RESEÑAS Y OPINIONES ── */}
@@ -1037,9 +1037,8 @@ export function BuyerProductDetailPage() {
                 >
                   Tu Calificación
                 </span>
-                <div
-                  className="flex items-center gap-2"
-                  role="group"
+                <fieldset
+                  className="m-0 flex min-w-0 items-center gap-2 border-0 p-0"
                   aria-labelledby="pdp-review-rating-label"
                 >
                   <RatingStars
@@ -1055,7 +1054,7 @@ export function BuyerProductDetailPage() {
                     {reviewRating === 1 && 'Malo, no lo recomiendo'}
                     {reviewRating === 0 && 'Selecciona de 1 a 5 estrellas'}
                   </span>
-                </div>
+                </fieldset>
               </div>
 
               {/* Textarea para escribir la opinión */}
@@ -1089,7 +1088,7 @@ export function BuyerProductDetailPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   {reviewImages.map((imgUrl, idx) => (
                     <div
-                      key={idx}
+                      key={imgUrl}
                       className="border-border/70 group relative size-16 overflow-hidden rounded-xl border sm:size-20"
                     >
                       <img
@@ -1217,9 +1216,9 @@ export function BuyerProductDetailPage() {
 
                   {rev.imageUrls && rev.imageUrls.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-1">
-                      {rev.imageUrls.map((img: string, i: number) => (
+                      {rev.imageUrls.map((img: string) => (
                         <img
-                          key={i}
+                          key={img}
                           src={img}
                           alt="Foto del comprador"
                           className="border-border/60 size-16 rounded-xl border object-cover sm:size-20"

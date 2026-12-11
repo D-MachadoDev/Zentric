@@ -91,34 +91,70 @@ export const MAX_PRODUCT_PHOTOS = 6;
 function curatedPhotos(name: string, type: ProductType): readonly string[] {
   const normalized = name.toLowerCase();
 
-  if (normalized.includes('cafetera') || normalized.includes('espresso') || normalized.includes('barista')) {
+  if (
+    normalized.includes('cafetera') ||
+    normalized.includes('espresso') ||
+    normalized.includes('barista')
+  ) {
     return CURATED_CATEGORY_PHOTOS.cafetera;
   }
-  if (normalized.includes('freidora') || normalized.includes('airfryer') || normalized.includes('cocina')) {
+  if (
+    normalized.includes('freidora') ||
+    normalized.includes('airfryer') ||
+    normalized.includes('cocina')
+  ) {
     return CURATED_CATEGORY_PHOTOS.freidora;
   }
   if (normalized.includes('aspiradora') || normalized.includes('robot')) {
     return CURATED_CATEGORY_PHOTOS.aspiradora;
   }
-  if (normalized.includes('tenis') || normalized.includes('calzado') || normalized.includes('zapatilla')) {
+  if (
+    normalized.includes('tenis') ||
+    normalized.includes('calzado') ||
+    normalized.includes('zapatilla')
+  ) {
     return CURATED_CATEGORY_PHOTOS.tenis;
   }
-  if (normalized.includes('morral') || normalized.includes('mochila') || normalized.includes('bolso')) {
+  if (
+    normalized.includes('morral') ||
+    normalized.includes('mochila') ||
+    normalized.includes('bolso')
+  ) {
     return CURATED_CATEGORY_PHOTOS.morral;
   }
-  if (normalized.includes('café') || normalized.includes('cafe') || normalized.includes('origen')) {
+  if (
+    normalized.includes('café') ||
+    normalized.includes('cafe') ||
+    normalized.includes('origen')
+  ) {
     return CURATED_CATEGORY_PHOTOS.cafe;
   }
-  if (normalized.includes('aceite') || normalized.includes('oliva') || normalized.includes('gourmet')) {
+  if (
+    normalized.includes('aceite') ||
+    normalized.includes('oliva') ||
+    normalized.includes('gourmet')
+  ) {
     return CURATED_CATEGORY_PHOTOS.aceite;
   }
-  if (normalized.includes('mancuerna') || normalized.includes('pesa') || normalized.includes('gym')) {
+  if (
+    normalized.includes('mancuerna') ||
+    normalized.includes('pesa') ||
+    normalized.includes('gym')
+  ) {
     return CURATED_CATEGORY_PHOTOS.mancuerna;
   }
-  if (normalized.includes('bicicleta') || normalized.includes('spinning') || normalized.includes('fitness')) {
+  if (
+    normalized.includes('bicicleta') ||
+    normalized.includes('spinning') ||
+    normalized.includes('fitness')
+  ) {
     return CURATED_CATEGORY_PHOTOS.bicicleta;
   }
-  if (normalized.includes('smart tv') || normalized.includes('oled') || normalized.includes('televisor')) {
+  if (
+    normalized.includes('smart tv') ||
+    normalized.includes('oled') ||
+    normalized.includes('televisor')
+  ) {
     return CURATED_CATEGORY_PHOTOS.tv;
   }
   if (normalized.includes('teclado') || normalized.includes('keyboard')) {
@@ -157,10 +193,18 @@ function curatedPhotos(name: string, type: ProductType): readonly string[] {
   ) {
     return CURATED_CATEGORY_PHOTOS.software;
   }
-  if (normalized.includes('disco') || normalized.includes('ssd') || normalized.includes('memoria')) {
+  if (
+    normalized.includes('disco') ||
+    normalized.includes('ssd') ||
+    normalized.includes('memoria')
+  ) {
     return CURATED_CATEGORY_PHOTOS.storage;
   }
-  if (normalized.includes('servidor') || normalized.includes('red') || normalized.includes('switch')) {
+  if (
+    normalized.includes('servidor') ||
+    normalized.includes('red') ||
+    normalized.includes('switch')
+  ) {
     return CURATED_CATEGORY_PHOTOS.server;
   }
 
@@ -170,7 +214,7 @@ function curatedPhotos(name: string, type: ProductType): readonly string[] {
 }
 
 function isHttpUrl(value: string | null | undefined): value is string {
-  return Boolean(value && value.trim().startsWith('http'));
+  return Boolean(value?.trim().startsWith('http'));
 }
 
 /**

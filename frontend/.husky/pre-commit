@@ -5,7 +5,7 @@ else
   echo "[pre-commit] WARNING: gitleaks not found in PATH; CI security-gate will still block secrets."
 fi
 
-echo "[pre-commit] 2/4 Frontend lint-staged (ESLint + Prettier)..."
+echo "[pre-commit] 2/4 Frontend lint-staged (Biome)..."
 pnpm --dir frontend exec lint-staged
 
 staged_files="$(git diff --cached --name-only --diff-filter=ACM)"

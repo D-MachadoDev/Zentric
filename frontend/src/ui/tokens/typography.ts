@@ -13,16 +13,16 @@ export const typography = {
  * Tupla: [font-size, line-height].
  */
 export const typeScale = {
-  '2xs': ['0.625rem', '1.4'],      // 10px / 14px — micro-indicadores, badges de tendencia
-  caption: ['0.6875rem', '1.45'],  // 11px / 16px — cabeceras de tabla, metadatos, timestamp
-  xs: ['0.75rem', '1.5'],          // 12px / 18px — badges estándar, etiquetas
-  sm: ['0.875rem', '1.5'],         // 14px / 21px — celdas operativas, inputs, botones
-  base: ['1rem', '1.5'],           // 16px / 24px — texto de cuerpo, modales
-  lg: ['1.125rem', '1.4'],         // 18px / 25.2px — subtítulos, tarjetas
-  xl: ['1.25rem', '1.35'],         // 20px / 27px — títulos de sección
-  '2xl': ['1.5rem', '1.3'],        // 24px / 31.2px — títulos de diálogo/drawer
-  '3xl': ['1.875rem', '1.25'],     // 30px / 37.5px — títulos de página, KPIs
-  '4xl': ['2.25rem', '1.2'],       // 36px / 43.2px — cabeceras display hero
+  '2xs': ['0.625rem', '1.4'], // 10px / 14px — micro-indicadores, badges de tendencia
+  caption: ['0.6875rem', '1.45'], // 11px / 16px — cabeceras de tabla, metadatos, timestamp
+  xs: ['0.75rem', '1.5'], // 12px / 18px — badges estándar, etiquetas
+  sm: ['0.875rem', '1.5'], // 14px / 21px — celdas operativas, inputs, botones
+  base: ['1rem', '1.5'], // 16px / 24px — texto de cuerpo, modales
+  lg: ['1.125rem', '1.4'], // 18px / 25.2px — subtítulos, tarjetas
+  xl: ['1.25rem', '1.35'], // 20px / 27px — títulos de sección
+  '2xl': ['1.5rem', '1.3'], // 24px / 31.2px — títulos de diálogo/drawer
+  '3xl': ['1.875rem', '1.25'], // 30px / 37.5px — títulos de página, KPIs
+  '4xl': ['2.25rem', '1.2'], // 36px / 43.2px — cabeceras display hero
 } as const;
 
 export type TypeScaleToken = keyof typeof typeScale;

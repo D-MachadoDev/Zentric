@@ -22,7 +22,12 @@
     "forceConsistentCasingInFileNames": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "types": ["node", "vite/client", "vitest/globals", "@testing-library/jest-dom/vitest"],
+    "types": [
+      "node",
+      "vite/client",
+      "vitest/globals",
+      "@testing-library/jest-dom/vitest"
+    ],
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],

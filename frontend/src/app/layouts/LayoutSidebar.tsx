@@ -1,8 +1,8 @@
-import type { ComponentType } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Activity, X } from 'lucide-react';
-import { LogoMark } from '@zentric/ui/logo';
 import { Button } from '@zentric/ui';
+import { LogoMark } from '@zentric/ui/logo';
+import { Activity, X } from 'lucide-react';
+import type { ComponentType } from 'react';
 
 export interface NavItem {
   href: string;
@@ -73,7 +73,8 @@ export function LayoutSidebar({
   const renderLink = (item: NavItem) => {
     const Icon = item.icon;
     const isActive =
-      currentPath === item.href || (item.href !== homeHref && currentPath.startsWith(item.href));
+      currentPath === item.href ||
+      (item.href !== homeHref && currentPath.startsWith(item.href));
 
     return (
       <Link
@@ -83,11 +84,13 @@ export function LayoutSidebar({
         aria-current={isActive ? 'page' : undefined}
         className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
           isActive
-            ? 'border border-brand/20 bg-brand/10 text-brand font-semibold shadow-xs'
+            ? 'border-brand/20 bg-brand/10 text-brand border font-semibold shadow-xs'
             : 'text-foreground-muted hover:bg-surface-muted hover:text-foreground'
         }`}
       >
-        <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-brand' : 'text-foreground-subtle'}`} />
+        <Icon
+          className={`h-4 w-4 shrink-0 ${isActive ? 'text-brand' : 'text-foreground-subtle'}`}
+        />
         <span className="truncate">{item.label}</span>
       </Link>
     );
@@ -97,6 +100,7 @@ export function LayoutSidebar({
     <>
       {/* Overlay oscuro para vista móvil */}
       {isOpen && (
+        // biome-ignore lint/a11y/noStaticElementInteractions: decorative mouse-only backdrop; the labelled close button inside the drawer is the accessible control
         <div
           role="presentation"
           onClick={onClose}
@@ -109,18 +113,22 @@ export function LayoutSidebar({
         className={
           isDrawer
             ? // Overlay puro: entra deslizándose en cualquier viewport móvil.
-              `fixed top-0 bottom-0 left-0 z-40 flex ${widthClass} animate-in flex-col border-r border-border bg-surface shadow-2xl duration-200 fade-in slide-in-from-left-4`
+              `fixed top-0 bottom-0 left-0 z-40 flex ${widthClass} animate-in border-border bg-surface fade-in slide-in-from-left-4 flex-col border-r shadow-2xl duration-200`
             : // Persistente: drawer traducible en móvil, estática en escritorio.
-              `fixed top-0 bottom-0 left-0 z-40 flex ${widthClass} flex-col border-r border-border bg-surface transition-transform duration-200 ease-out md:static md:translate-x-0 ${
+              `fixed top-0 bottom-0 left-0 z-40 flex ${widthClass} border-border bg-surface flex-col border-r transition-transform duration-200 ease-out md:static md:translate-x-0 ${
                 isOpen ? 'translate-x-0' : '-translate-x-full'
               }`
         }
       >
         {/* Cabecera del sidebar con Logo */}
-        <div className="flex h-16 items-center justify-between border-b border-border-subtle px-5">
-          <Link to={homeHref as never} className="flex items-center gap-2" onClick={onClose}>
-            <LogoMark className="size-6 text-brand" />
-            <span className="font-bold tracking-tight text-foreground">Zentric</span>
+        <div className="border-border-subtle flex h-16 items-center justify-between border-b px-5">
+          <Link
+            to={homeHref as never}
+            className="flex items-center gap-2"
+            onClick={onClose}
+          >
+            <LogoMark className="text-brand size-6" />
+            <span className="text-foreground font-bold tracking-tight">Zentric</span>
           </Link>
 
           {onClose && (
@@ -138,8 +146,11 @@ export function LayoutSidebar({
 
         {/* Secciones de navegación con rótulos mono-caps */}
         <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
-          {sections.map((section, i) => (
-            <div key={i} className="space-y-1">
+          {sections.map((section) => (
+            <div
+              key={section.label || section.items[0]?.href || 'anchor'}
+              className="space-y-1"
+            >
               {section.label && (
                 <span aria-hidden="true" className="nav-group-label">
                   {section.label}
@@ -151,12 +162,12 @@ export function LayoutSidebar({
         </nav>
 
         {/* Pie del sidebar con telemetría de salud */}
-        <div className="border-t border-border-subtle p-3">
+        <div className="border-border-subtle border-t p-3">
           <Link
             to="/health"
-            className="flex items-center gap-2 rounded-md px-3 py-2 text-xs text-foreground-subtle transition-colors hover:bg-surface-muted hover:text-foreground-muted"
+            className="text-foreground-subtle hover:bg-surface-muted hover:text-foreground-muted flex items-center gap-2 rounded-md px-3 py-2 text-xs transition-colors"
           >
-            <Activity className="h-3.5 w-3.5 text-success" />
+            <Activity className="text-success h-3.5 w-3.5" />
             <span>Telemetría de Red</span>
           </Link>
         </div>

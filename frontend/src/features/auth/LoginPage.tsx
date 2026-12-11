@@ -1,38 +1,38 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearch, Link } from '@tanstack/react-router';
-import { useLoginMutation, LoginSchema, UserRole, mensajeDeError } from '../../core';
-import { getRoleHomePath } from '../../app/guards/routeGuards';
-import { appServices } from '../../app/providers/appServices';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import {
-  consumePendingGuestCheckout,
-  hasPendingGuestCheckout,
-  getGuestCartCount,
-  syncGuestCartToBackend,
-} from '../buyer/guestCart';
-import { syncGuestFavoritesToBackend } from '../buyer/favoritesSync';
-import {
-  Button,
-  Input,
-  PasswordInput,
   BoundaryNoticeCard,
-  Label,
+  Button,
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
   Checkbox,
+  Input,
+  Label,
+  PasswordInput,
   Spinner,
 } from '@zentric/ui';
 import {
-  ArrowRight,
-  Store,
-  CheckCircle2,
   AlertCircle,
+  ArrowRight,
+  CheckCircle2,
   Clock,
   Mail,
   ShoppingBag,
+  Store,
 } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { getRoleHomePath } from '../../app/guards/routeGuards';
+import { appServices } from '../../app/providers/appServices';
+import { LoginSchema, mensajeDeError, UserRole, useLoginMutation } from '../../core';
+import { syncGuestFavoritesToBackend } from '../buyer/favoritesSync';
+import {
+  consumePendingGuestCheckout,
+  getGuestCartCount,
+  hasPendingGuestCheckout,
+  syncGuestCartToBackend,
+} from '../buyer/guestCart';
 
 /**
  * Sanitiza rutas de redirección bloqueando open redirect y protocolos externos (CWE-601).

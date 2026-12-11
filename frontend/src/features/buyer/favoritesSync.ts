@@ -1,5 +1,5 @@
 import type { ZentricApiPort } from '../../core';
-import { getWishlistItems, clearWishlist } from './wishlistStorage';
+import { clearWishlist, getWishlistItems } from './wishlistStorage';
 
 /**
  * Resultado de la sincronización de favoritos de invitado hacia el backend.

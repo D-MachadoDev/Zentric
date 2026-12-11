@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isApiError } from '../../types';
 import type { ApiError, SessionPort, UserRole } from '../../types';
+import { isApiError } from '../../types';
 import { ZentricHttpClient } from '../ZentricHttpClient';
 
 const BASE_URL = 'http://api.test';

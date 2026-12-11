@@ -1,37 +1,34 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "../lib/cn"
+import { cva, type VariantProps } from 'class-variance-authority';
+import type * as React from 'react';
+import { cn } from '../lib/cn';
 
-export const skeletonVariants = cva(
-  "animate-pulse bg-surface-muted",
-  {
-    variants: {
-      radius: {
-        none: "rounded-none",
-        xs: "rounded-xs",
-        sm: "rounded-sm",
-        md: "rounded-md",
-        lg: "rounded-lg",
-        xl: "rounded-xl",
-        full: "rounded-full",
-      },
+export const skeletonVariants = cva('bg-surface-muted animate-pulse', {
+  variants: {
+    radius: {
+      none: 'rounded-none',
+      xs: 'rounded-xs',
+      sm: 'rounded-sm',
+      md: 'rounded-md',
+      lg: 'rounded-lg',
+      xl: 'rounded-xl',
+      full: 'rounded-full',
     },
-    defaultVariants: {
-      radius: "md",
-    },
-  }
-)
+  },
+  defaultVariants: {
+    radius: 'md',
+  },
+});
 
 export interface SkeletonProps
-  extends React.ComponentProps<"div">,
+  extends React.ComponentProps<'div'>,
     VariantProps<typeof skeletonVariants> {
-  srText?: string
+  srText?: string;
 }
 
 function Skeleton({
   className,
-  radius = "md",
-  srText = "Cargando contenido...",
+  radius = 'md',
+  srText = 'Cargando contenido...',
   children,
   ...props
 }: SkeletonProps) {
@@ -48,7 +45,7 @@ function Skeleton({
       {children}
       <span className="sr-only">{srText}</span>
     </div>
-  )
+  );
 }
 
-export { Skeleton }
+export { Skeleton };

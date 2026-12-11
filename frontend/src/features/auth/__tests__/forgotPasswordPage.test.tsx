@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ForgotPasswordPage } from '../ForgotPasswordPage';
 
 // Mock del router
@@ -38,9 +38,13 @@ describe('Pantalla de Recuperación de Contraseña (ForgotPasswordPage)', () => 
   it('1. renderiza la tarjeta Polaris con título, input de correo y botón de acción', () => {
     renderWithClient(<ForgotPasswordPage />);
 
-    expect(screen.getByRole('heading', { name: /Recuperar contraseña/i, level: 1 })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Recuperar contraseña/i, level: 1 }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText(/Correo electrónico/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Enviar instrucciones/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Enviar instrucciones/i }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/¿Recordaste tu contraseña\?/i)).toBeInTheDocument();
   });
 
@@ -55,7 +59,9 @@ describe('Pantalla de Recuperación de Contraseña (ForgotPasswordPage)', () => 
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByText(/Ingresa un correo electrónico válido/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Ingresa un correo electrónico válido/i),
+      ).toBeInTheDocument();
     });
     expect(mockSubmit).not.toHaveBeenCalled();
 
@@ -64,7 +70,9 @@ describe('Pantalla de Recuperación de Contraseña (ForgotPasswordPage)', () => 
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByText(/Ingresa un correo electrónico válido/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Ingresa un correo electrónico válido/i),
+      ).toBeInTheDocument();
     });
     expect(mockSubmit).not.toHaveBeenCalled();
   });
@@ -81,9 +89,13 @@ describe('Pantalla de Recuperación de Contraseña (ForgotPasswordPage)', () => 
 
     await waitFor(() => {
       expect(mockSubmit).toHaveBeenCalledWith('buyer@zentric.local');
-      expect(screen.getByRole('heading', { name: /Revisa tu bandeja de entrada/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: /Revisa tu bandeja de entrada/i }),
+      ).toBeInTheDocument();
       expect(screen.getByText('buyer@zentric.local')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /Volver a iniciar sesión/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Volver a iniciar sesión/i }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -99,18 +111,24 @@ describe('Pantalla de Recuperación de Contraseña (ForgotPasswordPage)', () => 
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Revisa tu bandeja de entrada/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: /Revisa tu bandeja de entrada/i }),
+      ).toBeInTheDocument();
     });
     expect(mockSubmit).toHaveBeenCalledTimes(1);
 
     // Clic en reintentar: "¿No recibiste el correo? Intentar con otra dirección"
-    const retryBtn = screen.getByRole('button', { name: /¿No recibiste el correo\? Intentar con otra dirección/i });
+    const retryBtn = screen.getByRole('button', {
+      name: /¿No recibiste el correo\? Intentar con otra dirección/i,
+    });
     expect(retryBtn).toBeInTheDocument();
     fireEvent.click(retryBtn);
 
     // Verifica que la pantalla regresó al formulario inicial
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Recuperar contraseña/i, level: 1 })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: /Recuperar contraseña/i, level: 1 }),
+      ).toBeInTheDocument();
       expect(screen.getByLabelText(/Correo electrónico/i)).toHaveValue('');
     });
 
@@ -124,13 +142,17 @@ describe('Pantalla de Recuperación de Contraseña (ForgotPasswordPage)', () => 
     await waitFor(() => {
       expect(mockSubmit).toHaveBeenCalledTimes(2);
       expect(mockSubmit).toHaveBeenLastCalledWith('segundo-intento@zentric.local');
-      expect(screen.getByRole('heading', { name: /Revisa tu bandeja de entrada/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: /Revisa tu bandeja de entrada/i }),
+      ).toBeInTheDocument();
       expect(screen.getByText('segundo-intento@zentric.local')).toBeInTheDocument();
     });
   });
 
   it('5. muestra alerta de error accesible cuando la API rechaza la solicitud', async () => {
-    const mockSubmit = vi.fn().mockRejectedValue(new Error('Servicio temporalmente no disponible'));
+    const mockSubmit = vi
+      .fn()
+      .mockRejectedValue(new Error('Servicio temporalmente no disponible'));
     renderWithClient(<ForgotPasswordPage onSubmitRequest={mockSubmit} />);
 
     const input = screen.getByLabelText(/Correo electrónico/i);

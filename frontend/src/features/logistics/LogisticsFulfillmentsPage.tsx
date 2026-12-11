@@ -1,46 +1,46 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
-  Truck,
-  Plus,
-  Search,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle,
-  PackageCheck,
-  ArrowUpRight,
-} from 'lucide-react';
-import {
-  Button,
-  Badge,
-  Input,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
   Pagination,
+  Skeleton,
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@zentric/ui';
 import {
-  useFulfillmentsPagedQuery,
-  useCreateFulfillmentMutation,
-  usePackFulfillmentMutation,
-  useDispatchFulfillmentMutation,
-  useDeliverFulfillmentMutation,
-} from '../../core';
-import { CreateFulfillmentSchema } from '../../core';
-import { NOMBRES_DE_ESTADO_DE_DESPACHO } from '../../core';
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle,
+  PackageCheck,
+  Plus,
+  RefreshCw,
+  Search,
+  Truck,
+} from 'lucide-react';
+import { useState } from 'react';
 import type {
   CreateFulfillmentInput,
   FulfillmentOrder,
   ListFulfillmentsPagedParams,
 } from '../../core';
-import { FulfillmentStatus } from '../../core';
+import {
+  CreateFulfillmentSchema,
+  FulfillmentStatus,
+  NOMBRES_DE_ESTADO_DE_DESPACHO,
+  useCreateFulfillmentMutation,
+  useDeliverFulfillmentMutation,
+  useDispatchFulfillmentMutation,
+  useFulfillmentsPagedQuery,
+  usePackFulfillmentMutation,
+} from '../../core';
 
 /**
  * Monitoreo de Despachos y Cancelaciones por Quiebre (/logistics/fulfillments).

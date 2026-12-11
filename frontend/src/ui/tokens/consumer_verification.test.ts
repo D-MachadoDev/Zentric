@@ -1,81 +1,73 @@
-import { describe, it, expect } from 'vitest';
-
+import { describe, expect, it } from 'vitest';
+// 2. Re-exported imports from the root package entry point
+import {
+  // Note: root exports 'breakpoints' from hooks/useMediaQuery
+  breakpoints as rootBreakpoints,
+  breakpointValues as rootBreakpointValues,
+  colors as rootColors,
+  density as rootDensity,
+  mediaQueries as rootMediaQueries,
+  radii as rootRadii,
+  radiusValues as rootRadiusValues,
+  rangeMediaQueries as rootRangeMediaQueries,
+  screenBreakpoints as rootScreenBreakpoints,
+  shadows as rootShadows,
+  spacing as rootSpacing,
+  tokenBreakpoints as rootTokenBreakpoints,
+  typography as rootTypography,
+} from '../index';
 // 1. Direct imports from the tokens module entry point
 import * as TokensNamespace from './index';
-
 import {
+  type BreakpointToken,
+  brandScales,
+  breakpointValues,
+  type ColorScaleStep,
+  type ColorToken,
   // Colors
   colors,
-  darkColors,
-  roleAccents,
-  neutralScale,
-  brandScales,
-  statusScales,
-  type ColorToken,
   type DarkColorToken,
-  type RoleAccent,
-  type ColorScaleStep,
-  type SemanticStatus,
-
-  // Typography
-  typography,
-  typeScale,
-  typographySpecs,
-  fontWeights,
-  lineHeights,
-  letterSpacing,
+  darkColors,
   dataFontFamily,
-  type TypeScaleToken,
-
-  // Spacing & Density
-  space,
-  spacing,
   density,
-  rowHeight,
-  rowHeightCompact,
   durations,
-  transitions,
-  type SpacingToken,
-
+  fontWeights,
+  getRadius,
+  getRadiusCss,
+  letterSpacing,
+  lineHeights,
+  mediaQueries,
+  neutralScale,
+  type RadiusToken,
+  type RoleAccent,
   // Radii
   radii,
   radiusValues,
-  getRadius,
-  getRadiusCss,
-  type RadiusToken,
-
+  rangeMediaQueries,
+  roleAccents,
+  rowHeight,
+  rowHeightCompact,
+  type SemanticStatus,
+  type ShadowToken,
+  type SpacingToken,
+  screenBreakpoints,
   // Shadows
   shadows,
-  shadowsLight,
   shadowsDark,
-  type ShadowToken,
-
+  shadowsLight,
+  // Spacing & Density
+  space,
+  spacing,
+  statusScales,
+  type TypeScaleToken,
   // Breakpoints
   tokenBreakpoints,
-  screenBreakpoints,
-  breakpointValues,
-  mediaQueries,
-  rangeMediaQueries,
-  type BreakpointToken,
+  transitions,
+  typeScale,
+  // Typography
+  typography,
+  typographySpecs,
 } from './index';
-
-// 2. Re-exported imports from the root package entry point
-import {
-  colors as rootColors,
-  typography as rootTypography,
-  spacing as rootSpacing,
-  radii as rootRadii,
-  shadows as rootShadows,
-  density as rootDensity,
-  mediaQueries as rootMediaQueries,
-  radiusValues as rootRadiusValues,
-  tokenBreakpoints as rootTokenBreakpoints,
-  screenBreakpoints as rootScreenBreakpoints,
-  breakpointValues as rootBreakpointValues,
-  rangeMediaQueries as rootRangeMediaQueries,
-  // Note: root exports 'breakpoints' from hooks/useMediaQuery
-  breakpoints as rootBreakpoints,
-} from '../index';
 
 describe('Adversarial Verification: Consumer Imports & Module Resolution', () => {
   describe('1. Completeness of Exports from tokens/index.ts', () => {
@@ -156,7 +148,9 @@ describe('Adversarial Verification: Consumer Imports & Module Resolution', () =>
 
       expect(shadows.xs).toBeDefined();
       expect(shadows.surfaceHairline).toBeDefined();
-      expect(shadowsDark.surfaceHairline).toContain('inset 0 1px 0 rgba(255, 255, 255, 0.04)');
+      expect(shadowsDark.surfaceHairline).toContain(
+        'inset 0 1px 0 rgba(255, 255, 255, 0.04)',
+      );
     });
 
     it('exports responsive breakpoints and media queries', () => {
@@ -173,7 +167,9 @@ describe('Adversarial Verification: Consumer Imports & Module Resolution', () =>
       expect(tokenBreakpoints['2xl']).toBe(1536);
 
       expect(mediaQueries.md).toBe('(min-width: 768px)');
-      expect(rangeMediaQueries.tabletOnly).toBe('(min-width: 768px) and (max-width: 1023px)');
+      expect(rangeMediaQueries.tabletOnly).toBe(
+        '(min-width: 768px) and (max-width: 1023px)',
+      );
     });
   });
 

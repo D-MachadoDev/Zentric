@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import type * as React from 'react';
 import { cn } from '../lib/cn';
 
 /**
@@ -29,7 +29,14 @@ const statusBadgeVariants = cva(
   },
 );
 
-export type StatusTone = 'neutral' | 'info' | 'warning' | 'success' | 'danger' | 'sale' | 'gold';
+export type StatusTone =
+  | 'neutral'
+  | 'info'
+  | 'warning'
+  | 'success'
+  | 'danger'
+  | 'sale'
+  | 'gold';
 
 const dotByTone: Record<StatusTone, string> = {
   neutral: 'bg-foreground/40',
@@ -41,13 +48,20 @@ const dotByTone: Record<StatusTone, string> = {
   gold: 'bg-accent-gold',
 };
 
-export interface StatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof statusBadgeVariants> {
+export interface StatusBadgeProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof statusBadgeVariants> {
   tone?: StatusTone | null;
   children: React.ReactNode;
   className?: string;
 }
 
-function StatusBadge({ tone = 'neutral', children, className, ...props }: StatusBadgeProps) {
+function StatusBadge({
+  tone = 'neutral',
+  children,
+  className,
+  ...props
+}: StatusBadgeProps) {
   const activeTone: StatusTone = tone ?? 'neutral';
 
   return (
@@ -57,7 +71,10 @@ function StatusBadge({ tone = 'neutral', children, className, ...props }: Status
       className={cn(statusBadgeVariants({ tone: activeTone }), className)}
       {...props}
     >
-      <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', dotByTone[activeTone])} />
+      <span
+        aria-hidden="true"
+        className={cn('size-1.5 shrink-0 rounded-full', dotByTone[activeTone])}
+      />
       {children}
     </span>
   );

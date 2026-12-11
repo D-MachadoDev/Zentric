@@ -1,20 +1,24 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-
 import {
   ZentricDataTable as DataTable,
   type DataTableColumn,
   type DataTableFilter,
   type DataTablePagination,
+  ModalDialog,
+  MoneyAmount,
+  OrderTimeline,
+  type OrderTimelineStep,
+  ResponsiveDrawer,
+  StatCard,
+  StateView,
+  StatusBadge,
 } from './index';
-import { ResponsiveDrawer } from './index';
-import { ModalDialog } from './index';
-import { StatCard } from './index';
-import { OrderTimeline, type OrderTimelineStep } from './index';
-import { StatusBadge } from './index';
-import { MoneyAmount } from './index';
-import { StateView } from './index';
+
+function SampleIcon({ className }: { className?: string }) {
+  return <span data-testid="sample-icon" className={className} />;
+}
 
 describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () => {
   describe('StatusBadge', () => {
@@ -69,11 +73,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
   describe('StateView — 4 Estados Canónicos', () => {
     it('Estado 1 (Loading): proyecta esqueletos de carga con aria-busy="true" y role="status"', () => {
       render(
-        <StateView
-          state="loading"
-          title="Cargando inventario..."
-          skeletonRows={4}
-        />
+        <StateView state="loading" title="Cargando inventario..." skeletonRows={4} />,
       );
       const loadingContainer = screen.getByLabelText('Cargando inventario...');
       expect(loadingContainer).toBeInTheDocument();
@@ -89,12 +89,12 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="No hay órdenes pendientes"
           description="Todas las órdenes han sido procesadas correctamente."
           action={{ label: 'Crear nueva orden', onClick: handleAction }}
-        />
+        />,
       );
       expect(screen.getByRole('status')).toBeInTheDocument();
       expect(screen.getByText('No hay órdenes pendientes')).toBeInTheDocument();
       expect(
-        screen.getByText('Todas las órdenes han sido procesadas correctamente.')
+        screen.getByText('Todas las órdenes han sido procesadas correctamente.'),
       ).toBeInTheDocument();
 
       const actionBtn = screen.getByRole('button', { name: 'Crear nueva orden' });
@@ -110,12 +110,14 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Fallo de conexión"
           description="No se pudo contactar al servidor de facturación (ref. ERR-503)."
           onRetry={handleRetry}
-        />
+        />,
       );
       expect(screen.getByRole('alert')).toBeInTheDocument();
       expect(screen.getByText('Fallo de conexión')).toBeInTheDocument();
       expect(
-        screen.getByText('No se pudo contactar al servidor de facturación (ref. ERR-503).')
+        screen.getByText(
+          'No se pudo contactar al servidor de facturación (ref. ERR-503).',
+        ),
       ).toBeInTheDocument();
 
       const retryBtn = screen.getByRole('button', { name: 'Reintentar' });
@@ -127,7 +129,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
       render(
         <StateView state="data">
           <div data-testid="data-payload">Registros cargados exitosamente</div>
-        </StateView>
+        </StateView>,
       );
       expect(screen.getByTestId('data-payload')).toBeInTheDocument();
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -140,7 +142,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           tone="empty"
           title="Sin elementos"
           action={{ label: 'Agregar', onClick: () => undefined }}
-        />
+        />,
       );
       expect(screen.getByRole('status')).toBeInTheDocument();
 
@@ -149,7 +151,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           tone="error"
           title="Fallo crítico"
           action={{ label: 'Reintentar', onClick: () => undefined }}
-        />
+        />,
       );
       expect(screen.getByRole('alert')).toBeInTheDocument();
     });
@@ -163,24 +165,22 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Ingresos Totales"
           value="$128.450.000 COP"
           subtitle="Acumulado del mes actual"
-        />
+        />,
       );
       expect(screen.getByText('Ingresos Totales')).toBeInTheDocument();
       const val = screen.getByText('$128.450.000 COP');
       expect(val).toHaveClass('font-sans', 'tabular-nums', 'font-semibold');
-      const card = screen.getByText('Ingresos Totales').closest('[data-slot="stat-card"]');
+      const card = screen
+        .getByText('Ingresos Totales')
+        .closest('[data-slot="stat-card"]');
       expect(card).toHaveAttribute('data-variant', 'hero');
     });
 
     it('renderiza la variante "compact" para evitar cuadrículas de 4 tarjetas clonadas', () => {
-      render(
-        <StatCard
-          variant="compact"
-          title="Pedidos Despachados"
-          value="1.240"
-        />
-      );
-      const card = screen.getByText('Pedidos Despachados').closest('[data-slot="stat-card"]');
+      render(<StatCard variant="compact" title="Pedidos Despachados" value="1.240" />);
+      const card = screen
+        .getByText('Pedidos Despachados')
+        .closest('[data-slot="stat-card"]');
       expect(card).toHaveAttribute('data-variant', 'compact');
     });
 
@@ -190,7 +190,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Ventas"
           value="100"
           trend={{ value: '+14.5%', direction: 'up', label: 'vs ayer' }}
-        />
+        />,
       );
       const trendEl = screen.getByText('+14.5%').closest('[data-slot="stat-trend"]');
       expect(trendEl).toHaveAttribute('data-direction', 'up');
@@ -201,7 +201,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Ventas"
           value="80"
           trend={{ value: '-5.2%', direction: 'down' }}
-        />
+        />,
       );
       const trendDown = screen.getByText('-5.2%').closest('[data-slot="stat-trend"]');
       expect(trendDown).toHaveAttribute('data-direction', 'down');
@@ -214,7 +214,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Capacidad de Bodega"
           value="85%"
           progress={{ value: 85, max: 100, label: 'Ocupación de estanterías' }}
-        />
+        />,
       );
       const progressbar = screen.getByRole('progressbar');
       expect(progressbar).toBeInTheDocument();
@@ -260,14 +260,21 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
     it('soporta pasos personalizados y orientación vertical', () => {
       const customSteps: OrderTimelineStep[] = [
         { id: '1', label: 'Solicitud Recibida', status: 'completed' },
-        { id: '2', label: 'Inspección Técnica', status: 'current', description: 'Revisando estado de mercadería' },
+        {
+          id: '2',
+          label: 'Inspección Técnica',
+          status: 'current',
+          description: 'Revisando estado de mercadería',
+        },
         { id: '3', label: 'Reembolso Aprobado', status: 'upcoming' },
       ];
 
       render(<OrderTimeline steps={customSteps} orientation="vertical" />);
       expect(screen.getByText('Inspección Técnica')).toBeInTheDocument();
       expect(screen.getByText('Revisando estado de mercadería')).toBeInTheDocument();
-      const container = screen.getByText('Solicitud Recibida').closest('[data-slot="order-timeline"]');
+      const container = screen
+        .getByText('Solicitud Recibida')
+        .closest('[data-slot="order-timeline"]');
       expect(container).toHaveAttribute('data-orientation', 'vertical');
     });
   });
@@ -282,14 +289,18 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           confirmLabel="Anular Factura"
           cancelLabel="Descartar"
           variant="destructive"
-        />
+        />,
       );
 
       const dialog = screen.getByRole('alertdialog');
       expect(dialog).toBeInTheDocument();
-      expect(screen.getByText('¿Confirmar anulación de factura maestra?')).toBeInTheDocument();
       expect(
-        screen.getByText('Esta acción no se puede deshacer y desasocia las liquidaciones split.')
+        screen.getByText('¿Confirmar anulación de factura maestra?'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Esta acción no se puede deshacer y desasocia las liquidaciones split.',
+        ),
       ).toBeInTheDocument();
 
       const confirmBtn = screen.getByRole('button', { name: 'Anular Factura' });
@@ -308,7 +319,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Confirmar operación"
           onConfirm={handleConfirm}
           onCancel={handleCancel}
-        />
+        />,
       );
 
       const cancelBtn = screen.getByRole('button', { name: 'Cancelar' });
@@ -323,7 +334,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Confirmar operación"
           onConfirm={handleConfirm}
           onCancel={handleCancel}
-        />
+        />,
       );
 
       const confirmBtn = screen.getByRole('button', { name: 'Confirmar' });
@@ -339,7 +350,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Procesando reembolso"
           isLoading={true}
           onConfirm={handleConfirm}
-        />
+        />,
       );
 
       const confirmBtn = screen.getByRole('button', { name: 'Confirmar' });
@@ -358,10 +369,13 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           open={true}
           onOpenChange={handleOpenChange}
           title="Cierre con Escape"
-        />
+        />,
       );
 
-      fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape', code: 'Escape' });
+      fireEvent.keyDown(screen.getByRole('alertdialog'), {
+        key: 'Escape',
+        code: 'Escape',
+      });
       expect(handleOpenChange).toHaveBeenCalledWith(false);
     });
   });
@@ -376,7 +390,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           description="Inspección física realizada en Bodega Central Zentric."
         >
           <div data-testid="drawer-content">Detalles del estado de la mercadería</div>
-        </ResponsiveDrawer>
+        </ResponsiveDrawer>,
       );
 
       const dialog = screen.getByRole('dialog');
@@ -393,13 +407,9 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
     it('cierra el panel al pulsar el botón de cerrar', async () => {
       const handleClose = vi.fn();
       render(
-        <ResponsiveDrawer
-          open={true}
-          onClose={handleClose}
-          title="Panel lateral"
-        >
+        <ResponsiveDrawer open={true} onClose={handleClose} title="Panel lateral">
           <p>Contenido</p>
-        </ResponsiveDrawer>
+        </ResponsiveDrawer>,
       );
 
       const closeBtn = screen.getByRole('button', { name: 'Cerrar panel lateral' });
@@ -410,13 +420,9 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
     it('cierra el panel lateral al pulsar la tecla Escape', async () => {
       const handleClose = vi.fn();
       render(
-        <ResponsiveDrawer
-          open={true}
-          onClose={handleClose}
-          title="Panel lateral"
-        >
+        <ResponsiveDrawer open={true} onClose={handleClose} title="Panel lateral">
           <p>Contenido</p>
-        </ResponsiveDrawer>
+        </ResponsiveDrawer>,
       );
 
       fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape', code: 'Escape' });
@@ -435,15 +441,42 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
     }
 
     const testProducts: TestProduct[] = [
-      { id: 'p1', sku: 'SKU-001', name: 'Teclado Mecánico Z1', stock: 15, price: 350000, category: 'Hardware' },
-      { id: 'p2', sku: 'SKU-002', name: 'Monitor IPS 27', stock: 4, price: 1200000, category: 'Hardware' },
-      { id: 'p3', sku: 'SKU-003', name: 'Mouse Óptico Pro', stock: 48, price: 180000, category: 'Periféricos' },
+      {
+        id: 'p1',
+        sku: 'SKU-001',
+        name: 'Teclado Mecánico Z1',
+        stock: 15,
+        price: 350000,
+        category: 'Hardware',
+      },
+      {
+        id: 'p2',
+        sku: 'SKU-002',
+        name: 'Monitor IPS 27',
+        stock: 4,
+        price: 1200000,
+        category: 'Hardware',
+      },
+      {
+        id: 'p3',
+        sku: 'SKU-003',
+        name: 'Mouse Óptico Pro',
+        stock: 48,
+        price: 180000,
+        category: 'Periféricos',
+      },
     ];
 
     const testColumns: DataTableColumn<TestProduct>[] = [
       { id: 'sku', header: 'SKU', accessorKey: 'sku', sortable: true },
       { id: 'name', header: 'Producto', accessorKey: 'name', sortable: true },
-      { id: 'stock', header: 'Existencias', accessorKey: 'stock', numeric: true, sortable: true },
+      {
+        id: 'stock',
+        header: 'Existencias',
+        accessorKey: 'stock',
+        numeric: true,
+        sortable: true,
+      },
       {
         id: 'price',
         header: 'Precio Unitario',
@@ -459,7 +492,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           data={testProducts}
           columns={testColumns}
           keyExtractor={(p) => p.id}
-        />
+        />,
       );
 
       expect(screen.getByText('Teclado Mecánico Z1')).toBeInTheDocument();
@@ -483,7 +516,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           sortColumn="sku"
           sortDirection="asc"
           onSortChange={handleSortChange}
-        />
+        />,
       );
 
       const skuHeader = screen.getByRole('columnheader', { name: /sku/i });
@@ -504,7 +537,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           selectable={true}
           selectedIds={['p1']}
           onSelectionChange={handleSelectionChange}
-        />
+        />,
       );
 
       expect(screen.getByText('1 seleccionados')).toBeInTheDocument();
@@ -544,7 +577,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           onSearchChange={handleSearch}
           searchPlaceholder="Filtrar por SKU o nombre..."
           filters={testFilters}
-        />
+        />,
       );
 
       const searchInput = screen.getByPlaceholderText('Filtrar por SKU o nombre...');
@@ -567,10 +600,12 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           columns={testColumns}
           keyExtractor={(p) => p.id}
           pagination={pagination}
-        />
+        />,
       );
 
-      expect(screen.getByText(/Mostrando/)).toHaveTextContent('Mostrando 1 a 2 de 3 resultados');
+      expect(screen.getByText(/Mostrando/)).toHaveTextContent(
+        'Mostrando 1 a 2 de 3 resultados',
+      );
       expect(screen.getByText(/Página/)).toHaveTextContent('Página 1 de 2');
 
       // Botón página anterior deshabilitado en página 0
@@ -591,7 +626,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           columns={testColumns}
           keyExtractor={(p) => p.id}
           isLoading={true}
-        />
+        />,
       );
 
       const table = screen.getByRole('table');
@@ -609,12 +644,12 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           keyExtractor={(p) => p.id}
           error={new Error('Error al conectar con la base de datos PostgreSQL')}
           onRetry={handleRetry}
-        />
+        />,
       );
 
       expect(screen.getByRole('alert')).toBeInTheDocument();
       expect(
-        screen.getByText('Error al conectar con la base de datos PostgreSQL')
+        screen.getByText('Error al conectar con la base de datos PostgreSQL'),
       ).toBeInTheDocument();
 
       const retryBtn = screen.getByRole('button', { name: 'Reintentar' });
@@ -630,13 +665,13 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           keyExtractor={(p) => p.id}
           emptyTitle="Sin productos en catálogo"
           emptyDescription="No hay existencias registradas en las bodegas activas."
-        />
+        />,
       );
 
       expect(screen.getByRole('status')).toBeInTheDocument();
       expect(screen.getByText('Sin productos en catálogo')).toBeInTheDocument();
       expect(
-        screen.getByText('No hay existencias registradas en las bodegas activas.')
+        screen.getByText('No hay existencias registradas en las bodegas activas.'),
       ).toBeInTheDocument();
     });
 
@@ -647,7 +682,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           columns={testColumns}
           keyExtractor={(p) => p.id}
           searchPlaceholder="Buscar localmente..."
-        />
+        />,
       );
 
       // Búsqueda local
@@ -686,7 +721,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
             onPageSizeChange: handlePageSizeChange,
             pageSizeOptions: [10, 25, 50],
           }}
-        />
+        />,
       );
 
       expect(screen.getByText('Exportar CSV')).toBeInTheDocument();
@@ -738,17 +773,18 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
       expect(screen.getAllByRole('listitem')).toHaveLength(4);
 
       const customWithDate: OrderTimelineStep[] = [
-        { id: '1', label: 'Inicio', status: 'completed', timestamp: new Date('2026-10-16T12:00:00Z') },
+        {
+          id: '1',
+          label: 'Inicio',
+          status: 'completed',
+          timestamp: new Date('2026-10-16T12:00:00Z'),
+        },
       ];
       rerender(<OrderTimeline steps={customWithDate} />);
       expect(screen.getByRole('listitem')).toBeInTheDocument();
     });
 
     it('StatCard soporta variant="secondary", tendencia neutral, insignias e íconos', () => {
-      const SampleIcon = ({ className }: { className?: string }) => (
-        <span data-testid="sample-icon" className={className} />
-      );
-
       render(
         <StatCard
           variant="secondary"
@@ -757,7 +793,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           trend={{ value: '0.0%', direction: 'neutral', label: 'sin cambios' }}
           badge={{ label: 'Auditado', tone: 'info' }}
           icon={SampleIcon}
-        />
+        />,
       );
 
       expect(screen.getByTestId('sample-icon')).toBeInTheDocument();
@@ -773,7 +809,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           title="Advertencia de caducidad"
           confirmLabel="Continuar"
           trigger={<button type="button">Abrir Diálogo</button>}
-        />
+        />,
       );
 
       const triggerBtn = screen.getByRole('button', { name: 'Abrir Diálogo' });
@@ -791,7 +827,7 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
           footer={<button type="button">Guardar Cambios</button>}
         >
           <div>Cuerpo del drawer</div>
-        </ResponsiveDrawer>
+        </ResponsiveDrawer>,
       );
 
       const triggerBtn = screen.getByRole('button', { name: 'Abrir Drawer' });
@@ -801,4 +837,3 @@ describe('Componentes Compuestos (@zentric/ui/composite) — Decisión A3', () =
     });
   });
 });
-

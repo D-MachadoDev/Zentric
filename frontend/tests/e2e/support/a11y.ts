@@ -1,5 +1,5 @@
-﻿import { expect, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+﻿import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page } from '@playwright/test';
 
 /**
  * Envoltorio de axe-core para los E2E de Zentric.
@@ -41,8 +41,11 @@ const BLOCKING_IMPACTS = ['critical', 'serious'];
 async function waitForCssTransitions(page: Page): Promise<void> {
   await page
     .evaluate(async () => {
-      const anims = typeof document.getAnimations === 'function' ? document.getAnimations() : [];
-      const transiciones = anims.filter((a): a is CSSTransition => a instanceof CSSTransition);
+      const anims =
+        typeof document.getAnimations === 'function' ? document.getAnimations() : [];
+      const transiciones = anims.filter(
+        (a): a is CSSTransition => a instanceof CSSTransition,
+      );
       await Promise.all(transiciones.map((t) => t.finished.catch(() => undefined)));
     })
     .catch(() => undefined);

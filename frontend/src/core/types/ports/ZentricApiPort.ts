@@ -1,4 +1,5 @@
-﻿import type {
+﻿import type { FulfillmentStatus, OrderStatus, ReturnStatus, UserRole } from '../enums';
+import type {
   AddCartItemInput,
   AddStockInput,
   AdjustInventoryInput,
@@ -7,21 +8,19 @@
   AuthToken,
   CancelGhostStockInput,
   Category,
+  CreatedProduct,
   CreateFulfillmentInput,
   CreateProductInput,
   CreateProductVariantInput,
   CreateUserInput,
   CreateWarehouseInput,
-  UpdateProductInput,
-  UpdateWarehouseInput,
-  CreatedProduct,
   CurrentUser,
   FavoriteItem,
   FulfillmentOrder,
   HealthStatus,
   InspectReturnInput,
-  Invoice,
   Inventory,
+  Invoice,
   ListInventoriesPagedParams,
   ListInvoicesPagedParams,
   ListProductsPagedParams,
@@ -34,12 +33,13 @@
   RequestReturnInput,
   ReturnRequest,
   SellerOrderView,
+  UpdateProductInput,
+  UpdateUserProfileInput,
+  UpdateWarehouseInput,
   User,
   UserProfile,
-  UpdateUserProfileInput,
   Warehouse,
 } from '../models';
-import type { FulfillmentStatus, OrderStatus, ReturnStatus, UserRole } from '../enums';
 
 /** Parámetros para listado paginado de pedidos. */
 export interface ListOrdersPagedParams {
@@ -54,7 +54,6 @@ export interface ListUsersPagedParams {
   page?: number;
   size?: number;
 }
-
 
 /** Par�metros para listado paginado de despachos. */
 export interface ListFulfillmentsPagedParams {
@@ -108,14 +107,21 @@ export interface ZentricApiPort {
   getWarehouseById(id: string): Promise<Warehouse>;
 
   /** Listado paginado de bodegas (backend: GET /api/Warehouses?vendorId&page&size). */
-  listWarehousesPaged(params?: ListWarehousesPagedParams): Promise<PagedResult<Warehouse>>;
+  listWarehousesPaged(
+    params?: ListWarehousesPagedParams,
+  ): Promise<PagedResult<Warehouse>>;
   // ── Módulo 3: Inventarios y Control de Stock (/api/inventories) ─────────
   addStock(input: AddStockInput): Promise<string>;
   listInventories(): Promise<Inventory[]>;
   /** Listado paginado de inventarios (backend: GET /api/Inventories?page&size&warehouseId&search). */
-  listInventoriesPaged(params?: ListInventoriesPagedParams): Promise<PagedResult<Inventory>>;
+  listInventoriesPaged(
+    params?: ListInventoriesPagedParams,
+  ): Promise<PagedResult<Inventory>>;
   listInventoryByVariant(variantId: string): Promise<Inventory[]>;
-  adjustInventory(id: string, input: AdjustInventoryInput): Promise<AdjustInventoryResult>;
+  adjustInventory(
+    id: string,
+    input: AdjustInventoryInput,
+  ): Promise<AdjustInventoryResult>;
   deleteInventory(id: string): Promise<void>;
 
   // ── Módulo 4: Catálogo de Productos (/api/catalog) ──────────────────────
@@ -125,7 +131,10 @@ export interface ZentricApiPort {
   updateProduct(productId: string, input: UpdateProductInput): Promise<void>;
 
   suspendProduct(productId: string): Promise<void>;
-  listProductsPaged(params?: ListProductsPagedParams, signal?: AbortSignal): Promise<PagedResult<Product>>;
+  listProductsPaged(
+    params?: ListProductsPagedParams,
+    signal?: AbortSignal,
+  ): Promise<PagedResult<Product>>;
   getProductById(id: string): Promise<Product>;
   /** Alias compatible para getProductById */
   getProduct(id: string): Promise<Product>;
@@ -158,13 +167,23 @@ export interface ZentricApiPort {
   createCart(): Promise<string>;
   addCartItem(input: AddCartItemInput): Promise<void>;
   removeCartItem(orderId: string, variantId: string): Promise<void>;
-  updateCartItemQuantity(orderId: string, variantId: string, quantity: number): Promise<void>;
+  updateCartItemQuantity(
+    orderId: string,
+    variantId: string,
+    quantity: number,
+  ): Promise<void>;
   checkoutOrder(orderId: string): Promise<void>;
   cancelOrder?(orderId: string): Promise<void>;
   payOrder(orderId: string): Promise<void>;
-  listOrders(status?: OrderStatus | string, signal?: AbortSignal): Promise<OrderListItem[]>;
+  listOrders(
+    status?: OrderStatus | string,
+    signal?: AbortSignal,
+  ): Promise<OrderListItem[]>;
   /** Listado paginado de pedidos (backend: GET /api/Orders?status&page&size). */
-  listOrdersPaged(params?: ListOrdersPagedParams, signal?: AbortSignal): Promise<PagedResult<OrderListItem>>;
+  listOrdersPaged(
+    params?: ListOrdersPagedParams,
+    signal?: AbortSignal,
+  ): Promise<PagedResult<OrderListItem>>;
   getOrderById(id: string, signal?: AbortSignal): Promise<Order | SellerOrderView>;
   /** Alias compatible para getOrderById */
   getOrder(id: string): Promise<Order | SellerOrderView>;
@@ -177,7 +196,9 @@ export interface ZentricApiPort {
   cancelGhostStock(input: CancelGhostStockInput): Promise<boolean>;
   listFulfillments(status?: FulfillmentStatus | string): Promise<FulfillmentOrder[]>;
   /** Listado paginado de despachos (backend: GET /api/Logistics/fulfillments?status&page&size). */
-  listFulfillmentsPaged(params?: ListFulfillmentsPagedParams): Promise<PagedResult<FulfillmentOrder>>;
+  listFulfillmentsPaged(
+    params?: ListFulfillmentsPagedParams,
+  ): Promise<PagedResult<FulfillmentOrder>>;
   getFulfillmentById(id: string): Promise<FulfillmentOrder>;
   /** Alias compatible para getFulfillmentById */
   getFulfillment(id: string): Promise<FulfillmentOrder>;
@@ -225,7 +246,3 @@ export interface ZentricApiPort {
    */
   removeFavorite?(productId: string): Promise<void>;
 }
-
-
-
-

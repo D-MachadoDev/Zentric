@@ -5,11 +5,13 @@
  * estandar (16x16 a 512x512) y assets de Open Graph.
  */
 
-const fs = require('fs');
-const path = require('path');
-const { createRequire } = require('module');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createRequire } = require('node:module');
 
-const appRequire = createRequire(path.join(__dirname, '..', 'apps', 'frontend', 'package.json'));
+const appRequire = createRequire(
+  path.join(__dirname, '..', 'apps', 'frontend', 'package.json'),
+);
 const { chromium } = appRequire('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -23,10 +25,10 @@ const FAVICON_SIZES = [16, 32, 48, 64, 96, 128, 180, 192, 512];
 
 // Colores del "Sistema por Rol" (par [trazo principal, nodo/sombra])
 const ROLE_TINTS = {
-  buyer: { stroke: [45, 212, 191], node: [15, 118, 110] },       // Jade (#2DD4BF / #0F766E)
-  seller: { stroke: [167, 139, 250], node: [109, 40, 217] },    // Violeta (#A78BFA / #6D28D9)
-  admin: { stroke: [129, 140, 248], node: [67, 56, 202] },      // Índigo (#818CF8 / #4338CA)
-  logistics: { stroke: [34, 211, 238], node: [14, 116, 144] },  // Cian (#22D3EE / #0E7490)
+  buyer: { stroke: [45, 212, 191], node: [15, 118, 110] }, // Jade (#2DD4BF / #0F766E)
+  seller: { stroke: [167, 139, 250], node: [109, 40, 217] }, // Violeta (#A78BFA / #6D28D9)
+  admin: { stroke: [129, 140, 248], node: [67, 56, 202] }, // Índigo (#818CF8 / #4338CA)
+  logistics: { stroke: [34, 211, 238], node: [14, 116, 144] }, // Cian (#22D3EE / #0E7490)
   supervisor: { stroke: [232, 121, 249], node: [162, 28, 175] }, // Magenta (#E879F9 / #A21CAF)
 };
 
@@ -139,7 +141,11 @@ async function extractTransparentLogoVariant(browser, srcPath, outPath, size, ro
   );
 
   await page.evaluate(() => window.__done);
-  await page.screenshot({ path: outPath, omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } });
+  await page.screenshot({
+    path: outPath,
+    omitBackground: true,
+    clip: { x: 0, y: 0, width: size, height: size },
+  });
   await page.close();
 }
 
@@ -184,18 +190,36 @@ async function main() {
     }
 
     // Variantes de logotipo con fondo completo
-    await renderImageToPng(browser, iconDarkJpg, path.join(LOGO_DIR, 'zentric-icon-dark.png'), 512, 512);
+    await renderImageToPng(
+      browser,
+      iconDarkJpg,
+      path.join(LOGO_DIR, 'zentric-icon-dark.png'),
+      512,
+      512,
+    );
     console.log('  ✅ logo/zentric-icon-dark.png (512x512)');
     made++;
 
     if (fs.existsSync(iconLightJpg)) {
-      await renderImageToPng(browser, iconLightJpg, path.join(LOGO_DIR, 'zentric-icon.png'), 512, 512);
+      await renderImageToPng(
+        browser,
+        iconLightJpg,
+        path.join(LOGO_DIR, 'zentric-icon.png'),
+        512,
+        512,
+      );
       console.log('  ✅ logo/zentric-icon.png (512x512)');
       made++;
     }
 
     if (fs.existsSync(coverDarkJpg)) {
-      await renderImageToPng(browser, coverDarkJpg, path.join(LOGO_DIR, 'zentric-cover-dark.png'), 1200, 675);
+      await renderImageToPng(
+        browser,
+        coverDarkJpg,
+        path.join(LOGO_DIR, 'zentric-cover-dark.png'),
+        1200,
+        675,
+      );
       console.log('  ✅ logo/zentric-cover-dark.png (1200x675)');
       made++;
     }
@@ -208,14 +232,32 @@ async function main() {
       made++;
     }
 
-    await renderImageToPng(browser, iconDarkJpg, path.join(FAVICON_DIR, 'apple-touch-icon-180x180.png'), 180, 180);
+    await renderImageToPng(
+      browser,
+      iconDarkJpg,
+      path.join(FAVICON_DIR, 'apple-touch-icon-180x180.png'),
+      180,
+      180,
+    );
     console.log('  ✅ favicon/apple-touch-icon-180x180.png');
     made++;
 
     // Generacion de imagen Open Graph
     if (fs.existsSync(coverDarkJpg)) {
-      await renderImageToPng(browser, coverDarkJpg, path.join(OG_DIR, 'og-default.png'), 1200, 630);
-      await renderImageToPng(browser, coverDarkJpg, path.join(OG_DIR, 'og-default-dark.png'), 1200, 630);
+      await renderImageToPng(
+        browser,
+        coverDarkJpg,
+        path.join(OG_DIR, 'og-default.png'),
+        1200,
+        630,
+      );
+      await renderImageToPng(
+        browser,
+        coverDarkJpg,
+        path.join(OG_DIR, 'og-default-dark.png'),
+        1200,
+        630,
+      );
       console.log('  ✅ og/og-default.png & og/og-default-dark.png (1200x630)');
       made += 2;
     }

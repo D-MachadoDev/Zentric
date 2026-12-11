@@ -15,19 +15,19 @@ export function PublicHeader() {
   const isBuyer = currentPath === '/buyer';
 
   return (
-    <header className="relative z-20 flex h-14 sm:h-16 items-center justify-between border-b border-border/80 bg-surface/90 px-4 sm:px-8 backdrop-blur-md transition-colors">
+    <header className="border-border/80 bg-surface/90 relative z-20 flex h-14 items-center justify-between border-b px-4 backdrop-blur-md transition-colors sm:h-16 sm:px-8">
       <div className="flex items-center gap-3">
         <Link
           to="/buyer"
           className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
           aria-label="Zentric - Inicio"
         >
-          <LogoWordmark className="text-2xl font-bold tracking-tight text-foreground" />
+          <LogoWordmark className="text-foreground text-2xl font-bold tracking-tight" />
         </Link>
         {!isBuyer && (
           <Link
             to="/buyer"
-            className="inline-flex items-center gap-1.5 ml-2 sm:ml-3 pl-2 sm:pl-3 border-l border-border text-xs font-medium text-foreground-muted hover:text-foreground transition-colors"
+            className="border-border text-foreground-muted hover:text-foreground ml-2 inline-flex items-center gap-1.5 border-l pl-2 text-xs font-medium transition-colors sm:ml-3 sm:pl-3"
           >
             <ArrowLeft className="size-3.5" />
             <span>Volver a la tienda</span>

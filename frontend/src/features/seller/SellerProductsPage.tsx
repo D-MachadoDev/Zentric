@@ -1,37 +1,40 @@
-import { useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  MoneyAmount,
+  Skeleton,
+  StateView,
+  StatusBadge,
+} from '@zentric/ui';
+import {
+  CheckCircle,
+  Copy,
+  Eye,
+  FileCode,
+  Package,
+  PauseCircle,
+  PlusCircle,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  getDefaultSession,
+  NOMBRES_DE_ESTADO_DE_PRODUCTO,
+  type Product,
+  ProductStatus,
+  ProductType,
+  TONOS_DE_ESTADO_DE_PRODUCTO,
   useProductsPagedQuery,
   usePublishProductMutation,
   useSuspendProductMutation,
 } from '../../core';
-import { getDefaultSession } from '../../core';
-import { ProductStatus, ProductType, type Product } from '../../core';
-import { NOMBRES_DE_ESTADO_DE_PRODUCTO, TONOS_DE_ESTADO_DE_PRODUCTO } from '../../core';
-import {
-  Button,
-  Input,
-  Badge,
-  Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  MoneyAmount,
-  StatusBadge,
-  StateView,
-} from '@zentric/ui';
-import {
-  PlusCircle,
-  Search,
-  Eye,
-  CheckCircle,
-  PauseCircle,
-  Package,
-  FileCode,
-  RefreshCw,
-  Copy,
-  X,
-} from 'lucide-react';
 
 /**
  * Catálogo Propio del Vendedor (SellerProductsPage - Frontend-Role-Modules sección 2.3).
@@ -68,7 +71,7 @@ export function SellerProductsPage() {
   const availableCategories = useMemo(() => {
     const categoriesSet = new Set<string>();
     allProducts.forEach((p: Product) => {
-      if (p.category && p.category.trim()) {
+      if (p.category?.trim()) {
         categoriesSet.add(p.category.trim());
       }
     });
@@ -102,11 +105,11 @@ export function SellerProductsPage() {
         const matchesSearch =
           !term ||
           product.name.toLowerCase().includes(term) ||
-          (product.description && product.description.toLowerCase().includes(term)) ||
-          (product.category && product.category.toLowerCase().includes(term)) ||
-          (product.type && product.type.toLowerCase().includes(term)) ||
-          (product.status && product.status.toLowerCase().includes(term)) ||
-          (product.id && product.id.toLowerCase().includes(term)) ||
+          product.description?.toLowerCase().includes(term) ||
+          product.category?.toLowerCase().includes(term) ||
+          product.type?.toLowerCase().includes(term) ||
+          product.status?.toLowerCase().includes(term) ||
+          product.id?.toLowerCase().includes(term) ||
           (cleanPrice.length > 0 && String(product.price).includes(cleanPrice)) ||
           (product.variants ?? []).some(
             (v) =>

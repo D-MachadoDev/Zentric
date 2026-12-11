@@ -18,7 +18,9 @@ export function buildPageWindow(current: number, total: number): PageSlot[] {
   }
 
   const visible = new Set<number>([1, total, current - 1, current, current + 1]);
-  const pages = [...visible].filter((page) => page >= 1 && page <= total).sort((a, b) => a - b);
+  const pages = [...visible]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b);
 
   const slots: PageSlot[] = [];
   let previous = 0;

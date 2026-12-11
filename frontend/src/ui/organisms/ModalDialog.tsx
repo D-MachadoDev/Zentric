@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
+import type * as React from 'react';
 import { Button } from '../atoms/Button';
 import { cn } from '../lib/cn';
 
@@ -80,29 +80,27 @@ function ModalDialog({
   return (
     <AlertDialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       {trigger && (
-        <AlertDialogPrimitive.Trigger asChild>
-          {trigger}
-        </AlertDialogPrimitive.Trigger>
+        <AlertDialogPrimitive.Trigger asChild>{trigger}</AlertDialogPrimitive.Trigger>
       )}
 
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Overlay
           data-slot="modal-dialog-overlay"
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
+          className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-black/75 backdrop-blur-sm duration-150"
         />
 
         <AlertDialogPrimitive.Content
           data-slot="modal-dialog"
           role="alertdialog"
           className={cn(
-            'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl border border-border/90 bg-surface p-6 text-sm text-foreground shadow-2xl duration-150 outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
-            className
+            'border-border/90 bg-surface text-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl border p-6 text-sm shadow-2xl duration-150 outline-none sm:max-w-md',
+            className,
           )}
         >
           <div className="flex flex-col gap-2">
             <AlertDialogPrimitive.Title
               data-slot="modal-dialog-title"
-              className="font-heading text-lg font-semibold leading-tight text-foreground"
+              className="font-heading text-foreground text-lg leading-tight font-semibold"
             >
               {title}
             </AlertDialogPrimitive.Title>
@@ -110,7 +108,7 @@ function ModalDialog({
             {description && (
               <AlertDialogPrimitive.Description
                 data-slot="modal-dialog-description"
-                className="text-sm text-muted-foreground leading-relaxed"
+                className="text-muted-foreground text-sm leading-relaxed"
               >
                 {description}
               </AlertDialogPrimitive.Description>
@@ -138,7 +136,7 @@ function ModalDialog({
               onClick={handleConfirm}
               className={cn(
                 variant === 'warning' &&
-                  'bg-warning hover:bg-warning/90 text-background font-semibold'
+                  'bg-warning hover:bg-warning/90 text-background font-semibold',
               )}
             >
               {confirmLabel}

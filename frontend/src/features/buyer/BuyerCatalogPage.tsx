@@ -1,25 +1,24 @@
-import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import {
-  useCategoriesQuery,
-  useProductsPagedQuery,
-  useOrdersQuery,
-  useCreateCartMutation,
-  useAddCartItemMutation,
-  getDefaultSession,
-} from '../../core';
-import { type Product, type ProductType } from '../../core';
-import {
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
   Button,
   Skeleton,
   StateView,
   useDebounce,
 } from '@zentric/ui';
 import { Package, RefreshCw } from 'lucide-react';
-import { RecentlyViewedCarousel } from './components/RecentlyViewedCarousel';
+import { useCallback, useMemo, useState } from 'react';
+import type { Product, ProductType } from '../../core';
+import {
+  getDefaultSession,
+  useAddCartItemMutation,
+  useCategoriesQuery,
+  useCreateCartMutation,
+  useOrdersQuery,
+  useProductsPagedQuery,
+} from '../../core';
 import {
   CatalogFilters,
   type CatalogSort,
@@ -30,8 +29,9 @@ import { CatalogPagination } from './components/CatalogPagination';
 import { CatalogTrustStrip } from './components/CatalogTrustStrip';
 import { CategoryCircleRail } from './components/CategoryCircleRail';
 import { ProductCard } from './components/ProductCard';
-import { SlowWakeNotice } from './components/SlowWakeNotice';
 import { resolveProductAvailability } from './components/productPresentation';
+import { RecentlyViewedCarousel } from './components/RecentlyViewedCarousel';
+import { SlowWakeNotice } from './components/SlowWakeNotice';
 import { addGuestCartItem } from './guestCart';
 import { getProductImageUrl } from './productImages';
 
@@ -382,17 +382,19 @@ export function BuyerCatalogPage() {
             className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 2xl:grid-cols-5"
             aria-busy="true"
           >
-            {Array.from({ length: 8 }).map((_, index) => (
-              <div
-                key={index}
-                className="space-y-3 rounded-xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/50"
-              >
-                <Skeleton className="aspect-square w-full rounded-lg" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-                <Skeleton className="h-6 w-1/3 pt-2" />
-              </div>
-            ))}
+            {Array.from({ length: 8 }, (_, index) => `catalog-skeleton-${index}`).map(
+              (key) => (
+                <div
+                  key={key}
+                  className="space-y-3 rounded-xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/50"
+                >
+                  <Skeleton className="aspect-square w-full rounded-lg" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                  <Skeleton className="h-6 w-1/3 pt-2" />
+                </div>
+              ),
+            )}
           </div>
         ) : products.length === 0 ? (
           selectedCategory !== ALL_CATEGORIES ? (

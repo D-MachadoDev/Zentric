@@ -60,6 +60,10 @@ export function formatRelativeTime(iso: string, now: Date = new Date()): string 
 }
 
 /** `10 oct - 14 oct` — rango de entrega compacto. */
-export function formatDateRange(fromIso: string, toIso: string, timeZone?: string): string {
+export function formatDateRange(
+  fromIso: string,
+  toIso: string,
+  timeZone?: string,
+): string {
   return `${formatDate(fromIso, timeZone)} – ${formatDate(toIso, timeZone)}`;
 }

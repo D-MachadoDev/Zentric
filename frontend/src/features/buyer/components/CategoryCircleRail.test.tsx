@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { CategoryCircleRail } from './CategoryCircleRail';
 import type { Category } from '../../../core';
+import { CategoryCircleRail } from './CategoryCircleRail';
 
 describe('CategoryCircleRail Component (Layout Adaptativo y Conteo Dinámico)', () => {
   const mockThreeCategories: Category[] = [

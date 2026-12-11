@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 /**
  * Proveedor de datos remotos (Q9: TanStack Query).
@@ -19,7 +19,8 @@ export function AppQueryClientProvider({ children }: { children: ReactNode }) {
             // reintentar sólo enmascara el error y retrasa el mensaje al usuario.
             retry: (failureCount, error) => {
               const status = (error as { status?: number }).status;
-              if (typeof status === 'number' && status >= 400 && status < 500) return false;
+              if (typeof status === 'number' && status >= 400 && status < 500)
+                return false;
               return failureCount < 2;
             },
             refetchOnWindowFocus: true,

@@ -1,5 +1,5 @@
-import { test, expect, type Page, type Route } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, type Route, test } from '@playwright/test';
 
 /**
  * Mock Data Fixtures
@@ -119,11 +119,14 @@ const MOCK_INVENTORY_ITEMS = [
  * Setup Seller authentication session and baseline routes
  */
 async function setupSellerSession(page: Page) {
-  await page.addInitScript(([user]) => {
-    window.localStorage.setItem('zentric.auth.token', 'mock-seller-jwt-token');
-    window.localStorage.setItem('zentric.auth.user', JSON.stringify(user));
-    window.localStorage.setItem('zentric.theme', 'dark');
-  }, [MOCK_SELLER_USER]);
+  await page.addInitScript(
+    ([user]) => {
+      window.localStorage.setItem('zentric.auth.token', 'mock-seller-jwt-token');
+      window.localStorage.setItem('zentric.auth.user', JSON.stringify(user));
+      window.localStorage.setItem('zentric.theme', 'dark');
+    },
+    [MOCK_SELLER_USER],
+  );
 
   await page.route('**/api/auth/me', async (route: Route) => {
     await route.fulfill({
@@ -161,11 +164,16 @@ async function setupSellerSession(page: Page) {
  */
 async function assertNoA11yViolations(page: Page, stateName: string) {
   // Wait for CSS animations & transitions to settle
-  await page.evaluate(async () => {
-    const anims = typeof document.getAnimations === 'function' ? document.getAnimations() : [];
-    const transitions = anims.filter((a): a is CSSTransition => a instanceof CSSTransition);
-    await Promise.all(transitions.map((t) => t.finished.catch(() => undefined)));
-  }).catch(() => undefined);
+  await page
+    .evaluate(async () => {
+      const anims =
+        typeof document.getAnimations === 'function' ? document.getAnimations() : [];
+      const transitions = anims.filter(
+        (a): a is CSSTransition => a instanceof CSSTransition,
+      );
+      await Promise.all(transitions.map((t) => t.finished.catch(() => undefined)));
+    })
+    .catch(() => undefined);
 
   const results = await new AxeBuilder({ page })
     .include('main')
@@ -173,18 +181,22 @@ async function assertNoA11yViolations(page: Page, stateName: string) {
     .analyze();
 
   const blockingViolations = results.violations.filter(
-    (v) => v.impact === 'serious' || v.impact === 'critical'
+    (v) => v.impact === 'serious' || v.impact === 'critical',
   );
 
   expect(
     blockingViolations,
     `[A11y] Estado "${stateName}" tiene ${blockingViolations.length} violaciones serias/críticas:\n` +
-      blockingViolations.map((v) => `  - [${v.impact}] ${v.id}: ${v.help} (${v.helpUrl})`).join('\n')
+      blockingViolations
+        .map((v) => `  - [${v.impact}] ${v.id}: ${v.help} (${v.helpUrl})`)
+        .join('\n'),
   ).toEqual([]);
 }
 
 test.describe('Seller Inventory - Stock View by Warehouse', () => {
-  test('loads inventory items with product name, SKU, warehouse, status badges and stock quantities', async ({ page }) => {
+  test('loads inventory items with product name, SKU, warehouse, status badges and stock quantities', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -204,11 +216,15 @@ test.describe('Seller Inventory - Stock View by Warehouse', () => {
     await page.goto('/seller/inventory');
 
     // Header title and count badge
-    await expect(page.getByRole('heading', { name: 'Existencias y Abastecimiento' })).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole('heading', { name: 'Existencias y Abastecimiento' }),
+    ).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText('3 Posiciones')).toBeVisible();
 
     // Table presence
-    const table = page.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = page.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     await expect(table).toBeVisible();
 
     // Row 1: Laptop Gamer Pro (Available 10 -> En Stock)
@@ -246,9 +262,10 @@ test.describe('Seller Inventory - Search and Warehouse Filter', () => {
       capturedSearchParam = url.searchParams.get('search') ?? '';
 
       const items = capturedSearchParam
-        ? MOCK_INVENTORY_ITEMS.filter((i) =>
-            i.productName.toLowerCase().includes(capturedSearchParam.toLowerCase()) ||
-            i.sku.toLowerCase().includes(capturedSearchParam.toLowerCase())
+        ? MOCK_INVENTORY_ITEMS.filter(
+            (i) =>
+              i.productName.toLowerCase().includes(capturedSearchParam.toLowerCase()) ||
+              i.sku.toLowerCase().includes(capturedSearchParam.toLowerCase()),
           )
         : MOCK_INVENTORY_ITEMS;
 
@@ -266,14 +283,18 @@ test.describe('Seller Inventory - Search and Warehouse Filter', () => {
     });
 
     await page.goto('/seller/inventory');
-    const table = page.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = page.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     await expect(table).toBeVisible({ timeout: 15_000 });
 
     const searchInput = page.getByRole('textbox', { name: 'Buscar por producto o SKU' });
     await searchInput.fill('Laptop');
 
     // Wait for debounced search request: only Laptop remains in table
-    await expect(table.getByText('Mouse Inalámbrico')).not.toBeVisible({ timeout: 10_000 });
+    await expect(table.getByText('Mouse Inalámbrico')).not.toBeVisible({
+      timeout: 10_000,
+    });
     await expect(table.getByText('Laptop Gamer Pro')).toBeVisible();
     await expect.poll(() => capturedSearchParam, { timeout: 5_000 }).toBe('Laptop');
   });
@@ -304,19 +325,25 @@ test.describe('Seller Inventory - Search and Warehouse Filter', () => {
     });
 
     await page.goto('/seller/inventory');
-    const table = page.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = page.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     await expect(table).toBeVisible({ timeout: 15_000 });
 
     const warehouseSelect = page.getByRole('combobox', { name: 'Filtrar por bodega' });
     await warehouseSelect.selectOption('wh-2');
 
     // Only Mouse Inalámbrico is in wh-2
-    await expect(table.getByText('Laptop Gamer Pro')).not.toBeVisible({ timeout: 10_000 });
+    await expect(table.getByText('Laptop Gamer Pro')).not.toBeVisible({
+      timeout: 10_000,
+    });
     await expect(table.getByText('Mouse Inalámbrico')).toBeVisible();
     expect(capturedWarehouseParam).toBe('wh-2');
   });
 
-  test('clears filters when no items match and user clicks Limpiar filtros', async ({ page }) => {
+  test('clears filters when no items match and user clicks Limpiar filtros', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -351,19 +378,25 @@ test.describe('Seller Inventory - Search and Warehouse Filter', () => {
     });
 
     await page.goto('/seller/inventory');
-    const table = page.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = page.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     await expect(table).toBeVisible({ timeout: 15_000 });
 
     const searchInput = page.getByRole('textbox', { name: 'Buscar por producto o SKU' });
     await searchInput.fill('Inexistente');
 
     // StateView empty filter view appears
-    await expect(page.getByText('No hay inventarios que coincidan con los filtros aplicados.')).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.getByText('No hay inventarios que coincidan con los filtros aplicados.'),
+    ).toBeVisible({ timeout: 10_000 });
     const clearFiltersBtn = page.getByRole('button', { name: 'Limpiar filtros' });
     await expect(clearFiltersBtn).toBeVisible();
 
     await clearFiltersBtn.click();
-    await expect(page.getByRole('table', { name: 'Inventario de productos por almacén' })).toBeVisible();
+    await expect(
+      page.getByRole('table', { name: 'Inventario de productos por almacén' }),
+    ).toBeVisible();
     await expect(searchInput).toHaveValue('');
   });
 });
@@ -396,7 +429,9 @@ test.describe('Seller Inventory - Pagination', () => {
     });
 
     await page.goto('/seller/inventory');
-    const table = page.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = page.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     await expect(table.getByText('Laptop Gamer Pro')).toBeVisible({ timeout: 15_000 });
 
     // Pagination controls visible
@@ -424,7 +459,9 @@ test.describe('Seller Inventory - Pagination', () => {
 });
 
 test.describe('Seller Inventory - Add Stock', () => {
-  test('displays validation error and does not dispatch request when variant is empty', async ({ page }) => {
+  test('displays validation error and does not dispatch request when variant is empty', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     let stockRequestSent = false;
@@ -437,22 +474,34 @@ test.describe('Seller Inventory - Add Stock', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ items: [], totalItems: 0, totalPages: 0, page: 1, size: 20 }),
+        body: JSON.stringify({
+          items: [],
+          totalItems: 0,
+          totalPages: 0,
+          page: 1,
+          size: 20,
+        }),
       });
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Ensure variant is cleared
     await page.locator('#target-variant-id').fill('');
     await page.getByRole('button', { name: /Ingresar Existencias/i }).click();
 
-    await expect(page.getByText('Debe especificar el identificador de la variante.')).toBeVisible();
+    await expect(
+      page.getByText('Debe especificar el identificador de la variante.'),
+    ).toBeVisible();
     expect(stockRequestSent).toBe(false);
   });
 
-  test('displays validation error and does not dispatch request when warehouse is not selected', async ({ page }) => {
+  test('displays validation error and does not dispatch request when warehouse is not selected', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     let stockRequestSent = false;
@@ -465,12 +514,20 @@ test.describe('Seller Inventory - Add Stock', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ items: [], totalItems: 0, totalPages: 0, page: 1, size: 20 }),
+        body: JSON.stringify({
+          items: [],
+          totalItems: 0,
+          totalPages: 0,
+          page: 1,
+          size: 20,
+        }),
       });
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Fill variant but select default empty warehouse
     await page.locator('#target-variant-id').fill('var-lap-1');
@@ -482,7 +539,9 @@ test.describe('Seller Inventory - Add Stock', () => {
     expect(stockRequestSent).toBe(false);
   });
 
-  test('displays validation error and blocks dispatch for decimal quantity like "2.5"', async ({ page }) => {
+  test('displays validation error and blocks dispatch for decimal quantity like "2.5"', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     let stockRequestSent = false;
@@ -495,12 +554,20 @@ test.describe('Seller Inventory - Add Stock', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ items: [], totalItems: 0, totalPages: 0, page: 1, size: 20 }),
+        body: JSON.stringify({
+          items: [],
+          totalItems: 0,
+          totalPages: 0,
+          page: 1,
+          size: 20,
+        }),
       });
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({
+      timeout: 15_000,
+    });
 
     await page.locator('#target-variant-id').fill('var-lap-1');
     await page.locator('#target-warehouse-select').selectOption('wh-1');
@@ -508,11 +575,15 @@ test.describe('Seller Inventory - Add Stock', () => {
 
     await page.getByRole('button', { name: /Ingresar Existencias/i }).click();
 
-    await expect(page.getByText('La cantidad debe ser un número entero sin decimales.')).toBeVisible();
+    await expect(
+      page.getByText('La cantidad debe ser un número entero sin decimales.'),
+    ).toBeVisible();
     expect(stockRequestSent).toBe(false);
   });
 
-  test('displays validation error and blocks dispatch for non-positive or empty quantity', async ({ page }) => {
+  test('displays validation error and blocks dispatch for non-positive or empty quantity', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     let stockRequestSent = false;
@@ -525,12 +596,20 @@ test.describe('Seller Inventory - Add Stock', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ items: [], totalItems: 0, totalPages: 0, page: 1, size: 20 }),
+        body: JSON.stringify({
+          items: [],
+          totalItems: 0,
+          totalPages: 0,
+          page: 1,
+          size: 20,
+        }),
       });
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({
+      timeout: 15_000,
+    });
 
     await page.locator('#target-variant-id').fill('var-lap-1');
     await page.locator('#target-warehouse-select').selectOption('wh-1');
@@ -544,11 +623,15 @@ test.describe('Seller Inventory - Add Stock', () => {
     // Test zero quantity
     await page.locator('#stock-quantity').fill('0');
     await page.getByRole('button', { name: /Ingresar Existencias/i }).click();
-    await expect(page.getByText(/La cantidad a ingresar debe ser mayor que cero/i)).toBeVisible();
+    await expect(
+      page.getByText(/La cantidad a ingresar debe ser mayor que cero/i),
+    ).toBeVisible();
     expect(stockRequestSent).toBe(false);
   });
 
-  test('submits valid integer stock addition, calls API, updates/clears form', async ({ page }) => {
+  test('submits valid integer stock addition, calls API, updates/clears form', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     let dispatchedPayload: Record<string, unknown> | null = null;
@@ -565,12 +648,20 @@ test.describe('Seller Inventory - Add Stock', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ items: [], totalItems: 0, totalPages: 0, page: 1, size: 20 }),
+        body: JSON.stringify({
+          items: [],
+          totalItems: 0,
+          totalPages: 0,
+          page: 1,
+          size: 20,
+        }),
       });
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Ingreso de Stock' })).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Fill form with valid data
     await page.locator('#target-variant-select').selectOption('var-lap-1');
@@ -587,13 +678,17 @@ test.describe('Seller Inventory - Add Stock', () => {
     });
 
     // Verify success banner and form quantity reset
-    await expect(page.getByText('Ingreso de 25 unidades registrado exitosamente.')).toBeVisible();
+    await expect(
+      page.getByText('Ingreso de 25 unidades registrado exitosamente.'),
+    ).toBeVisible();
     await expect(page.locator('#stock-quantity')).toHaveValue('1');
   });
 });
 
 test.describe('Seller Inventory - Delete Inventory Flow', () => {
-  test('disables delete button for records with physical stock (> 0)', async ({ page }) => {
+  test('disables delete button for records with physical stock (> 0)', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -611,7 +706,9 @@ test.describe('Seller Inventory - Delete Inventory Flow', () => {
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByRole('table', { name: 'Inventario de productos por almacén' })).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole('table', { name: 'Inventario de productos por almacén' }),
+    ).toBeVisible({ timeout: 15_000 });
 
     // inv-1 has physical stock (10 available + 2 reserved + 1 used = 13 > 0)
     const deleteBtnInv1 = page.getByRole('button', {
@@ -628,7 +725,9 @@ test.describe('Seller Inventory - Delete Inventory Flow', () => {
     await expect(deleteBtnInv2).toBeDisabled();
   });
 
-  test('allows deleting a 0-stock record with confirmation modal and displays result alert in table context', async ({ page }) => {
+  test('allows deleting a 0-stock record with confirmation modal and displays result alert in table context', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     let deleteRequested = false;
@@ -659,7 +758,9 @@ test.describe('Seller Inventory - Delete Inventory Flow', () => {
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByRole('table', { name: 'Inventario de productos por almacén' })).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole('table', { name: 'Inventario de productos por almacén' }),
+    ).toBeVisible({ timeout: 15_000 });
 
     // inv-3 has 0 physical stock: button is enabled
     const deleteBtnInv3 = page.getByRole('button', {
@@ -686,13 +787,15 @@ test.describe('Seller Inventory - Delete Inventory Flow', () => {
 
     // Assert table-context success alert
     await expect(
-      page.getByText('Registro de inventario de "Teclado Mecánico" eliminado.')
+      page.getByText('Registro de inventario de "Teclado Mecánico" eliminado.'),
     ).toBeVisible({ timeout: 10_000 });
   });
 });
 
 test.describe('Seller Inventory - Deep-Linking by VariantId', () => {
-  test('prefills form and highlights row when variantId query param is present in URL', async ({ page }) => {
+  test('prefills form and highlights row when variantId query param is present in URL', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -711,20 +814,26 @@ test.describe('Seller Inventory - Deep-Linking by VariantId', () => {
 
     // Navigate with deep-link variantId=var-lap-1
     await page.goto('/seller/inventory?variantId=var-lap-1');
-    await expect(page.getByRole('table', { name: 'Inventario de productos por almacén' })).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByRole('table', { name: 'Inventario de productos por almacén' }),
+    ).toBeVisible({ timeout: 15_000 });
 
     // Form inputs prefilled with variant
     await expect(page.locator('#target-variant-id')).toHaveValue('var-lap-1');
     await expect(page.locator('#target-variant-select')).toHaveValue('var-lap-1');
 
     // Table row highlighted with presence badge and aria-selected
-    const table = page.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = page.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     const highlightedRow = table.getByRole('row', { name: /Laptop Gamer Pro/i });
     await expect(highlightedRow).toHaveAttribute('aria-selected', 'true');
     await expect(highlightedRow.getByText('↑ Presencia')).toBeVisible();
   });
 
-  test('clicking Limpiar resets input without re-trapping to the URL parameter', async ({ page }) => {
+  test('clicking Limpiar resets input without re-trapping to the URL parameter', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -742,7 +851,9 @@ test.describe('Seller Inventory - Deep-Linking by VariantId', () => {
     });
 
     await page.goto('/seller/inventory?variantId=var-lap-1');
-    await expect(page.locator('#target-variant-id')).toHaveValue('var-lap-1', { timeout: 15_000 });
+    await expect(page.locator('#target-variant-id')).toHaveValue('var-lap-1', {
+      timeout: 15_000,
+    });
 
     // Click "Limpiar" button
     const clearBtn = page.getByRole('button', { name: 'Limpiar' });
@@ -760,7 +871,9 @@ test.describe('Seller Inventory - Deep-Linking by VariantId', () => {
 });
 
 test.describe('Seller Inventory - Automated Axe Accessibility Scans (WCAG 2.2 AA)', () => {
-  test('a) Default state: zero serious or critical accessibility violations', async ({ page }) => {
+  test('a) Default state: zero serious or critical accessibility violations', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -778,14 +891,18 @@ test.describe('Seller Inventory - Automated Axe Accessibility Scans (WCAG 2.2 AA
     });
 
     await page.goto('/seller/inventory');
-    const table = page.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = page.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     await expect(table).toBeVisible({ timeout: 15_000 });
     await expect(table.getByText('Laptop Gamer Pro')).toBeVisible();
 
     await assertNoA11yViolations(page, 'Default State (Table Populated)');
   });
 
-  test('b) Empty state: zero serious or critical accessibility violations', async ({ page }) => {
+  test('b) Empty state: zero serious or critical accessibility violations', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -803,12 +920,16 @@ test.describe('Seller Inventory - Automated Axe Accessibility Scans (WCAG 2.2 AA
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByText('No hay existencias registradas')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('No hay existencias registradas')).toBeVisible({
+      timeout: 15_000,
+    });
 
     await assertNoA11yViolations(page, 'Empty State (No Inventories)');
   });
 
-  test('c) Error state: zero serious or critical accessibility violations', async ({ page }) => {
+  test('c) Error state: zero serious or critical accessibility violations', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -820,13 +941,17 @@ test.describe('Seller Inventory - Automated Axe Accessibility Scans (WCAG 2.2 AA
     });
 
     await page.goto('/seller/inventory');
-    await expect(page.getByText('Error al cargar el inventario')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Error al cargar el inventario')).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByRole('button', { name: /Reintentar/i })).toBeVisible();
 
     await assertNoA11yViolations(page, 'Error State (Server Error Alert)');
   });
 
-  test('d) Form validation state: zero serious or critical accessibility violations', async ({ page }) => {
+  test('d) Form validation state: zero serious or critical accessibility violations', async ({
+    page,
+  }) => {
     await setupSellerSession(page);
 
     await page.route('**/api/Inventories*', async (route: Route) => {
@@ -844,14 +969,18 @@ test.describe('Seller Inventory - Automated Axe Accessibility Scans (WCAG 2.2 AA
     });
 
     await page.goto('/seller/inventory');
-    const table = page.getByRole('table', { name: 'Inventario de productos por almacén' });
+    const table = page.getByRole('table', {
+      name: 'Inventario de productos por almacén',
+    });
     await expect(table).toBeVisible({ timeout: 15_000 });
 
     // Trigger form validation error on aside form
     await page.locator('#target-variant-id').fill('');
     await page.getByRole('button', { name: /Ingresar Existencias/i }).click();
 
-    await expect(page.getByText('Debe especificar el identificador de la variante.')).toBeVisible();
+    await expect(
+      page.getByText('Debe especificar el identificador de la variante.'),
+    ).toBeVisible();
 
     await assertNoA11yViolations(page, 'Form Validation State (Error Alert Visible)');
   });

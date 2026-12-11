@@ -1,56 +1,55 @@
-import { useParams, Link, useNavigate } from '@tanstack/react-router';
-import { useOrderQuery, useCancelOrderMutation } from '../../core';
-import { useProductsPagedQuery } from '../../core';
-import { useInvoicesByOrderQuery } from '../../core';
-import { useFulfillmentsQuery } from '../../core';
-import { useReturnsQuery } from '../../core';
-import { resolveApi } from '../../core';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import {
-  OrderStatus,
-  InvoiceType,
-  type Order,
-  type OrderItem,
-  type FulfillmentOrder,
-  type Invoice,
-  type ReturnRequest,
-} from '../../core';
-import {
-  NOMBRES_DE_ESTADO_DE_PEDIDO,
-  TONOS_DE_ESTADO_DE_PEDIDO,
-  NOMBRES_DE_ESTADO_DE_DESPACHO,
-  TONOS_DE_ESTADO_DE_DESPACHO,
-  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
-  TONOS_DE_ESTADO_DE_DEVOLUCION,
-} from '../../core';
-import {
-  Button,
-  Badge,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
   MoneyAmount,
-  StatusBadge,
   OrderTimeline,
+  Skeleton,
+  StatusBadge,
 } from '@zentric/ui';
 import {
-  ArrowLeft,
-  CreditCard,
-  Truck,
-  FileText,
-  Package,
-  RotateCcw,
   AlertCircle,
-  ShieldCheck,
-  Copy,
-  Check,
-  XCircle,
+  ArrowLeft,
   Calendar,
-  PackageCheck,
+  Check,
+  Copy,
+  CreditCard,
   Download,
+  FileText,
   Loader2,
+  Package,
+  PackageCheck,
+  RotateCcw,
+  ShieldCheck,
+  Truck,
+  XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import {
+  type FulfillmentOrder,
+  type Invoice,
+  InvoiceType,
+  NOMBRES_DE_ESTADO_DE_DESPACHO,
+  NOMBRES_DE_ESTADO_DE_DEVOLUCION,
+  NOMBRES_DE_ESTADO_DE_PEDIDO,
+  type Order,
+  type OrderItem,
+  OrderStatus,
+  type ReturnRequest,
+  resolveApi,
+  TONOS_DE_ESTADO_DE_DESPACHO,
+  TONOS_DE_ESTADO_DE_DEVOLUCION,
+  TONOS_DE_ESTADO_DE_PEDIDO,
+  useCancelOrderMutation,
+  useFulfillmentsQuery,
+  useInvoicesByOrderQuery,
+  useOrderQuery,
+  useProductsPagedQuery,
+  useReturnsQuery,
+} from '../../core';
 import { getProductImageUrl } from './productImages';
 
 /**

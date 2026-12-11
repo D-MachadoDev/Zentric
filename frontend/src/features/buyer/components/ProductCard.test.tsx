@@ -1,14 +1,22 @@
-import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { type Product, ProductStatus, ProductType } from '../../../core';
 import { ProductCard } from './ProductCard';
-import { ProductType, ProductStatus, type Product } from '../../../core';
 
 // Mock Link from @tanstack/react-router
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children, to, className }: { children: ReactNode; to: string; className?: string }) => (
+  Link: ({
+    children,
+    to,
+    className,
+  }: {
+    children: ReactNode;
+    to: string;
+    className?: string;
+  }) => (
     <a href={to} className={className}>
       {children}
     </a>
@@ -69,7 +77,9 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
   };
 
   it('renderiza la tarjeta en cuadrícula (grid) con geometría rounded-xl, calificación con estrellas ámbar y precio', () => {
-    const { container } = renderCard(<ProductCard product={mockProduct} variant="grid" />);
+    const { container } = renderCard(
+      <ProductCard product={mockProduct} variant="grid" />,
+    );
 
     // Geometría exterior rounded-xl en el artículo contenedor
     const article = container.querySelector('article');
@@ -102,7 +112,9 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
     expect(screen.getByText('COP')).toBeInTheDocument();
 
     // Botón de agregar al carrito de ancho completo
-    const addButton = screen.getByRole('button', { name: /Agregar Apple iPhone 16 Pro Max al carrito/i });
+    const addButton = screen.getByRole('button', {
+      name: /Agregar Apple iPhone 16 Pro Max al carrito/i,
+    });
     expect(addButton).toBeInTheDocument();
     expect(addButton).toHaveClass('w-full');
   });
@@ -121,7 +133,9 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
   });
 
   it('renderiza las imágenes del producto con optimización de carga diferida (loading="lazy" y decoding="async")', () => {
-    const { container } = renderCard(<ProductCard product={mockProduct} variant="grid" />);
+    const { container } = renderCard(
+      <ProductCard product={mockProduct} variant="grid" />,
+    );
     const images = container.querySelectorAll('img');
     expect(images.length).toBeGreaterThan(0);
     images.forEach((img) => {
@@ -132,7 +146,7 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
 
   it('renderiza la variante de carrusel con riel horizontal de ancho fijo y esquinas rounded-xl', () => {
     const { container } = renderCard(
-      <ProductCard product={mockProduct} variant="carousel" />
+      <ProductCard product={mockProduct} variant="carousel" />,
     );
 
     const article = container.querySelector('article');
@@ -146,7 +160,7 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
 
   it('renderiza la variante compacta en fila para carrito o recomendaciones con rounded-xl', () => {
     const { container } = renderCard(
-      <ProductCard product={mockProduct} variant="compact" />
+      <ProductCard product={mockProduct} variant="compact" />,
     );
 
     const link = container.querySelector('a');
@@ -166,7 +180,7 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
         product={mockProduct}
         variant="grid"
         onToggleFavorite={handleToggleFavorite}
-      />
+      />,
     );
 
     // Contenedor principal con geometría rounded-xl
@@ -183,7 +197,9 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
     // Click conmuta a favorito
     await user.click(bookmarkBtn);
     expect(handleToggleFavorite).toHaveBeenCalledWith('prod-001');
-    expect(screen.getByRole('button', { name: /Quitar de favoritos/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Quitar de favoritos/i }),
+    ).toBeInTheDocument();
   });
 
   it('delega la acción al botón de agregar al carrito de ancho completo con estado de confirmación', async () => {
@@ -192,13 +208,17 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
 
     renderCard(<ProductCard product={mockProduct} onAddToCart={handleAddToCart} />);
 
-    const addButton = screen.getByRole('button', { name: /Agregar Apple iPhone 16 Pro Max al carrito/i });
+    const addButton = screen.getByRole('button', {
+      name: /Agregar Apple iPhone 16 Pro Max al carrito/i,
+    });
     expect(addButton).toHaveClass('w-full');
 
     await user.click(addButton);
 
     expect(handleAddToCart).toHaveBeenCalledWith(mockProduct);
-    expect(await screen.findByRole('button', { name: /Producto agregado al carrito/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /Producto agregado al carrito/i }),
+    ).toBeInTheDocument();
   });
 
   it('muestra punto verde esmeralda (bg-emerald-500) y etiqueta Entrega digital para productos digitales', () => {

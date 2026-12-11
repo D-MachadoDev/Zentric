@@ -1,11 +1,19 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LegalCenterPage } from '../LegalCenterPage';
 
 // Mock de @tanstack/react-router
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children, to, className }: { children: React.ReactNode; to: string; className?: string }) => (
+  Link: ({
+    children,
+    to,
+    className,
+  }: {
+    children: React.ReactNode;
+    to: string;
+    className?: string;
+  }) => (
     <a href={to} className={className} data-testid={`link-to-${to}`}>
       {children}
     </a>
@@ -32,7 +40,9 @@ describe('Centro Legal y Normativo Polaris (LegalCenterPage)', () => {
 
     // Índice lateral con los capítulos
     expect(screen.getByText(/Capítulos del contrato/i)).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: /Índice de capítulos/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('navigation', { name: /Índice de capítulos/i }),
+    ).toBeInTheDocument();
 
     // Comprobar presencia de capítulos clave de términos en los encabezados h2
     expect(
@@ -160,7 +170,9 @@ describe('Centro Legal y Normativo Polaris (LegalCenterPage)', () => {
     const searchInput = screen.getByPlaceholderText(/Buscar capítulo o término/i);
     fireEvent.change(searchInput, { target: { value: 'termino_inexistente_xyz_123' } });
 
-    expect(screen.getByText(/No se encontraron cláusulas o capítulos/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/No se encontraron cláusulas o capítulos/i),
+    ).toBeInTheDocument();
   });
 
   it('8. invoca window.print al hacer clic en el botón Imprimir PDF', () => {

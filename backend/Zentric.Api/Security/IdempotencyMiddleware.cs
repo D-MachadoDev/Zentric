@@ -103,9 +103,13 @@ namespace Zentric.Api.Security
 
                     if (winner != null)
                     {
-                        _logger.LogInformation(
-                            "Concurrent duplicate Idempotency-Key {Key} detected; replaying winning response.",
-                            key);
+                        if (_logger.IsEnabled(LogLevel.Information))
+                        {
+                            _logger.LogInformation(
+                                "Concurrent duplicate Idempotency-Key {Key} detected; replaying winning response.",
+                                key);
+                        }
+
                         await WriteCachedResponseAsync(context, winner);
                         return;
                     }

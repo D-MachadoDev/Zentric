@@ -1,33 +1,37 @@
-import { useState, useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useCreateProductMutation, useProductQuery } from '../../core';
-import { ProductType, type CreatedProduct } from '../../core';
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Button,
   Input,
   Label,
-  Textarea,
-  Alert,
-  AlertTitle,
-  AlertDescription,
   Skeleton,
+  Textarea,
 } from '@zentric/ui';
+import { useEffect, useState } from 'react';
+import {
+  type CreatedProduct,
+  ProductType,
+  useCreateProductMutation,
+  useProductQuery,
+} from '../../core';
 
 export type CreateProductPageMode = 'create' | 'edit';
 
 import {
+  AlertCircle,
   ArrowLeft,
-  Plus,
-  Trash2,
-  Package,
-  FileCode,
   Boxes,
   CheckCircle2,
-  AlertCircle,
   Clock,
-  Sparkles,
-  Lightbulb,
+  FileCode,
   ImageOff,
+  Lightbulb,
+  Package,
+  Plus,
+  Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { generateSmartSku, VARIANT_PRESETS, type VariantPreset } from './skuHelper';
 
@@ -41,6 +45,8 @@ const formatPriceWithDots = (value: number | string): string => {
 const stripPriceDots = (value: string): string => value.replace(/\D/g, '');
 
 interface VariantDraft {
+  /** Identificador estable de la fila para usarlo como `key` de React. */
+  id: string;
   sku: string;
   attrName: string;
   attrValue: string;
@@ -48,6 +54,16 @@ interface VariantDraft {
   attr2Value?: string;
   priceAmount?: number;
   isSkuManual?: boolean;
+}
+
+/** Contador local para generar identificadores estables de variantes en el borrador. */
+let variantDraftSeq = 0;
+const nextVariantDraftId = (): string => `variant-draft-${++variantDraftSeq}`;
+
+/** Forma mínima que leemos del producto cargado en modo edición. */
+interface EditableVariantDto {
+  sku?: string;
+  attr?: Array<{ name?: string; value?: string }>;
 }
 
 interface FieldErrors {
@@ -73,14 +89,16 @@ function SectionHeader({
     <div className="flex items-start gap-3">
       <span
         aria-hidden="true"
-        className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand/25 bg-brand/10 font-mono text-xs font-bold text-brand"
+        className="border-brand/25 bg-brand/10 text-brand mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-bold"
       >
         {step}
       </span>
       <div className="space-y-0.5">
-        <h2 className="text-sm font-bold tracking-tight text-foreground font-sans">{title}</h2>
+        <h2 className="text-foreground font-sans text-sm font-bold tracking-tight">
+          {title}
+        </h2>
         {description && (
-          <p className="text-xs leading-relaxed text-foreground-muted">{description}</p>
+          <p className="text-foreground-muted text-xs leading-relaxed">{description}</p>
         )}
       </div>
     </div>
@@ -92,7 +110,11 @@ function SectionHeader({
  */
 function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <p id={id} role="alert" className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-destructive">
+    <p
+      id={id}
+      role="alert"
+      className="text-destructive mt-1.5 flex items-start gap-1.5 text-xs font-medium"
+    >
       <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>
@@ -108,27 +130,32 @@ export function CreateProductPage({ productId }: { productId?: string }) {
   const createProductMutation = useCreateProductMutation();
 
   // Para modo edición: cargar datos del producto
-  const { data: productData, isLoading: isProductLoading } = productId
-    ? useProductQuery(productId)
-    : { data: null, isLoading: false };
+  const { data: productData, isLoading: isProductLoading } = useProductQuery(
+    productId ?? '',
+  );
 
   // Estado inicial del formulario - modo creación o edición
   const initialName = productId ? (productData?.name ?? '') : '';
   const initialDescription = productId ? (productData?.description ?? '') : '';
   const initialImageUrl = productId ? (productData?.imageUrl ?? '') : '';
   const initialPriceAmount = productId ? (productData?.price ?? 0) : 0;
-  const initialType = productId ? (productData?.type ?? ProductType.Physical) : ProductType.Physical;
-  const initialCategory = productId ? (productData?.category ?? 'tecnologia') : 'tecnologia';
+  const initialType = productId
+    ? (productData?.type ?? ProductType.Physical)
+    : ProductType.Physical;
+  const initialCategory = productId
+    ? (productData?.category ?? 'tecnologia')
+    : 'tecnologia';
 
   const [variants, setVariants] = useState<VariantDraft[]>(() => {
     if (productId && productData?.variants) {
-      return productData.variants.map((v: any) => ({
+      return productData.variants.map((v: EditableVariantDto) => ({
+        id: nextVariantDraftId(),
         sku: v.sku ?? '',
         attrName: v.attr?.[0]?.name ?? '',
         attrValue: v.attr?.[0]?.value ?? '',
       }));
     }
-    return [{ sku: '', attrName: '', attrValue: '' }];
+    return [{ id: nextVariantDraftId(), sku: '', attrName: '', attrValue: '' }];
   });
 
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -145,6 +172,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
   const [type, setType] = useState(initialType);
   const [previewImageFailed, setPreviewImageFailed] = useState(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset the failed-preview flag whenever the image URL changes so a new URL is retried
   useEffect(() => {
     setPreviewImageFailed(false);
   }, [imageUrl]);
@@ -161,7 +189,13 @@ export function CreateProductPage({ productId }: { productId?: string }) {
       const autoSku = generateSmartSku(name || 'PROD', `VAR${nextNum}`, otherSkus);
       return [
         ...prev,
-        { sku: autoSku, attrName: '', attrValue: '', isSkuManual: false },
+        {
+          id: nextVariantDraftId(),
+          sku: autoSku,
+          attrName: '',
+          attrValue: '',
+          isSkuManual: false,
+        },
       ];
     });
   };
@@ -176,7 +210,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
     value: string | number | boolean | undefined,
   ) => {
     setVariants((prev) =>
-      prev.map((v, i) => (i === index ? { ...v, [field]: value } : v))
+      prev.map((v, i) => (i === index ? { ...v, [field]: value } : v)),
     );
   };
 
@@ -188,7 +222,9 @@ export function CreateProductPage({ productId }: { productId?: string }) {
       const nextSku = !current.isSkuManual
         ? generateSmartSku(name || 'PROD', val || current.attrName, otherSkus)
         : current.sku;
-      return prev.map((v, i) => (i === index ? { ...v, attrValue: val, sku: nextSku } : v));
+      return prev.map((v, i) =>
+        i === index ? { ...v, attrValue: val, sku: nextSku } : v,
+      );
     });
   };
 
@@ -218,8 +254,14 @@ export function CreateProductPage({ productId }: { productId?: string }) {
       const current = prev[index];
       if (!current) return prev;
       const otherSkus = prev.filter((_, i) => i !== index).map((v) => v.sku);
-      const autoSku = generateSmartSku(name || 'PROD', current.attrValue || current.attrName, otherSkus);
-      return prev.map((v, i) => (i === index ? { ...v, sku: autoSku, isSkuManual: false } : v));
+      const autoSku = generateSmartSku(
+        name || 'PROD',
+        current.attrValue || current.attrName,
+        otherSkus,
+      );
+      return prev.map((v, i) =>
+        i === index ? { ...v, sku: autoSku, isSkuManual: false } : v,
+      );
     });
   };
 
@@ -283,46 +325,58 @@ export function CreateProductPage({ productId }: { productId?: string }) {
 
       setCreatedResult(result);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error al dar de alta el producto.';
+      const msg =
+        err instanceof Error ? err.message : 'Error al dar de alta el producto.';
       setErrorMsg(msg);
     }
   };
 
-if (isLoading || isProductLoading) {
+  if (isLoading || isProductLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
-        <Skeleton className="h-8 w-48 rounded-none bg-surface" />
-        <Skeleton className="h-96 rounded-none border border-border bg-surface" />
+      <div className="w-full max-w-full space-y-8">
+        <Skeleton className="bg-surface h-8 w-48 rounded-none" />
+        <Skeleton className="border-border bg-surface h-96 rounded-none border" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado y Retorno ────────────────────────────────────────── */}
-      <div className="flex items-center justify-between pb-6 border-b border-border">
+      <div className="border-border flex items-center justify-between border-b pb-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Link to="/seller/products">
-              <Button pill variant="outline" size="sm" className="rounded-full border-border text-foreground-muted hover:text-foreground mr-2">
+              <Button
+                pill
+                variant="outline"
+                size="sm"
+                className="border-border text-foreground-muted hover:text-foreground mr-2 rounded-full"
+              >
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Dar de Alta Nuevo Producto
             </h1>
           </div>
-          <p className="text-sm text-foreground-muted">
-            Completa las secciones en orden; solo pedimos lo necesario y el SKU se calcula solo.
+          <p className="text-foreground-muted text-sm">
+            Completa las secciones en orden; solo pedimos lo necesario y el SKU se calcula
+            solo.
           </p>
         </div>
       </div>
 
       {errorMsg && (
-        <Alert variant="destructive" className="rounded-none border-destructive bg-destructive/10 text-destructive">
-          <AlertCircle className="h-5 w-5 text-destructive" />
+        <Alert
+          variant="destructive"
+          className="border-destructive bg-destructive/10 text-destructive rounded-none"
+        >
+          <AlertCircle className="text-destructive h-5 w-5" />
           <AlertTitle>No se pudo publicar el producto</AlertTitle>
-          <AlertDescription className="text-xs font-mono mt-1">{errorMsg}</AlertDescription>
+          <AlertDescription className="mt-1 font-mono text-xs">
+            {errorMsg}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -332,87 +386,81 @@ if (isLoading || isProductLoading) {
         <Alert
           role="status"
           aria-live="polite"
-          className="rounded-none border-brand/40 bg-brand/5 text-brand shadow-2xs"
+          className="border-brand/40 bg-brand/5 text-brand rounded-none shadow-2xs"
         >
-          <CheckCircle2 className="h-5 w-5 text-brand shrink-0" />
-          <AlertTitle className="text-foreground">Producto publicado correctamente</AlertTitle>
-          <AlertDescription className="text-xs mt-0.5 text-brand/90">
+          <CheckCircle2 className="text-brand h-5 w-5 shrink-0" />
+          <AlertTitle className="text-foreground">
+            Producto publicado correctamente
+          </AlertTitle>
+          <AlertDescription className="text-brand/90 mt-0.5 text-xs">
             El producto quedó registrado en tu catálogo con{' '}
-            {createdResult.variantIds.length} {createdResult.variantIds.length === 1 ? 'variante' : 'variantes'}. Ya puedes cargar el stock inicial en bodega.
+            {createdResult.variantIds.length}{' '}
+            {createdResult.variantIds.length === 1 ? 'variante' : 'variantes'}. Ya puedes
+            cargar el stock inicial en bodega.
           </AlertDescription>
         </Alert>
       )}
 
       {/* ── Split-Frame Asimétrico (60% Formulario / 40% Resumen / Éxito) ──── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Lado Izquierdo: Formulario de Creación (60% -> col-span-7) */}
         <div className="lg:col-span-7">
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* ── Sección 1: Tipo de Producto ───────────────────────────── */}
             <section
               aria-labelledby="section-type-title"
-              className="rounded-none border border-border bg-surface p-5 sm:p-6 space-y-4 shadow-sm"
+              className="border-border bg-surface space-y-4 rounded-none border p-5 shadow-sm sm:p-6"
             >
               <SectionHeader
                 step={1}
                 title="Tipo de Producto"
                 description="Elige si vendes un producto físico que se despacha, o una licencia/membresía digital."
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div
-                  role="button"
-                  tabIndex={0}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
                   aria-pressed={type === ProductType.Physical}
                   onClick={() => setType(ProductType.Physical)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setType(ProductType.Physical);
-                    }
-                  }}
-                  className={`cursor-pointer rounded-none border p-4 flex items-center gap-3 transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                  className={`focus-visible:ring-brand flex cursor-pointer items-center gap-3 rounded-none border p-4 text-left transition-all focus-visible:ring-2 focus-visible:outline-none ${
                     type === ProductType.Physical
                       ? 'border-brand bg-brand/10 text-foreground'
                       : 'border-border bg-surface-muted/50 text-foreground-muted'
                   }`}
                 >
-                  <Package className="h-5 w-5 text-brand" />
+                  <Package className="text-brand h-5 w-5" />
                   <div>
-                    <span className="text-sm font-bold block">Físico</span>
-                    <span className="text-[11px] text-foreground-muted">Hogar, Moda, Despensa, Deporte, Tech</span>
+                    <span className="block text-sm font-bold">Físico</span>
+                    <span className="text-foreground-muted text-[11px]">
+                      Hogar, Moda, Despensa, Deporte, Tech
+                    </span>
                   </div>
-                </div>
+                </button>
 
-                <div
-                  role="button"
-                  tabIndex={0}
+                <button
+                  type="button"
                   aria-pressed={type === ProductType.Digital}
                   onClick={() => setType(ProductType.Digital)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setType(ProductType.Digital);
-                    }
-                  }}
-                  className={`cursor-pointer rounded-none border p-4 flex items-center gap-3 transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                  className={`focus-visible:ring-brand flex cursor-pointer items-center gap-3 rounded-none border p-4 text-left transition-all focus-visible:ring-2 focus-visible:outline-none ${
                     type === ProductType.Digital
                       ? 'border-info bg-info/10 text-foreground'
                       : 'border-border bg-surface-muted/50 text-foreground-muted'
                   }`}
                 >
-                  <FileCode className="h-5 w-5 text-info" />
+                  <FileCode className="text-info h-5 w-5" />
                   <div>
-                    <span className="text-sm font-bold block">Digital</span>
-                    <span className="text-[11px] text-foreground-muted">Membresías y licencias</span>
+                    <span className="block text-sm font-bold">Digital</span>
+                    <span className="text-foreground-muted text-[11px]">
+                      Membresías y licencias
+                    </span>
                   </div>
-                </div>
+                </button>
               </div>
             </section>
 
             {/* ── Sección 2: Información Básica ─────────────────────────── */}
             <section
               aria-labelledby="section-basic-title"
-              className="rounded-none border border-border bg-surface p-5 sm:p-6 space-y-4 shadow-sm"
+              className="border-border bg-surface space-y-4 rounded-none border p-5 shadow-sm sm:p-6"
             >
               <SectionHeader
                 step={2}
@@ -430,7 +478,8 @@ if (isLoading || isProductLoading) {
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
-                    if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                    if (fieldErrors.name)
+                      setFieldErrors((prev) => ({ ...prev, name: undefined }));
                   }}
                   aria-invalid={fieldErrors.name ? 'true' : undefined}
                   aria-describedby={fieldErrors.name ? 'product-name-error' : undefined}
@@ -448,7 +497,7 @@ if (isLoading || isProductLoading) {
                   aria-label="Categoría del Producto"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-none border border-border bg-surface-muted px-4 py-2 text-sm text-foreground focus:border-brand focus:outline-none"
+                  className="border-border bg-surface-muted text-foreground focus:border-brand w-full rounded-none border px-4 py-2 text-sm focus:outline-none"
                 >
                   <option value="tecnologia">Tecnología</option>
                   <option value="hogar">Hogar & Confort</option>
@@ -484,26 +533,32 @@ if (isLoading || isProductLoading) {
                   placeholder="https://images.unsplash.com/photo-..."
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
-                  className="bg-surface-muted border-border font-mono text-foreground text-xs px-4"
+                  className="bg-surface-muted border-border text-foreground px-4 font-mono text-xs"
                 />
                 {imageUrl.trim() && (
-                  <div className="mt-2 flex items-center gap-3 rounded-none border border-border bg-surface p-2">
+                  <div className="border-border bg-surface mt-2 flex items-center gap-3 rounded-none border p-2">
                     <img
                       src={imageUrl.trim()}
                       alt="Vista previa"
-                      className="h-12 w-12 rounded-none object-cover border border-border"
+                      className="border-border h-12 w-12 rounded-none border object-cover"
                       onError={(e) => {
                         (e.currentTarget as HTMLImageElement).style.display = 'none';
                       }}
                     />
-                    <span className="text-xs font-mono text-brand">Vista previa de fotografía cargada</span>
+                    <span className="text-brand font-mono text-xs">
+                      Vista previa de fotografía cargada
+                    </span>
                   </div>
                 )}
               </div>
 
               {type === ProductType.Digital && (
                 <div className="space-y-2">
-                  <Label htmlFor="product-download-url" optional optionalText="(Opcional)">
+                  <Label
+                    htmlFor="product-download-url"
+                    optional
+                    optionalText="(Opcional)"
+                  >
                     Link de descarga (producto digital)
                   </Label>
                   <Input
@@ -512,10 +567,11 @@ if (isLoading || isProductLoading) {
                     placeholder="https://drive.google.com/... o https://tudominio.com/archivo.zip"
                     value={digitalDownloadUrl}
                     onChange={(e) => setDigitalDownloadUrl(e.target.value)}
-                    className="bg-surface-muted border-border font-mono text-foreground text-xs px-4"
+                    className="bg-surface-muted border-border text-foreground px-4 font-mono text-xs"
                   />
-                  <p className="text-[11px] text-foreground-muted">
-                    El comprador recibirá este enlace por correo después de pagar. Pega una URL http(s) directa al archivo o página de descarga.
+                  <p className="text-foreground-muted text-[11px]">
+                    El comprador recibirá este enlace por correo después de pagar. Pega
+                    una URL http(s) directa al archivo o página de descarga.
                   </p>
                 </div>
               )}
@@ -524,7 +580,7 @@ if (isLoading || isProductLoading) {
             {/* ── Sección 3: Precio ─────────────────────────────────────── */}
             <section
               aria-labelledby="section-price-title"
-              className="rounded-none border border-border bg-surface p-5 sm:p-6 space-y-4 shadow-sm"
+              className="border-border bg-surface space-y-4 rounded-none border p-5 shadow-sm sm:p-6"
             >
               <SectionHeader
                 step={3}
@@ -538,13 +594,13 @@ if (isLoading || isProductLoading) {
                     Precio Base (COP)
                   </Label>
                   {priceAmount > 0 && (
-                    <span className="text-xs font-mono text-brand font-semibold">
+                    <span className="text-brand font-mono text-xs font-semibold">
                       $ {formatPriceWithDots(priceAmount)} COP
                     </span>
                   )}
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-foreground-muted font-mono text-sm select-none">
+                  <span className="text-foreground-muted absolute top-1/2 left-3 -translate-y-1/2 font-mono text-sm select-none">
                     $
                   </span>
                   <Input
@@ -555,18 +611,22 @@ if (isLoading || isProductLoading) {
                     value={priceAmount > 0 ? formatPriceWithDots(priceAmount) : ''}
                     onChange={(e) => {
                       setPriceAmount(Number(stripPriceDots(e.target.value)) || 0);
-                      if (fieldErrors.price) setFieldErrors((prev) => ({ ...prev, price: undefined }));
+                      if (fieldErrors.price)
+                        setFieldErrors((prev) => ({ ...prev, price: undefined }));
                     }}
                     aria-invalid={fieldErrors.price ? 'true' : undefined}
-                    aria-describedby={fieldErrors.price ? 'product-price-error' : undefined}
-                    className="bg-surface-muted border-border font-mono text-foreground pl-7 text-base font-semibold"
+                    aria-describedby={
+                      fieldErrors.price ? 'product-price-error' : undefined
+                    }
+                    className="bg-surface-muted border-border text-foreground pl-7 font-mono text-base font-semibold"
                   />
                 </div>
                 {fieldErrors.price && (
                   <FieldError id="product-price-error">{fieldErrors.price}</FieldError>
                 )}
-                <p className="text-[11px] text-foreground-muted">
-                  Precio de referencia del producto con separador de miles. Abajo puedes asignar un precio específico a cada SKU si varía.
+                <p className="text-foreground-muted text-[11px]">
+                  Precio de referencia del producto con separador de miles. Abajo puedes
+                  asignar un precio específico a cada SKU si varía.
                 </p>
               </div>
             </section>
@@ -574,7 +634,7 @@ if (isLoading || isProductLoading) {
             {/* ── Sección 4: Variantes e Inventario ─────────────────────── */}
             <section
               aria-labelledby="section-variants-title"
-              className="rounded-none border border-border bg-surface p-5 sm:p-6 space-y-4 shadow-sm"
+              className="border-border bg-surface space-y-4 rounded-none border p-5 shadow-sm sm:p-6"
             >
               <SectionHeader
                 step={4}
@@ -583,116 +643,125 @@ if (isLoading || isProductLoading) {
               />
 
               {/* Selector de Modo: Simple vs Múltiples Variantes */}
-              <div className="rounded-none border border-border bg-surface-muted/40 p-4 space-y-3">
+              <div className="border-border bg-surface-muted/40 space-y-3 rounded-none border p-4">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wide text-foreground block">
+                  <span className="text-foreground block text-xs font-bold tracking-wide uppercase">
                     Modalidad de Producto
                   </span>
-                  <p className="text-[11px] text-foreground-muted mt-0.5">
-                    ¿Este producto es una opción única o tiene variaciones (tallas, colores, tipos)?
+                  <p className="text-foreground-muted mt-0.5 text-[11px]">
+                    ¿Este producto es una opción única o tiene variaciones (tallas,
+                    colores, tipos)?
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div
-                    role="button"
-                    tabIndex={0}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
                     aria-pressed={isSimpleProductMode && variants.length <= 1}
                     onClick={() => {
                       setIsSimpleProductMode(true);
                       if (variants.length > 1) {
-                        setVariants([variants[0] || { sku: '', attrName: 'Tipo', attrValue: 'Estándar' }]);
+                        setVariants([
+                          variants[0] || {
+                            id: nextVariantDraftId(),
+                            sku: '',
+                            attrName: 'Tipo',
+                            attrValue: 'Estándar',
+                          },
+                        ]);
                       }
                     }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setIsSimpleProductMode(true);
-                        if (variants.length > 1) {
-                          setVariants([variants[0] || { sku: '', attrName: 'Tipo', attrValue: 'Estándar' }]);
-                        }
-                      }
-                    }}
-                    className={`cursor-pointer rounded-none border p-3 flex items-start gap-3 transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                    className={`focus-visible:ring-brand flex cursor-pointer items-start gap-3 rounded-none border p-3 text-left transition-all focus-visible:ring-2 focus-visible:outline-none ${
                       isSimpleProductMode && variants.length <= 1
                         ? 'border-brand bg-brand/10 text-foreground shadow-xs'
                         : 'border-border bg-surface text-foreground-muted hover:border-brand/40'
                     }`}
                   >
-                    <Package className="h-4 w-4 text-brand mt-0.5 shrink-0" />
+                    <Package className="text-brand mt-0.5 h-4 w-4 shrink-0" />
                     <div>
-                      <span className="text-xs font-bold block">Producto Simple (Opción única)</span>
-                      <p className="text-[10px] text-foreground-muted mt-0.5 leading-relaxed">
-                        No necesitas variantes. El producto se registra con su SKU estándar directamente para inventario.
+                      <span className="block text-xs font-bold">
+                        Producto Simple (Opción única)
+                      </span>
+                      <p className="text-foreground-muted mt-0.5 text-[10px] leading-relaxed">
+                        No necesitas variantes. El producto se registra con su SKU
+                        estándar directamente para inventario.
                       </p>
                     </div>
-                  </div>
+                  </button>
 
-                  <div
-                    role="button"
-                    tabIndex={0}
+                  <button
+                    type="button"
                     aria-pressed={!isSimpleProductMode || variants.length > 1}
                     onClick={() => {
                       setIsSimpleProductMode(false);
                       setShowVariantGuide(true);
                     }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setIsSimpleProductMode(false);
-                        setShowVariantGuide(true);
-                      }
-                    }}
-                    className={`cursor-pointer rounded-none border p-3 flex items-start gap-3 transition-all focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none ${
+                    className={`focus-visible:ring-brand flex cursor-pointer items-start gap-3 rounded-none border p-3 text-left transition-all focus-visible:ring-2 focus-visible:outline-none ${
                       !isSimpleProductMode || variants.length > 1
                         ? 'border-brand bg-brand/10 text-foreground shadow-xs'
                         : 'border-border bg-surface text-foreground-muted hover:border-brand/40'
                     }`}
                   >
-                    <Boxes className="h-4 w-4 text-brand mt-0.5 shrink-0" />
+                    <Boxes className="text-brand mt-0.5 h-4 w-4 shrink-0" />
                     <div>
-                      <span className="text-xs font-bold block">Producto con Variantes</span>
-                      <p className="text-[10px] text-foreground-muted mt-0.5 leading-relaxed">
-                        Tallas, colores, sabores o modelos diferenciados con su propio SKU y precio.
+                      <span className="block text-xs font-bold">
+                        Producto con Variantes
+                      </span>
+                      <p className="text-foreground-muted mt-0.5 text-[10px] leading-relaxed">
+                        Tallas, colores, sabores o modelos diferenciados con su propio SKU
+                        y precio.
                       </p>
                     </div>
-                  </div>
+                  </button>
                 </div>
               </div>
 
               {/* Guía didáctica para vendedores */}
               {(!isSimpleProductMode || variants.length > 1) && (
-                <div className="rounded-none border border-brand/30 bg-brand/5 p-4 sm:p-5 space-y-3 shadow-xs">
+                <div className="border-brand/30 bg-brand/5 space-y-3 rounded-none border p-4 shadow-xs sm:p-5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-brand">
-                      <Lightbulb className="h-4 w-4 shrink-0 text-brand" />
-                      <h4 className="text-xs font-bold uppercase tracking-wide">
+                    <div className="text-brand flex items-center gap-2">
+                      <Lightbulb className="text-brand h-4 w-4 shrink-0" />
+                      <h4 className="text-xs font-bold tracking-wide uppercase">
                         ¿Cómo funcionan las variantes y el código SKU?
                       </h4>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowVariantGuide(!showVariantGuide)}
-                      className="text-[10px] font-mono text-foreground-muted hover:text-foreground underline cursor-pointer"
+                      className="text-foreground-muted hover:text-foreground cursor-pointer font-mono text-[10px] underline"
                     >
                       {showVariantGuide ? 'Ocultar guía' : 'Ver explicación'}
                     </button>
                   </div>
 
                   {showVariantGuide && (
-                    <div className="text-xs text-foreground-muted space-y-2.5 pt-1">
+                    <div className="text-foreground-muted space-y-2.5 pt-1 text-xs">
                       <p className="leading-relaxed">
-                        Si vendes por ejemplo <strong className="text-foreground">Limones</strong> y tienes variedades como <strong className="text-foreground">Eureka</strong> y <strong className="text-foreground">Taití</strong>, no necesitas crear dos productos diferentes. Creas este único producto y le agregas sus <strong className="text-foreground">variantes</strong>:
+                        Si vendes por ejemplo{' '}
+                        <strong className="text-foreground">Limones</strong> y tienes
+                        variedades como{' '}
+                        <strong className="text-foreground">Eureka</strong> y{' '}
+                        <strong className="text-foreground">Taití</strong>, no necesitas
+                        crear dos productos diferentes. Creas este único producto y le
+                        agregas sus <strong className="text-foreground">variantes</strong>
+                        :
                       </p>
-                      <div className="rounded-none border border-border bg-surface p-3 space-y-1.5 font-mono text-[11px]">
+                      <div className="border-border bg-surface space-y-1.5 rounded-none border p-3 font-mono text-[11px]">
                         <div>
-                          <span className="text-brand font-bold">1. Atributo:</span> La cualidad que cambia (ej. <em>Variedad</em>, <em>Presentación</em>, <em>Tamaño</em> o <em>Color</em>).
+                          <span className="text-brand font-bold">1. Atributo:</span> La
+                          cualidad que cambia (ej. <em>Variedad</em>,{' '}
+                          <em>Presentación</em>, <em>Tamaño</em> o <em>Color</em>).
                         </div>
                         <div>
-                          <span className="text-brand font-bold">2. Valor:</span> La opción específica (ej. <em>Eureka</em>, <em>Taití</em>, <em>1 kg</em>, <em>Mediano</em>).
+                          <span className="text-brand font-bold">2. Valor:</span> La
+                          opción específica (ej. <em>Eureka</em>, <em>Taití</em>,{' '}
+                          <em>1 kg</em>, <em>Mediano</em>).
                         </div>
                         <div>
-                          <span className="text-brand font-bold">3. Código SKU:</span> Identificador único para bodega. <em>¡Se genera automáticamente al escribir el valor!</em>
+                          <span className="text-brand font-bold">3. Código SKU:</span>{' '}
+                          Identificador único para bodega.{' '}
+                          <em>¡Se genera automáticamente al escribir el valor!</em>
                         </div>
                       </div>
                     </div>
@@ -702,12 +771,12 @@ if (isLoading || isProductLoading) {
 
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-xs uppercase tracking-wider font-bold text-foreground">
+                  <h3 className="text-foreground text-xs font-bold tracking-wider uppercase">
                     {isSimpleProductMode && variants.length <= 1
                       ? 'Código de Inventario (SKU)'
                       : 'Variantes del Producto (SKU) y Precios Individuales'}
                   </h3>
-                  <p className="text-[11px] text-foreground-muted">
+                  <p className="text-foreground-muted text-[11px]">
                     {isSimpleProductMode && variants.length <= 1
                       ? 'Código único de bodega asignado a este producto.'
                       : type === ProductType.Physical
@@ -723,18 +792,21 @@ if (isLoading || isProductLoading) {
                     size="sm"
                     variant="outline"
                     onClick={handleAddVariant}
-                    className="rounded-full border-border text-brand hover:bg-surface-muted text-xs font-mono shrink-0"
+                    className="border-border text-brand hover:bg-surface-muted shrink-0 rounded-full font-mono text-xs"
                   >
-                    <Plus className="h-3.5 w-3.5 mr-1" /> Añadir Variante
+                    <Plus className="mr-1 h-3.5 w-3.5" /> Añadir Variante
                   </Button>
                 )}
               </div>
 
               <div className="space-y-3">
                 {variants.map((variant, index) => (
-                  <div key={index} className="p-4 rounded-none border border-border bg-surface-muted/40 hover:border-brand/40 focus-within:border-brand/60 focus-within:bg-surface-muted/60 transition-all shadow-xs space-y-3">
+                  <div
+                    key={variant.id}
+                    className="border-border bg-surface-muted/40 hover:border-brand/40 focus-within:border-brand/60 focus-within:bg-surface-muted/60 space-y-3 rounded-none border p-4 shadow-xs transition-all"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-foreground">
+                      <span className="text-foreground text-xs font-bold">
                         {isSimpleProductMode && variants.length <= 1
                           ? 'Identificador de Existencias'
                           : `Variante #${index + 1}`}
@@ -747,7 +819,7 @@ if (isLoading || isProductLoading) {
                           size="sm"
                           onClick={() => handleRemoveVariant(index)}
                           aria-label={`Eliminar Variante #${index + 1}`}
-                          className="rounded-full text-destructive hover:text-destructive h-7 px-2"
+                          className="text-destructive hover:text-destructive h-7 rounded-full px-2"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -756,8 +828,9 @@ if (isLoading || isProductLoading) {
 
                     {(!isSimpleProductMode || variants.length > 1) && (
                       <div className="space-y-1.5">
-                        <span className="text-[10px] font-mono text-foreground-muted flex items-center gap-1">
-                          <Sparkles className="h-3 w-3 text-brand" /> Plantillas sugeridas:
+                        <span className="text-foreground-muted flex items-center gap-1 font-mono text-[10px]">
+                          <Sparkles className="text-brand h-3 w-3" /> Plantillas
+                          sugeridas:
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {VARIANT_PRESETS.map((preset) => (
@@ -765,7 +838,7 @@ if (isLoading || isProductLoading) {
                               key={preset.name}
                               type="button"
                               onClick={() => handleApplyPreset(index, preset)}
-                              className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[10px] text-foreground-muted transition-colors hover:border-brand/50 hover:text-brand cursor-pointer"
+                              className="border-border bg-surface text-foreground-muted hover:border-brand/50 hover:text-brand cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition-colors"
                               title={preset.exampleDescription}
                             >
                               + {preset.name}
@@ -775,20 +848,25 @@ if (isLoading || isProductLoading) {
                       </div>
                     )}
 
-                    <div className={`grid grid-cols-1 ${
-                      isSimpleProductMode && variants.length <= 1
-                        ? 'sm:grid-cols-2'
-                        : 'sm:grid-cols-2 lg:grid-cols-4'
-                    } gap-3`}>
+                    <div
+                      className={`grid grid-cols-1 ${
+                        isSimpleProductMode && variants.length <= 1
+                          ? 'sm:grid-cols-2'
+                          : 'sm:grid-cols-2 lg:grid-cols-4'
+                      } gap-3`}
+                    >
                       <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <label htmlFor={`variant-sku-${index}`} className="text-[10px] font-mono uppercase text-foreground-muted block">
+                        <div className="mb-1 flex items-center justify-between">
+                          <label
+                            htmlFor={`variant-sku-${index}`}
+                            className="text-foreground-muted block font-mono text-[10px] uppercase"
+                          >
                             Código SKU
                           </label>
                           <button
                             type="button"
                             onClick={() => handleAutoGenerateSku(index)}
-                            className="text-[9px] font-mono text-brand hover:underline flex items-center gap-0.5 cursor-pointer"
+                            className="text-brand flex cursor-pointer items-center gap-0.5 font-mono text-[9px] hover:underline"
                             title="Regenerar SKU automáticamente"
                           >
                             <Sparkles className="h-2.5 w-2.5" /> Auto
@@ -799,66 +877,104 @@ if (isLoading || isProductLoading) {
                           placeholder="SKU-REF-01"
                           value={variant.sku}
                           onChange={(e) => {
-                            handleVariantChange(index, 'sku', e.target.value.toUpperCase());
+                            handleVariantChange(
+                              index,
+                              'sku',
+                              e.target.value.toUpperCase(),
+                            );
                             handleVariantChange(index, 'isSkuManual', true);
-                            if (fieldErrors.variants) setFieldErrors((prev) => ({ ...prev, variants: undefined }));
+                            if (fieldErrors.variants)
+                              setFieldErrors((prev) => ({
+                                ...prev,
+                                variants: undefined,
+                              }));
                           }}
-                          className="bg-surface border-border font-mono text-xs text-foreground px-3"
+                          className="bg-surface border-border text-foreground px-3 font-mono text-xs"
                         />
-                        <p className="text-[9px] font-mono text-foreground-muted mt-1">
+                        <p className="text-foreground-muted mt-1 font-mono text-[9px]">
                           {variant.isSkuManual ? 'Manual' : 'Automático'}
                         </p>
                       </div>
 
                       {(!isSimpleProductMode || variants.length > 1) && (
                         <div>
-                          <label htmlFor={`variant-price-${index}`} className="text-[10px] font-mono uppercase text-foreground-muted block mb-1">
+                          <label
+                            htmlFor={`variant-price-${index}`}
+                            className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                          >
                             Precio SKU (COP)
                           </label>
                           <div className="relative">
-                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-foreground-muted font-mono text-xs select-none">
+                            <span className="text-foreground-muted absolute top-1/2 left-2.5 -translate-y-1/2 font-mono text-xs select-none">
                               $
                             </span>
                             <Input
                               id={`variant-price-${index}`}
                               type="text"
                               inputMode="numeric"
-                              placeholder={priceAmount > 0 ? formatPriceWithDots(priceAmount) : 'Igual a base'}
-                              value={variant.priceAmount ? formatPriceWithDots(variant.priceAmount) : ''}
+                              placeholder={
+                                priceAmount > 0
+                                  ? formatPriceWithDots(priceAmount)
+                                  : 'Igual a base'
+                              }
+                              value={
+                                variant.priceAmount
+                                  ? formatPriceWithDots(variant.priceAmount)
+                                  : ''
+                              }
                               onChange={(e) =>
                                 handleVariantChange(
                                   index,
                                   'priceAmount',
-                                  e.target.value ? Number(stripPriceDots(e.target.value)) || undefined : undefined,
+                                  e.target.value
+                                    ? Number(stripPriceDots(e.target.value)) || undefined
+                                    : undefined,
                                 )
                               }
-                              className="bg-surface border-border font-mono text-xs text-foreground pl-6"
+                              className="bg-surface border-border text-foreground pl-6 font-mono text-xs"
                             />
                           </div>
-                          <p className="text-[9px] font-mono text-foreground-muted mt-1">
-                            Opcional (vacío = ${priceAmount > 0 ? formatPriceWithDots(priceAmount) : '0'})
+                          <p className="text-foreground-muted mt-1 font-mono text-[9px]">
+                            Opcional (vacío = $
+                            {priceAmount > 0 ? formatPriceWithDots(priceAmount) : '0'})
                           </p>
                         </div>
                       )}
 
-                      <div className={isSimpleProductMode && variants.length <= 1 ? 'hidden' : 'block'}>
-                        <label htmlFor={`variant-attr-name-${index}`} className="text-[10px] font-mono uppercase text-foreground-muted block mb-1">
+                      <div
+                        className={
+                          isSimpleProductMode && variants.length <= 1 ? 'hidden' : 'block'
+                        }
+                      >
+                        <label
+                          htmlFor={`variant-attr-name-${index}`}
+                          className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                        >
                           Atributo (¿Qué cambia?)
                         </label>
                         <Input
                           id={`variant-attr-name-${index}`}
                           placeholder="Nombre"
                           value={variant.attrName}
-                          onChange={(e) => handleVariantChange(index, 'attrName', e.target.value)}
-                          className="bg-surface border-border text-xs text-foreground px-3"
+                          onChange={(e) =>
+                            handleVariantChange(index, 'attrName', e.target.value)
+                          }
+                          className="bg-surface border-border text-foreground px-3 text-xs"
                         />
-                        <p className="text-[9px] font-mono text-foreground-muted mt-1">
+                        <p className="text-foreground-muted mt-1 font-mono text-[9px]">
                           Ej. Variedad, Talla, Peso
                         </p>
                       </div>
 
-                      <div className={isSimpleProductMode && variants.length <= 1 ? 'hidden' : 'block'}>
-                        <label htmlFor={`variant-attr-value-${index}`} className="text-[10px] font-mono uppercase text-foreground-muted block mb-1">
+                      <div
+                        className={
+                          isSimpleProductMode && variants.length <= 1 ? 'hidden' : 'block'
+                        }
+                      >
+                        <label
+                          htmlFor={`variant-attr-value-${index}`}
+                          className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                        >
                           Valor (¿Qué opción es?)
                         </label>
                         <Input
@@ -866,38 +982,48 @@ if (isLoading || isProductLoading) {
                           placeholder="Valor"
                           value={variant.attrValue}
                           onChange={(e) => handleAttrValueChange(index, e.target.value)}
-                          className="bg-surface border-border text-xs text-foreground px-3"
+                          className="bg-surface border-border text-foreground px-3 text-xs"
                         />
-                        <p className="text-[9px] font-mono text-foreground-muted mt-1">
+                        <p className="text-foreground-muted mt-1 font-mono text-[9px]">
                           Ej. Eureka, Taití, 1 kg
                         </p>
                       </div>
                     </div>
 
                     {(!isSimpleProductMode || variants.length > 1) && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-border/50">
+                      <div className="border-border/50 grid grid-cols-1 gap-3 border-t pt-1 sm:grid-cols-2">
                         <div>
-                          <label htmlFor={`variant-attr2-name-${index}`} className="text-[10px] font-mono uppercase text-foreground-muted block mb-1">
+                          <label
+                            htmlFor={`variant-attr2-name-${index}`}
+                            className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                          >
                             2° Atributo Opcional (ej. Talla / Presentación / Garantía)
                           </label>
                           <Input
                             id={`variant-attr2-name-${index}`}
                             placeholder="Ej. Presentación"
                             value={variant.attr2Name ?? ''}
-                            onChange={(e) => handleVariantChange(index, 'attr2Name', e.target.value)}
-                            className="bg-surface border-border text-xs text-foreground px-3"
+                            onChange={(e) =>
+                              handleVariantChange(index, 'attr2Name', e.target.value)
+                            }
+                            className="bg-surface border-border text-foreground px-3 text-xs"
                           />
                         </div>
                         <div>
-                          <label htmlFor={`variant-attr2-value-${index}`} className="text-[10px] font-mono uppercase text-foreground-muted block mb-1">
+                          <label
+                            htmlFor={`variant-attr2-value-${index}`}
+                            className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                          >
                             Valor 2° Atributo
                           </label>
                           <Input
                             id={`variant-attr2-value-${index}`}
                             placeholder="Ej. Edición Especial"
                             value={variant.attr2Value ?? ''}
-                            onChange={(e) => handleVariantChange(index, 'attr2Value', e.target.value)}
-                            className="bg-surface border-border text-xs text-foreground px-3"
+                            onChange={(e) =>
+                              handleVariantChange(index, 'attr2Value', e.target.value)
+                            }
+                            className="bg-surface border-border text-foreground px-3 text-xs"
                           />
                         </div>
                       </div>
@@ -907,17 +1033,19 @@ if (isLoading || isProductLoading) {
               </div>
 
               {fieldErrors.variants && (
-                <FieldError id="product-variants-error">{fieldErrors.variants}</FieldError>
+                <FieldError id="product-variants-error">
+                  {fieldErrors.variants}
+                </FieldError>
               )}
             </section>
 
             {/* ── Acción Principal ──────────────────────────────────────── */}
-            <div className="rounded-none border border-border bg-surface p-5 sm:p-6 space-y-2 shadow-sm">
+            <div className="border-border bg-surface space-y-2 rounded-none border p-5 shadow-sm sm:p-6">
               <Button
                 pill
                 type="submit"
                 disabled={createProductMutation.isPending}
-                className="w-full h-12 rounded-full bg-brand hover:bg-brand/90 text-primary-foreground font-bold text-sm shadow-md shadow-brand/20 disabled:opacity-50 transition-all active:scale-[0.98]"
+                className="bg-brand hover:bg-brand/90 text-primary-foreground shadow-brand/20 h-12 w-full rounded-full text-sm font-bold shadow-md transition-all active:scale-[0.98] disabled:opacity-50"
               >
                 {createProductMutation.isPending ? (
                   <span className="flex items-center gap-2">
@@ -931,41 +1059,47 @@ if (isLoading || isProductLoading) {
                   </span>
                 )}
               </Button>
-              <p className="text-center text-[11px] text-foreground-muted">
-                Al publicar, el producto quedará guardado en tu catálogo. Luego podrás cargar el stock inicial.
+              <p className="text-foreground-muted text-center text-[11px]">
+                Al publicar, el producto quedará guardado en tu catálogo. Luego podrás
+                cargar el stock inicial.
               </p>
             </div>
           </form>
         </div>
 
         {/* Lado Derecho: Estado de Éxito o Vista Previa (40% -> col-span-5) */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="space-y-6 lg:col-span-5">
           {createdResult ? (
-            <div className="rounded-none border border-brand/40 bg-surface p-6 sm:p-8 space-y-6 shadow-md animate-fade-in">
+            <div className="border-brand/40 bg-surface animate-fade-in space-y-6 rounded-none border p-6 shadow-md sm:p-8">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-8 w-8 text-brand" />
+                <CheckCircle2 className="text-brand h-8 w-8" />
                 <div>
-                  <h2 className="text-lg font-bold text-foreground font-sans">
+                  <h2 className="text-foreground font-sans text-lg font-bold">
                     ¡Producto Registrado con Éxito!
                   </h2>
-                  <p className="text-xs font-mono text-brand">
+                  <p className="text-brand font-mono text-xs">
                     Publicado en catálogo comercial
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-3 font-mono text-xs border-t border-border pt-4">
+              <div className="border-border space-y-3 border-t pt-4 font-mono text-xs">
                 <div>
                   <span className="text-foreground-muted block">ID de Producto:</span>
-                  <span className="text-foreground font-bold">{createdResult.productId}</span>
+                  <span className="text-foreground font-bold">
+                    {createdResult.productId}
+                  </span>
                 </div>
                 <div>
                   <span className="text-foreground-muted block">
                     Variantes creadas ({createdResult.variantIds.length}):
                   </span>
-                  <div className="space-y-1 mt-1">
+                  <div className="mt-1 space-y-1">
                     {createdResult.variantIds.map((varId, idx) => (
-                      <div key={varId} className="bg-surface-muted p-2 rounded-none border border-border text-brand">
+                      <div
+                        key={varId}
+                        className="bg-surface-muted border-border text-brand rounded-none border p-2"
+                      >
                         Variante #{idx + 1}: {varId}
                       </div>
                     ))}
@@ -973,9 +1107,11 @@ if (isLoading || isProductLoading) {
                 </div>
               </div>
 
-              <div className="border-t border-border pt-4 space-y-3">
-                <p className="text-xs text-foreground-muted">
-                  Las variantes físicas se crean inicialmente sin existencias (`canBeSold = false`). Continúe al módulo de inventario para cargar el stock inicial en bodega.
+              <div className="border-border space-y-3 border-t pt-4">
+                <p className="text-foreground-muted text-xs">
+                  Las variantes físicas se crean inicialmente sin existencias (`canBeSold
+                  = false`). Continúe al módulo de inventario para cargar el stock inicial
+                  en bodega.
                 </p>
 
                 <div className="flex flex-col gap-2.5">
@@ -983,8 +1119,11 @@ if (isLoading || isProductLoading) {
                     to="/seller/inventory"
                     search={{ variantId: createdResult.variantIds[0] } as never}
                   >
-                    <Button pill className="w-full rounded-full bg-brand hover:bg-brand/90 text-primary-foreground font-bold">
-                      <Boxes className="h-4 w-4 mr-2" />
+                    <Button
+                      pill
+                      className="bg-brand hover:bg-brand/90 text-primary-foreground w-full rounded-full font-bold"
+                    >
+                      <Boxes className="mr-2 h-4 w-4" />
                       Cargar Stock Inicial en Bodega
                     </Button>
                   </Link>
@@ -993,9 +1132,9 @@ if (isLoading || isProductLoading) {
                     <Button
                       pill
                       variant="outline"
-                      className="w-full rounded-full border-border text-foreground hover:bg-surface-muted font-medium text-xs"
+                      className="border-border text-foreground hover:bg-surface-muted w-full rounded-full text-xs font-medium"
                     >
-                      <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
+                      <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
                       Ir a Mis Productos
                     </Button>
                   </Link>
@@ -1003,19 +1142,19 @@ if (isLoading || isProductLoading) {
               </div>
             </div>
           ) : (
-            <div className="rounded-none border border-border bg-surface p-6 space-y-4 shadow-sm sticky top-6">
+            <div className="border-border bg-surface sticky top-6 space-y-4 rounded-none border p-6 shadow-sm">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm uppercase font-mono tracking-wider text-foreground-muted">
+                <h2 className="text-foreground-muted font-mono text-sm tracking-wider uppercase">
                   Vista Previa del Catálogo
                 </h2>
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono text-brand bg-brand/10 px-2.5 py-0.5 rounded-full border border-brand/20">
+                <span className="text-brand bg-brand/10 border-brand/20 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[10px]">
                   <Sparkles className="h-3 w-3" /> En Vivo
                 </span>
               </div>
 
-              <div className="overflow-hidden rounded-none border border-border bg-surface-muted/40 transition-all shadow-xs">
+              <div className="border-border bg-surface-muted/40 overflow-hidden rounded-none border shadow-xs transition-all">
                 {/* Visualización de Fotografía de Producto en Vivo */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted border-b border-border flex items-center justify-center">
+                <div className="bg-surface-muted border-border relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b">
                   {imageUrl.trim() && !previewImageFailed ? (
                     <img
                       src={imageUrl.trim()}
@@ -1024,15 +1163,15 @@ if (isLoading || isProductLoading) {
                       className="h-full w-full object-cover object-center transition-all duration-300"
                     />
                   ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-foreground-muted">
-                      <div className="h-12 w-12 rounded-none bg-surface flex items-center justify-center border border-border/60">
+                    <div className="text-foreground-muted flex h-full w-full flex-col items-center justify-center gap-2 p-6">
+                      <div className="bg-surface border-border/60 flex h-12 w-12 items-center justify-center rounded-none border">
                         {previewImageFailed ? (
-                          <ImageOff className="h-6 w-6 text-foreground-muted/50" />
+                          <ImageOff className="text-foreground-muted/50 h-6 w-6" />
                         ) : (
-                          <Package className="h-6 w-6 text-foreground-muted/50" />
+                          <Package className="text-foreground-muted/50 h-6 w-6" />
                         )}
                       </div>
-                      <span className="text-xs font-mono text-foreground-muted">
+                      <span className="text-foreground-muted font-mono text-xs">
                         {previewImageFailed
                           ? 'No se pudo cargar la imagen del enlace'
                           : 'Sin imagen cargada'}
@@ -1041,25 +1180,27 @@ if (isLoading || isProductLoading) {
                   )}
 
                   <div className="absolute top-2.5 right-2.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-surface/90 backdrop-blur-xs px-2.5 py-0.5 text-[10px] font-semibold text-foreground shadow-xs border border-border/50">
+                    <span className="bg-surface/90 text-foreground border-border/50 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold shadow-xs backdrop-blur-xs">
                       {type === ProductType.Physical ? (
-                        <Package className="h-3 w-3 text-brand" />
+                        <Package className="text-brand h-3 w-3" />
                       ) : (
-                        <FileCode className="h-3 w-3 text-info" />
+                        <FileCode className="text-info h-3 w-3" />
                       )}
                       {type === ProductType.Physical ? 'Físico' : 'Digital'}
                     </span>
                   </div>
                 </div>
 
-                <div className="p-5 space-y-3">
+                <div className="space-y-3 p-5">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-[11px] text-foreground-muted">
-                      <span className="font-mono text-brand font-medium">
-                        {type === ProductType.Physical ? 'Producto Físico' : 'Licencia Digital'}
+                    <div className="text-foreground-muted flex items-center gap-2 text-[11px]">
+                      <span className="text-brand font-mono font-medium">
+                        {type === ProductType.Physical
+                          ? 'Producto Físico'
+                          : 'Licencia Digital'}
                       </span>
                       <span>·</span>
-                      <span className="font-mono uppercase text-[10px] text-success dark:text-success">
+                      <span className="text-success dark:text-success font-mono text-[10px] uppercase">
                         {category}
                       </span>
                       <span>·</span>
@@ -1067,64 +1208,74 @@ if (isLoading || isProductLoading) {
                         {variants.length} {variants.length === 1 ? 'opción' : 'variantes'}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold font-sans text-foreground leading-snug line-clamp-2">
+                    <h3 className="text-foreground line-clamp-2 font-sans text-base leading-snug font-bold">
                       {name || 'Nombre del Producto'}
                     </h3>
                   </div>
 
-                  <p className="text-xs text-foreground-muted leading-relaxed line-clamp-3">
+                  <p className="text-foreground-muted line-clamp-3 text-xs leading-relaxed">
                     {description || 'Aquí aparecerá la descripción del producto...'}
                   </p>
 
                   {/* Jerarquía Tipográfica de Precios Optimizada */}
-                  <div className="pt-3 border-t border-border">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-foreground-muted block mb-0.5">
+                  <div className="border-border border-t pt-3">
+                    <span className="text-foreground-muted mb-0.5 block font-mono text-[10px] tracking-wider uppercase">
                       {variants.length > 1 ? 'Desde (Precio Base)' : 'Precio'}
                     </span>
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-2xl sm:text-3xl font-extrabold font-sans tracking-tight text-foreground tabular-nums">
+                      <span className="text-foreground font-sans text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
                         ${priceAmount > 0 ? formatPriceWithDots(priceAmount) : '0'}
                       </span>
-                      <span className="text-xs font-mono font-bold text-brand uppercase">COP</span>
+                      <span className="text-brand font-mono text-xs font-bold uppercase">
+                        COP
+                      </span>
                     </div>
                   </div>
 
                   {/* Selector en Buy Box del Comprador */}
-                  <div className="space-y-2 pt-3 border-t border-border">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-foreground-muted block">
+                  <div className="border-border space-y-2 border-t pt-3">
+                    <span className="text-foreground-muted block font-mono text-[10px] tracking-wider uppercase">
                       Selector en Buy Box del Comprador ({variants.length})
                     </span>
-                    <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                    <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
                       {variants.map((v, i) => {
                         const labelParts = [
-                          v.attrName && v.attrValue ? `${v.attrName}: ${v.attrValue}` : null,
-                          v.attr2Name && v.attr2Value ? `${v.attr2Name}: ${v.attr2Value}` : null,
+                          v.attrName && v.attrValue
+                            ? `${v.attrName}: ${v.attrValue}`
+                            : null,
+                          v.attr2Name && v.attr2Value
+                            ? `${v.attr2Name}: ${v.attr2Value}`
+                            : null,
                         ].filter(Boolean);
                         const effectivePrice =
-                          v.priceAmount && v.priceAmount > 0 ? v.priceAmount : priceAmount;
+                          v.priceAmount && v.priceAmount > 0
+                            ? v.priceAmount
+                            : priceAmount;
                         return (
                           <div
-                            key={i}
-                            className="rounded-none border border-border bg-surface p-2.5 flex items-center justify-between text-xs"
+                            key={v.id}
+                            className="border-border bg-surface flex items-center justify-between rounded-none border p-2.5 text-xs"
                           >
                             <div className="min-w-0 pr-2">
-                              <div className="font-semibold text-foreground truncate">
-                                {labelParts.length > 0 ? labelParts.join(' · ') : `Opción #${i + 1}`}
+                              <div className="text-foreground truncate font-semibold">
+                                {labelParts.length > 0
+                                  ? labelParts.join(' · ')
+                                  : `Opción #${i + 1}`}
                               </div>
-                              <div className="font-mono text-[10px] text-foreground-muted truncate">
+                              <div className="text-foreground-muted truncate font-mono text-[10px]">
                                 SKU: {v.sku || 'PENDIENTE'}
                               </div>
                             </div>
-                            <div className="text-right shrink-0">
+                            <div className="shrink-0 text-right">
                               <div className="flex items-baseline justify-end gap-1">
-                                <span className="font-sans text-sm font-bold text-brand tabular-nums">
+                                <span className="text-brand font-sans text-sm font-bold tabular-nums">
                                   ${formatPriceWithDots(effectivePrice || 0)}
                                 </span>
-                                <span className="text-[10px] font-mono text-foreground-muted uppercase font-normal">
+                                <span className="text-foreground-muted font-mono text-[10px] font-normal uppercase">
                                   COP
                                 </span>
                               </div>
-                              <span className="font-mono text-[10px] text-foreground-muted block">
+                              <span className="text-foreground-muted block font-mono text-[10px]">
                                 Opción #{i + 1}
                               </span>
                             </div>

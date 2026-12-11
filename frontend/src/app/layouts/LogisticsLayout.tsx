@@ -1,12 +1,11 @@
-import { useEffect } from 'react';
-import { useState, type ReactNode } from 'react';
-import { Truck, CheckSquare } from 'lucide-react';
-import { Link, useRouterState, useNavigate } from '@tanstack/react-router';
-import { LayoutHeader } from './LayoutHeader';
-import { LayoutSidebar, type NavItem } from './LayoutSidebar';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import { CheckSquare, Truck } from 'lucide-react';
+import { type ReactNode, useEffect, useState } from 'react';
+import { UserRole } from '../../core';
 import { OperationalFooter } from '../components/OperationalFooter';
 import { useAuth } from '../providers/authContext';
-import { UserRole } from '../../core';
+import { LayoutHeader } from './LayoutHeader';
+import { LayoutSidebar, type NavItem } from './LayoutSidebar';
 
 const logisticsNavItems: NavItem[] = [
   { href: '/logistics/fulfillments', label: 'Cola de Despachos', icon: Truck },

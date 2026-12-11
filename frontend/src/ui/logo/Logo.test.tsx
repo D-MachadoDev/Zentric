@@ -20,7 +20,7 @@ describe('LogoMark', () => {
   });
 
   it('usa la imagen de public/brandkit/logo correspondiente al rol especificado o heredado por data-role', () => {
-    const { rerender } = render(<LogoMark role="seller" />);
+    const { rerender } = render(<LogoMark userRole="seller" />);
     expect(screen.getByTestId('logo-mark')).toHaveAttribute(
       'src',
       '/brandkit/logo/zentric-icon-seller.png',
@@ -63,7 +63,7 @@ describe('Logo', () => {
   });
 
   it('propaga el rol a la imagen del logo cuando se especifica role y showMark', () => {
-    render(<Logo role="admin" showMark />);
+    render(<Logo userRole="admin" showMark />);
     expect(screen.getByTestId('logo')).toHaveAttribute('data-role', 'admin');
     expect(screen.getByTestId('logo-mark')).toHaveAttribute(
       'src',

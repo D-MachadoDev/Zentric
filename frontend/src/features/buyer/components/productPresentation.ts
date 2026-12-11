@@ -1,4 +1,4 @@
-import { ProductType, type Product } from '../../../core';
+import { type Product, ProductType } from '../../../core';
 
 /**
  * Estado comercial con el que la vitrina del comprador comunica disponibilidad.

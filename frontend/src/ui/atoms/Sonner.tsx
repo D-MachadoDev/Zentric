@@ -38,4 +38,3 @@ function Toaster() {
 }
 
 export { Toaster, toast };
-

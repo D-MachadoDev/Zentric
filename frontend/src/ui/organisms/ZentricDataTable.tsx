@@ -5,7 +5,6 @@
  * columnas, ordenamiento, seleccion, filtros, paginacion y estados). Este
  * fichero se mantiene porque habia consumidores del nombre `ZentricDataTable`.
  */
-export { DataTable, DataTable as ZentricDataTable } from './DataTable';
 export type {
   DataTableColumn,
   DataTableFilter,
@@ -13,3 +12,4 @@ export type {
   DataTablePagination,
   DataTableProps,
 } from './DataTable';
+export { DataTable, DataTable as ZentricDataTable } from './DataTable';

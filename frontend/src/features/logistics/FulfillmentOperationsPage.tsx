@@ -1,34 +1,34 @@
-import { useState } from 'react';
 import { Link, useParams } from '@tanstack/react-router';
 import {
-  Truck,
-  Package,
-  CheckCircle,
-  AlertCircle,
-  RefreshCw,
-  ArrowLeft,
-  AlertTriangle,
-  Ban,
-  ShieldCheck,
-  Send,
-  CheckCheck,
-} from 'lucide-react';
-import {
-  Button,
-  Badge,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Skeleton,
 } from '@zentric/ui';
 import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  Ban,
+  CheckCheck,
+  CheckCircle,
+  Package,
+  RefreshCw,
+  Send,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react';
+import { useState } from 'react';
+import {
+  FulfillmentStatus,
+  NOMBRES_DE_ESTADO_DE_DESPACHO,
+  useDeliverFulfillmentMutation,
+  useDispatchFulfillmentMutation,
   useFulfillmentQuery,
   usePackFulfillmentMutation,
-  useDispatchFulfillmentMutation,
-  useDeliverFulfillmentMutation,
 } from '../../core';
-import { NOMBRES_DE_ESTADO_DE_DESPACHO } from '../../core';
-import { FulfillmentStatus } from '../../core';
 
 interface FulfillmentOperationsPageProps {
   fulfillmentId?: string;

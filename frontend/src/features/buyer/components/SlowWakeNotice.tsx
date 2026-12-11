@@ -1,5 +1,5 @@
-import { Clock } from 'lucide-react';
 import { useSlowLoadingNotice } from '@zentric/ui';
+import { Clock } from 'lucide-react';
 
 export interface SlowWakeNoticeProps {
   isLoading: boolean;
@@ -19,15 +19,16 @@ export function SlowWakeNotice({ isLoading, thresholdMs = 3000 }: SlowWakeNotice
     <div
       role="status"
       aria-live="polite"
-      className="flex items-start sm:items-center gap-2.5 rounded-xl border border-amber-200 dark:border-amber-800/80 bg-amber-50 dark:bg-amber-950/90 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-100 shadow-2xs"
+      className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 shadow-2xs sm:items-center dark:border-amber-800/80 dark:bg-amber-950/90 dark:text-amber-100"
     >
       <Clock
-        className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300 mt-0.5 sm:mt-0 motion-safe:animate-pulse"
+        className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 motion-safe:animate-pulse sm:mt-0 dark:text-amber-300"
         aria-hidden="true"
       />
       <span>
-        <strong className="font-semibold">Conectando con el servidor…</strong>{' '}
-        Si es la primera visita tras unos minutos sin tráfico, puede tardar unos segundos en despertar.
+        <strong className="font-semibold">Conectando con el servidor…</strong> Si es la
+        primera visita tras unos minutos sin tráfico, puede tardar unos segundos en
+        despertar.
       </span>
     </div>
   );

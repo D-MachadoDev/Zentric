@@ -1,38 +1,40 @@
-import { useState } from 'react';
-import { useParams, Link } from '@tanstack/react-router';
+import { Link, useParams } from '@tanstack/react-router';
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  Label,
+  MoneyAmount,
+  Skeleton,
+  StatusBadge,
+  Textarea,
+} from '@zentric/ui';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Boxes,
+  CheckCircle,
+  Copy,
+  Edit2,
+  Lightbulb,
+  PauseCircle,
+  Sparkles,
+} from 'lucide-react';
+import { useState } from 'react';
+import {
+  NOMBRES_DE_ESTADO_DE_PRODUCTO,
+  ProductStatus,
+  type ProductVariant,
+  TONOS_DE_ESTADO_DE_PRODUCTO,
+  useAddProductVariantMutation,
   useProductQuery,
   usePublishProductMutation,
   useSuspendProductMutation,
-  useAddProductVariantMutation,
   useUpdateProductMutation,
 } from '../../core';
-import { ProductStatus, type ProductVariant } from '../../core';
-import { NOMBRES_DE_ESTADO_DE_PRODUCTO, TONOS_DE_ESTADO_DE_PRODUCTO } from '../../core';
-import {
-  Button,
-  Badge,
-  Input,
-  Label,
-  Textarea,
-  Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  MoneyAmount,
-  StatusBadge,
-} from '@zentric/ui';
-import {
-  ArrowLeft,
-  Boxes,
-  PauseCircle,
-  CheckCircle,
-  AlertCircle,
-  Copy,
-  Edit2,
-  Sparkles,
-  Lightbulb,
-} from 'lucide-react';
 import { generateSmartSku, VARIANT_PRESETS, type VariantPreset } from './skuHelper';
 
 /**
@@ -533,9 +535,9 @@ export function SellerProductDetailPage() {
                         </div>
                         {v.attributes && v.attributes.length > 0 && (
                           <div className="flex flex-wrap items-center gap-1.5">
-                            {v.attributes.map((attr, idx) => (
+                            {v.attributes.map((attr) => (
                               <span
-                                key={`${v.id}-${attr.name}-${idx}`}
+                                key={`${v.id}-${attr.name}`}
                                 className="border-border bg-surface text-foreground-muted rounded-full border px-2 py-0.5 font-mono text-[10px]"
                               >
                                 {attr.name}: {attr.value}
@@ -654,10 +656,10 @@ export function SellerProductDetailPage() {
 
               {/* Plantillas Rápidas con un click */}
               <div className="space-y-1.5">
-                <label className="text-foreground-muted flex items-center gap-1 font-mono text-[10px] uppercase">
+                <span className="text-foreground-muted flex items-center gap-1 font-mono text-[10px] uppercase">
                   <Sparkles className="text-brand h-3 w-3" /> Atributos sugeridos (haz
                   clic para auto-llenar):
-                </label>
+                </span>
                 <div className="flex flex-wrap gap-1.5">
                   {VARIANT_PRESETS.map((preset) => (
                     <button

@@ -1,5 +1,5 @@
-import { AlertCircle, Tags } from 'lucide-react';
 import { Button, Skeleton } from '@zentric/ui';
+import { AlertCircle, Tags } from 'lucide-react';
 import type { Category } from '../../../core';
 
 interface CategoryChipsProps {
@@ -38,22 +38,21 @@ export function CategoryChips({
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-center gap-2">
-        <Tags className="h-3.5 w-3.5 text-foreground-subtle" aria-hidden="true" />
-        <span className="text-xs font-semibold tracking-wider text-foreground-muted uppercase">
+        <Tags className="text-foreground-subtle h-3.5 w-3.5" aria-hidden="true" />
+        <span className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
           Categorías
         </span>
       </div>
 
-      <div
-        role="group"
+      <fieldset
         aria-label="Categorías de productos"
         aria-busy={isLoading}
-        className="relative -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar-none"
+        className="relative -mx-1 flex min-w-0 scrollbar-none items-center gap-2 overflow-x-auto border-0 px-1 pb-1"
       >
         {isLoading && !categories ? (
-          Array.from({ length: 5 }).map((_, index) => (
-            <Skeleton key={index} className="h-8 w-28 shrink-0 rounded-full" />
-          ))
+          Array.from({ length: 5 }, (_, index) => `category-chip-skeleton-${index}`).map(
+            (key) => <Skeleton key={key} className="h-8 w-28 shrink-0 rounded-full" />,
+          )
         ) : (
           <>
             <button
@@ -62,7 +61,7 @@ export function CategoryChips({
               aria-pressed={selectedId === allId}
               className={`${CHIP_BASE} ${
                 selectedId === allId
-                  ? 'border-brand bg-brand font-semibold text-primary-foreground'
+                  ? 'border-brand bg-brand text-primary-foreground font-semibold'
                   : 'border-border bg-surface text-foreground-muted hover:border-brand/40 hover:bg-surface-muted hover:text-foreground'
               }`}
             >
@@ -79,7 +78,7 @@ export function CategoryChips({
                   aria-pressed={isActive}
                   className={`${CHIP_BASE} ${
                     isActive
-                      ? 'border-brand bg-brand font-semibold text-primary-foreground'
+                      ? 'border-brand bg-brand text-primary-foreground font-semibold'
                       : 'border-border bg-surface text-foreground-muted hover:border-brand/40 hover:bg-surface-muted hover:text-foreground'
                   }`}
                 >
@@ -100,24 +99,30 @@ export function CategoryChips({
             })}
           </>
         )}
-      </div>
+      </fieldset>
 
       {isError && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-2 text-xs text-warning"
+          className="text-warning flex flex-wrap items-center gap-2 text-xs"
         >
           <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
           <span>No pudimos cargar las categorías</span>
-          <Button variant="ghost" size="sm" onClick={onRetry} className="h-6 px-2 text-xs">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onRetry}
+            className="h-6 px-2 text-xs"
+          >
             Reintentar
           </Button>
         </div>
       )}
 
       {!isLoading && !isError && !hasCategories && (
-        <p className="text-xs text-foreground-muted">
-          Aún no hay categorías publicadas: en cuanto un vendedor publique, aparecerán aquí.
+        <p className="text-foreground-muted text-xs">
+          Aún no hay categorías publicadas: en cuanto un vendedor publique, aparecerán
+          aquí.
         </p>
       )}
     </div>

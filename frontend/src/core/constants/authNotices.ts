@@ -24,13 +24,15 @@ export const AUTH_NOTICES: Record<AuthNoticeKey, AuthNoticeItem> = {
   'sin-sesion': {
     key: 'sin-sesion',
     title: 'Sesión Requerida',
-    message: 'Ingresa con tu cuenta para consultar tus pedidos y guardar tus direcciones.',
+    message:
+      'Ingresa con tu cuenta para consultar tus pedidos y guardar tus direcciones.',
     variant: 'info',
   },
   expirada: {
     key: 'expirada',
     title: 'Sesión Expirada',
-    message: 'Por tu seguridad cerramos la sesión. Ingresa de nuevo para retomar tu compra.',
+    message:
+      'Por tu seguridad cerramos la sesión. Ingresa de nuevo para retomar tu compra.',
     variant: 'warning',
   },
   'cuenta-creada': {
@@ -42,7 +44,8 @@ export const AUTH_NOTICES: Record<AuthNoticeKey, AuthNoticeItem> = {
   'clave-actualizada': {
     key: 'clave-actualizada',
     title: 'Contraseña Actualizada',
-    message: 'Tu contraseña ha sido cambiada con éxito. Inicia sesión con tus nuevas credenciales.',
+    message:
+      'Tu contraseña ha sido cambiada con éxito. Inicia sesión con tus nuevas credenciales.',
     variant: 'success',
   },
 };

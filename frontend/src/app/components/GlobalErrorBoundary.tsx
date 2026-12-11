@@ -1,5 +1,5 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '@zentric/ui';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -29,7 +29,11 @@ export class GlobalErrorBoundary extends Component<Props, State> {
 
   override componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     // Registro defensivo en telemetría de consola
-    console.error('[GlobalErrorBoundary] Error no controlado en render:', error, errorInfo);
+    console.error(
+      '[GlobalErrorBoundary] Error no controlado en render:',
+      error,
+      errorInfo,
+    );
   }
 
   handleReset = (): void => {
@@ -43,24 +47,24 @@ export class GlobalErrorBoundary extends Component<Props, State> {
         <main
           role="alert"
           aria-live="assertive"
-          className="flex min-h-screen flex-col items-center justify-center bg-background p-6 text-center text-foreground"
+          className="bg-background text-foreground flex min-h-screen flex-col items-center justify-center p-6 text-center"
         >
-          <div className="w-full max-w-lg space-y-6 rounded-xl border border-border bg-surface p-8 shadow-2xl">
+          <div className="border-border bg-surface w-full max-w-lg space-y-6 rounded-xl border p-8 shadow-2xl">
             <div className="space-y-2">
-              <span className="inline-block rounded-full bg-danger/10 px-3 py-1 text-xs font-semibold text-danger">
+              <span className="bg-danger/10 text-danger inline-block rounded-full px-3 py-1 text-xs font-semibold">
                 Error Inesperado
               </span>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              <h1 className="text-foreground text-2xl font-bold tracking-tight">
                 Algo interrumpió la consola
               </h1>
-              <p className="text-sm text-foreground-muted">
-                Se produjo un fallo inesperado en el renderizado de la interfaz. La sesión en memoria
-                se mantiene protegida.
+              <p className="text-foreground-muted text-sm">
+                Se produjo un fallo inesperado en el renderizado de la interfaz. La sesión
+                en memoria se mantiene protegida.
               </p>
             </div>
 
-            <div className="rounded-lg border border-border-subtle bg-surface-muted p-4 text-left">
-              <p className="font-mono text-xs text-foreground-subtle break-words">
+            <div className="border-border-subtle bg-surface-muted rounded-lg border p-4 text-left">
+              <p className="text-foreground-subtle font-mono text-xs break-words">
                 {this.state.error?.message ?? 'Fallo de ejecución desconocido.'}
               </p>
             </div>

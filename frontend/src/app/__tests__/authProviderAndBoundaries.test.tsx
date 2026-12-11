@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, ProblemDetailsError, UserRole } from '../../core';
 import type { CurrentUser, ZentricApiPort } from '../../core';
+import { ApiError, ProblemDetailsError, UserRole } from '../../core';
 import { MemorySessionAdapter } from '../../core/session/MemorySessionAdapter';
 import { GlobalErrorBoundary } from '../components/GlobalErrorBoundary';
 import { RolNoAutorizadoError } from '../guards/routeGuards';
@@ -33,6 +33,15 @@ vi.mock('../routes/navegacion', () => ({
 import { AuthProvider } from '../providers/AuthProvider';
 import { useAuth } from '../providers/authContext';
 import { RouteErrorComponent } from '../routes/RouteErrorComponent';
+
+let toggleBombShouldThrow = false;
+
+function ToggleBomb() {
+  if (toggleBombShouldThrow) {
+    throw new Error('Fallo de tabla de inventario');
+  }
+  return <p>Consola recuperada</p>;
+}
 
 function AuthConsumer() {
   const { user, accessToken, role, expiredNotice, login, logout, clearExpiredNotice } =
@@ -268,13 +277,7 @@ describe('AuthProvider, GlobalErrorBoundary y RouteErrorComponent', () => {
 
     it('captura errores de renderizado en un fallback role=alert y reinicia la consola al hacer clic', () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      let shouldThrow = true;
-      function ToggleBomb() {
-        if (shouldThrow) {
-          throw new Error('Fallo de tabla de inventario');
-        }
-        return <p>Consola recuperada</p>;
-      }
+      toggleBombShouldThrow = true;
 
       render(
         <GlobalErrorBoundary>
@@ -287,7 +290,7 @@ describe('AuthProvider, GlobalErrorBoundary y RouteErrorComponent', () => {
       expect(screen.getByText('Algo interrumpió la consola')).toBeInTheDocument();
       expect(screen.getByText('Fallo de tabla de inventario')).toBeInTheDocument();
 
-      shouldThrow = false;
+      toggleBombShouldThrow = false;
       fireEvent.click(screen.getByRole('button', { name: 'Reiniciar Consola' }));
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
       expect(screen.getByText('Consola recuperada')).toBeInTheDocument();

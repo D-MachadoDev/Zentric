@@ -7,7 +7,9 @@ export function buildPageWindow(current: number, total: number): PageSlot[] {
     return Array.from({ length: total }, (_, index) => index + 1);
   }
   const visible = new Set<number>([1, total, current - 1, current, current + 1]);
-  const pages = [...visible].filter((page) => page >= 1 && page <= total).sort((a, b) => a - b);
+  const pages = [...visible]
+    .filter((page) => page >= 1 && page <= total)
+    .sort((a, b) => a - b);
   const slots: PageSlot[] = [];
   let previous = 0;
   for (const page of pages) {
@@ -48,16 +50,20 @@ export function Pagination({
 
   if (totalPages <= 1) return null;
 
-  const slots = buildPageWindow(activePage, totalPages);
+  let gapOrdinal = 0;
+  const slots = buildPageWindow(activePage, totalPages).map((slot) => ({
+    slot,
+    key: slot === 'gap' ? `gap-${gapOrdinal++}` : `page-${slot}`,
+  }));
 
   return (
     <nav
       aria-label={ariaLabel}
-      className={`flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between ${className ?? ''}`}
+      className={`border-border flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between ${className ?? ''}`}
     >
-      <p className="text-xs text-foreground-muted tabular-nums" aria-live="polite">
-        Página <span className="font-semibold text-foreground">{activePage}</span> de{' '}
-        <span className="font-semibold text-foreground">{totalPages}</span>
+      <p className="text-foreground-muted text-xs tabular-nums" aria-live="polite">
+        Página <span className="text-foreground font-semibold">{activePage}</span> de{' '}
+        <span className="text-foreground font-semibold">{totalPages}</span>
         <span aria-hidden="true"> · </span>
         <span className="text-foreground">{totalItems}</span> {itemLabel}
       </p>
@@ -75,13 +81,17 @@ export function Pagination({
         </Button>
 
         <ul className="flex flex-wrap items-center gap-1">
-          {slots.map((slot, index) =>
+          {slots.map(({ slot, key }) =>
             slot === 'gap' ? (
-              <li key={`gap-${index}`} aria-hidden="true" className="px-1 text-xs text-foreground-subtle">
+              <li
+                key={key}
+                aria-hidden="true"
+                className="text-foreground-subtle px-1 text-xs"
+              >
                 …
               </li>
             ) : (
-              <li key={slot}>
+              <li key={key}>
                 <button
                   type="button"
                   onClick={() => onPageChange(slot)}
@@ -89,7 +99,7 @@ export function Pagination({
                   aria-current={slot === activePage ? 'page' : undefined}
                   className={`h-8 min-w-8 rounded-full px-2 text-xs font-medium tabular-nums transition-colors ${
                     slot === activePage
-                      ? 'bg-brand font-semibold text-primary-foreground'
+                      ? 'bg-brand text-primary-foreground font-semibold'
                       : 'text-foreground-muted hover:bg-surface-muted hover:text-foreground'
                   }`}
                 >

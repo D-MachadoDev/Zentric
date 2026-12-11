@@ -1,12 +1,11 @@
-import { useEffect } from 'react';
-import { useState, type ReactNode } from 'react';
-import { LayoutDashboard, Users, Boxes, Sliders, RotateCcw, Receipt } from 'lucide-react';
-import { LayoutHeader } from './LayoutHeader';
-import { LayoutSidebar, type NavGroup, type NavItem } from './LayoutSidebar';
+import { useNavigate } from '@tanstack/react-router';
+import { Boxes, LayoutDashboard, Receipt, RotateCcw, Sliders, Users } from 'lucide-react';
+import { type ReactNode, useEffect, useState } from 'react';
+import { UserRole } from '../../core';
 import { OperationalFooter } from '../components/OperationalFooter';
 import { useAuth } from '../providers/authContext';
-import { useNavigate } from '@tanstack/react-router';
-import { UserRole } from '../../core';
+import { LayoutHeader } from './LayoutHeader';
+import { LayoutSidebar, type NavGroup, type NavItem } from './LayoutSidebar';
 
 const adminAnchor: NavItem[] = [
   { href: '/admin', label: 'Panel General', icon: LayoutDashboard },

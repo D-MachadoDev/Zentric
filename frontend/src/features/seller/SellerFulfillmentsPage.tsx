@@ -1,49 +1,47 @@
-import { useState, useMemo } from 'react';
 import {
-  useFulfillmentsPagedQuery,
-  usePackFulfillmentMutation,
-  useDispatchFulfillmentMutation,
-  useCancelGhostStockMutation,
-} from '../../core';
-import { useWarehousesQuery } from '../../core';
-import { useProductsPagedQuery } from '../../core';
-
-import { Pagination } from '@zentric/ui';
-import {
-  FulfillmentStatus,
-  type FulfillmentOrder,
-  type Shipment,
-  type Warehouse,
-  type Product,
-  type ListFulfillmentsPagedParams,
-} from '../../core';
-import { NOMBRES_DE_ESTADO_DE_DESPACHO, TONOS_DE_ESTADO_DE_DESPACHO } from '../../core';
-import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
   Button,
   Input,
-  Badge,
+  Pagination,
   Skeleton,
-  Alert,
-  AlertTitle,
-  AlertDescription,
-  StatusBadge,
   StateView,
+  StatusBadge,
 } from '@zentric/ui';
 import {
-  Truck,
-  PackageCheck,
-  Send,
-  AlertTriangle,
-  Search,
-  RefreshCw,
   AlertCircle,
-  CheckCircle2,
-  Warehouse as WarehouseIcon,
+  AlertTriangle,
   Ban,
+  CheckCircle2,
   ChevronRight,
   Filter,
+  PackageCheck,
+  RefreshCw,
   RotateCcw,
+  Search,
+  Send,
+  Truck,
+  Warehouse as WarehouseIcon,
 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  type FulfillmentOrder,
+  FulfillmentStatus,
+  type ListFulfillmentsPagedParams,
+  NOMBRES_DE_ESTADO_DE_DESPACHO,
+  type Product,
+  type Shipment,
+  TONOS_DE_ESTADO_DE_DESPACHO,
+  useCancelGhostStockMutation,
+  useDispatchFulfillmentMutation,
+  useFulfillmentsPagedQuery,
+  usePackFulfillmentMutation,
+  useProductsPagedQuery,
+  useWarehousesQuery,
+  type Warehouse,
+} from '../../core';
 
 /**
  * Cola Operativa de Despachos del Vendedor (SellerFulfillmentsPage - Frontend-Role-Modules sección 2.3).
@@ -129,11 +127,11 @@ export function SellerFulfillmentsPage() {
 
       const matchesWarehouse =
         warehouseFilter === 'All' ||
-        (f.shipments && f.shipments.some((s) => s.warehouseId === warehouseFilter));
+        f.shipments?.some((s) => s.warehouseId === warehouseFilter);
 
-      const hasTracking =
-        f.shipments &&
-        f.shipments.some((s) => !!s.trackingNumber && s.trackingNumber.trim() !== '');
+      const hasTracking = f.shipments?.some(
+        (s) => !!s.trackingNumber && s.trackingNumber.trim() !== '',
+      );
 
       const matchesTracking =
         trackingFilter === 'All' ||
@@ -437,19 +435,12 @@ export function SellerFulfillmentsPage() {
                 const isSelected = f.id === currentId;
 
                 return (
-                  <div
+                  <button
                     key={f.id}
-                    role="button"
-                    tabIndex={0}
+                    type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedFulfillmentId(f.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedFulfillmentId(f.id);
-                      }
-                    }}
-                    className={`focus-visible:ring-brand cursor-pointer rounded-none border p-5 transition-all focus-visible:ring-2 focus-visible:outline-none ${
+                    className={`focus-visible:ring-brand block w-full cursor-pointer rounded-none border p-5 text-left transition-all focus-visible:ring-2 focus-visible:outline-none ${
                       isSelected
                         ? 'border-brand bg-surface-muted/60 shadow-brand/5 shadow-md'
                         : 'border-border bg-surface hover:border-brand/40 hover:bg-surface-muted/30'
@@ -480,7 +471,7 @@ export function SellerFulfillmentsPage() {
                         />
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -653,6 +644,7 @@ export function SellerFulfillmentsPage() {
                       Reporte de Stock Fantasma
                     </span>
                     <button
+                      type="button"
                       onClick={() => setShowGhostModal(false)}
                       className="text-foreground-muted hover:text-foreground cursor-pointer text-xs"
                     >

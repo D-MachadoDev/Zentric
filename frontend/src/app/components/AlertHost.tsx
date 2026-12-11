@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,8 +7,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  Toaster,
+  toast,
 } from '@zentric/ui';
-import { Toaster, toast } from '@zentric/ui';
+import { useEffect, useState } from 'react';
 import type { ConfirmacionAlerta } from '../../core/utils/AlertAdapter';
 import { alertAdapter } from '../providers/alertAdapter';
 
@@ -23,7 +24,8 @@ export function AlertHost() {
   useEffect(
     () =>
       alertAdapter.bind({
-        mostrarAviso: ({ kind, title, message }) => toast[kind](title, { description: message }),
+        mostrarAviso: ({ kind, title, message }) =>
+          toast[kind](title, { description: message }),
         abrirConfirmacion: setConfirmacion,
       }),
     [],
@@ -40,7 +42,10 @@ export function AlertHost() {
     <>
       <Toaster />
 
-      <AlertDialog open={confirmacion !== null} onOpenChange={(open) => !open && cerrar(false)}>
+      <AlertDialog
+        open={confirmacion !== null}
+        onOpenChange={(open) => !open && cerrar(false)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{confirmacion?.title}</AlertDialogTitle>

@@ -7,12 +7,12 @@ import type {
   AuthToken,
   CancelGhostStockInput,
   Category,
+  CreatedProduct,
   CreateFulfillmentInput,
   CreateProductInput,
   CreateProductVariantInput,
   CreateUserInput,
   CreateWarehouseInput,
-  CreatedProduct,
   CurrentUser,
   FulfillmentOrder,
   FulfillmentStatus,
@@ -32,13 +32,13 @@ import type {
   ReturnRequest,
   ReturnStatus,
   SellerOrderView,
+  UpdateProductInput,
+  UpdateUserProfileInput,
+  UpdateWarehouseInput,
   User,
   UserProfile,
-  UpdateUserProfileInput,
   UserRole,
   Warehouse,
-  UpdateProductInput,
-  UpdateWarehouseInput,
   ZentricApiPort,
 } from '../types';
 import { ProblemDetailsError } from '../types';
@@ -222,7 +222,11 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     return role ? this.users.filter((u) => u.role === role) : [...this.users];
   }
 
-  async listUsersPaged(params?: { role?: UserRole; page?: number; size?: number }): Promise<PagedResult<User>> {
+  async listUsersPaged(params?: {
+    role?: UserRole;
+    page?: number;
+    size?: number;
+  }): Promise<PagedResult<User>> {
     const page = params?.page ?? 0;
     const size = params?.size ?? 20;
     let filtered = this.users;
@@ -314,10 +318,16 @@ export class MockZentricApiAdapter implements ZentricApiPort {
   }
 
   async listWarehouses(vendorId?: string): Promise<Warehouse[]> {
-    return vendorId ? this.warehouses.filter((w) => w.vendorId === vendorId) : [...this.warehouses];
+    return vendorId
+      ? this.warehouses.filter((w) => w.vendorId === vendorId)
+      : [...this.warehouses];
   }
 
-  async listWarehousesPaged(params?: { vendorId?: string; page?: number; size?: number }): Promise<PagedResult<Warehouse>> {
+  async listWarehousesPaged(params?: {
+    vendorId?: string;
+    page?: number;
+    size?: number;
+  }): Promise<PagedResult<Warehouse>> {
     const page = params?.page ?? 0;
     const size = params?.size ?? 20;
     let filtered = this.warehouses;
@@ -380,7 +390,7 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     this.inventories.push({
       id,
       variantId: input.variantId,
-      warehouseId: (input as any).warehouseId ?? '',
+      warehouseId: input.warehouseId,
       availableQuantity: input.quantity,
       reservedQuantity: 0,
       usedQuantity: 0,
@@ -395,14 +405,17 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     return [...this.inventories];
   }
 
-  async listInventoriesPaged(params?: ListInventoriesPagedParams): Promise<PagedResult<Inventory>> {
+  async listInventoriesPaged(
+    params?: ListInventoriesPagedParams,
+  ): Promise<PagedResult<Inventory>> {
     // Mismo contrato que el backend: `page` es 1-based y los filtros se
     // aplican antes de recortar la pagina.
     const page = params?.page ?? 1;
     const size = params?.size ?? 20;
     const search = params?.search?.trim().toLowerCase() ?? '';
     const filtered = this.inventories.filter((i) => {
-      const matchesWarehouse = !params?.warehouseId || i.warehouseId === params.warehouseId;
+      const matchesWarehouse =
+        !params?.warehouseId || i.warehouseId === params.warehouseId;
       const matchesSearch =
         !search ||
         i.productName.toLowerCase().includes(search) ||
@@ -426,7 +439,10 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     return this.inventories.filter((i) => i.variantId === variantId);
   }
 
-  async adjustInventory(id: string, input: AdjustInventoryInput): Promise<AdjustInventoryResult> {
+  async adjustInventory(
+    id: string,
+    input: AdjustInventoryInput,
+  ): Promise<AdjustInventoryResult> {
     const inv = this.inventories.find((i) => i.id === id);
     if (!inv) {
       throw new ProblemDetailsError({
@@ -499,7 +515,10 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     return { productId, variantIds };
   }
 
-  async addProductVariant(productId: string, input: CreateProductVariantInput): Promise<string> {
+  async addProductVariant(
+    productId: string,
+    input: CreateProductVariantInput,
+  ): Promise<string> {
     const prod = this.products.find((p) => p.id === productId);
     const variantId = `var-${Date.now()}`;
     if (prod) {
@@ -521,7 +540,6 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     const prod = this.products.find((p) => p.id === productId);
     if (prod) prod.status = 'Published';
   }
-
 
   async suspendProduct(productId: string): Promise<void> {
     const prod = this.products.find((p) => p.id === productId);
@@ -545,7 +563,10 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     if (input.category !== undefined) prod.category = input.category ?? undefined;
   }
 
-  async listProductsPaged(params?: ListProductsPagedParams, _signal?: AbortSignal): Promise<PagedResult<Product>> {
+  async listProductsPaged(
+    params?: ListProductsPagedParams,
+    _signal?: AbortSignal,
+  ): Promise<PagedResult<Product>> {
     const page = params?.page ?? 0;
     const size = params?.size ?? 10;
     let filtered = params?.vendorId
@@ -557,7 +578,7 @@ export class MockZentricApiAdapter implements ZentricApiPort {
         (p) =>
           (p.category && p.category.toLowerCase() === cat) ||
           p.name.toLowerCase().includes(cat) ||
-          (p.description && p.description.toLowerCase().includes(cat)),
+          p.description?.toLowerCase().includes(cat),
       );
     }
     if (params?.search) {
@@ -565,7 +586,8 @@ export class MockZentricApiAdapter implements ZentricApiPort {
       if (term !== '') {
         filtered = filtered.filter(
           (p) =>
-            p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term),
+            p.name.toLowerCase().includes(term) ||
+            p.description.toLowerCase().includes(term),
         );
       }
     }
@@ -623,9 +645,7 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   async getRecentlyViewed(maxItems = 20): Promise<Product[]> {
     const clamped = Math.max(1, Math.min(50, maxItems));
-    return this.products
-      .filter((p) => p.status === 'Published')
-      .slice(0, clamped);
+    return this.products.filter((p) => p.status === 'Published').slice(0, clamped);
   }
 
   async trackProductView(_productId: string): Promise<void> {
@@ -650,7 +670,8 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   async addCartItem(input: AddCartItemInput): Promise<void> {
     const order = this.orders.find((o) => o.id === input.orderId);
-    if (!order) throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
+    if (!order)
+      throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
     order.items.push({
       id: `item-${Date.now()}`,
       variantId: input.variantId,
@@ -663,21 +684,43 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   async removeCartItem(orderId: string, variantId: string): Promise<void> {
     const order = this.orders.find((o) => o.id === orderId);
-    if (!order) throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
+    if (!order)
+      throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
     const itemIndex = order.items.findIndex((item) => item.variantId === variantId);
-    if (itemIndex === -1) throw new ProblemDetailsError({ status: 404, detail: 'Ítem no encontrado en el carrito' });
+    if (itemIndex === -1)
+      throw new ProblemDetailsError({
+        status: 404,
+        detail: 'Ítem no encontrado en el carrito',
+      });
     const item = order.items[itemIndex];
-    if (!item) throw new ProblemDetailsError({ status: 404, detail: 'Ítem no encontrado en el carrito' });
+    if (!item)
+      throw new ProblemDetailsError({
+        status: 404,
+        detail: 'Ítem no encontrado en el carrito',
+      });
     order.totalAmount -= item.totalPrice;
     order.items.splice(itemIndex, 1);
   }
 
-  async updateCartItemQuantity(orderId: string, variantId: string, quantity: number): Promise<void> {
+  async updateCartItemQuantity(
+    orderId: string,
+    variantId: string,
+    quantity: number,
+  ): Promise<void> {
     const order = this.orders.find((o) => o.id === orderId);
-    if (!order) throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
+    if (!order)
+      throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
     const item = order.items.find((item) => item.variantId === variantId);
-    if (!item) throw new ProblemDetailsError({ status: 404, detail: 'Ítem no encontrado en el carrito' });
-    if (quantity < 1) throw new ProblemDetailsError({ status: 400, detail: 'Quantity must be at least 1' });
+    if (!item)
+      throw new ProblemDetailsError({
+        status: 404,
+        detail: 'Ítem no encontrado en el carrito',
+      });
+    if (quantity < 1)
+      throw new ProblemDetailsError({
+        status: 400,
+        detail: 'Quantity must be at least 1',
+      });
     order.totalAmount -= item.totalPrice;
     item.quantity = quantity;
     item.totalPrice = item.unitPrice * quantity;
@@ -686,23 +729,29 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   async checkoutOrder(orderId: string): Promise<void> {
     const order = this.orders.find((o) => o.id === orderId);
-    if (!order) throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
+    if (!order)
+      throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
     order.status = 'PendingPayment';
   }
 
   async payOrder(orderId: string): Promise<void> {
     const order = this.orders.find((o) => o.id === orderId);
-    if (!order) throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
+    if (!order)
+      throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
     order.status = 'Paid';
   }
 
   async cancelOrder(orderId: string): Promise<void> {
     const order = this.orders.find((o) => o.id === orderId);
-    if (!order) throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
+    if (!order)
+      throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
     order.status = 'Cancelled';
   }
 
-  async listOrders(status?: OrderStatus | string, _signal?: AbortSignal): Promise<OrderListItem[]> {
+  async listOrders(
+    status?: OrderStatus | string,
+    _signal?: AbortSignal,
+  ): Promise<OrderListItem[]> {
     return this.orders
       .filter((o) => !status || o.status === status)
       .map((o) => ({
@@ -717,7 +766,10 @@ export class MockZentricApiAdapter implements ZentricApiPort {
       }));
   }
 
-  async listOrdersPaged(params?: { status?: OrderStatus | string; page?: number; size?: number }, _signal?: AbortSignal): Promise<PagedResult<OrderListItem>> {
+  async listOrdersPaged(
+    params?: { status?: OrderStatus | string; page?: number; size?: number },
+    _signal?: AbortSignal,
+  ): Promise<PagedResult<OrderListItem>> {
     const page = params?.page ?? 0;
     const size = params?.size ?? 20;
     const filtered = this.orders
@@ -745,9 +797,13 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     };
   }
 
-  async getOrderById(id: string, _signal?: AbortSignal): Promise<Order | SellerOrderView> {
+  async getOrderById(
+    id: string,
+    _signal?: AbortSignal,
+  ): Promise<Order | SellerOrderView> {
     const order = this.orders.find((o) => o.id === id);
-    if (!order) throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
+    if (!order)
+      throw new ProblemDetailsError({ status: 404, detail: 'Pedido no encontrado' });
     return { ...order };
   }
 
@@ -772,19 +828,22 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   async packFulfillment(id: string): Promise<void> {
     const ful = this.fulfillments.find((f) => f.id === id);
-    if (!ful) throw new ProblemDetailsError({ status: 404, detail: 'Despacho no encontrado' });
+    if (!ful)
+      throw new ProblemDetailsError({ status: 404, detail: 'Despacho no encontrado' });
     ful.status = 'Packed';
   }
 
   async dispatchFulfillment(id: string): Promise<void> {
     const ful = this.fulfillments.find((f) => f.id === id);
-    if (!ful) throw new ProblemDetailsError({ status: 404, detail: 'Despacho no encontrado' });
+    if (!ful)
+      throw new ProblemDetailsError({ status: 404, detail: 'Despacho no encontrado' });
     ful.status = 'Dispatched';
   }
 
   async deliverFulfillment(id: string): Promise<void> {
     const ful = this.fulfillments.find((f) => f.id === id);
-    if (!ful) throw new ProblemDetailsError({ status: 404, detail: 'Despacho no encontrado' });
+    if (!ful)
+      throw new ProblemDetailsError({ status: 404, detail: 'Despacho no encontrado' });
     ful.status = 'Delivered';
   }
 
@@ -797,11 +856,19 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     return true;
   }
 
-  async listFulfillments(status?: FulfillmentStatus | string): Promise<FulfillmentOrder[]> {
-    return status ? this.fulfillments.filter((f) => f.status === status) : [...this.fulfillments];
+  async listFulfillments(
+    status?: FulfillmentStatus | string,
+  ): Promise<FulfillmentOrder[]> {
+    return status
+      ? this.fulfillments.filter((f) => f.status === status)
+      : [...this.fulfillments];
   }
 
-  async listFulfillmentsPaged(params?: { status?: FulfillmentStatus | string; page?: number; size?: number }): Promise<PagedResult<FulfillmentOrder>> {
+  async listFulfillmentsPaged(params?: {
+    status?: FulfillmentStatus | string;
+    page?: number;
+    size?: number;
+  }): Promise<PagedResult<FulfillmentOrder>> {
     const page = params?.page ?? 0;
     const size = params?.size ?? 20;
     let filtered = this.fulfillments;
@@ -823,7 +890,8 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   async getFulfillmentById(id: string): Promise<FulfillmentOrder> {
     const ful = this.fulfillments.find((f) => f.id === id);
-    if (!ful) throw new ProblemDetailsError({ status: 404, detail: 'Despacho no encontrado' });
+    if (!ful)
+      throw new ProblemDetailsError({ status: 404, detail: 'Despacho no encontrado' });
     return { ...ful };
   }
 
@@ -838,7 +906,7 @@ export class MockZentricApiAdapter implements ZentricApiPort {
       id,
       customerOrderId: input.customerOrderId,
       variantId: input.variantId,
-      warehouseId: (input as any).warehouseId ?? '',
+      warehouseId: (input as { warehouseId?: string }).warehouseId ?? '',
       quantity: input.quantity,
       status: 'Requested',
       isGoodCondition: false,
@@ -850,26 +918,30 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   async inspectReturn(id: string, input: InspectReturnInput): Promise<void> {
     const ret = this.returns.find((r) => r.id === id);
-    if (!ret) throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
+    if (!ret)
+      throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
     ret.isGoodCondition = input.isGoodCondition;
   }
 
   async approveReturn(id: string): Promise<void> {
     const ret = this.returns.find((r) => r.id === id);
-    if (!ret) throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
+    if (!ret)
+      throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
     ret.status = 'Approved';
     ret.vendorApproved = true;
   }
 
   async rejectReturn(id: string): Promise<void> {
     const ret = this.returns.find((r) => r.id === id);
-    if (!ret) throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
+    if (!ret)
+      throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
     ret.status = 'Rejected';
   }
 
   async refundReturn(id: string): Promise<void> {
     const ret = this.returns.find((r) => r.id === id);
-    if (!ret) throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
+    if (!ret)
+      throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
     ret.status = 'Refunded' as ReturnStatus;
   }
 
@@ -877,7 +949,11 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     return status ? this.returns.filter((r) => r.status === status) : [...this.returns];
   }
 
-  async listReturnsPaged(params?: { status?: ReturnStatus | string; page?: number; size?: number }): Promise<PagedResult<ReturnRequest>> {
+  async listReturnsPaged(params?: {
+    status?: ReturnStatus | string;
+    page?: number;
+    size?: number;
+  }): Promise<PagedResult<ReturnRequest>> {
     const page = params?.page ?? 0;
     const size = params?.size ?? 20;
     let filtered = this.returns;
@@ -899,7 +975,8 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   async getReturnById(id: string): Promise<ReturnRequest> {
     const ret = this.returns.find((r) => r.id === id);
-    if (!ret) throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
+    if (!ret)
+      throw new ProblemDetailsError({ status: 404, detail: 'Devolución no encontrada' });
     return { ...ret };
   }
 
@@ -924,7 +1001,10 @@ export class MockZentricApiAdapter implements ZentricApiPort {
   async annulInvoices(orderId: string, _input: AnnulInvoiceInput): Promise<void> {
     const found = this.invoices.filter((i) => i.customerOrderId === orderId);
     if (found.length === 0) {
-      throw new ProblemDetailsError({ status: 404, detail: 'Facturas no encontradas para el pedido' });
+      throw new ProblemDetailsError({
+        status: 404,
+        detail: 'Facturas no encontradas para el pedido',
+      });
     }
   }
 
@@ -932,7 +1012,10 @@ export class MockZentricApiAdapter implements ZentricApiPort {
     return [...this.invoices];
   }
 
-  async listInvoicesPaged(params?: { page?: number; size?: number }): Promise<PagedResult<Invoice>> {
+  async listInvoicesPaged(params?: {
+    page?: number;
+    size?: number;
+  }): Promise<PagedResult<Invoice>> {
     const page = params?.page ?? 0;
     const size = params?.size ?? 20;
     const start = page * size;

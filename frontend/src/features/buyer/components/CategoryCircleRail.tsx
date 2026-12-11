@@ -1,7 +1,7 @@
-import { useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { type Category } from '../../../core';
 import { Skeleton } from '@zentric/ui';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
+import type { Category } from '../../../core';
 
 interface CategoryMeta {
   image: string;
@@ -224,16 +224,18 @@ export function CategoryCircleRail({
           <Skeleton className="hidden h-4 w-40 rounded-md sm:block" />
         </div>
         <div className="no-scrollbar -mx-4 flex items-center gap-3 overflow-x-auto scroll-smooth px-4 py-1 sm:mx-0 sm:gap-4 sm:px-0 lg:gap-5">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div
-              key={i}
-              data-testid="category-circle-skeleton"
-              className="flex shrink-0 flex-col items-center p-1"
-            >
-              <Skeleton className="size-16 rounded-full bg-slate-200 sm:size-20 dark:bg-zinc-800" />
-              <Skeleton className="mt-2 h-3.5 w-16 rounded-md sm:h-4 sm:w-20" />
-            </div>
-          ))}
+          {Array.from({ length: 10 }, (_, i) => `category-circle-skeleton-${i}`).map(
+            (key) => (
+              <div
+                key={key}
+                data-testid="category-circle-skeleton"
+                className="flex shrink-0 flex-col items-center p-1"
+              >
+                <Skeleton className="size-16 rounded-full bg-slate-200 sm:size-20 dark:bg-zinc-800" />
+                <Skeleton className="mt-2 h-3.5 w-16 rounded-md sm:h-4 sm:w-20" />
+              </div>
+            ),
+          )}
         </div>
       </section>
     );
@@ -328,7 +330,7 @@ export function CategoryCircleRail({
         >
           {itemsToRender.slice(0, 10).map((cat) => {
             const isSelected = selectedCategory === cat.id;
-            const meta = getCategoryMeta(cat.id + ' ' + cat.name);
+            const meta = getCategoryMeta(`${cat.id} ${cat.name}`);
 
             return (
               <button

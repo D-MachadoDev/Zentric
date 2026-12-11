@@ -1,33 +1,40 @@
-import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useHealthQuery } from '../../core';
 import {
-  Button,
-  Badge,
-  Skeleton,
   Alert,
-  AlertTitle,
   AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
   Logo,
+  Skeleton,
 } from '@zentric/ui';
 import {
   Activity,
-  Database,
-  RefreshCw,
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
-  AlertTriangle,
-  XCircle,
   Clock,
+  Database,
+  RefreshCw,
   Server,
+  XCircle,
 } from 'lucide-react';
+import { useState } from 'react';
+import { useHealthQuery } from '../../core';
 
 /**
  * Pantalla de Estado y Telemetría del Sistema (Frontend-Role-Modules sección 2.1).
  * Expone la sonda técnica pública consumiendo GET /health.
  */
 export function HealthStatusPage() {
-  const { data: health, isLoading, isError, error, refetch, isFetching } = useHealthQuery();
+  const {
+    data: health,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useHealthQuery();
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
 
   const handleRefresh = async () => {
@@ -39,21 +46,21 @@ export function HealthStatusPage() {
     switch (status) {
       case 'healthy':
         return (
-          <Badge className="bg-brand/20 text-brand border-brand/40 font-mono flex items-center gap-1.5 px-3 py-1">
+          <Badge className="bg-brand/20 text-brand border-brand/40 flex items-center gap-1.5 px-3 py-1 font-mono">
             <CheckCircle2 className="h-3.5 w-3.5" />
             OPERACIONAL (HEALTHY)
           </Badge>
         );
       case 'degraded':
         return (
-          <Badge className="bg-warning/20 text-warning border-warning/40 font-mono flex items-center gap-1.5 px-3 py-1">
+          <Badge className="bg-warning/20 text-warning border-warning/40 flex items-center gap-1.5 px-3 py-1 font-mono">
             <AlertTriangle className="h-3.5 w-3.5" />
             DEGRADADO (DEGRADED)
           </Badge>
         );
       default:
         return (
-          <Badge className="bg-destructive/15 text-destructive border-destructive/30 font-mono flex items-center gap-1.5 px-3 py-1">
+          <Badge className="bg-destructive/15 text-destructive border-destructive/30 flex items-center gap-1.5 px-3 py-1 font-mono">
             <XCircle className="h-3.5 w-3.5" />
             FUERA DE LÍNEA (UNHEALTHY)
           </Badge>
@@ -66,7 +73,7 @@ export function HealthStatusPage() {
     return (
       <Badge
         variant="outline"
-        className={`font-mono text-xs px-2.5 py-0.5 ${
+        className={`px-2.5 py-0.5 font-mono text-xs ${
           isUp
             ? 'border-brand/40 text-brand bg-brand/10'
             : 'border-destructive/30 text-destructive bg-destructive/10'
@@ -78,17 +85,17 @@ export function HealthStatusPage() {
   };
 
   return (
-    <div className="w-full max-w-4xl space-y-6 text-foreground my-4">
+    <div className="text-foreground my-4 w-full max-w-4xl space-y-6">
       {/* Encabezado */}
       <div className="w-full space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-border">
+        <div className="border-border flex flex-col items-start justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <Logo />
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-sans">
+              <h1 className="text-foreground font-sans text-xl font-bold tracking-tight sm:text-2xl">
                 Telemetría y Estado de Infraestructura
               </h1>
-              <p className="text-xs text-foreground-muted font-mono">
+              <p className="text-foreground-muted font-mono text-xs">
                 Sonda de diagnóstico central · Zentric Marketplace API
               </p>
             </div>
@@ -96,8 +103,12 @@ export function HealthStatusPage() {
 
           <div className="flex items-center gap-3">
             <Link to="/login">
-              <Button variant="outline" size="sm" className="border-border text-foreground-muted hover:text-foreground">
-                <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-border text-foreground-muted hover:text-foreground"
+              >
+                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
                 Volver al Acceso
               </Button>
             </Link>
@@ -107,9 +118,11 @@ export function HealthStatusPage() {
               size="sm"
               onClick={handleRefresh}
               disabled={isFetching}
-              className="bg-surface border border-border text-brand hover:bg-surface-muted"
+              className="bg-surface border-border text-brand hover:bg-surface-muted border"
             >
-              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
+              />
               Actualizar
             </Button>
           </div>
@@ -118,16 +131,19 @@ export function HealthStatusPage() {
         {/* Panel principal de estado */}
         {isLoading ? (
           <div className="space-y-4">
-            <Skeleton className="h-28 w-full rounded-2xl bg-surface" />
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Skeleton className="h-24 rounded-xl bg-surface" />
-              <Skeleton className="h-24 rounded-xl bg-surface" />
-              <Skeleton className="h-24 rounded-xl bg-surface" />
+            <Skeleton className="bg-surface h-28 w-full rounded-2xl" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Skeleton className="bg-surface h-24 rounded-xl" />
+              <Skeleton className="bg-surface h-24 rounded-xl" />
+              <Skeleton className="bg-surface h-24 rounded-xl" />
             </div>
           </div>
         ) : isError ? (
-          <Alert variant="destructive" className="border-destructive bg-destructive/10 text-destructive">
-            <XCircle className="h-5 w-5 text-destructive" />
+          <Alert
+            variant="destructive"
+            className="border-destructive bg-destructive/10 text-destructive"
+          >
+            <XCircle className="text-destructive h-5 w-5" />
             <AlertTitle>Fallo de Conexión con la API</AlertTitle>
             <AlertDescription>
               {error instanceof Error
@@ -138,82 +154,97 @@ export function HealthStatusPage() {
         ) : (
           <div className="space-y-6">
             {/* Tarjeta Dominante (Hero KPI Strip) */}
-            <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-2xl">
+            <div className="border-border bg-surface flex flex-col items-start justify-between gap-6 rounded-2xl border p-6 shadow-2xl sm:flex-row sm:items-center sm:p-8">
               <div className="space-y-2">
-                <span className="text-xs uppercase font-semibold tracking-wider text-foreground-muted font-mono">
+                <span className="text-foreground-muted font-mono text-xs font-semibold tracking-wider uppercase">
                   Estado Global del Sistema
                 </span>
                 <div className="flex items-center gap-3">
-                  <h2 className="text-3xl sm:text-4xl font-bold text-foreground font-sans tracking-tight">
+                  <h2 className="text-foreground font-sans text-3xl font-bold tracking-tight sm:text-4xl">
                     API Core v1.1.0
                   </h2>
                   {getStatusBadge(health?.status)}
                 </div>
-                <p className="text-xs text-foreground-muted">
-                  Orquestación Hexagonal, Dispatcher de eventos y canal seguro de autorización activo.
+                <p className="text-foreground-muted text-xs">
+                  Orquestación Hexagonal, Dispatcher de eventos y canal seguro de
+                  autorización activo.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:items-end gap-1 font-mono text-xs text-foreground-muted tabular-nums">
+              <div className="text-foreground-muted flex flex-col gap-1 font-mono text-xs tabular-nums sm:items-end">
                 <div className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-foreground-muted" />
+                  <Clock className="text-foreground-muted h-3.5 w-3.5" />
                   <span>Último sondeo: {lastRefreshed.toLocaleTimeString()}</span>
                 </div>
-                <div>Timestamp API: {health?.timestamp ? new Date(health.timestamp).toLocaleTimeString() : 'N/A'}</div>
+                <div>
+                  Timestamp API:{' '}
+                  {health?.timestamp
+                    ? new Date(health.timestamp).toLocaleTimeString()
+                    : 'N/A'}
+                </div>
               </div>
             </div>
 
             {/* Cuadrícula de Componentes de Infraestructura */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {/* Tarjeta Base de Datos */}
-              <div className="rounded-xl border border-border bg-surface/80 p-5 space-y-3">
+              <div className="border-border bg-surface/80 space-y-3 rounded-xl border p-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-foreground-muted">
-                    <Database className="h-4 w-4 text-brand" />
-                    <span className="text-xs font-semibold uppercase tracking-wider font-mono">
+                  <div className="text-foreground-muted flex items-center gap-2">
+                    <Database className="text-brand h-4 w-4" />
+                    <span className="font-mono text-xs font-semibold tracking-wider uppercase">
                       PostgreSQL 16
                     </span>
                   </div>
                   {getDbBadge(health?.database)}
                 </div>
-                <p className="text-xs text-foreground-muted">
-                  14 DbSets con modelos mapeados, migraciones al día y Unit of Work transaccional.
+                <p className="text-foreground-muted text-xs">
+                  14 DbSets con modelos mapeados, migraciones al día y Unit of Work
+                  transaccional.
                 </p>
               </div>
 
               {/* Tarjeta Pipeline y Handlers */}
-              <div className="rounded-xl border border-border bg-surface/80 p-5 space-y-3">
+              <div className="border-border bg-surface/80 space-y-3 rounded-xl border p-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-foreground-muted">
-                    <Server className="h-4 w-4 text-brand" />
-                    <span className="text-xs font-semibold uppercase tracking-wider font-mono">
+                  <div className="text-foreground-muted flex items-center gap-2">
+                    <Server className="text-brand h-4 w-4" />
+                    <span className="font-mono text-xs font-semibold tracking-wider uppercase">
                       Dispatcher CQRS
                     </span>
                   </div>
-                  <Badge variant="outline" className="font-mono text-xs border-brand/40 text-brand bg-brand/10">
+                  <Badge
+                    variant="outline"
+                    className="border-brand/40 text-brand bg-brand/10 font-mono text-xs"
+                  >
                     ACTIVO
                   </Badge>
                 </div>
-                <p className="text-xs text-foreground-muted">
-                  Validaciones FluentValidation en pipeline antes de alcanzar los handlers de dominio.
+                <p className="text-foreground-muted text-xs">
+                  Validaciones FluentValidation en pipeline antes de alcanzar los handlers
+                  de dominio.
                 </p>
               </div>
 
               {/* Tarjeta Fondo Background Service */}
-              <div className="rounded-xl border border-border bg-surface/80 p-5 space-y-3">
+              <div className="border-border bg-surface/80 space-y-3 rounded-xl border p-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-foreground-muted">
-                    <Activity className="h-4 w-4 text-brand" />
-                    <span className="text-xs font-semibold uppercase tracking-wider font-mono">
+                  <div className="text-foreground-muted flex items-center gap-2">
+                    <Activity className="text-brand h-4 w-4" />
+                    <span className="font-mono text-xs font-semibold tracking-wider uppercase">
                       Timeout Service
                     </span>
                   </div>
-                  <Badge variant="outline" className="font-mono text-xs border-brand/40 text-brand bg-brand/10">
+                  <Badge
+                    variant="outline"
+                    className="border-brand/40 text-brand bg-brand/10 font-mono text-xs"
+                  >
                     15 MIN RECOVERY
                   </Badge>
                 </div>
-                <p className="text-xs text-foreground-muted">
-                  Barrido de carritos y recuperación de stock vencido con protección contra fallos.
+                <p className="text-foreground-muted text-xs">
+                  Barrido de carritos y recuperación de stock vencido con protección
+                  contra fallos.
                 </p>
               </div>
             </div>

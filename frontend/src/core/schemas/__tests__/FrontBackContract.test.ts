@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
+import {
+  getSellerPayoutsHistory,
+  getSellerPayoutsSummary,
+  getSellerProfile,
+} from '../../../features/seller/sellerApi';
 import { HttpClient } from '../../api/HttpClient';
 import { MemorySessionAdapter } from '../../session/MemorySessionAdapter';
 import {
@@ -13,11 +18,6 @@ import {
   UserRole,
   WarehouseType,
 } from '../../types';
-import {
-  getSellerPayoutsHistory,
-  getSellerPayoutsSummary,
-  getSellerProfile,
-} from '../../../features/seller/sellerApi';
 
 // ── Esquemas Zod espejo 1:1 de los contratos C# System.Text.Json (camelCase) ──
 

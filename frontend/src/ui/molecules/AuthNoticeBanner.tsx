@@ -1,5 +1,5 @@
-import type { HTMLAttributes } from 'react';
 import { AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import type { HTMLAttributes } from 'react';
 import {
   type AuthNoticeItem,
   type AuthNoticeKey,
@@ -30,8 +30,7 @@ export function AuthNoticeBanner({
 
   const variantStyles = {
     info: {
-      container:
-        'border-teal-500/25 bg-teal-500/10 text-teal-800 dark:text-teal-300',
+      container: 'border-teal-500/25 bg-teal-500/10 text-teal-800 dark:text-teal-300',
       icon: (
         <AlertCircle
           className="size-4 shrink-0 text-teal-600 dark:text-teal-400"
@@ -40,8 +39,7 @@ export function AuthNoticeBanner({
       ),
     },
     warning: {
-      container:
-        'border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+      container: 'border-amber-500/25 bg-amber-500/10 text-amber-800 dark:text-amber-300',
       icon: (
         <Clock
           className="size-4 shrink-0 text-amber-600 dark:text-amber-400"
@@ -50,8 +48,7 @@ export function AuthNoticeBanner({
       ),
     },
     success: {
-      container:
-        'border-teal-500/25 bg-teal-500/10 text-teal-800 dark:text-teal-300',
+      container: 'border-teal-500/25 bg-teal-500/10 text-teal-800 dark:text-teal-300',
       icon: (
         <CheckCircle2
           className="size-4 shrink-0 text-teal-600 dark:text-teal-400"

@@ -1,20 +1,20 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
+@import "tailwindcss";
+@import "tw-animate-css";
 /* Utilidades y variantes que los componentes shadcn (Q5/Q14) usan. Es el
    fichero vendored de shadcn/ui (MIT); ver su cabecera por el por que no se
    depende del paquete npm `shadcn` (arrastraria 237 deps de la CLI por un
    solo CSS de 16 KB). 0 colores, 0 fuentes, 0 radios: no pisa el tema. */
-@import './shadcn-tailwind.css';
+@import "./shadcn-tailwind.css";
 
 /* Geist (Q8-B): bundle local, sin CDN remota bloqueante (seccion 2.2).
    Sin estos imports la familia se DECLARA abajo pero nunca se CARGA y el
    navegador cae a system-ui en silencio. El nombre real que declara el paquete
    es 'Geist Variable', no 'Geist Sans Variable'. */
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 /* Incluye las clases usadas por las capas del design system en el bundle. */
-@source '../';
+@source "../";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -147,44 +147,44 @@
    del layout de cada rol; sin data-role (paginas publicas) heredan el jade
    Comprador, que es la identidad de marca por defecto.
    ========================================================================== */
-[data-role='seller'] {
+[data-role="seller"] {
   /* Vendedor — Estudio Violeta: gestion de catalogo (5.36-7.10:1 texto en claro) */
   --brand: #6d28d9;
   --brand-strong: #5b21b6;
 }
-.dark [data-role='seller'] {
+.dark [data-role="seller"] {
   --brand: #a78bfa;
   --brand-strong: #c4b5fd;
 }
 
-[data-role='admin'] {
+[data-role="admin"] {
   /* Administrador — Índigo de Mando: gobernanza central (7.31:1 texto en claro).
      NO es el "índigo eléctrico" #4F46E5/#6366F1 rechazado en sección 8: es un paso
      más profundo (700), contenido y sin brillo neón. */
   --brand: #4338ca;
   --brand-strong: #3730a3;
 }
-.dark [data-role='admin'] {
+.dark [data-role="admin"] {
   --brand: #818cf8;
   --brand-strong: #a5b4fc;
 }
 
-[data-role='logistics'] {
+[data-role="logistics"] {
   /* Operador Logístico — Cian Operativo: colas y transito (4.95:1 texto en claro) */
   --brand: #0e7490;
   --brand-strong: #0a5c74;
 }
-.dark [data-role='logistics'] {
+.dark [data-role="logistics"] {
   --brand: #22d3ee;
   --brand-strong: #67e8f9;
 }
 
-[data-role='supervisor'] {
+[data-role="supervisor"] {
   /* Supervisor de Auditoría — Fucsia Forense: libro mayor (5.85:1 texto en claro) */
   --brand: #a21caf;
   --brand-strong: #86198f;
 }
-.dark [data-role='supervisor'] {
+.dark [data-role="supervisor"] {
   --brand: #e879f9;
   --brand-strong: #f0abfc;
 }
@@ -267,8 +267,8 @@
   /* --- Tipografía (Q8-B) ---
      El nombre lo dicta el paquete: 'Geist Variable' (verificado contra
      node_modules/@fontsource-variable/geist/index.css), no 'Geist Sans Variable'. */
-  --font-sans: 'Geist Variable', system-ui, sans-serif;
-  --font-mono: 'Geist Variable', system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Variable", system-ui, sans-serif;
   --font-heading: var(--font-sans);
 
   /* --- Escala tipográfica formal (incluye micro-tipografía 2xs y caption) --- */
@@ -363,9 +363,13 @@
     *,
     *::before,
     *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: required to override all motion for accessibility */
       animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: required to override all motion for accessibility */
       animation-iteration-count: 1 !important;
+      /* biome-ignore lint/complexity/noImportantStyles: required to override all motion for accessibility */
       transition-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: required to override all motion for accessibility */
       scroll-behavior: auto !important;
     }
   }

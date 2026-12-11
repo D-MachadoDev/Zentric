@@ -13,4 +13,5 @@ export const FulfillmentStatus = {
   Cancelled: 'Cancelled',
 } as const;
 
-export type FulfillmentStatus = (typeof FulfillmentStatus)[keyof typeof FulfillmentStatus];
+export type FulfillmentStatus =
+  (typeof FulfillmentStatus)[keyof typeof FulfillmentStatus];

@@ -1,4 +1,21 @@
-import { useState } from 'react';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Input,
+  MoneyAmount,
+  Pagination,
+  Skeleton,
+  StatusBadge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@zentric/ui';
 import {
   AlertCircle,
   Ban,
@@ -8,37 +25,19 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
+import { useState } from 'react';
+import type { Invoice, ListInvoicesPagedParams, OrderListItem } from '../../core';
 import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Input,
-  MoneyAmount,
-  Skeleton,
-  StatusBadge,
-  Pagination,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@zentric/ui';
-import {
+  InvoiceType,
+  NOMBRES_DE_COMPROBANTE,
+  NOMBRES_DE_ESTADO_DE_PEDIDO,
+  OrderStatus,
+  TONOS_DE_COMPROBANTE,
+  TONOS_DE_ESTADO_DE_PEDIDO,
   useAnnulInvoicesMutation,
   useGenerateInvoicesMutation,
   useInvoicesPagedQuery,
   useOrdersQuery,
-} from '../../core';
-import type { Invoice, ListInvoicesPagedParams, OrderListItem } from '../../core';
-import { InvoiceType, OrderStatus } from '../../core';
-import {
-  NOMBRES_DE_COMPROBANTE,
-  NOMBRES_DE_ESTADO_DE_PEDIDO,
-  TONOS_DE_COMPROBANTE,
-  TONOS_DE_ESTADO_DE_PEDIDO,
 } from '../../core';
 
 /**
@@ -68,7 +67,11 @@ function fechaCorta(iso: string): string {
   const fecha = new Date(iso);
   return Number.isNaN(fecha.getTime())
     ? '—'
-    : fecha.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+    : fecha.toLocaleDateString('es-CO', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
 }
 
 /**
@@ -115,7 +118,14 @@ export function InvoiceManagementPage() {
   const [annulSuccess, setAnnulSuccess] = useState<string | null>(null);
   const [annulError, setAnnulError] = useState<string | null>(null);
 
-  const { data: pagedResult, isLoading, isError, error, refetch, isFetching } = useInvoicesPagedQuery(params);
+  const {
+    data: pagedResult,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useInvoicesPagedQuery(params);
   const invoices = pagedResult?.items ?? [];
   const totalItems = pagedResult?.totalItems ?? 0;
   const totalPages = pagedResult?.totalPages ?? 0;
@@ -132,7 +142,7 @@ export function InvoiceManagementPage() {
       !searchTerm.trim() ||
       inv.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       inv.customerOrderId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (inv.vendorId && inv.vendorId.toLowerCase().includes(searchTerm.toLowerCase()));
+      inv.vendorId?.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = typeFilter === 'All' || inv.type === typeFilter;
 
@@ -150,19 +160,23 @@ export function InvoiceManagementPage() {
     }
 
     if (!pedidoDeEmision) {
-      setGenerateError('No encontramos ningún pedido con ese número. Verifíquelo e intente de nuevo.');
+      setGenerateError(
+        'No encontramos ningún pedido con ese número. Verifíquelo e intente de nuevo.',
+      );
       return;
     }
 
     try {
       await generateMutation.mutateAsync(pedidoDeEmision.id);
       setGenerateSuccess(
-        `Facturación emitida para el pedido #${pedidoDeEmision.id.slice(0, 8)}: factura del comprador, comisión de la plataforma (5%) y liquidación al vendedor (95%).`
+        `Facturación emitida para el pedido #${pedidoDeEmision.id.slice(0, 8)}: factura del comprador, comisión de la plataforma (5%) y liquidación al vendedor (95%).`,
       );
       setNumeroDeEmision('');
     } catch (err) {
       setGenerateError(
-        err instanceof Error ? err.message : 'No fue posible emitir la facturación del pedido.'
+        err instanceof Error
+          ? err.message
+          : 'No fue posible emitir la facturación del pedido.',
       );
     }
   };
@@ -178,7 +192,9 @@ export function InvoiceManagementPage() {
     }
 
     if (!pedidoDeAnulacion) {
-      setAnnulError('No encontramos ningún pedido con ese número. Verifíquelo e intente de nuevo.');
+      setAnnulError(
+        'No encontramos ningún pedido con ese número. Verifíquelo e intente de nuevo.',
+      );
       return;
     }
 
@@ -193,24 +209,26 @@ export function InvoiceManagementPage() {
         input: { reason: annulReason.trim() },
       });
       setAnnulSuccess(
-        `Facturación del pedido #${pedidoDeAnulacion.id.slice(0, 8)} anulada. El motivo legal quedó registrado.`
+        `Facturación del pedido #${pedidoDeAnulacion.id.slice(0, 8)} anulada. El motivo legal quedó registrado.`,
       );
       setNumeroDeAnulacion('');
       setAnnulReason('');
     } catch (err) {
       setAnnulError(
-        err instanceof Error ? err.message : 'No fue posible anular la facturación del pedido.'
+        err instanceof Error
+          ? err.message
+          : 'No fue posible anular la facturación del pedido.',
       );
     }
   };
 
   if (isLoading) {
     return (
-      <div className="space-y-8 w-full max-w-full">
+      <div className="w-full max-w-full space-y-8">
         <Skeleton className="h-8 w-80" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <Skeleton className="lg:col-span-8 h-96 rounded-none" />
-          <div className="lg:col-span-4 space-y-6">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          <Skeleton className="h-96 rounded-none lg:col-span-8" />
+          <div className="space-y-6 lg:col-span-4">
             <Skeleton className="h-64 rounded-none" />
             <Skeleton className="h-72 rounded-none" />
           </div>
@@ -221,7 +239,7 @@ export function InvoiceManagementPage() {
 
   if (isError) {
     return (
-      <div className="space-y-6 p-6 sm:p-10 max-w-4xl mx-auto w-full">
+      <div className="mx-auto w-full max-w-4xl space-y-6 p-6 sm:p-10">
         <Alert variant="destructive">
           <AlertCircle className="h-5 w-5" aria-hidden="true" />
           <AlertTitle>No fue posible cargar la facturación</AlertTitle>
@@ -244,25 +262,25 @@ export function InvoiceManagementPage() {
   }
 
   return (
-    <div className="space-y-8 w-full max-w-full">
+    <div className="w-full max-w-full space-y-8">
       {/* ── Encabezado de la Consola de Facturación ───────────────────────── */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
+      <header className="border-border flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-center">
         <div className="space-y-2">
           <span className="kicker-spike">Operación financiera del marketplace</span>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-sans">
+            <h1 className="text-foreground font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               Facturación y Comisiones
             </h1>
             <Badge
               variant="outline"
-              className="border-border font-mono text-xs text-foreground-muted tabular-nums"
+              className="border-border text-foreground-muted font-mono text-xs tabular-nums"
             >
               {invoices.length} {invoices.length === 1 ? 'comprobante' : 'comprobantes'}
             </Badge>
           </div>
-          <p className="text-sm text-foreground-muted">
-            Emisión de comprobantes de pedidos pagados, comisión de la plataforma y liquidación a
-            vendedores.
+          <p className="text-foreground-muted text-sm">
+            Emisión de comprobantes de pedidos pagados, comisión de la plataforma y
+            liquidación a vendedores.
           </p>
         </div>
 
@@ -275,7 +293,10 @@ export function InvoiceManagementPage() {
           aria-busy={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <RefreshCw
+            className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          />
           Refrescar
         </Button>
       </header>
@@ -285,34 +306,34 @@ export function InvoiceManagementPage() {
           <AlertCircle className="h-4 w-4" aria-hidden="true" />
           <AlertTitle>Pedidos no disponibles</AlertTitle>
           <AlertDescription>
-            No fue posible consultar los pedidos; el número de pedido no podrá validarse hasta
-            restablecer la conexión.
+            No fue posible consultar los pedidos; el número de pedido no podrá validarse
+            hasta restablecer la conexión.
           </AlertDescription>
         </Alert>
       )}
 
       {/* ── Split-Frame 65/35 (Frontend-Design-System sección 2.1) ────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Izquierda (65%): Comprobantes Emitidos ────────────────────────── */}
         <section className="lg:col-span-8" aria-labelledby="comprobantes-emitidos">
-          <div className="rounded-none border border-border bg-surface overflow-hidden">
-            <div className="flex items-center justify-between border-b border-border bg-surface-muted/40 px-5 py-4">
+          <div className="border-border bg-surface overflow-hidden rounded-none border">
+            <div className="border-border bg-surface-muted/40 flex items-center justify-between border-b px-5 py-4">
               <h2
                 id="comprobantes-emitidos"
-                className="text-sm font-semibold text-foreground font-sans"
+                className="text-foreground font-sans text-sm font-semibold"
               >
                 Comprobantes Emitidos
               </h2>
-              <span className="font-mono text-xs text-foreground-muted tabular-nums">
+              <span className="text-foreground-muted font-mono text-xs tabular-nums">
                 {filteredInvoices.length} de {invoices.length}
               </span>
             </div>
 
             {/* Búsqueda y filtro por tipo de comprobante */}
-            <div className="flex flex-col sm:flex-row gap-3 border-b border-border px-5 py-4">
+            <div className="border-border flex flex-col gap-3 border-b px-5 py-4 sm:flex-row">
               <div className="relative flex-1">
                 <Search
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground-muted"
+                  className="text-foreground-muted absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
                   aria-hidden="true"
                 />
                 <Input
@@ -321,7 +342,7 @@ export function InvoiceManagementPage() {
                   placeholder="Buscar por comprobante, pedido o vendedor…"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 rounded-none bg-surface text-foreground placeholder:text-foreground-muted"
+                  className="bg-surface text-foreground placeholder:text-foreground-muted rounded-none pl-10"
                 />
               </div>
 
@@ -329,7 +350,7 @@ export function InvoiceManagementPage() {
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value as 'All' | InvoiceType)}
                 aria-label="Filtrar por tipo de comprobante"
-                className="h-9 rounded-none border border-border bg-surface px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="border-border bg-surface text-foreground focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-offset-background h-9 rounded-none border px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
               >
                 {OPCIONES_DE_TIPO.map((opcion) => (
                   <option key={opcion.valor} value={opcion.valor}>
@@ -341,10 +362,16 @@ export function InvoiceManagementPage() {
 
             {filteredInvoices.length === 0 ? (
               <div className="px-5 py-12 text-center">
-                <Receipt className="h-8 w-8 text-foreground-subtle mx-auto mb-3" aria-hidden="true" />
-                <h3 className="text-sm font-semibold text-foreground">Sin comprobantes que coincidan</h3>
-                <p className="text-xs text-foreground-muted mt-1">
-                  Ajuste la búsqueda o el tipo, o emita la facturación de un pedido pagado.
+                <Receipt
+                  className="text-foreground-subtle mx-auto mb-3 h-8 w-8"
+                  aria-hidden="true"
+                />
+                <h3 className="text-foreground text-sm font-semibold">
+                  Sin comprobantes que coincidan
+                </h3>
+                <p className="text-foreground-muted mt-1 text-xs">
+                  Ajuste la búsqueda o el tipo, o emita la facturación de un pedido
+                  pagado.
                 </p>
               </div>
             ) : (
@@ -354,17 +381,24 @@ export function InvoiceManagementPage() {
                     <TableHead className="px-5 py-2.5">Comprobante</TableHead>
                     <TableHead className="px-5 py-2.5">Pedido</TableHead>
                     <TableHead className="px-5 py-2.5">Tipo</TableHead>
-                    <TableHead numeric className="px-5 py-2.5">Importe</TableHead>
-                    <TableHead numeric className="px-5 py-2.5">Emisión</TableHead>
+                    <TableHead numeric className="px-5 py-2.5">
+                      Importe
+                    </TableHead>
+                    <TableHead numeric className="px-5 py-2.5">
+                      Emisión
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredInvoices.map((inv: Invoice) => (
-                    <TableRow key={inv.id} className="transition-colors hover:bg-surface-muted/40">
-                      <TableCell className="px-5 py-3.5 font-mono font-semibold text-foreground">
+                    <TableRow
+                      key={inv.id}
+                      className="hover:bg-surface-muted/40 transition-colors"
+                    >
+                      <TableCell className="text-foreground px-5 py-3.5 font-mono font-semibold">
                         #{inv.id.slice(0, 8)}
                       </TableCell>
-                      <TableCell className="px-5 py-3.5 font-mono text-foreground-muted">
+                      <TableCell className="text-foreground-muted px-5 py-3.5 font-mono">
                         #{inv.customerOrderId.slice(0, 8)}
                       </TableCell>
                       <TableCell className="px-5 py-3.5">
@@ -372,7 +406,7 @@ export function InvoiceManagementPage() {
                           {NOMBRES_DE_COMPROBANTE[inv.type]}
                         </StatusBadge>
                         {inv.type === InvoiceType.VendorDetail && inv.vendorId && (
-                          <div className="mt-1 font-mono text-[10px] text-foreground-muted">
+                          <div className="text-foreground-muted mt-1 font-mono text-[10px]">
                             Vendedor #{inv.vendorId.slice(0, 8)}
                           </div>
                         )}
@@ -381,10 +415,13 @@ export function InvoiceManagementPage() {
                         <MoneyAmount
                           amount={inv.totalAmount}
                           currency={inv.currency}
-                          className="font-semibold text-foreground"
+                          className="text-foreground font-semibold"
                         />
                       </TableCell>
-                      <TableCell numeric className="px-5 py-3.5 font-mono text-foreground-muted tabular-nums">
+                      <TableCell
+                        numeric
+                        className="text-foreground-muted px-5 py-3.5 font-mono tabular-nums"
+                      >
                         {inv.issuedAt ? fechaCorta(inv.issuedAt) : '—'}
                       </TableCell>
                     </TableRow>
@@ -402,21 +439,22 @@ export function InvoiceManagementPage() {
                 className="mt-6"
               />
             )}
-
           </div>
         </section>
 
         {/* Derecha (35%): Estaciones de acción ───────────────────────────── */}
-        <aside className="lg:col-span-4 space-y-6" aria-label="Acciones de facturación">
+        <aside className="space-y-6 lg:col-span-4" aria-label="Acciones de facturación">
           {/* Estación 1: Emitir Facturación (acción primaria, índigo de mando) */}
-          <div className="rounded-none border border-border bg-surface p-5 space-y-4">
+          <div className="border-border bg-surface space-y-4 rounded-none border p-5">
             <div className="flex items-center gap-2">
-              <FileCheck className="h-4 w-4 text-brand" aria-hidden="true" />
-              <h3 className="text-sm font-semibold text-foreground font-sans">Emitir Facturación</h3>
+              <FileCheck className="text-brand h-4 w-4" aria-hidden="true" />
+              <h3 className="text-foreground font-sans text-sm font-semibold">
+                Emitir Facturación
+              </h3>
             </div>
-            <p className="text-xs text-foreground-muted leading-relaxed">
-              Para un pedido pagado se emiten la factura del comprador, la comisión de la plataforma
-              (5%) y la liquidación al vendedor (95%).
+            <p className="text-foreground-muted text-xs leading-relaxed">
+              Para un pedido pagado se emiten la factura del comprador, la comisión de la
+              plataforma (5%) y la liquidación al vendedor (95%).
             </p>
 
             {generateSuccess && (
@@ -437,7 +475,7 @@ export function InvoiceManagementPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="numero-de-emision"
-                  className="text-xs font-medium text-foreground-muted"
+                  className="text-foreground-muted text-xs font-medium"
                 >
                   Número de pedido
                 </label>
@@ -448,16 +486,16 @@ export function InvoiceManagementPage() {
                   value={numeroDeEmision}
                   onChange={(e) => setNumeroDeEmision(e.target.value)}
                   aria-invalid={Boolean(generateError)}
-                  className="rounded-none border-border bg-surface-muted/60 font-mono text-xs"
+                  className="border-border bg-surface-muted/60 rounded-none font-mono text-xs"
                 />
               </div>
 
               {pedidoDeEmision && (
                 <div
                   role="status"
-                  className="flex items-center justify-between gap-2 rounded-none border border-border bg-surface-muted/50 px-3 py-2"
+                  className="border-border bg-surface-muted/50 flex items-center justify-between gap-2 rounded-none border px-3 py-2"
                 >
-                  <span className="font-mono text-xs text-foreground">
+                  <span className="text-foreground font-mono text-xs">
                     #{pedidoDeEmision.id.slice(0, 8)}
                   </span>
                   <StatusBadge tone={TONOS_DE_ESTADO_DE_PEDIDO[pedidoDeEmision.status]}>
@@ -472,9 +510,9 @@ export function InvoiceManagementPage() {
               )}
 
               {pedidoDeEmision && !ESTADOS_PAGADOS.includes(pedidoDeEmision.status) && (
-                <p className="text-xs text-warning">
-                  Este pedido aún no tiene pago confirmado; la facturación se emite sólo para
-                  pedidos pagados.
+                <p className="text-warning text-xs">
+                  Este pedido aún no tiene pago confirmado; la facturación se emite sólo
+                  para pedidos pagados.
                 </p>
               )}
 
@@ -491,16 +529,16 @@ export function InvoiceManagementPage() {
           </div>
 
           {/* Estación 2: Anular Factura Comprador (acción destructiva) */}
-          <div className="rounded-none border border-destructive/30 bg-surface p-5 space-y-4">
+          <div className="border-destructive/30 bg-surface space-y-4 rounded-none border p-5">
             <div className="flex items-center gap-2">
-              <Ban className="h-4 w-4 text-destructive" aria-hidden="true" />
-              <h3 className="text-sm font-semibold text-foreground font-sans">
+              <Ban className="text-destructive h-4 w-4" aria-hidden="true" />
+              <h3 className="text-foreground font-sans text-sm font-semibold">
                 Anular Factura Comprador
               </h3>
             </div>
-            <p className="text-xs text-foreground-muted leading-relaxed">
-              Revierte los comprobantes emitidos de un pedido; el motivo legal queda registrado en el
-              libro de comprobantes.
+            <p className="text-foreground-muted text-xs leading-relaxed">
+              Revierte los comprobantes emitidos de un pedido; el motivo legal queda
+              registrado en el libro de comprobantes.
             </p>
 
             {annulSuccess && (
@@ -521,7 +559,7 @@ export function InvoiceManagementPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="numero-de-anulacion"
-                  className="text-xs font-medium text-foreground-muted"
+                  className="text-foreground-muted text-xs font-medium"
                 >
                   Número de pedido
                 </label>
@@ -532,12 +570,15 @@ export function InvoiceManagementPage() {
                   value={numeroDeAnulacion}
                   onChange={(e) => setNumeroDeAnulacion(e.target.value)}
                   aria-invalid={Boolean(annulError)}
-                  className="rounded-none border-border bg-surface-muted/60 font-mono text-xs"
+                  className="border-border bg-surface-muted/60 rounded-none font-mono text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="motivo-legal" className="text-xs font-medium text-foreground-muted">
+                <label
+                  htmlFor="motivo-legal"
+                  className="text-foreground-muted text-xs font-medium"
+                >
                   Motivo legal (obligatorio)
                 </label>
                 <Input
@@ -547,16 +588,16 @@ export function InvoiceManagementPage() {
                   value={annulReason}
                   onChange={(e) => setAnnulReason(e.target.value)}
                   aria-invalid={Boolean(annulError)}
-                  className="rounded-none border-border bg-surface-muted/60 text-xs"
+                  className="border-border bg-surface-muted/60 rounded-none text-xs"
                 />
               </div>
 
               {pedidoDeAnulacion && (
                 <div
                   role="status"
-                  className="flex items-center justify-between gap-2 rounded-none border border-border bg-surface-muted/50 px-3 py-2"
+                  className="border-border bg-surface-muted/50 flex items-center justify-between gap-2 rounded-none border px-3 py-2"
                 >
-                  <span className="font-mono text-xs text-foreground">
+                  <span className="text-foreground font-mono text-xs">
                     #{pedidoDeAnulacion.id.slice(0, 8)}
                   </span>
                   <StatusBadge tone={TONOS_DE_ESTADO_DE_PEDIDO[pedidoDeAnulacion.status]}>

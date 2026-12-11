@@ -1,5 +1,5 @@
-import * as React from 'react';
 import { Ban, Inbox, RotateCcw } from 'lucide-react';
+import type * as React from 'react';
 import { Button } from '../atoms/Button';
 import { Skeleton } from '../atoms/Skeleton';
 import { cn } from '../lib/cn';
@@ -87,24 +87,24 @@ function StateView({
         aria-busy="true"
         aria-label={title ?? 'Cargando información...'}
         className={cn(
-          'flex flex-col gap-4 w-full rounded-xl border border-border/70 bg-surface/40 p-6 md:p-8',
-          className
+          'border-border/70 bg-surface/40 flex w-full flex-col gap-4 rounded-xl border p-6 md:p-8',
+          className,
         )}
         {...props}
       >
         <div className="flex items-center gap-3">
-          <Skeleton className="size-10 rounded-lg bg-surface-muted" />
-          <div className="flex flex-col gap-2 flex-1">
-            <Skeleton className="h-4 w-1/3 bg-surface-muted" />
-            <Skeleton className="h-3 w-1/2 bg-surface-muted/70" />
+          <Skeleton className="bg-surface-muted size-10 rounded-lg" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="bg-surface-muted h-4 w-1/3" />
+            <Skeleton className="bg-surface-muted/70 h-3 w-1/2" />
           </div>
         </div>
         <div className="flex flex-col gap-2.5 pt-2">
-          {Array.from({ length: skeletonRows }).map((_, index) => (
-            <Skeleton
-              key={index}
-              className="h-10 w-full rounded-md bg-surface-muted/60"
-            />
+          {Array.from(
+            { length: skeletonRows },
+            (_, index) => `state-skeleton-${index}`,
+          ).map((key) => (
+            <Skeleton key={key} className="bg-surface-muted/60 h-10 w-full rounded-md" />
           ))}
         </div>
         <span className="sr-only">Cargando datos...</span>
@@ -116,7 +116,8 @@ function StateView({
   if (resolvedState === 'error') {
     const errorTitle = title ?? 'No se pudo completar la operación';
     const errorDescription =
-      description ?? 'Ocurrió un error al procesar la solicitud. Comprueba la conexión o intenta nuevamente.';
+      description ??
+      'Ocurrió un error al procesar la solicitud. Comprueba la conexión o intenta nuevamente.';
     const retryHandler = onRetry ?? action?.onClick;
     const retryLabel = action?.label ?? 'Reintentar';
 
@@ -126,20 +127,20 @@ function StateView({
         data-tone="error"
         role="alert"
         className={cn(
-          'flex flex-col items-center justify-center text-center gap-4 rounded-xl border border-destructive/30 bg-surface/50 p-8 shadow-xs md:p-12',
-          className
+          'border-destructive/30 bg-surface/50 flex flex-col items-center justify-center gap-4 rounded-xl border p-8 text-center shadow-xs md:p-12',
+          className,
         )}
         {...props}
       >
-        <div className="flex size-12 items-center justify-center rounded-xl border border-destructive/40 bg-destructive/10 text-destructive shadow-xs">
+        <div className="border-destructive/40 bg-destructive/10 text-destructive flex size-12 items-center justify-center rounded-xl border shadow-xs">
           <Ban aria-hidden="true" className="size-5" />
         </div>
 
-        <div className="flex flex-col gap-1.5 max-w-md">
-          <p className="text-base font-semibold tracking-tight text-destructive">
+        <div className="flex max-w-md flex-col gap-1.5">
+          <p className="text-destructive text-base font-semibold tracking-tight">
             {errorTitle}
           </p>
-          <p className="text-xs text-muted-foreground leading-relaxed">
+          <p className="text-muted-foreground text-xs leading-relaxed">
             {errorDescription}
           </p>
         </div>
@@ -149,9 +150,9 @@ function StateView({
             variant="outline"
             size="sm"
             onClick={retryHandler}
-            className="mt-1 shadow-xs active:scale-[0.98] border-border/80 hover:bg-surface-muted"
+            className="border-border/80 hover:bg-surface-muted mt-1 shadow-xs active:scale-[0.98]"
           >
-            <RotateCcw aria-hidden="true" className="size-3.5 mr-1.5" />
+            <RotateCcw aria-hidden="true" className="mr-1.5 size-3.5" />
             {retryLabel}
           </Button>
         )}
@@ -169,23 +170,21 @@ function StateView({
       data-tone="empty"
       role="status"
       className={cn(
-        'flex flex-col items-center justify-center text-center gap-4 rounded-xl border border-border/70 bg-surface/50 p-8 shadow-xs md:p-12',
-        className
+        'border-border/70 bg-surface/50 flex flex-col items-center justify-center gap-4 rounded-xl border p-8 text-center shadow-xs md:p-12',
+        className,
       )}
       {...props}
     >
-      <div className="flex size-12 items-center justify-center rounded-xl border border-border/80 bg-surface-muted/60 text-muted-foreground shadow-xs">
+      <div className="border-border/80 bg-surface-muted/60 text-muted-foreground flex size-12 items-center justify-center rounded-xl border shadow-xs">
         <Inbox aria-hidden="true" className="size-5" />
       </div>
 
-      <div className="flex flex-col gap-1.5 max-w-md">
-        <p className="text-base font-semibold tracking-tight text-foreground">
+      <div className="flex max-w-md flex-col gap-1.5">
+        <p className="text-foreground text-base font-semibold tracking-tight">
           {emptyTitle}
         </p>
         {description && (
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {description}
-          </p>
+          <p className="text-muted-foreground text-xs leading-relaxed">{description}</p>
         )}
       </div>
 

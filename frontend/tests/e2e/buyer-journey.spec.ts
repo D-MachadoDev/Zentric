@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
-import { loginAsBuyer } from './support/auth';
+import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations } from './support/a11y';
+import { loginAsBuyer } from './support/auth';
 
 /**
  * Buyer journey end-to-end contra el stack real (API en :15433, UI en :15434).
@@ -31,11 +31,17 @@ test.describe('Buyer journey', () => {
 
     await page.goto('/buyer/catalog');
 
-    await expect(page.getByRole('heading', { name: 'Catálogo de Productos' })).toBeVisible();
-    await expect(page.getByRole('searchbox', { name: /Buscar por nombre o especificación/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Catálogo de Productos' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('searchbox', { name: /Buscar por nombre o especificación/i }),
+    ).toBeVisible();
 
     const response = await catalogoResponse;
-    expect(response.status(), 'el listado paginado del catalogo debe responder 200').toBe(200);
+    expect(response.status(), 'el listado paginado del catalogo debe responder 200').toBe(
+      200,
+    );
   });
 
   test('los chips de categoria reflejan el conteo real del backend', async ({ page }) => {
@@ -47,9 +53,12 @@ test.describe('Buyer journey', () => {
     await expect(chipGroup.getByRole('button')).not.toHaveCount(0);
 
     // Al elegir una categoria, la peticion lleva el filtro `category`.
-    const category = chipGroup.getByRole('button').filter({ hasText: /, \d+ productos?$/ }).first();
+    const category = chipGroup
+      .getByRole('button')
+      .filter({ hasText: /, \d+ productos?$/ })
+      .first();
     if (await category.isVisible()) {
-      const name = await category.innerText();
+      const name = (await category.textContent()) ?? '';
       const slug = name.split(',')[0]?.trim().toLowerCase() ?? '';
       await category.click();
       await page.waitForLoadState('networkidle');
@@ -62,9 +71,13 @@ test.describe('Buyer journey', () => {
     await page.goto('/buyer/catalog');
     await page.waitForLoadState('networkidle');
 
-    const search = page.getByRole('searchbox', { name: /Buscar por nombre o especificación/i });
+    const search = page.getByRole('searchbox', {
+      name: /Buscar por nombre o especificación/i,
+    });
     const firstRequest = page.waitForRequest(
-      (r) => r.url().includes('/api/Catalog/products/paged') && r.url().includes('search=teclado'),
+      (r) =>
+        r.url().includes('/api/Catalog/products/paged') &&
+        r.url().includes('search=teclado'),
       { timeout: 10_000 },
     );
     await search.fill('teclado');
@@ -73,7 +86,9 @@ test.describe('Buyer journey', () => {
     // El listener se registra ANTES de escribir: con debounce de 300 ms, la
     // peticion puede salir antes de que se llegue a la linea siguiente.
     const request = page.waitForRequest(
-      (r) => r.url().includes('/api/Catalog/products/paged') && r.url().includes('search=monitor'),
+      (r) =>
+        r.url().includes('/api/Catalog/products/paged') &&
+        r.url().includes('search=monitor'),
       { timeout: 10_000 },
     );
     await search.fill('monitor');
@@ -81,7 +96,9 @@ test.describe('Buyer journey', () => {
     expect(req.url()).toContain('search=monitor');
   });
 
-  test('la ficha de producto permite elegir variante y agregar al carrito', async ({ page }) => {
+  test('la ficha de producto permite elegir variante y agregar al carrito', async ({
+    page,
+  }) => {
     await page.goto('/buyer/catalog');
     await page.waitForLoadState('networkidle');
 
@@ -107,7 +124,7 @@ test.describe('Buyer journey', () => {
 
     // El nombre del producto se captura ANTES de agregar, para poder
     // comprobar despues que aparece en el carrito.
-    const productName = (await page.locator('h1').first().innerText()).trim();
+    const productName = ((await page.locator('h1').first().textContent()) ?? '').trim();
 
     await addButton.click();
 
@@ -115,7 +132,10 @@ test.describe('Buyer journey', () => {
     // el producto queda en el carrito. (Comparar el contador antes/despues no
     // es fiable: la base es compartida entre pruebas y el variante puede
     //arantar ya en el carrito, con lo que el contador no se moveria.)
-    await page.getByRole('link', { name: /Carrito/i }).first().click();
+    await page
+      .getByRole('link', { name: /Carrito/i })
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/buyer\/cart/);
     await expect(page.getByText(productName).first()).toBeVisible({ timeout: 15_000 });
   });
@@ -130,7 +150,9 @@ test.describe('Buyer journey', () => {
     await expect(emptyState.or(reserve).first()).toBeVisible();
   });
 
-  test('el checkout abre la pasarela de pago con la reserva atomica', async ({ page }) => {
+  test('el checkout abre la pasarela de pago con la reserva atomica', async ({
+    page,
+  }) => {
     await page.goto('/buyer/cart');
     await page.waitForLoadState('networkidle');
 
@@ -204,7 +226,9 @@ test.describe('Accesibilidad WCAG 2.2 AA', () => {
     await expectNoA11yViolations(page);
   });
 
-  test('la navegacion por teclado alcanza los controles del catalogo', async ({ page }) => {
+  test('la navegacion por teclado alcanza los controles del catalogo', async ({
+    page,
+  }) => {
     await page.goto('/buyer/catalog');
     await page.waitForLoadState('networkidle');
 
@@ -222,7 +246,7 @@ test.describe('Accesibilidad WCAG 2.2 AA', () => {
         const target = document.getElementById(labelledby);
         if (target?.textContent) return target.textContent.trim();
       }
-      const text = (el as HTMLElement).innerText?.trim() ?? '';
+      const text = (el as HTMLElement).textContent?.trim() ?? '';
       if (text.length > 0) return text;
       const title = el.getAttribute('title');
       if (title) return title.trim();
