@@ -34,6 +34,8 @@ namespace Zentric.Tests.Infrastructure.Persistence
     /// </summary>
     public sealed class PersistenceMappersTests
     {
+        private static readonly string[] SampleReviewImageUrls = ["https://a.test/1.jpg"];
+
         /// <summary>
         /// Objetivo: Verificar la conversión ida y vuelta de CustomerOrderMapper incluyendo ítems y entregas digitales.
         /// Entradas: CustomerOrder pagado con OrderItem y DigitalDeliveryRecord.
@@ -326,10 +328,10 @@ namespace Zentric.Tests.Infrastructure.Persistence
         [Fact(DisplayName = "9. ReviewMapper: Round-trip con imágenes y fallback de nombre/imágenes vacías")]
         public void ReviewMapper_RoundTripAndFallbacks_WorkCorrectly()
         {
-            var withImages = new Review(Guid.NewGuid(), Guid.NewGuid(), 5, "Excelente", "Ana", new[] { "https://a.test/1.jpg" });
+            var withImages = new Review(Guid.NewGuid(), Guid.NewGuid(), 5, "Excelente", "Ana", SampleReviewImageUrls);
             var rehydratedWithImages = ReviewMapper.ToDomain(ReviewMapper.ToDbModel(withImages));
             Assert.Equal("Ana", rehydratedWithImages.BuyerName);
-            Assert.Equal(new[] { "https://a.test/1.jpg" }, rehydratedWithImages.ImageUrls);
+            Assert.Equal(SampleReviewImageUrls, rehydratedWithImages.ImageUrls);
 
             var withoutImages = new Review(Guid.NewGuid(), Guid.NewGuid(), 4, null, "Carlos");
             var dbNoImages = ReviewMapper.ToDbModel(withoutImages);
