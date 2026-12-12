@@ -1,4 +1,4 @@
-# ADR-0007: Dispatcher propio en lugar de MediatR
+# ADR-0007: Despachador propio (dispatcher) en lugar de MediatR
 
 ```yaml
 id: 0007

@@ -12,8 +12,8 @@ supersedes: []
 ## Contexto
 
 Existía una discrepancia entre documentos respecto a cómo representar la cancelación de un despacho logístico (FulfillmentOrder):
-- [02-value-objects.md](../Domain/02-value-objects.md) especificaba un estado `Cancelled`.
-- [03-value-objects.md](../Domain/02-value-objects.md) especificaba un estado específico `CancelledByStockBreak`.
+- Los documentos de dominio anteriores discrepaban sobre el estado de cancelación: uno
+  especificaba `Cancelled` y otro `CancelledByStockBreak`.
 
 Tener estados específicos para cada motivo de cancelación (ej. `CancelledByUser`, `CancelledByStockBreak`) no escala bien si se agregan más motivos a futuro.
 
@@ -40,9 +40,8 @@ Se adopta el uso de un estado único y general `Cancelled` combinado con una pro
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[0004-estado-cancelacion-despacho])](../Domain/07-lifecycle.md), con su enunciado, sus
-puntos de aplicacion y sus invariantes.
+**Este ADR registra por qué se tomó la decisión; no sustituye la especificación funcional.**
+La especificación funcional vigente describe el ciclo de `FulfillmentOrder`; este ADR conserva
+el motivo para representar la cancelación mediante un estado general y un motivo.
 
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

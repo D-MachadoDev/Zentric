@@ -38,7 +38,7 @@ servidor calcula el hash.
 
 ## Decisión
 
-**Autenticación real: login con correo y contraseña, hash en el servidor y token JWT.**
+**Autenticación real: inicio de sesión con correo y contraseña, hash en el servidor y token JWT (JSON Web Token, token web en formato JSON).**
 
 El Owner descartó las alternativas (b) credencial por rol sin login y (c) autenticación en el
 gateway.
@@ -64,7 +64,7 @@ OWASP para derivación de claves.
 
 ### 3. Claims
 
-| Claim | Contenido | Uso |
+| Claim (dato incluido en el token) | Contenido | Uso |
 | --- | --- | --- |
 | `sub` | `User.Id` | Identidad del llamante |
 | `email` | Correo del usuario | Trazabilidad |

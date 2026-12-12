@@ -21,7 +21,7 @@ distintas según por dónde entrara. Medido el 2026-09-29 contra `POST /api/user
 | `GET /api/users?role=Seller` | `200` (el binding de query sí acepta nombres) |
 | `GET /api/users?role=1` | `200` |
 
-Causa: `System.Text.Json` sin `JsonStringEnumConverter` en la tubería de MVC.
+Causa: `System.Text.Json` sin `JsonStringEnumConverter` (convertidor de enumeraciones a cadenas JSON) en la tubería de MVC.
 
 ### Corrección de la premisa original
 

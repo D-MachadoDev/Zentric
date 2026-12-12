@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-10-04
-- **Dictado por:** Owner (grill de la capa Domain, INV-04)
+- **Dictado por:** Owner (revisión con preguntas de la capa Domain, INV-04)
 - **Precisa:** [ADR-0019](ADR-0019-cierre-de-decisiones-capa-domain.md) sección 5
 - **Ley:** Dominio 6, «Movimientos: Ingreso, Reserva, Salida por venta, **Ajuste** y Devolución»
 
@@ -23,7 +23,7 @@ El riesgo real va en la dirección contraria a la que se suele temer: **un Vende
 
 ## Decisiones
 
-1. **El ajuste al baja solo existe con evidencia.** Tres fuentes válidas: un **conteo físico** registrado por el Operador Logístico, o un evento que Zentric ya conoce (`EXC-01` stock fantasma, una devolución). No hay una cuarta vía.
+1. **El ajuste a la baja solo existe con evidencia.** Tres fuentes válidas: un **conteo físico** registrado por el Operador Logístico, o un evento que Zentric ya conoce (`EXC-01` stock fantasma, una devolución). No hay una cuarta vía.
 2. **Nadie autoriza el ajuste.** El sistema lo registra. Se acaba el cuello de botella: el Vendedor deja de esperar una respuesta que no le quita de encima la responsabilidad de lo que declaró.
 3. **La asimetría es deliberada:** *al alza* es el `Ingreso` normal, una declaración del Vendedor (ya funciona). *A la baja* exige evidencia, porque una declaración sin comprobar destruye el inventario.
 4. **El Operador Logístico es el observador, no el Vendedor.** Es quien está físicamente en la bodega y no gana nada declarando el conteo, a diferencia del Vendedor.
@@ -35,4 +35,4 @@ El riesgo real va en la dirección contraria a la que se suele temer: **un Vende
 
 - Se introduce el **conteo físico** como concepto. No es un movimiento nuevo —`Ajuste` ya existe en el Dominio 6—, sino la **evidencia** que lo justifica.
 - El Administrador deja de aprobar ajustes uno a uno. Su rol pasa a ser **auditar** conteos y sancionar reincidentes, que es un trabajo distinto y de bajo volumen.
-- `StockFantasmaRate` queda **documentado y no implementado**: medarlo exige que el bloqueo y las incidencias sean contables, lo que toca a `User`.
+- `StockFantasmaRate` queda **documentado y no implementado**: medirlo exige que el bloqueo y las incidencias sean contables, lo que afecta a `User`.

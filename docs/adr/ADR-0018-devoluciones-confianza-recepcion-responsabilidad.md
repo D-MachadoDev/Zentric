@@ -6,7 +6,7 @@
 
 ## Contexto
 
-El flujo de devoluciones operaba sin base para verificar dos cosas: **quién puede dar por buena una devolución** y **a quién se le atribuye el crédito**. El propio contrato HTTP pedía al cliente el flag `isSameWarehouseAndVendor` (el cliente decide si se salta la inspección) y el `WarehouseId` donde se recibe la mercancía, sin validación. No había regla económica: el reembolso es un crédito interno al comprador y no existe ningún mecanismo de cobro ni pago entre Zentric y los vendedores (ni liquidación de comisiones, que solo se facturan).
+El flujo de devoluciones operaba sin base para verificar dos cosas: **quién puede dar por buena una devolución** y **a quién se le atribuye el crédito**. El propio contrato HTTP pedía al cliente el indicador `isSameWarehouseAndVendor` (el cliente decidía si se omitía la inspección) y el `WarehouseId` donde se recibía la mercancía, sin validación. No había regla económica: el reembolso es un crédito interno al comprador y no existe ningún mecanismo de cobro ni pago entre Zentric y los vendedores (ni liquidación de comisiones, que solo se facturan).
 
 ## Decisión
 

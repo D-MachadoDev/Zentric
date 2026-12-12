@@ -17,7 +17,7 @@ decisión quedaba un estado inalcanzable (riesgo R-10): un producto `Physical` s
 variantes no puede tener inventario ni reservarse, y el
 `InventoryReservationService` no tenía comportamiento definido para ese caso.
 
-El catálogo vigente ([ZENTRIC.md](../../ZENTRIC.md) Dominio 5, [CAT-02](../Domain/06-business-rules.md), [03-value-objects.md](../Domain/02-value-objects.md)) trata
+El catálogo vigente, descrito en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md), trata
 los productos `Digital` como venta final sin logística ni inventario.
 
 ## Decisión
@@ -25,7 +25,7 @@ los productos `Digital` como venta final sin logística ni inventario.
 **C3 — la variante es obligatoria solo para `ProductType.Physical`.**
 
 - Un producto `Physical` **exige al menos una variante**.
-- Un producto `Digital` **puede** nacer sin variantes ([CAT-02](../Domain/06-business-rules.md): sin logística ni
+- Un producto `Digital` **puede** nacer sin variantes (sin logística ni
   inventario), y también puede declararlas si el negocio lo requiere.
 
 ### Puntos de aplicación (enforcement)
@@ -63,7 +63,7 @@ Van más allá del enunciado original y quedaron **ratificadas por el Owner el 2
 | Alternativa | Decisión | Motivo |
 |---|---|---|
 | **C1. Variante opcional en todos** | Rechazada | Deja el estado inválido que bloqueaba la reserva; el servicio tendría que rechazar en tiempo de ejecución algo que el dominio puede impedir por construcción |
-| **C2. Obligatoria en todos** | Rechazada | Contradice [CAT-02](../Domain/06-business-rules.md): obligaría a inventar una variante "unidad" para productos digitales que no tienen logística ni inventario |
+| **C2. Obligatoria en todos** | Rechazada | Contradice la regla vigente del [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md): obligaría a inventar una variante "unidad" para productos digitales que no tienen logística ni inventario |
 | **C3. Obligatoria solo en `Physical`** | **Aceptada** | Es la más fiel al catálogo actual y elimina el estado inválido donde sí importa |
 
 ## Consecuencias
@@ -83,8 +83,7 @@ Van más allá del enunciado original y quedaron **ratificadas por el Owner el 2
 
 ## Documentos actualizados en la misma decisión
 
-- [01-models.md](../Domain/01-models.md) — [Product.cs[:2](../Domain/01-models.md#2-bounded-context-catalog-catalogo)](../../backend/Zentric.Domain/Products/Product.cs#L2) (`Product`: regla de variante obligatoria).
-- [06-business-rules.md](../Domain/06-business-rules.md) — nueva **[CAT-03](../Domain/06-business-rules.md)**.
+- El [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md) recoge la variante obligatoria para productos `Physical`.
 - Código: `Zentric.Domain/Products/Product.cs` y
   `Zentric.Tests/Products/ProductTests.cs`.
 
@@ -95,9 +94,7 @@ Van más allá del enunciado original y quedaron **ratificadas por el Owner el 2
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[0003-variante-obligatoria-productos-fisicos])](../Domain/06-business-rules.md), con su enunciado, sus
-puntos de aplicacion y sus invariantes.
+**Este ADR registra por qué se tomó la decisión; no sustituye la especificación funcional.**
+La especificación funcional describe las reglas vigentes y este documento conserva el motivo de la decisión.
 
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

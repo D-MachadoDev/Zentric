@@ -46,7 +46,7 @@ que existen en el proyecto:
 5. **Cambiar `AddJsonOptions` con `PropertyNamingPolicy`.** Afectaría a *todas* las respuestas,
    no solo a las de error.
 
-## La solución: formateador propio, registrado el primero
+## La solución: formateador de salida propio, registrado el primero
 
 `ProblemDetailsOutputFormatter` se inserta en `MvcOptions.OutputFormatters` **en la posición 0**.
 Como el formateador solo acepta `ProblemDetails`, para cualquier otro tipo MVC sigue usando el

@@ -1,4 +1,4 @@
-# ADR-0022 — El pedido totalmente resuelto pasa a `Cancelled` (addendum de RG-11)
+# ADR-0022 — El pedido totalmente resuelto pasa a `Cancelled` (anexo de RG-11)
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-10-04

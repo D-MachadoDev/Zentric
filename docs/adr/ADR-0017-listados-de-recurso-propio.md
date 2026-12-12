@@ -6,7 +6,7 @@
 
 ## Contexto
 
-La auditoría de completitud del backend (2026-09-30) encontró que de 34 endpoints, **cinco
+La auditoría de completitud del backend (2026-09-30) encontró que, de 34 rutas de API, **cinco
 recursos no se podían enumerar**: pedidos, despachos, devoluciones, facturas e inventario. Todos
 existían únicamente por `GET .../{id}`, de modo que solo se abrían si ya se conocía el GUID.
 
@@ -15,7 +15,7 @@ despacho del Operador, la bandeja de devoluciones, «mis facturas» y el panel d
 literalmente imposibles de construir. Un recurso que no se puede enumerar no está terminado,
 porque no hay de dónde sacar la lista.
 
-El riesgo evidente era el contrario: añadir listados que devolvieran todo y dejaran el filtrado
+El riesgo evidente era el contrario: añadir rutas de listado que devolvieran todo y dejaran el filtrado
 al frontend. Eso es una ilusión de seguridad — los datos ya salieron del servidor— y además rompe
 una regla que el proyecto ya tenía decidida.
 
@@ -77,16 +77,12 @@ Se añaden cinco endpoints de listado. Todos comparten seis reglas:
 
 ## Verificación
 
-Cada listado tiene pruebas E2E por HTTP real que comprueban, por un lado, que cada rol **ve** lo
+Cada listado tiene pruebas de extremo a extremo (E2E) por HTTP real que comprueban, por un lado, que cada rol **ve** lo
 suyo, y por otro, que **no ve** lo ajeno. La contraprueba es la importante: un listado que
 respondiera `200` sin filtrar es el fallo que estas pruebas existen para cazar.
 ---
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en la especificación del proyecto, con su enunciado, sus
-puntos de aplicacion y sus invariantes.
-
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+**Este ADR registra por qué se añadieron los listados y cómo se filtran; no sustituye la especificación funcional.**
+Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

@@ -1,11 +1,11 @@
 # Registro de Decisiones de Arquitectura (ADRs) — Zentric Marketplace
 
-> **Área**: Documentación Técnica y Arquitectura (Diátaxis)  
+> **Área**: Documentación técnica y arquitectura (Diátaxis)
 > **Ubicación Canónica**: `docs/adr/`  
-> **Formato**: MADR (Markdown Architectural Decision Records)  
+> **Formato**: MADR (registros de decisiones de arquitectura en Markdown)
 > **Última Actualización**: 2026-11-20
 
-Este directorio alberga las decisiones arquitectónicas vinculantes que rigen el backend (.NET 10), frontend (React 19 / Vite), esquemas de persistencia (PostgreSQL 16) y modelos de dominio de Zentric.
+Este directorio reúne las decisiones arquitectónicas que rigen el backend (.NET 10), el frontend (React 19 / Vite), la persistencia (PostgreSQL 16) y el dominio de Zentric.
 
 ---
 
@@ -50,6 +50,6 @@ Este directorio alberga las decisiones arquitectónicas vinculantes que rigen el
 
 ## Gobernanza de Estados Documentales
 
-Conforme al marco de ingeniería:
-- Los registros en estado `[PROPUESTO]` reflejan diseños de arquitectura previos o paralelos a la implementación de código.
-- Los registros son promovidos formalmente a `Aceptado` una vez que la verificación técnica adversarial aprueba la suite de pruebas automatizadas con Exit Code 0.
+Según el marco de ingeniería:
+- Los registros en estado `[PROPUESTO]` recogen diseños de arquitectura previos o paralelos a su implementación.
+- Los registros se promueven formalmente a `Aceptado` cuando una revisión técnica adversarial (independiente y crítica) aprueba las pruebas automatizadas, que deben finalizar con código de salida 0.

@@ -1,4 +1,4 @@
-# ADR-0027 — Split Sticky y Selección de Variantes No Cromáticas en Ficha de Producto
+# ADR-0027 — Diseño de ficha dividida con panel fijo (sticky) y selección de variantes no cromáticas
 
 - **Estado:** [APROBADO]
 - **Fecha:** 2026-11-20

@@ -15,13 +15,13 @@ Los documentos de especificación discrepaban sobre la naturaleza del Carrito de
 - Algunos documentos lo listaban como un estado de `CustomerOrder` (`OrderStatus.Cart`).
 - Otros no lo incluían en el ciclo de vida del pedido, sugiriendo implícitamente un agregado separado.
 
-Además, la regla PED-01 establece que debe haber un "timeout de 15 min" para las reservas preventivas de un pedido.
+Además, la regla PED-01 establece un límite de 15 minutos para las reservas preventivas de un pedido.
 
 ## Decisión
 
-1. **`Cart` como Estado:** `Cart` es el estado inicial del agregado `CustomerOrder`. No se creará un agregado `Cart` independiente. 
+1. **`Cart` como estado:** `Cart` es el estado inicial del agregado `CustomerOrder`. No se creará un agregado `Cart` independiente.
 2. **Ciclo de vida:** Un `CustomerOrder` nace en estado `Cart`. Luego avanza a `PendingPayment` cuando el cliente inicia el proceso de checkout.
-3. **Expiración (Timeout):** Para dar soporte al timeout de 15 minutos (PED-01), el `CustomerOrder` registrará su fecha de creación (`CreatedAt` o `ExpiresAt`). El sistema rechazará transiciones al checkout si han pasado más de 15 minutos desde su creación.
+3. **Expiración:** Para aplicar el límite de 15 minutos (PED-01), el `CustomerOrder` registrará su fecha de creación (`CreatedAt` o `ExpiresAt`). El sistema rechazará transiciones al checkout si han pasado más de 15 minutos desde su creación.
 
 ## Alternativas consideradas
 
@@ -39,9 +39,7 @@ Además, la regla PED-01 establece que debe haber un "timeout de 15 min" para la
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[0005-modelado-carrito-compras])](../Domain/07-lifecycle.md), con su enunciado, sus
-puntos de aplicacion y sus invariantes.
+**Este ADR registra por qué se tomó la decisión; no sustituye la especificación funcional.**
+La regla vigente del carrito y el checkout está en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md); este ADR conserva el motivo para modelar `Cart` como estado de `CustomerOrder`.
 
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

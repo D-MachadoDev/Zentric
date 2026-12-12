@@ -1,4 +1,4 @@
-# ADR-0030 — Vertical Slice Architecture para Recuperación y Restablecimiento de Contraseñas (.NET 10 CQRS, Resend y Polaris)
+# ADR-0030 — Rebanada vertical (Vertical Slice) para recuperación de contraseñas con CQRS, Resend y Polaris
 
 - **Estado:** [APROBADO]
 - **Fecha:** 2026-11-21
