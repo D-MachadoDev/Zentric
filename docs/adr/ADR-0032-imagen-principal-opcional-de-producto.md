@@ -7,7 +7,7 @@
 
 ## Contexto
 
-El addendum del Owner define el atributo opcional `ImageUrl` para la ficha de producto. La especificación funcional vigente lo recoge en [alcance y decisiones de negocio](../spec/frontend/01-negocio/01-alcance-y-decisiones.md) y en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md).
+El addendum del Owner define el atributo opcional `ImageUrl` para la ficha del producto. La especificación funcional vigente lo recoge en [alcance y decisiones de negocio](../spec/frontend/01-negocio/01-alcance-y-decisiones.md) y en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md).
 
 ## Decisión
 

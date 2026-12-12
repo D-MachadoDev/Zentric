@@ -27,7 +27,7 @@ acreditar la diferencia).
    servidor los deduce del producto (`Product.Price`, `Product.VendorId`).
 5. **El precio se congela al añadir la línea al carrito**, no al confirmar el checkout: lo que el
    comprador ve es lo que paga dentro de la ventana de 15 minutos (PED-01).
-6. **Snapshot mínimo:** la línea guarda el precio unitario; el total de línea es `precio × cantidad`.
+6. **Instantánea mínima (snapshot):** la línea guarda el precio unitario; el total de línea es `precio × cantidad`.
    Sin campo de descuento: no hay cupones ni promociones que lo produzcan.
 7. **Política de crédito, no cuello de botella:** `RefundPolicyService` (Dominio) acredita
    automáticamente las devoluciones elegibles y escala a revisión del Administrador el resto; el

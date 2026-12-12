@@ -2,7 +2,7 @@
 
 **Versión:** 1.0
 **Propósito:** establecer una descripción funcional detallada del negocio, sus entidades, objetos de valor, reglas e interacciones, como base para diseñar una arquitectura orientada al dominio (DDD).
-**Fuente funcional:** *Especificación Funcional: Zentric* (ZENTRIC.md) suministrada para este proyecto, incluyendo ADR-0001 a ADR-0025 y Addendums dictados por Owner 2026-10-03 y 2026-10-17.
+**Fuentes funcionales:** [alcance y decisiones de negocio](01-negocio/01-alcance-y-decisiones.md), especificaciones de `docs/spec/` y decisiones registradas en los ADR enlazados en este documento. Incluye los addenda dictados por el Owner el 2026-10-03 y el 2026-10-17.
 
 > **Criterio de lectura:** este documento desarrolla y organiza los requisitos presentes en la especificación fuente. Cuando un dato, regla o comportamiento no está definido allí, se marca como **Pendiente de definición de negocio**. Las propuestas de modelado DDD se presentan como recomendaciones de diseño y no como requisitos ya aprobados.
 
@@ -224,9 +224,9 @@ Cada usuario tiene un **único rol principal**. `Buyer` y `Seller` son **entidad
 
 ----------------------------------------------------------------------
 
-## 7. Trazabilidad a ZENTRIC.md y ADRs
+## 7. Trazabilidad entre áreas de negocio, entidades y ADRs
 
-| Dominio ZENTRIC.md | Entidades/Agregados | ADRs relacionados | Addendums |
+| Área de negocio | Entidades/Agregados | ADRs relacionados | Addenda |
 |--------------------|---------------------|-------------------|-----------|
 | 1. Usuarios | `User`, `Buyer`, `Seller` | ADR-0009, ADR-0011, ADR-0013 | — |
 | 2. Vendedores | `Seller`, `Warehouse` (first) | ADR-0013, ADR-0017 | Addendum 2026-10-17 sección 1-2 |

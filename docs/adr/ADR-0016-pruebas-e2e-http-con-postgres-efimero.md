@@ -1,4 +1,4 @@
-# ADR-0016 · Pruebas E2E HTTP con PostgreSQL efímero (Testcontainers)
+# ADR-0016 · Pruebas HTTP de extremo a extremo (E2E) con PostgreSQL efímero (Testcontainers)
 
 - **Estado:** ACEPTADO (primera entrega; flujo de negocio pendiente)
 - **Fecha:** 2026-10-01

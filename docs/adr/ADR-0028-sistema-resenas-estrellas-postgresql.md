@@ -10,12 +10,12 @@
 
 ## Contexto
 
-Para fortalecer la confianza comercial (Buyer Trust) y proporcionar señales de reputación objetivas en Zentric Marketplace, se requiere un sistema de calificación cuantitativa (1 a 5 estrellas) y opiniones cualitativas (reseñas escritas con título y comentario) sobre los productos comercializados.
+Para fortalecer la confianza de los compradores (Buyer Trust) y proporcionar señales de reputación objetivas en Zentric Marketplace, se requiere un sistema de calificación cuantitativa (1 a 5 estrellas) y opiniones cualitativas (reseñas escritas con título y comentario) sobre los productos comercializados.
 
 ### Fuerzas en Conflicto
 1. **Autenticidad y Prevención de Reseñas Falsas (Verified Purchase)**:
    - Permitir que cualquier usuario anónimo o registrado reseñe productos sin haberlos comprado degrada la integridad del catálogo mediante spam o manipulación de competidores. La especificación de Zentric exige trazabilidad estricta.
-2. **Escalabilidad y Rendimiento en Lectura (Read Throughput en Catálogo)**:
+2. **Escalabilidad y rendimiento de lectura (volumen de consultas al catálogo)**:
    - Las consultas masivas de listado de productos (`GET /api/catalog/products`) y paginación no pueden ejecutar funciones agregadas en tiempo real (`SELECT AVG(stars), COUNT(*) FROM reviews WHERE product_id = @id`) para cientos de productos en cada petición. Esto causaría contención masiva de I/O en PostgreSQL 16.
 3. **Persistencia e Integridad Relacional**:
    - Se debe mantener consistencia transaccional sin introducir bases de datos adicionales (NoSQL) ni servicios SaaS externos que encarezcan la infraestructura.

@@ -12,7 +12,7 @@ decided_by: owner del proyecto
 
 El invariante 7 ya presupone una `FlatShippingFee` (Tarifa Plana de Envío) dentro
 del total del `CustomerOrder`, y la entidad `Shipment` ya existe para una guía por bodega de
-origen. Pero **falta decidir la política concreta**: quién transports, cuánto cobra el envío y
+origen. Pero **falta decidir la política concreta**: quién transporta, cuánto cuesta el envío y
 quién lo paga.
 
 `ZENTRIC.md` **no menciona** envío, transportadora, guía ni costo. Este ADR no pretende
@@ -28,13 +28,13 @@ inventar esa Ley: registra una decisión de negocio tomada por el Owner.
 4. **Tarifa:** **tarifa fija**. No se calcula por peso ni por tamaño, porque el sistema no
    modela ubicación geográfica y no puede calcular una tarifa realista por dimensión.
 5. **Implementación:** **aplazada**. No habrá módulo de envío en el corto plazo; el Owner
-   estima que la funcionalidad arrive **en algunos años**.
+   estima que la funcionalidad llegará **en algunos años**.
 
 ## Consecuencias
 
 **Lo que este ADR NO hace:** no añade código, endpoints, columnas ni migraciones de envío.
 El Owner decidió explícitamente aplazar la implementación, y escribir código ahora sería
-construir algo que todavia no se sabe como se cobrara.
+construir algo que todavía no se sabe cómo se cobrará.
 
 **Lo que sí fija, para que no se pierda:**
 
@@ -47,7 +47,7 @@ construir algo que todavia no se sabe como se cobrara.
 | Sin implementación | `FlatShippingFee` sigue siendo una decisión de diseño documentada, no una funcionalidad |
 
 **Deuda que este ADR deja explícita:** la tarifa fija **no tiene valor definido**. Cuando se
-implemente, el Owner deberá dictar la cifra y si cambia por zona, por peso o por promotion.
+implemente, el Owner deberá dictar la cifra y si cambia por zona, por peso o por promoción.
 Hasta ese momento, ningún código debe asumir un importe de envío.
 
 ## Nota de alcance
@@ -59,9 +59,5 @@ debe actualizarse antes de escribir la primera línea de implementación.
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[0008-transportadora-y-tarifa-de-envio])](../Domain/06-business-rules.md), con su enunciado, sus
-puntos de aplicacion y sus invariantes.
-
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+**Este ADR registra la decisión de negocio y su aplazamiento.** No implica que exista una
+funcionalidad implementada ni que la especificación defina una tarifa concreta.

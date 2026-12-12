@@ -17,7 +17,7 @@ H-06 llevaba abierto desde la auditoría inicial: **79 usos de `DateTime.UtcNow`
 
 | Decisión | Regla | Síntoma de ser intratable |
 |---|---|---|
-| Ventana de 15 minutos del carrito | [PED-01](../Domain/06-business-rules.md) | `CheckoutTimeoutService` calculaba `DateTime.UtcNow.AddMinutes(-15)` dentro del `BackgroundService`: comprobar que un carrito **no** expira a los 14 minutos exigía esperar en tiempo real o confiar en márgenes de reloj |
+| Ventana de 15 minutos del carrito | PED-01, recogida en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md) | `CheckoutTimeoutService` calculaba `DateTime.UtcNow.AddMinutes(-15)` dentro del `BackgroundService`: comprobar que un carrito **no** expira a los 14 minutos exigía esperar en tiempo real o confiar en márgenes de reloj |
 | Caducidad del token (60 min) | [ADR-0009](ADR-0009-autenticacion-jwt-rg01.md) | El emisor JWT construía `exp` con el reloj del sistema; un test de caducidad dormiría una hora o fracasaría según la hora del ejecutor |
 
 El resultado previsible apareció en la suite: los casos de la ventana de expiración se
@@ -95,7 +95,6 @@ inyecte el reloj) o declarar la deuda como aceptada.
 - `dotnet test Zentric.slnx --no-build` → **341/341 PASS** (`Zentric.Tests.dll`, net10.0).
 - `dotnet test --filter CartExpirationTests` → 7/7 PASS, incluidos los tres casos que antes
   dependían del reloj del ejecutor.
-- Trazabilidad: H-06 marcado como corregido en la capa de decisión,
-  R-06 reescrito con el residual exacto,
-  y [checkout-timeout-service.md](../Domain/services/checkout-timeout-service.md) añade el
-  paso 1 (umbral desde `IClock`) y la forma de verificarlo sin esperar 15 minutos.
+- Trazabilidad: H-06 marcado como corregido en la capa de decisión y
+  R-06 reescrito con el trabajo pendiente que permanece. El documento del servicio de tiempo límite
+  también incorporó el umbral derivado de `IClock` y la forma de comprobarlo sin esperar 15 minutos.

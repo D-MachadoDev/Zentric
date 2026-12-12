@@ -1,4 +1,4 @@
-# ADR-0026 — Estrategia de Dominios y SEO para Marketplace Multi-Vendedor
+# ADR-0026 — Dominios y optimización para motores de búsqueda (SEO) en un marketplace multivendedor
 
 - **Estado:** [APROBADO]
 - **Fecha:** 2026-11-20

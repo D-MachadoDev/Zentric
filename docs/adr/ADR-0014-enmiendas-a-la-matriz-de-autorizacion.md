@@ -11,10 +11,10 @@ relacionado: [ADR-0011](ADR-0011-matriz-autorizacion-por-rol.md), [ADR-0013](ADR
 
 ## Contexto
 
-[ADR-0011](ADR-0011-matriz-autorizacion-por-rol.md) mapeó las 30 acciones a la Matriz de
+[ADR-0011](ADR-0011-matriz-autorizacion-por-rol.md) asignó las políticas a las acciones de la Matriz de
 Responsabilidades de `ZENTRIC.md` sección 12. Al hacerlo quedaron tres puntos donde **el texto de la
-Ley no alcanza** y la matriz hubo que decidir por fail-closed (el conjunto más pequeño que la
-Ley sostiene). Cada uno se registra aquí con su alternativa descartada.
+Ley no alcanza** y la matriz tuvo que decidir con cierre por defecto (fail-closed: permitir solo lo que
+la Ley sostiene). Cada punto se registra aquí junto con la alternativa descartada.
 
 ## Enmienda 1 — El Operador Logístico también cancela por quiebre
 
@@ -113,9 +113,5 @@ autorización; los comentarios de
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en la especificación del proyecto, con su enunciado, sus
-puntos de aplicacion y sus invariantes.
-
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+**Este ADR registra por qué se modificó la matriz; no sustituye la especificación funcional.**
+Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

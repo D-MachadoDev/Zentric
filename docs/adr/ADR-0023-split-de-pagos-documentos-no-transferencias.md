@@ -1,4 +1,4 @@
-# ADR-0023 — El split de pagos se cumple con documentos, no con transferencias de dinero
+# ADR-0023 — La distribución de pagos se documenta, no implica transferencias de dinero
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-10-05
@@ -19,7 +19,7 @@ La spec marcaba `R-20` como **[NO IMPLEMENTADO]** porque «no hay pagos ni cobro
 | | Opción | Por qué se descartó |
 |---|---|---|
 | **A** | Cumplir la especificación con los tres documentos y **no** construir transferencias | — **Elegida** |
-| **B** | Construir ledger de saldos y pagos a vendedores | Mecanismo que la especificación no describe. Criterio **R-20**: no se inventan mecanismos que la especificación no pide |
+| **B** | Construir un libro de saldos y pagos a vendedores | Mecanismo que la especificación no describe. Criterio **R-20**: no se inventan mecanismos que la especificación no pide |
 | **C** | Dejar el marcador abierto | Una marca que parece deuda cuando en realidad es una decisión ya tomada |
 
 ## Decisiones

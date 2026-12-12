@@ -14,7 +14,7 @@ La especificación (línea 163) es literal:
 
 Eso no encaja en el ciclo logístico. `FulfillmentOrder` espera el despacho, la guía, el transporte y la recepción — que es exactamente lo contrario de *inmediato*. Meter el digital ahí sería hacerle esperar un trámite que la especificación prohíbe esperar.
 
-Quedaba además sin decidir **la granularidad**: un registro para todo el pedido, uno por vendedor, o uno por línea.
+Quedaba además sin decidir **el nivel de detalle**: un registro para todo el pedido, uno por vendedor, o uno por línea.
 
 ## Alternativas consideradas
 

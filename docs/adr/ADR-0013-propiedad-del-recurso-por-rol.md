@@ -178,9 +178,7 @@ al patrón viejo sin que nadie lo notara.
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en los filtros de handler y repositorio (`GetByIdForBuyerAsync`, `GetByIdForVendorAsync`), con su enunciado, sus
-puntos de aplicacion y sus invariantes.
-
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+**Este ADR registra por qué se decidió comprobar la propiedad del recurso; no sustituye la especificación funcional.**
+La comprobación vigente se realiza en los handlers y repositorios, incluidos
+`GetByIdForBuyerAsync` y `GetByIdForVendorAsync`.
+Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

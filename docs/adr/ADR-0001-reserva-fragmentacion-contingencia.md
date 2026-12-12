@@ -14,12 +14,10 @@ supersedes: []
 La especificación de dominio contenía dos reglas incompatibles para la reserva de
 stock distribuido:
 
-- [04-invariants-and-rules.md](../Domain/04-invariants-and-rules.md) ([invariante 3](../Domain/04-invariants-and-rules.md)): "No Fraccionamiento de
-  Variante… toda la cantidad debe surtirse desde **una (1) sola bodega**… Los
-  envíos de un mismo SKU no se dividen para evitar costos exorbitantes."
-- [06-business-rules.md](../Domain/06-business-rules.md) ([INV-02](../Domain/06-business-rules.md)) y
-  [inventory-reservation-service.md :4](../Domain/services/inventory-reservation-service.md#4-flujo-logico-y-reglas-invariantes): el servicio "tiene
-  permitido **fraccionar** la reserva en ambas bodegas".
+- La invariante de fraccionamiento decía: «No Fraccionamiento de Variante…
+  toda la cantidad debe surtirse desde **una (1) sola bodega**… Los
+  envíos de un mismo SKU no se dividen para evitar costos exorbitantes».
+- En cambio, la regla de inventario permitía **fraccionar** la reserva entre ambas bodegas.
 
 Esto bloqueaba cualquier implementación del `InventoryReservationService`, del
 agregado de inventario y del `OrderSplitterService`, porque definen de forma
@@ -84,21 +82,18 @@ Ejemplos normativos (bodega A = 6, bodega B = 4):
 
 ## Documentos actualizados en la misma decisión
 
-- [04-invariants-and-rules.md](../Domain/04-invariants-and-rules.md) — [invariante 3](../Domain/04-invariants-and-rules.md) reescrita.
-- [06-business-rules.md](../Domain/06-business-rules.md) — [INV-02](../Domain/06-business-rules.md) reescrita.
-- [inventory-reservation-service.md](../Domain/services/inventory-reservation-service.md) — reglas de prioridad,
-  bodega única y fraccionamiento de contingencia.
+- La especificación funcional vigente conserva el vocabulario de inventario en el
+  [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md); la selección de bodega y
+  el fraccionamiento se rigen por esta decisión.
 
 ## Estado
 
-`accepted` — vigente. Sustituye a la [invariante 3](../Domain/04-invariants-and-rules.md) original y a [INV-02](../Domain/06-business-rules.md) original.
+`accepted` — vigente. Sustituye las reglas originales incompatibles de reserva de inventario.
 ---
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[0001-reserva-fragmentacion-contingencia])](../Domain/services/inventory-reservation-service.md), con su enunciado, sus
-puntos de aplicacion y sus invariantes.
+**Este ADR registra por qué se tomó la decisión; no sustituye la especificación funcional.**
+La especificación funcional describe las reglas vigentes y este documento conserva el motivo de la decisión.
 
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

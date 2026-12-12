@@ -1,4 +1,4 @@
-# ADR-0029 — Modularización del Subsistema GuestCart con Validación Defensiva Zod y Resiliencia de Sincronización
+# ADR-0029 — Modularización del carrito invitado (GuestCart) con validación Zod y sincronización resiliente
 
 - **Estado:** [APROBADO]
 - **Fecha:** 2026-11-21
@@ -14,9 +14,9 @@ El archivo `guestCart.ts` en `frontend/src/features/buyer/` operaba históricame
 
 ### Fuerzas en Conflicto
 
-1. **Riesgo de Corrupción en Almacenamiento Local (Storage Corruption)**:
+1. **Riesgo de corrupción del almacenamiento local (Storage Corruption)**:
    - Los datos leídos desde `localStorage` carecían de una barrera defensiva en tiempo de ejecución. Cualquier dato manipulado o con esquemas antiguos generaba excepciones no controladas (`TypeError: Cannot read properties of undefined`) en componentes visuales consumidores.
-2. **Fragilidad en Sincronización de Sesión (Session Drift / Bloqueador D1)**:
+2. **Fragilidad al sincronizar la sesión (Session Drift, desajuste de sesión / Bloqueador D1)**:
    - Si la sincronización del carrito invitado contra el backend fallaba por problemas de red o concurrencia durante el proceso de login, abortaba el flujo completo de autenticación, dejando al comprador en un limbo operativo.
 3. **Mantenibilidad y Acoplamiento (Separación de Responsabilidades)**:
    - Múltiples componentes y pruebas dependían de funciones heterogéneas concentradas en un único archivo de más de 400 líneas, dificultando la prueba unitaria aislada de cada subcapa.

@@ -44,9 +44,9 @@ Las reglas específicas adoptadas son:
 
 ## Regla vigente
 
-**Este ADR no es la especificacion: guarda el PORQUE de la decision, no el QUÉ debe hacer el sistema.**
-La regla tal como hay que implementarla vive en [$(System.Collections.Hashtable[0006-resolucion-contradiccion-ley-addendum])](../Domain/07-lifecycle.md), con su enunciado, sus
-puntos de aplicacion y sus invariantes.
+**Este ADR registra por qué se tomó la decisión; no sustituye la especificación funcional.**
+La especificación funcional vigente describe los ciclos de pedidos, logística, devoluciones y
+facturación en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md); este ADR
+conserva el criterio de precedencia aplicado para resolver las contradicciones.
 
-Si este documento y la spec discrepan, la spec manda y este ADR se actualiza. Si la spec contradice
-a la especificación, manda la especificación y la spec se repara.
+Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

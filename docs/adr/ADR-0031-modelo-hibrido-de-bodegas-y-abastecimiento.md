@@ -13,7 +13,7 @@ El addendum del Owner define la administración de bodegas centrales y propias, 
 
 1. El `Administrator` gestiona las bodegas centrales `WarehouseType.Marketplace`, con `VendorId = null`, y registra la primera bodega del vendedor durante su incorporación.
 2. El `Seller` puede crear bodegas propias adicionales `WarehouseType.Vendor`, vinculadas a su propio `VendorId`.
-3. No se realiza borrado físico (`DELETE`) de bodegas; el estado operativo se controla con `IsActive` (activa/inactiva).
+3. No se realiza borrado físico (`DELETE`) de bodegas. `Warehouse.Delete()` es una operación lógica: establece `DeletedAt` y `IsActive = false`. El estado operativo se controla con `IsActive` (activa/inactiva).
 4. Para `AddStock`, el vendedor puede ingresar existencias de variantes de sus propios productos en sus bodegas propias y en cualquier bodega central activa de tipo `WarehouseType.Marketplace`.
 
 ## Fuente de la decisión
