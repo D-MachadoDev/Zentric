@@ -41,7 +41,7 @@ namespace Zentric.Application.Catalog.Queries
     /// <summary>
     /// Visibilidad del catalogo.
     ///
-    /// ZENTRIC.md:101: "Publicacion: los productos se hacen visibles en el catalogo
+    /// "Publicacion: los productos se hacen visibles en el catalogo
     /// publico", de modo que el listado solo refleja <c>Published</c>. La unica
     /// excepcion es quien pide su propio <c>VendorId</c>: si tambien se le ocultaran
     /// sus productos, suspender seria un callejon sin salida porque <c>publish</c>

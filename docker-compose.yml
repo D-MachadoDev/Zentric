@@ -44,7 +44,7 @@ services:
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Defina JWT_SIGNING_KEY de al menos 256 bits en .env}
       # Alta del primer Administrador (solo si no existe ninguno). Es la unica
       # via por la que un rol privilegiado entra al sistema: el auto-registro
-      # anonimo esta limitado a Compradores (ZENTRIC.md, Dominio 3).
+      # anonimo esta limitado a Compradores.
       # Retirar estas variables en cuanto el Administrador exista.
       Bootstrap__AdministratorEmail: ${BOOTSTRAP_ADMIN_EMAIL:-admin@zentric.local}
       Bootstrap__AdministratorPassword: ${BOOTSTRAP_ADMIN_PASSWORD:-}

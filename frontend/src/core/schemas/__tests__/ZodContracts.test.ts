@@ -113,7 +113,7 @@ describe('Zod Contracts Derived 1:1 from OpenAPI / FluentValidation', () => {
       expect(res.success).toBe(true);
     });
 
-    it('rechaza cantidades cero o negativas (ZENTRIC.md Dominio 6)', () => {
+    it('rechaza cantidades cero o negativas', () => {
       expect(
         AddStockSchema.safeParse({ variantId: 'v-1', warehouseId: 'w-1', quantity: 0 })
           .success,

@@ -9,7 +9,6 @@ namespace Zentric.Tests.Users;
 /// Pruebas de caracterización del agregado User.
 /// Reglas protegidas: /(usuario autenticado y rol único), un usuario
 /// bloqueado no puede modificarse, solo un usuario activo puede autoeliminarse.
-/// Referencias: ZENTRIC.md, secciones 5 y 10.
 /// </summary>
 public sealed class UserTests
 {

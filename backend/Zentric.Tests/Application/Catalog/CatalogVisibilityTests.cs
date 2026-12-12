@@ -16,7 +16,7 @@ namespace Zentric.Tests.Application.Catalog
     /// <summary>
     /// Visibilidad del catalogo.
     ///
-    /// ZENTRIC.md:101: "Publicacion: los productos se hacen visibles en el catalogo
+    /// "Publicacion: los productos se hacen visibles en el catalogo
     /// publico". La especificacion promete ademas que al suspender "el producto
     /// deja de ser visible en busquedas".
     ///

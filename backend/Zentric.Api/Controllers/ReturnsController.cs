@@ -33,7 +33,7 @@ namespace Zentric.Api.Controllers
         /// </summary>
         /// <remarks>
         /// Valida que el pedido se encuentre debidamente entregado y que la solicitud esté dentro
-        /// del período legal de garantía del producto según las reglas de negocio de ZENTRIC.md.
+        /// del período legal de garantía del producto según las reglas de negocio vigentes.
         /// </remarks>
         /// <param name="command">Datos de la devolución (CustomerOrderId, VariantId, Quantity). El tipo de producto y la bodega de recepción NO viajan: el servidor los deduce, igual que la identidad.</param>
         /// <response code="200">Solicitud de devolución radicada con éxito. Retorna el identificador (Guid).</response>

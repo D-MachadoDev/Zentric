@@ -41,7 +41,7 @@ namespace Zentric.Application.Orders.Queries
     /// <see cref="GetOrderByIdQuery"/> queda sin verificar, a proposito: la usan
     /// los flujos internos (pago, checkout) donde el comprador ya es conocido.
     /// Esta variante es la que usan los endpoints HTTP, para que un comprador no
-    /// pueda leer el pedido de otro (ZENTRIC.md Dominio 2).
+    /// pueda leer el pedido de otro.
     /// </summary>
     public record GetOrderByIdForBuyerQuery(Guid OrderId, Guid BuyerId) : IRequest<Result<OrderDto>>;
 

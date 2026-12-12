@@ -10,7 +10,7 @@ decided_by: owner del proyecto
 
 ## Contexto
 
-`ZENTRIC.md` es **contradictorio** en materia de autenticación:
+La especificación funcional revisada entonces era **contradictoria** en materia de autenticación:
 
 | Fuente | Texto | Efecto |
 | --- | --- | --- |

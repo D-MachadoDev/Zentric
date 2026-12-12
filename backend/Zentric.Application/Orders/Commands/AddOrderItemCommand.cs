@@ -76,7 +76,7 @@ namespace Zentric.Application.Orders.Commands
 
             // Un producto suspendido "deja de ser visible
             // en busquedas y no se puede agregar a carritos"; la especificación refuerza que el
-            // Comprador "adquiere productos publicados" (ZENTRIC.md:83).
+            // Comprador "adquiere productos publicados".
             //
             // El guardia es Product.CanBeSold y NO el de la variante: Suspend()
             // (Product.cs) solo cambia el estado del producto y deja las variantes

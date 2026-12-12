@@ -20,8 +20,8 @@ namespace Zentric.Api.Security
     /// Regla dictada por el Owner el 2026-09-29: la propiedad del recurso se
     /// comprueba contra este identificador en las tres fronteras (lecturas,
     /// listados y escrituras). Para el Comprador su valor ES el BuyerId del
-    /// pedido (ZENTRIC.md Dominio 2: "el comprador nunca administrara informacion
-    /// de otros compradores") y para el Vendedor ES su VendorId, por la
+    /// pedido (el comprador nunca administrara informacion de otros compradores)
+    /// y para el Vendedor ES su VendorId, por la
     /// convencion (el id del vendedor es su User.Id, espejo
     /// del 1:1 Buyer.UserId). Por eso el nombre generico: "Buyer" se quedaba
     /// corto cuando el mismo valor identifica a cualquier rol.

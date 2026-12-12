@@ -322,7 +322,7 @@ namespace Zentric.Api.Controllers
         public async Task<IActionResult> GetOrderById(Guid id)
         {
             // Sin usuario identificado no se sirve el pedido: no hay forma de
-            // saber si es suyo. Ver ZENTRIC.md Dominio 2.
+            // saber si es suyo.
             if (!TryGetUserIdentity(_currentUser, User, out var userId, out var role, out var error)) return error;
 
             // Cada rol lee lo suyo; el Operador, el Administrador y el

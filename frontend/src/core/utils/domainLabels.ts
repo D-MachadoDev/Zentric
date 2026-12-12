@@ -25,7 +25,7 @@ import {
  */
 export type TonoDeEstado = 'neutral' | 'info' | 'warning' | 'success' | 'danger';
 
-/** Roles de usuario. Origen: `ZENTRIC.md` sección 5 (tabla de roles). */
+/** Roles de usuario. */
 export const NOMBRES_DE_ROL: Record<UserRole, string> = {
   [UserRole.Buyer]: 'Comprador',
   [UserRole.Seller]: 'Vendedor',
@@ -43,7 +43,7 @@ export const TONOS_DE_ROL: Record<UserRole, TonoDeEstado> = {
   [UserRole.Supervisor]: 'neutral',
 };
 
-/** Estados de una devolución. Origen: `ZENTRIC.md` Dominio 10. */
+/** Estados de una devolución. */
 export const NOMBRES_DE_ESTADO_DE_DEVOLUCION: Record<ReturnStatus, string> = {
   [ReturnStatus.Requested]: 'Solicitada',
   [ReturnStatus.Approved]: 'Aprobada',
@@ -65,13 +65,13 @@ export const TONOS_DE_ESTADO_DE_DEVOLUCION: Record<ReturnStatus, TonoDeEstado> =
   [ReturnStatus.Refunded]: 'success',
 };
 
-/** Tipos de bodega. Origen: `ZENTRIC.md` Dominio 7. */
+/** Tipos de bodega. */
 export const NOMBRES_DE_TIPO_DE_BODEGA: Record<WarehouseType, string> = {
   [WarehouseType.Marketplace]: 'Marketplace',
   [WarehouseType.Vendor]: 'Vendedor',
 };
 
-/** Tipos de factura . Origen: `ZENTRIC.md` Dominio 9 / AD. */
+/** Tipos de factura. */
 export const NOMBRES_DE_TIPO_DE_FACTURA: Record<InvoiceType, string> = {
   [InvoiceType.Master]: 'Factura Maestra',
   [InvoiceType.ZentricDetail]: 'Detalle Zentric',
@@ -85,7 +85,7 @@ export const NOMBRES_DE_TIPO_DE_FACTURA: Record<InvoiceType, string> = {
  * lenguaje de negocio —qué recibe el comprador, qué retiene la plataforma,
  * qué se liquida al vendedor—, no en el vocabulario tributario interno
  * (`Factura Maestra` / `Detalle Zentric`). Los porcentajes 5%/95% son la
- * regla de split de `ZENTRIC.md` Dominio 9. El mapa canónico de arriba se
+ * regla de split. El mapa canónico de arriba se
  * conserva para las vistas de auditoría.
  */
 export const NOMBRES_DE_COMPROBANTE: Record<InvoiceType, string> = {
@@ -108,7 +108,7 @@ export const TONOS_DE_COMPROBANTE: Record<InvoiceType, TonoDeEstado> = {
   [InvoiceType.VendorDetail]: 'neutral',
 };
 
-/** Estados de un pedido de compra. Origen: `ZENTRIC.md` Dominio 6 / OrderStatus.cs */
+/** Estados de un pedido de compra. */
 export const NOMBRES_DE_ESTADO_DE_PEDIDO: Record<OrderStatus, string> = {
   [OrderStatus.Cart]: 'Carrito',
   [OrderStatus.PendingPayment]: 'Pago Pendiente',
@@ -128,7 +128,7 @@ export const TONOS_DE_ESTADO_DE_PEDIDO: Record<OrderStatus, TonoDeEstado> = {
   [OrderStatus.Cancelled]: 'danger',
 };
 
-/** Estados de una orden de despacho (Fulfillment). Origen: `ZENTRIC.md` Dominio 8 / FulfillmentStatus.cs */
+/** Estados de una orden de despacho (Fulfillment). */
 export const NOMBRES_DE_ESTADO_DE_DESPACHO: Record<FulfillmentStatus, string> = {
   [FulfillmentStatus.PendingPack]: 'Pendiente de Empaque',
   [FulfillmentStatus.Packed]: 'Empacado',
@@ -146,7 +146,7 @@ export const TONOS_DE_ESTADO_DE_DESPACHO: Record<FulfillmentStatus, TonoDeEstado
   [FulfillmentStatus.Cancelled]: 'danger',
 };
 
-/** Estados de publicación de un producto. Origen: `ZENTRIC.md` Dominio 5. */
+/** Estados de publicación de un producto. */
 export const NOMBRES_DE_ESTADO_DE_PRODUCTO: Record<ProductStatus, string> = {
   [ProductStatus.Published]: 'Publicado',
   [ProductStatus.Suspended]: 'Suspendido',
@@ -164,7 +164,7 @@ export const TONOS_DE_ESTADO_DE_PRODUCTO: Record<ProductStatus, TonoDeEstado> = 
   [ProductStatus.Discontinued]: 'neutral',
 };
 
-/** Tipos de producto. Origen: `ZENTRIC.md` Dominio 5 ("Físico o Digital"). */
+/** Tipos de producto ("Físico o Digital"). */
 export const NOMBRES_DE_TIPO_DE_PRODUCTO: Record<ProductType, string> = {
   [ProductType.Physical]: 'Físico',
   [ProductType.Digital]: 'Digital',

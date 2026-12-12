@@ -24,7 +24,7 @@ using Zentric.Domain.Users.ValueObjects;
 namespace Zentric.Tests.Application.Orders
 {
     /// <summary>
-    /// Aislamiento por comprador (ZENTRIC.md Dominio 2: el comprador nunca
+    /// Aislamiento por comprador (el comprador nunca
     /// administra informacion de otros compradores).
     /// </summary>
     public class GetOrderByIdForBuyerQueryTests

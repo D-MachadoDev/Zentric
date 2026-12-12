@@ -18,7 +18,7 @@ namespace Zentric.Domain.Inventories
     /// Agregado raíz que controla las existencias físicas y reservas de un SKU en una bodega determinada.
     /// </summary>
     /// <remarks>
-    /// ZENTRIC.md Dominio 6 y ADEl inventario se particiona por variante (SKU) y bodega (WarehouseId).
+    /// El inventario se particiona por variante (SKU) y bodega (WarehouseId).
     /// Protege la invariante de existencias no negativas y separa el disponible real del stock comprometido en carritos/pedidos.
     /// </remarks>
     public sealed class Inventory : Entity

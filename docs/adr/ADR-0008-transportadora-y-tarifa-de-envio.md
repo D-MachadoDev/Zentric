@@ -15,8 +15,8 @@ del total del `CustomerOrder`, y la entidad `Shipment` ya existe para una guía 
 origen. Pero **falta decidir la política concreta**: quién transporta, cuánto cuesta el envío y
 quién lo paga.
 
-`ZENTRIC.md` **no menciona** envío, transportadora, guía ni costo. Este ADR no pretende
-inventar esa Ley: registra una decisión de negocio tomada por el Owner.
+La especificación funcional disponible entonces **no mencionaba** envío, transportadora, guía
+ni costo. Este ADR no pretende inventar una regla: registra una decisión de negocio tomada por el Owner.
 
 ## Anexo funcional - DICTADO POR OWNER (2026-09-27)
 

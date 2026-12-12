@@ -8,7 +8,7 @@ namespace Zentric.Infrastructure.Persistence.Models
         public Guid UserId { get; set; }
 
         /// <summary>
-        /// Direccion principal del comprador (ZENTRIC.md Dominio 2, obligatoria).
+        /// Direccion principal del comprador, obligatoria.
         /// Se persiste descompuesta en columnas: el Value Object no se guarda
         /// como tipo opaco.
         /// </summary>

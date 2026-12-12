@@ -11,7 +11,7 @@ supersedes: []
 
 ## Contexto
 
-El documento canónico `ZENTRIC.md` (La Ley) contenía una duplicación y contradicción interna para los dominios 8, 9 y 10:
+La versión anterior de la especificación funcional contenía una duplicación y contradicción interna para los dominios 8, 9 y 10:
 - El cuerpo principal especificaba unas reglas.
 - El bloque final etiquetado implícita/explícitamente como "Anexo funcional" especificaba reglas y estados distintos para Logística, Devoluciones y Facturación.
 

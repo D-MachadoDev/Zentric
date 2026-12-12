@@ -15,7 +15,7 @@ El addendum del Owner define el atributo opcional `ImageUrl` para la ficha del p
 
 ## Fuente de la decisión
 
-Addendum dictado por el Owner el 2026-10-17, dominio 5, en la versión confirmada de `HEAD:ZENTRIC.md`.
+Addendum dictado por el Owner el 2026-10-17, dominio 5.
 
 ## Estado
 

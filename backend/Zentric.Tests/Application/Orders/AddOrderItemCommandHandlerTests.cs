@@ -220,7 +220,7 @@ namespace Zentric.Tests.Application.Orders
             Assert.Empty(order.Items);
         }
 
-        // ZENTRIC.md:83 — el Comprador "adquiere productos publicados". Delete() deja el
+        // El Comprador "adquiere productos publicados". Delete() deja el
         // producto Discontinued y borrado a la vez, de modo que el mismo guardia lo cubre.
         [Fact(DisplayName = "AltaDeLinea_ProductoDescontinuado_SeRechaza")]
         public async Task Handle_DeletedProduct_ReturnsFailure()

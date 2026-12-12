@@ -9,7 +9,7 @@ namespace Zentric.Domain.Buyers
     /// Agregado raíz que representa al Comprador en el marketplace.
     /// </summary>
     /// <remarks>
-    /// ZENTRIC.md Dominio 2: el Comprador tiene identidad compartida 1:1 con User (UserId == User.Id),
+    /// El Comprador tiene identidad compartida 1:1 con User (UserId == User.Id),
     /// separando las credenciales de acceso de las direcciones de entrega y el perfil comercial.
     /// </remarks>
     public sealed class Buyer
@@ -20,7 +20,7 @@ namespace Zentric.Domain.Buyers
         public Guid UserId { get; init; }
 
         /// <summary>
-        /// Dirección de entrega principal, obligatoria según ZENTRIC.md Dominio 2.
+        /// Dirección de entrega principal, obligatoria.
         /// Value Object inmutable: cualquier cambio sustituye la instancia completa.
         /// </summary>
         public Address MainAddress { get; private set; }
@@ -71,12 +71,12 @@ namespace Zentric.Domain.Buyers
                 throw new ArgumentException("El identificador de usuario es obligatorio.", nameof(userId));
             }
 
-            // ZENTRIC.md Dominio 2: Vinculación 1:1 con la cuenta de usuario
+            // Vinculación 1:1 con la cuenta de usuario
             UserId = userId;
             MainAddress = mainAddress;
             Phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
             
-            // ZENTRIC.md Dominio 2: El comprador nace habilitado inmediatamente para operar
+            // El comprador nace habilitado inmediatamente para operar
             IsActiveForCommerce = true;
             CreatedAt = DateTime.UtcNow;
             UpdatedAt = CreatedAt;
@@ -106,7 +106,7 @@ namespace Zentric.Domain.Buyers
         }
 
         /// <summary>
-        /// Registra domicilios alternativos de entrega permitidos por ZENTRIC.md Dominio 2.
+        /// Registra domicilios alternativos de entrega.
         /// </summary>
         /// <remarks>
         /// Permite al comprador despachar a múltiples sedes (oficina, familiar) sin alterar su dirección fiscal principal.
@@ -139,7 +139,7 @@ namespace Zentric.Domain.Buyers
         }
 
         /// <summary>
-        /// Sustituye el domicilio fiscal y de entrega obligatorio del comprador (ZENTRIC.md Dominio 2).
+        /// Sustituye el domicilio fiscal y de entrega obligatorio del comprador.
         /// </summary>
         /// <remarks>
         /// Al ser un Value Object inmutable, una mudanza no altera campos internos sino que reemplaza la instancia completa.

@@ -100,7 +100,7 @@ function horaCorta(iso: string): string {
 /**
  * Vendedor visible del pedido en lenguaje de negocio: el nombre del vendedor
  * cuando todas las líneas son del mismo, o "Multi-vendedor" cuando el pedido
- * particiona entre varios (ZENTRIC.md Dominio 6: despacho multi-vendedor).
+ * particiona entre varios (despacho multi-vendedor).
  */
 function vendedorDelPedido(order: OrderListItem): string {
   const nombres = Array.from(
@@ -195,8 +195,8 @@ export function AdminDashboardPage() {
   };
 
   // ── Métricas de negocio ────────────────────────────────────────────────
-  // GMV Facturado: monto total de las facturas del comprador (ZENTRIC.md
-  // Dominio 9: la Factura Maestra consolida el 100% del pedido).
+  // GMV Facturado: monto total de las facturas del comprador; la Factura Maestra
+  // consolida el 100% del pedido.
   const { data: returns = [] } = useReturnsQuery();
   const facturasComprador = invoices.filter(
     (inv: Invoice) => inv.type === InvoiceType.Master,

@@ -492,7 +492,7 @@ describe('Empirical Adversarial Challenge Suite (@zentric/ui/composite)', () => 
   });
 
   describe('Challenge 4: StatusBadge Domain Status Mapping & WCAG AA', () => {
-    // Domain matrix based on ZENTRIC.md and apps/frontend/src/components/domainLabels.ts
+    // Domain matrix based on the domain rules and frontend domainLabels.ts.
     const domainStatuses: {
       label: string;
       tone: StatusTone;

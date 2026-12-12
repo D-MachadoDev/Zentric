@@ -5,7 +5,7 @@ namespace Zentric.Domain.Buyers.ValueObjects
     /// <summary>
     /// Ubicacion geografica estandarizada de una direccion de entrega.
     ///
-    /// Referencia: ZENTRIC.md Dominio 2, que exige direccion principal obligatoria.
+    /// La dirección principal del comprador es obligatoria.
     ///
     /// Inmutable: si el comprador cambia de casa se genera una nueva `Address`,
     /// nunca se muta la existente. No guarda coordenadas ni calcula distancias:
