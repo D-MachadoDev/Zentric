@@ -123,7 +123,7 @@ namespace Zentric.Tests.E2E
         }
 
         /// <summary>
-        /// La unica excepcion a es el auto-registro de Comprador (ZENTRIC.md, Dominio 3). Se
+        /// La unica excepcion es el auto-registro de Comprador. Se
         /// comprueba aqui su contra-prueba: el mismo endpoint abierto NO admite auto-registrarse
         /// como Vendedor, porque eso seria una escalada de privilegios sin token.
         /// </summary>

@@ -42,8 +42,8 @@ namespace Zentric.Api.Controllers
         /// Cualquier otro rol requiere token de Administrador.
         /// </para>
         /// <para>
-        /// <b>Cualquier otro rol</b>: exige token de Administrador. ZENTRIC.md
-        /// Dominio 3 dice que "los vendedores no pueden auto-registrarse; son
+        /// <b>Cualquier otro rol</b>: exige token de Administrador. Los vendedores
+        /// no pueden auto-registrarse; son
         /// incorporados por el Administrador", y la Matriz de Responsabilidades
         /// asigna "Registro Vendedores" solo al Admin. Extenderlo a
         /// Supervisor y LogisticsOperator es la lectura coherente de "ningun
@@ -69,7 +69,7 @@ namespace Zentric.Api.Controllers
                 return Problem(
                     statusCode: StatusCodes.Status403Forbidden,
                     title: "Only an administrator can register this role",
-                    detail: $"ZENTRIC.md, Dominio 3: los vendedores no pueden auto-registrarse. El rol '{command.Role}' solo puede ser creado por un Administrador.");
+                    detail: $"Los vendedores no pueden auto-registrarse. El rol '{command.Role}' solo puede ser creado por un Administrador.");
             }
 
             var result = await _mediator.Send(command);
@@ -133,7 +133,7 @@ namespace Zentric.Api.Controllers
         /// </para>
         /// <para>
         /// Ademas cierra el login: <c>User.CanAuthenticate</c> exige <c>Active</c> y no
-        /// borrado, asi que un usuario bloqueado no obtiene token (ZENTRIC.md, Dominio 1).
+        /// borrado, asi que un usuario bloqueado no obtiene token.
         /// Los pedidos ya pagados y sus despachos no se tocan .
         /// </para>
         /// </remarks>

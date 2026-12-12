@@ -71,7 +71,9 @@ public sealed class OpsObservabilityAndSeamTests
     {
         // Localizar la raíz del repositorio subiendo desde el directorio de pruebas.
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "ZENTRIC.md")))
+        while (dir is not null &&
+               (!File.Exists(Path.Combine(dir.FullName, "README.md")) ||
+                !File.Exists(Path.Combine(dir.FullName, "backend", "Zentric.slnx"))))
         {
             dir = dir.Parent;
         }

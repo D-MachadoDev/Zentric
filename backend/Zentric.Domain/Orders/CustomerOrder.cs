@@ -77,7 +77,7 @@ namespace Zentric.Domain.Orders
 
             Id = Guid.NewGuid();
             BuyerId = buyerId;
-            Status = OrderStatus.Cart; // Estado inicial según ZENTRIC.md Dominio 7
+            Status = OrderStatus.Cart; // Estado inicial del pedido
             CreatedAt = DateTime.UtcNow;
             UpdatedAt = CreatedAt;
         }

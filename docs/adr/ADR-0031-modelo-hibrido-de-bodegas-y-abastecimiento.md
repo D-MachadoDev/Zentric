@@ -18,7 +18,7 @@ El addendum del Owner define la administración de bodegas centrales y propias, 
 
 ## Fuente de la decisión
 
-Addendum dictado por el Owner el 2026-10-17, dominios 4 y 6, en la versión confirmada de `HEAD:ZENTRIC.md`.
+Addendum dictado por el Owner el 2026-10-17, dominios 4 y 6.
 
 ## Estado
 

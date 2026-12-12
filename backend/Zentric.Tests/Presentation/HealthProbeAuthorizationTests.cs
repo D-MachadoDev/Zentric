@@ -26,8 +26,10 @@ public sealed class HealthProbeAuthorizationTests
     private static string ReadProgramSource()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        // Localiza la raiz del repositorio a partir de `ZENTRIC.md`.
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "ZENTRIC.md")))
+        // Localiza la raiz buscando el README y la solución del backend.
+        while (dir is not null &&
+               (!File.Exists(Path.Combine(dir.FullName, "README.md")) ||
+                !File.Exists(Path.Combine(dir.FullName, "backend", "Zentric.slnx"))))
         {
             dir = dir.Parent;
         }

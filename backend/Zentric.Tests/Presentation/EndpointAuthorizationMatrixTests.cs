@@ -8,7 +8,7 @@ namespace Zentric.Tests.Presentation
 {
     /// <summary>
     /// Matriz de autorizacion por rol. Cierra "ningun participante podra
-    /// administrar informacion fuera de su rol" (ZENTRIC.md seccion 10).
+    /// administrar informacion fuera de su rol".
     ///
     /// Que comprueba esta clase y por que existe. La autorizacion por rol no se puede validar
     /// con un mock del pipeline de ASP.NET: lo que se rompe en la vida real es que alguien
@@ -33,8 +33,7 @@ namespace Zentric.Tests.Presentation
 
         /// <summary>
         /// La matriz dictada, endpoint por endpoint. Es la traduccion de la Matriz de
-        /// Responsabilidades (ZENTRIC.md seccion 12) mas el  con la preferencia del
-        /// que fija AD.
+        /// Responsabilidades, con los ajustes acordados por el Owner.
         /// </summary>
         private static readonly Dictionary<string, string> ExpectedPolicyByEndpoint =
             new Dictionary<string, string>
@@ -195,7 +194,7 @@ namespace Zentric.Tests.Presentation
         }
 
         /// <summary>
-        /// Criterio (ZENTRIC.md seccion 12): el inventario lo administran el Vendedor y el
+        /// Criterio: el inventario lo administran el Vendedor y el
         /// Operador Logistico. El Administrador no figura en esa fila de la Matriz, y le
         /// impide administrar informacion fuera de su rol.
         /// </summary>
@@ -212,7 +211,7 @@ namespace Zentric.Tests.Presentation
         }
 
         /// <summary>
-        /// Criterio (ZENTRIC.md seccion 5): el Supervisor es "perfil de consulta y seguimiento
+        /// Criterio: el Supervisor es "perfil de consulta y seguimiento
         /// operativo", o sea que lee y no escribe. Ninguna politica de escritura puede incluirlo.
         /// </summary>
         [Fact]

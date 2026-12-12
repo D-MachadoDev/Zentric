@@ -6,8 +6,8 @@ namespace Zentric.Domain.Billing
     /// <summary>
     /// Policy de comision de la plataforma.
     ///
-    /// DECISIÓN DE ARQUITECTURA (2026-09-27): la especificación funcional (ZENTRIC.md,
-    /// Dominio 9) define que existe un "Detalle Zentric" y una "Factura de
+    /// DECISIÓN DE ARQUITECTURA (2026-09-27): la especificación funcional define que
+    /// existe un "Detalle Zentric" y una "Factura de
     /// Vendedor" por split, pero NO fija el porcentaje NI el reparto entre
     /// plataforma y vendedor.
     ///

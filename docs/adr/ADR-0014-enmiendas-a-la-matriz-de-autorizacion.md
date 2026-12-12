@@ -12,9 +12,9 @@ relacionado: [ADR-0011](ADR-0011-matriz-autorizacion-por-rol.md), [ADR-0013](ADR
 ## Contexto
 
 [ADR-0011](ADR-0011-matriz-autorizacion-por-rol.md) asignó las políticas a las acciones de la Matriz de
-Responsabilidades de `ZENTRIC.md` sección 12. Al hacerlo quedaron tres puntos donde **el texto de la
-Ley no alcanza** y la matriz tuvo que decidir con cierre por defecto (fail-closed: permitir solo lo que
-la Ley sostiene). Cada punto se registra aquí junto con la alternativa descartada.
+Responsabilidades. Al hacerlo quedaron tres puntos donde **el texto de la especificación funcional
+no alcanza** y la matriz tuvo que decidir con cierre por defecto (fail-closed: permitir solo lo que
+la especificación sostiene). Cada punto se registra aquí junto con la alternativa descartada.
 
 ## Enmienda 1 — El Operador Logístico también cancela por quiebre
 
@@ -66,7 +66,7 @@ va en el módulo del Administrador.
 
 ## Enmienda 3 — El Supervisor es un rol de solo lectura y auditoría
 
-`UserRole` tiene cinco valores y `ZENTRIC.md` sección 5 los define; el documento de módulos del
+`UserRole` tiene cinco valores y la especificación funcional los define; el documento de módulos del
 frontend declaraba "**cuatro** roles". El Supervisor tenía permisos de lectura en el backend y ninguna
 pantalla donde usarlos.
 
@@ -77,7 +77,7 @@ define, así que el documento desactualizado es el del cliente, no el enum.
 |---|---|
 | **Rol de solo lectura, sin módulo propio; documento a cinco roles** ✅ | Coherente con la especificación y con lo que el backend ya hace; el Supervisor usa las pantallas compartidas de solo lectura |
 | Crearle un módulo de solo lectura | Es alcance de producto del frontend, y además exige endpoints de **listado** que la API no tiene: no existe `GET /api/Logistics/fulfillment` de listado (R-03) |
-| Eliminar el rol del enum | Contradice `ZENTRIC.md` sección 5, que es la especificación intocable; sería un cambio de lenguaje ubicuo, no una corrección |
+| Eliminar el rol del enum | Contradice la especificación funcional, que es la fuente de las reglas; sería un cambio de lenguaje ubicuo, no una corrección |
 
 **Corrección de evidencia (obligatoria):** la etiqueta `[CONFIRMADO] sección 12 "Gestión de Pedidos" con
 palomita en los cinco` puesta en `OrderRead`, `FulfillmentRead` y `ReturnRead`

@@ -1,5 +1,5 @@
 /**
- * Estado de publicación de un producto (ZENTRIC.md Dominio 5).
+ * Estado de publicación de un producto.
  *
  * Origen: `backend/Zentric.Domain/Products/Enums/ProductStatus.cs`.
  * Un producto nace `Published` (auto-publicación, CA); `Suspend` lo saca del

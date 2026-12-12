@@ -80,7 +80,7 @@ namespace Zentric.Application.Users.Commands
             }
 
             // CanAuthenticate cubre tanto el usuario bloqueado como el eliminado
-            // (ZENTRIC.md Dominio 1: el estado es Activo o Bloqueado).
+            // (el estado es Activo o Bloqueado).
             if (!user.CanAuthenticate)
             {
                 return Result<AuthTokenResponse>.Failure(InvalidCredentials);

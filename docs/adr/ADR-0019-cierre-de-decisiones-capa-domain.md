@@ -6,8 +6,9 @@
 
 ## Contexto
 La auditoría de la especificación de Dominio contra el código dejó ocho reglas y estados que el documento
-describía pero el código no cumplía, o que eran **inventos nuestros** sin respaldo en la especificación. La Ley
-(`ZENTRIC.md`) es intocable: cada decisión de aquí la respeta y, cuando la especificación ya lo decía, la aplica.
+describía pero el código no cumplía, o que eran **inventos nuestros** sin respaldo en la especificación.
+La especificación funcional es la fuente de las reglas: cada decisión de aquí la respeta y, cuando ya
+estaba descrita, la aplica.
 
 ## Decisiones
 

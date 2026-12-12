@@ -7,7 +7,7 @@ namespace Zentric.Tests.Buyers
 {
     /// <summary>
     /// Pruebas del Value Object Address y de su uso en Buyer.
-    /// ZENTRIC.md Dominio 2 exige direccion principal obligatoria.
+    /// La dirección principal es obligatoria.
     /// </summary>
     public class AddressTests
     {
@@ -96,7 +96,7 @@ namespace Zentric.Tests.Buyers
         [Fact]
         public void Buyer_AdditionalAddress_IsOptional()
         {
-            // ZENTRIC.md Dominio 2: las direcciones adicionales NO son obligatorias.
+            // Las direcciones adicionales NO son obligatorias.
             var buyer = new Buyer(Guid.NewGuid(), Bogota());
 
             Assert.Empty(buyer.AdditionalAddresses);
