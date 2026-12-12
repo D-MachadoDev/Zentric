@@ -31,7 +31,7 @@ Este directorio alberga las decisiones arquitectónicas vinculantes que rigen el
 | **[ADR-0016](ADR-0016-pruebas-e2e-http-con-postgres-efimero.md)** | Pruebas de integración E2E HTTP sobre PostgreSQL efímero en Docker | Aceptado | Testing / Infraestructura |
 | **[ADR-0017](ADR-0017-listados-de-recurso-propio.md)** | Endpoints de consulta masiva con filtrado obligatorio por llamante | Aceptado | Aplicación / CQRS |
 | **[ADR-0018](ADR-0018-devoluciones-confianza-recepcion-responsabilidad.md)** | Inspección física en bodega y responsabilidad del vendedor | Aceptado | Posventa / Devoluciones |
-| **[ADR-0019](ADR-0019-auditoria-reembolsos-excepcionales.md)** | Registro inmutable de auditoría para reembolsos de Administrador | Aceptado | Auditoría / Posventa |
+| **[ADR-0019](ADR-0019-cierre-de-decisiones-capa-domain.md)** | Cierre de decisiones de la capa Domain | Aceptado | Dominio / Pedidos / Inventarios |
 | **[ADR-0020](ADR-0020-precio-congelado-y-credito-parcial-por-linea.md)** | Precio congelado por línea de carrito y nota crédito proporcional | Aceptado | Dominio / Precios |
 | **[ADR-0021](ADR-0021-ajuste-de-stock-sin-cuello-de-botella.md)** | Ajuste de stock según tipo de bodega sin cuellos de botella | Aceptado | Dominio / Inventarios |
 | **[ADR-0022](ADR-0022-pedido-resuelto-pasa-a-cancelled.md)** | Pedido transiciona a `Cancelled` si todos sus despachos son cancelados | Aceptado | Dominio / Pedidos |
@@ -43,6 +43,8 @@ Este directorio alberga las decisiones arquitectónicas vinculantes que rigen el
 | **[ADR-0028](ADR-0028-sistema-resenas-estrellas-postgresql.md)** | Sistema de Reseñas, Calificación por Estrellas y Agregación en PostgreSQL | Aceptado | Dominio / CQRS / PostgreSQL |
 | **[ADR-0029](ADR-0029-modularizacion-guest-cart-zod.md)** | Modularización del Subsistema GuestCart con Validación Defensiva Zod y Resiliencia | Aceptado | Frontend / Carrito / Resiliencia |
 | **[ADR-0030](ADR-0030-recuperacion-contrasena-cqrs-resend-polaris.md)** | Vertical Slice Architecture para Recuperación y Restablecimiento de Contraseñas | Aceptado | Fullstack / CQRS / Polaris / Resend |
+| **[ADR-0031](ADR-0031-modelo-hibrido-de-bodegas-y-abastecimiento.md)** | Modelo híbrido de bodegas y abastecimiento | [PROPUESTO] | Dominio / Bodegas / Inventarios |
+| **[ADR-0032](ADR-0032-imagen-principal-opcional-de-producto.md)** | Imagen principal opcional del producto | [PROPUESTO] | Dominio / Catálogo |
 
 ---
 
