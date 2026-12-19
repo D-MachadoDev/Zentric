@@ -64,7 +64,7 @@ export function CatalogHero({ onExploreAll: _onExploreAll }: CatalogHeroProps) {
       {/* Estado de error */}
       {isError && !featuredProduct && (
         <div
-          role="status"
+          role="alert"
           className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 p-8 text-center dark:border-zinc-800 dark:bg-zinc-900/40"
         >
           <ImageOff className="h-8 w-8 text-zinc-400" aria-hidden="true" />
