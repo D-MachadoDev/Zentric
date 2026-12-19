@@ -127,9 +127,21 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-black/90 p-0 text-white backdrop:bg-black/90 open:flex open:flex-col [html:has(&[open])]:overflow-hidden"
         onClose={() => setZoomed(false)}
         onKeyDown={(event) => {
-          if (!hasMany || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          const direction = event.key === 'ArrowLeft' ? -1 : 1;
+          if (zoomed) {
+            event.preventDefault();
+            const frame = viewport.current;
+            if (frame)
+              frame.scrollBy({
+                left: direction * Math.max(80, Math.round(frame.clientWidth * 0.25)),
+                behavior: 'auto',
+              });
+            return;
+          }
+          if (!hasMany) return;
           event.preventDefault();
-          move(event.key === 'ArrowLeft' ? -1 : 1);
+          move(direction);
         }}
       >
         <div className="flex items-center justify-end gap-2 px-4 py-2">

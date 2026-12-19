@@ -23,6 +23,7 @@ import {
   WarehouseType,
 } from '../../../core';
 import { ProductCard } from '../components/ProductCard';
+import { ProductGallery } from '../components/ProductGallery';
 import * as BuyerExports from '../index';
 import {
   BuyerCartPage,
@@ -2405,5 +2406,102 @@ describe('Product availability regression', () => {
         ],
       }),
     ).toBe('in-stock');
+  });
+});
+
+describe('Gallery zoom and variant pricing', () => {
+  it('keeps the zoomed photo when arrow keys are pressed', () => {
+    const { container } = render(
+      <ProductGallery images={['/one.jpg', '/two.jpg']} alt="Product" />,
+    );
+    const dialog = container.querySelector('dialog');
+    if (!dialog) throw new Error('Dialog missing');
+    dialog.showModal = () => dialog.setAttribute('open', '');
+    fireEvent.click(screen.getByRole('button', { name: 'Ampliar imagen de Product' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ampliar a 2x' }));
+    const viewport = within(dialog).getByRole('button', {
+      name: 'Reducir foto',
+    }).parentElement;
+    if (!viewport) throw new Error('Viewport missing');
+    const scroll = vi.fn();
+    viewport.scrollBy = scroll;
+    fireEvent.keyDown(dialog, { key: 'ArrowRight' });
+    fireEvent.keyDown(dialog, { key: 'ArrowLeft' });
+    expect(
+      within(dialog).getByRole('button', { name: 'Reducir a 1x' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('1 / 2')).toBeInTheDocument();
+    expect(scroll).toHaveBeenNthCalledWith(1, { left: 80, behavior: 'auto' });
+    expect(scroll).toHaveBeenNthCalledWith(2, { left: -80, behavior: 'auto' });
+  });
+  it('does not repeat a price already present in the variant attribute', async () => {
+    mockParams = { productId: mockDigitalProduct.id };
+    vi.spyOn(appServices.api, 'getProductById').mockResolvedValue({
+      ...mockDigitalProduct,
+      variants: [
+        { id: 'default', sku: 'D', canBeSold: true, price: 5 },
+        {
+          id: 'size',
+          sku: 'S',
+          canBeSold: true,
+          price: 42,
+          attributes: [{ name: 'Talla', value: '42' }],
+        },
+        {
+          id: 'capacity',
+          sku: 'G',
+          canBeSold: true,
+          price: 256,
+          attributes: [{ name: 'Capacidad', value: '256 GB' }],
+        },
+        {
+          id: 'fraction',
+          sku: 'F',
+          canBeSold: true,
+          price: 1000.5,
+          attributes: [{ name: 'Valor', value: '$1.000,50' }],
+        },
+        {
+          id: 'a',
+          sku: 'A',
+          canBeSold: true,
+          price: 50000,
+          attributes: [{ name: 'Valor', value: '$50.000' }],
+        },
+        {
+          id: 'b',
+          sku: 'B',
+          canBeSold: true,
+          price: 100000,
+          attributes: [{ name: 'Valor', value: '$100.000' }],
+        },
+        {
+          id: 'c',
+          sku: 'C',
+          canBeSold: true,
+          price: 150000,
+          attributes: [{ name: 'Color', value: 'Azul' }],
+        },
+      ],
+    });
+    vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
+    renderWithClient(<BuyerProductDetailPage />);
+    const radio = await screen.findByRole('radio', { name: 'Valor: $100.000' });
+    expect(radio.closest('label')?.textContent?.match(/100\.000/g)).toHaveLength(1);
+    expect(
+      screen.getByRole('radio', { name: 'Talla: 42' }).closest('label'),
+    ).toHaveTextContent('$42');
+    expect(
+      screen.getByRole('radio', { name: 'Capacidad: 256 GB' }).closest('label'),
+    ).toHaveTextContent('$256');
+    expect(
+      screen
+        .getByRole('radio', { name: 'Valor: $1.000,50' })
+        .closest('label')
+        ?.textContent?.match(/1\.000/g),
+    ).toHaveLength(1);
+    expect(
+      screen.getByRole('radio', { name: 'Color: Azul' }).closest('label'),
+    ).toHaveTextContent('$150.000');
   });
 });
