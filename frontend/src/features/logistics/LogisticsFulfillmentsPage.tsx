@@ -260,7 +260,7 @@ export function LogisticsFulfillmentsPage() {
           }
           className={`rounded-none border p-4 text-left transition-colors ${
             statusFilter === FulfillmentStatus.PendingPack
-              ? 'border-warning bg-warning/10'
+              ? 'border-brand bg-surface ring-brand ring-1'
               : 'border-border bg-surface hover:border-warning/50'
           }`}
         >
@@ -286,7 +286,7 @@ export function LogisticsFulfillmentsPage() {
           }
           className={`rounded-none border p-4 text-left transition-colors ${
             statusFilter === FulfillmentStatus.Packed
-              ? 'border-brand bg-brand/10'
+              ? 'border-brand bg-surface ring-brand ring-1'
               : 'border-border bg-surface hover:border-brand/50'
           }`}
         >
@@ -312,7 +312,7 @@ export function LogisticsFulfillmentsPage() {
           }
           className={`rounded-none border p-4 text-left transition-colors ${
             statusFilter === FulfillmentStatus.Dispatched
-              ? 'border-brand bg-brand/10'
+              ? 'border-brand bg-surface ring-brand ring-1'
               : 'border-border bg-surface hover:border-brand/50'
           }`}
         >
@@ -338,7 +338,7 @@ export function LogisticsFulfillmentsPage() {
           }
           className={`rounded-none border p-4 text-left transition-colors ${
             statusFilter === FulfillmentStatus.Delivered
-              ? 'border-success/60 bg-success/10'
+              ? 'border-brand bg-surface ring-brand ring-1'
               : 'border-border bg-surface hover:border-success/40'
           }`}
         >
@@ -423,7 +423,7 @@ export function LogisticsFulfillmentsPage() {
                       <TableRow
                         key={ful.id}
                         className={
-                          isPendingPack ? 'bg-warning/5 hover:bg-warning/10' : undefined
+                          isPendingPack ? 'border-l-warning border-l-2' : undefined
                         }
                       >
                         <TableCell className="text-foreground px-4 py-4 font-mono font-semibold">
@@ -447,24 +447,20 @@ export function LogisticsFulfillmentsPage() {
                           </div>
                         </TableCell>
                         <TableCell className="px-4 py-4">
-                          <Badge
-                            variant="outline"
-                            className={`font-mono text-xs ${
+                          <span
+                            className={`text-sm ${
                               ful.status === FulfillmentStatus.PendingPack
-                                ? 'border-warning/50 text-warning bg-warning/15 font-semibold'
+                                ? 'text-warning font-semibold'
                                 : ful.status === FulfillmentStatus.Packed ||
                                     ful.status === FulfillmentStatus.Dispatched
-                                  ? 'border-brand/40 text-brand bg-brand/10'
+                                  ? 'text-brand'
                                   : ful.status === FulfillmentStatus.Delivered
-                                    ? 'border-success/40 text-success bg-success/10'
-                                    : 'border-destructive/30 text-destructive bg-destructive/10'
+                                    ? 'text-success'
+                                    : 'text-destructive'
                             }`}
                           >
-                            {isPendingPack && (
-                              <span className="bg-warning mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full" />
-                            )}
                             {statusName}
-                          </Badge>
+                          </span>
                         </TableCell>
                         <TableCell numeric className="px-4 py-4">
                           <div className="inline-flex items-center justify-end gap-2">
@@ -473,7 +469,7 @@ export function LogisticsFulfillmentsPage() {
                                 type="button"
                                 onClick={() => void handleQuickPack(ful.id)}
                                 disabled={packMutation.isPending}
-                                className="border-warning/40 bg-warning/10 text-2xs text-warning hover:bg-warning hover:text-primary-foreground min-h-7 rounded-full border px-3 py-1.5 font-mono font-semibold transition-colors"
+                                className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:outline-brand min-h-9 rounded-md px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                               >
                                 Empacar
                               </button>
@@ -483,7 +479,7 @@ export function LogisticsFulfillmentsPage() {
                                 type="button"
                                 onClick={() => void handleQuickDispatch(ful.id)}
                                 disabled={dispatchMutation.isPending}
-                                className="border-brand/40 bg-brand/10 text-2xs text-brand hover:bg-brand hover:text-primary-foreground min-h-7 rounded-full border px-3 py-1.5 font-mono font-semibold transition-colors"
+                                className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:outline-brand min-h-9 rounded-md px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                               >
                                 Despachar
                               </button>
@@ -493,7 +489,7 @@ export function LogisticsFulfillmentsPage() {
                                 type="button"
                                 onClick={() => void handleQuickDeliver(ful.id)}
                                 disabled={deliverMutation.isPending}
-                                className="border-success/40 bg-success/10 text-2xs text-success hover:bg-success hover:text-primary-foreground min-h-7 rounded-full border px-3 py-1.5 font-mono font-semibold transition-colors"
+                                className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:outline-brand min-h-9 rounded-md px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                               >
                                 Certificar Entrega
                               </button>

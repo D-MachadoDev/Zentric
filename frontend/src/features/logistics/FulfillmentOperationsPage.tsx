@@ -218,12 +218,12 @@ export function FulfillmentOperationsPage({
                 variant="outline"
                 className={`font-mono text-xs ${
                   fulfillment.status === FulfillmentStatus.PendingPack
-                    ? 'border-warning/40 text-warning bg-warning/10'
+                    ? 'text-warning bg-surface border-transparent'
                     : fulfillment.status === FulfillmentStatus.Packed ||
                         fulfillment.status === FulfillmentStatus.Dispatched
-                      ? 'border-brand/40 text-brand bg-brand/10'
+                      ? 'text-brand bg-surface border-transparent'
                       : fulfillment.status === FulfillmentStatus.Delivered
-                        ? 'border-success/40 text-success bg-success/10'
+                        ? 'text-success bg-surface border-transparent'
                         : 'border-destructive/30 text-destructive bg-destructive/10'
                 }`}
               >

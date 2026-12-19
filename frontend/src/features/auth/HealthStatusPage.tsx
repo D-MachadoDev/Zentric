@@ -1,13 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Logo,
-  Skeleton,
-} from '@zentric/ui';
+import { Alert, AlertDescription, AlertTitle, Button, Logo, Skeleton } from '@zentric/ui';
 import {
   Activity,
   AlertTriangle,
@@ -46,24 +38,24 @@ export function HealthStatusPage() {
     switch (status) {
       case 'healthy':
         return (
-          <Badge className="bg-success/15 text-success border-success/30 flex items-center gap-1.5 px-3 py-1 text-xs font-semibold tabular-nums">
+          <span className="text-success flex items-center gap-1.5 text-sm font-semibold tabular-nums">
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
             OPERACIONAL (HEALTHY)
-          </Badge>
+          </span>
         );
       case 'degraded':
         return (
-          <Badge className="bg-warning/15 text-warning border-warning/30 flex items-center gap-1.5 px-3 py-1 text-xs font-semibold tabular-nums">
+          <span className="text-warning flex items-center gap-1.5 text-sm font-semibold tabular-nums">
             <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
             DEGRADADO (DEGRADED)
-          </Badge>
+          </span>
         );
       default:
         return (
-          <Badge className="bg-destructive/15 text-destructive border-destructive/30 flex items-center gap-1.5 px-3 py-1 text-xs font-semibold tabular-nums">
+          <span className="text-destructive flex items-center gap-1.5 text-sm font-semibold tabular-nums">
             <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
             FUERA DE LÍNEA (UNHEALTHY)
-          </Badge>
+          </span>
         );
     }
   };
@@ -71,16 +63,13 @@ export function HealthStatusPage() {
   const getDbBadge = (dbStatus: string | undefined) => {
     const isUp = dbStatus === 'up';
     return (
-      <Badge
-        variant="outline"
+      <span
         className={`px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
-          isUp
-            ? 'border-success/30 text-success bg-success/10'
-            : 'border-destructive/30 text-destructive bg-destructive/10'
+          isUp ? 'text-success' : 'text-destructive'
         }`}
       >
         {isUp ? 'CONECTADO (UP)' : 'DESCONECTADO (DOWN)'}
-      </Badge>
+      </span>
     );
   };
 
@@ -238,12 +227,7 @@ export function HealthStatusPage() {
                       Dispatcher CQRS
                     </span>
                   </div>
-                  <Badge
-                    variant="outline"
-                    className="border-success/30 text-success bg-success/10 text-xs font-semibold"
-                  >
-                    ACTIVO
-                  </Badge>
+                  <span className="text-success text-xs font-semibold">ACTIVO</span>
                 </div>
                 <p className="text-foreground-muted text-xs leading-relaxed">
                   Validaciones FluentValidation en pipeline antes de alcanzar los handlers
@@ -263,12 +247,9 @@ export function HealthStatusPage() {
                       Timeout Service
                     </span>
                   </div>
-                  <Badge
-                    variant="outline"
-                    className="border-info/30 text-info bg-info/10 text-xs font-semibold tabular-nums"
-                  >
+                  <span className="text-info text-xs font-semibold tabular-nums">
                     15 MIN RECOVERY
-                  </Badge>
+                  </span>
                 </div>
                 <p className="text-foreground-muted text-xs leading-relaxed">
                   Barrido de carritos y recuperación de stock vencido con protección

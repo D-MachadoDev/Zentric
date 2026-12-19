@@ -427,7 +427,7 @@ export function SellerInventoryPage() {
           )}
 
           {tableSuccess && (
-            <Alert className="border-success/40 bg-success/10 text-success rounded-none">
+            <Alert className="border-border bg-surface text-success rounded-none">
               <CheckCircle2 className="text-success h-4 w-4 shrink-0" />
               <AlertDescription className="text-xs">{tableSuccess}</AlertDescription>
             </Alert>
@@ -474,7 +474,7 @@ export function SellerInventoryPage() {
                     setPage(1);
                   }}
                   aria-label="Filtrar por bodega"
-                  className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 w-full truncate rounded-full border px-3.5 py-2 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
+                  className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand w-full truncate rounded-full border px-3.5 py-2 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
                 >
                   <option value="All">Todas las bodegas</option>
                   {allWarehouses.map((w: Warehouse) => (
@@ -495,7 +495,7 @@ export function SellerInventoryPage() {
                     setStockLevelFilter(e.target.value as StockLevelFilter);
                     setPage(1);
                   }}
-                  className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 w-full truncate rounded-full border px-3.5 py-2 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
+                  className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand w-full truncate rounded-full border px-3.5 py-2 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
                 >
                   <option value="All">Stock: Todos</option>
                   <option value="available">Con stock (&gt; 0)</option>
@@ -761,7 +761,7 @@ export function SellerInventoryPage() {
             )}
 
             {formSuccess && (
-              <Alert className="border-success/40 bg-success/10 text-success rounded-none">
+              <Alert className="border-border bg-surface text-success rounded-none">
                 <CheckCircle2 className="text-success h-4 w-4" />
                 <AlertDescription className="text-xs sm:text-sm">
                   {formSuccess}
@@ -782,7 +782,7 @@ export function SellerInventoryPage() {
                   value={effectiveVariantId}
                   onChange={(e) => setTargetVariantId(e.target.value)}
                   aria-label="Seleccionar variante de producto"
-                  className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 h-11 w-full rounded-lg border px-3 py-2.5 text-xs focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
+                  className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand h-11 w-full rounded-lg border px-3 py-2.5 text-xs focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
                 >
                   <option value="">-- Seleccionar Variante --</option>
                   {allProductVariants.map((item) => (
@@ -823,7 +823,7 @@ export function SellerInventoryPage() {
                   value={effectiveWarehouseId}
                   onChange={(e) => setTargetWarehouseId(e.target.value)}
                   aria-label="Seleccionar bodega de recepción"
-                  className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 h-11 w-full rounded-lg border px-3 py-2.5 text-xs focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
+                  className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand h-11 w-full rounded-lg border px-3 py-2.5 text-xs focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
                 >
                   <option value="">-- Seleccionar Bodega --</option>
                   {activeWarehouses.map((w: Warehouse) => (

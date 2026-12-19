@@ -204,7 +204,7 @@ export function LoginPage() {
       return (
         <div
           role="status"
-          className="border-success/25 bg-success/10 text-success flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs"
+          className="text-success flex items-center gap-2.5 py-2.5 text-sm"
         >
           <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           <div className="leading-snug">
@@ -228,7 +228,7 @@ export function LoginPage() {
             <div className="mb-2">
               <Link
                 to="/buyer/cart"
-                className="border-success/30 bg-success/10 text-success hover:border-success/50 focus-visible:ring-brand/30 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                className="border-border bg-surface text-brand hover:bg-surface-muted focus-visible:ring-brand inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
               >
                 <ShoppingBag className="size-3.5" aria-hidden="true" />
                 <span>{guestItemCount} ítem(s) en tu carrito</span>
@@ -261,7 +261,7 @@ export function LoginPage() {
           {submitError && (
             <div
               role="alert"
-              className="border-destructive/25 bg-destructive/10 text-destructive flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs dark:text-red-400"
+              className="text-destructive flex items-start gap-2.5 py-2 text-sm"
             >
               <AlertCircle className="size-4 shrink-0" />
               <span className="leading-snug">{submitError}</span>

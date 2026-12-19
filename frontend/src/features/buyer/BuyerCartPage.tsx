@@ -357,10 +357,9 @@ export function BuyerCartPage() {
                         </h2>
                       )}
 
-                      {/* Señal de inventario: Punto verde 'Bodega Central · Despacho Confirmado' */}
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                        <span className="size-2 shrink-0 animate-pulse rounded-full bg-emerald-500" />
-                        <span>Bodega Central · Despacho Confirmado</span>
+                      <div className="text-foreground-muted flex items-center gap-1.5 text-xs font-medium">
+                        <ShoppingBag className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span>En el carrito</span>
                       </div>
 
                       {/* Detalle técnico/legal / SKU */}

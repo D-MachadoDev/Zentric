@@ -316,7 +316,7 @@ export function SellerFulfillmentsPage() {
       </div>
 
       {ghostSuccess && (
-        <Alert className="border-brand/40 bg-brand/10 text-brand">
+        <Alert className="border-border bg-surface text-success">
           <CheckCircle2 className="text-brand h-4 w-4" />
           <AlertDescription className="text-xs">{ghostSuccess}</AlertDescription>
         </Alert>
@@ -344,7 +344,7 @@ export function SellerFulfillmentsPage() {
                 setStatusFilter(e.target.value as 'All' | FulfillmentStatus)
               }
               aria-label="Filtrar por estado de despacho"
-              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todos los estados</option>
               {Object.values(FulfillmentStatus).map((status) => (
@@ -367,7 +367,7 @@ export function SellerFulfillmentsPage() {
               value={warehouseFilter}
               onChange={(e) => setWarehouseFilter(e.target.value)}
               aria-label="Filtrar por bodega de origen"
-              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todas las bodegas</option>
               {allWarehouses.map((w: Warehouse) => (
@@ -386,7 +386,7 @@ export function SellerFulfillmentsPage() {
                 )
               }
               aria-label="Filtrar por estado de guía"
-              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todas las guías</option>
               <option value="with-tracking">Con guía generada</option>
@@ -400,7 +400,7 @@ export function SellerFulfillmentsPage() {
                 setSortOrder(e.target.value as 'recent' | 'oldest' | 'most-packages')
               }
               aria-label="Ordenar despachos"
-              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="recent">Más recientes primero</option>
               <option value="oldest">Más antiguos primero</option>
@@ -587,7 +587,7 @@ export function SellerFulfillmentsPage() {
 
                 {selectedFulfillment.status === FulfillmentStatus.Dispatched && (
                   <div className="border-border bg-surface-muted/30 space-y-2 rounded-none border p-4 text-center">
-                    <Truck className="text-brand mx-auto h-6 w-6 animate-pulse" />
+                    <Truck aria-hidden="true" className="text-brand mx-auto h-6 w-6" />
                     <p className="text-foreground text-xs font-medium">
                       En Tránsito hacia el Comprador
                     </p>
