@@ -39,33 +39,31 @@
    ========================================================================== */
 
 :root {
-  /* --- Modo Claro "OLED Minimalist + Technical Emerald" --- */
-  --background: #ffffff; /* Lienzo blanco galería limpio */
-  --surface: #ffffff; /* Tarjeta nítida arquitectónica */
-  --surface-muted: #f4f4f5; /* Zinc 100 neutro, sin tonos beige ni ecru */
-  --surface-secondary: #fafafa; /* Zinc 50 para footers y barras secundarias */
-  --border: #e4e4e7; /* Zinc 200, borde arquitectónico nítido */
+  /* --- Modo claro --- */
+  --background: #f4f4f6;
+  --surface: #ffffff;
+  --surface-muted: #ebedf0;
+  --surface-secondary: #fafafa;
+  --border: #d4d4d8;
   --border-subtle: #f4f4f5; /* Divisorio interno Zinc 100 */
 
   /* Tipografía neutra (Zinc 950/500/400) */
-  --foreground: #09090b; /* Negro tinta Zinc 950 (19:1 contraste sobre blanco) */
-  --foreground-muted: #71717a; /* Zinc 500 texto secundario accesible */
-  --foreground-subtle: #a1a1aa; /* Zinc 400 subheadings y etiquetas */
+  --foreground: #09090b;
+  --foreground-muted: #52525b;
+  --foreground-subtle: #52525b;
 
   /* Estados de dominio */
-  --success: #059669; /* Esmeralda técnico para stock verificado en bodega */
-  --warning: #d97706;
+  --success: #047857;
+  --warning: #b45309;
   --danger: #dc2626;
   --info: #2563eb;
 
   /* Acento de marca y Botón Primario */
-  --brand: #09090b; /* Botón primario de compra negro sólido de alta gama */
-  --brand-strong: #18181b; /* Hover botón primario */
+  --brand: #111827;
+  --brand-strong: #000000;
 
   /* Texto sobre relleno de acento (botón primario) */
   --primary-foreground: #ffffff;
-
-  /* Acentos de Producto y Editorial */
   --accent-burgundy: #dc2626; /* Precios destacados y alertas */
   --accent-gold: #f59e0b; /* Estrellas doradas limpias */
   --action-badge: #09090b; /* Badge negro para carrito */
@@ -92,28 +90,28 @@
 }
 
 .dark {
-  /* --- Modo Oscuro "OLED Minimalist + Technical Emerald" --- */
-  --background: #000000; /* Negro OLED absoluto, contraste infinito */
-  --surface: #09090b; /* Zinc 950 tarjetas de producto */
-  --surface-muted: #18181b; /* Zinc 900 bloques teaser oscuros */
-  --surface-secondary: #0c0c0e; /* Deep zinc footers y barras */
-  --border: #27272a; /* Zinc 800 borde sutil */
+  /* --- Modo oscuro --- */
+  --background: #0e1116;
+  --surface: #161b22;
+  --surface-muted: #1f2630;
+  --surface-secondary: #12161c;
+  --border: #2b323d;
   --border-subtle: #18181b; /* Zinc 900 divisorio interno oscuro */
 
   /* Tipografía neutra (Zinc 50/400/500) */
-  --foreground: #fafafa; /* Zinc 50 blanco marfil */
-  --foreground-muted: #a1a1aa; /* Zinc 400 */
+  --foreground: #f4f4f5;
+  --foreground-muted: #a1a1aa;
   --foreground-subtle: #71717a; /* Zinc 500 */
 
-  --success: #10b981; /* Esmeralda luminoso para stock verificado en oscuro */
+  --success: #34d399;
   --warning: #fbbf24;
   --danger: #f87171;
   --info: #38bdf8;
 
   /* Acento de marca y Botón Primario */
-  --brand: #ffffff; /* Botón primario blanco puro de alta visibilidad */
-  --brand-strong: #e4e4e7; /* Hover botón primario */
-  --primary-foreground: #09090b; /* Texto oscuro sobre botón blanco */
+  --brand: #fafafa;
+  --brand-strong: #e4e4e7;
+  --primary-foreground: #0e1116;
 
   /* Acentos de Producto y Editorial */
   --accent-burgundy: #f87171; /* Badges oscuros */
@@ -151,10 +149,14 @@
   /* Vendedor — Estudio Violeta: gestion de catalogo (5.36-7.10:1 texto en claro) */
   --brand: #6d28d9;
   --brand-strong: #5b21b6;
+  --primary: var(--brand);
+  --ring: var(--brand);
 }
 .dark [data-role="seller"] {
   --brand: #a78bfa;
   --brand-strong: #c4b5fd;
+  --primary: var(--brand);
+  --ring: var(--brand);
 }
 
 [data-role="admin"] {
@@ -163,30 +165,42 @@
      más profundo (700), contenido y sin brillo neón. */
   --brand: #4338ca;
   --brand-strong: #3730a3;
+  --primary: var(--brand);
+  --ring: var(--brand);
 }
 .dark [data-role="admin"] {
   --brand: #818cf8;
   --brand-strong: #a5b4fc;
+  --primary: var(--brand);
+  --ring: var(--brand);
 }
 
 [data-role="logistics"] {
   /* Operador Logístico — Cian Operativo: colas y transito (4.95:1 texto en claro) */
   --brand: #0e7490;
   --brand-strong: #0a5c74;
+  --primary: var(--brand);
+  --ring: var(--brand);
 }
 .dark [data-role="logistics"] {
   --brand: #22d3ee;
   --brand-strong: #67e8f9;
+  --primary: var(--brand);
+  --ring: var(--brand);
 }
 
 [data-role="supervisor"] {
   /* Supervisor de Auditoría — Fucsia Forense: libro mayor (5.85:1 texto en claro) */
   --brand: #a21caf;
   --brand-strong: #86198f;
+  --primary: var(--brand);
+  --ring: var(--brand);
 }
 .dark [data-role="supervisor"] {
   --brand: #e879f9;
   --brand-strong: #f0abfc;
+  --primary: var(--brand);
+  --ring: var(--brand);
 }
 
 /* ============================================================================

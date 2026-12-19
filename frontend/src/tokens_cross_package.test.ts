@@ -64,8 +64,8 @@ import { describe, expect, it } from 'vitest';
 
 describe('Cross-Package Consumer Imports (@zentric/frontend -> @zentric/ui)', () => {
   it('successfully consumes tokens from @zentric/ui/tokens in frontend app', () => {
-    expect(colors.brand).toBe('#09090B');
-    expect(darkColors.brand).toBe('#FFFFFF');
+    expect(colors.brand).toBe('#111827');
+    expect(darkColors.brand).toBe('#FAFAFA');
     expect(roleAccents.seller.light.brand).toBe('#6D28D9');
     expect(neutralScale[50]).toBe('#F8F9FA');
     expect(brandScales.buyer[500]).toBeDefined();
@@ -107,7 +107,7 @@ describe('Cross-Package Consumer Imports (@zentric/frontend -> @zentric/ui)', ()
   });
 
   it('successfully consumes re-exported tokens from @zentric/ui root in frontend app', () => {
-    expect(rootColors.brand).toBe('#09090B');
+    expect(rootColors.brand).toBe('#111827');
     expect(rootTypography.mono).toContain('Geist Variable');
     expect(rootSpacing[2.5]).toBe('10px');
     expect(rootRadii.full).toBe(9999);

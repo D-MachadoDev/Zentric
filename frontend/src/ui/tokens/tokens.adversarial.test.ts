@@ -136,7 +136,7 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
           `Dark ${role} on card`,
         ).toBeGreaterThanOrEqual(4.5);
         expect(
-          wcagContrastRatio('#121110', brand),
+          wcagContrastRatio('#0E1116', brand),
           `Ink text on dark ${role} fill`,
         ).toBeGreaterThanOrEqual(4.5);
       }
@@ -201,15 +201,15 @@ describe('Empirical Adversarial Challenge Suite: Design Tokens M2', () => {
         );
       }
 
-      // Exemption: Light canvas and surface are crisp gallery white #FFFFFF, and subheading kicker is #A1A1AA
-      expect(colors.background).toBe('#FFFFFF');
+      // Canvas and surface use distinct neutral layers.
+      expect(colors.background).toBe('#F4F4F6');
       expect(colors.surface).toBe('#FFFFFF');
-      expect(colors.foregroundSubtle).toBe('#A1A1AA');
+      expect(colors.foregroundSubtle).toBe('#52525B');
     });
 
-    it('3.2 OLED Minimalist adopts pure black #000000 in dark mode and white #FFFFFF in light mode (§9)', () => {
-      expect(darkColors.background.toLowerCase()).toBe('#000000');
-      expect(colors.background.toLowerCase()).toBe('#ffffff');
+    it('3.2 Canvas colors retain depth in both modes', () => {
+      expect(darkColors.background.toLowerCase()).toBe('#0e1116');
+      expect(colors.background.toLowerCase()).toBe('#f4f4f6');
       expect(colors.surface.toLowerCase()).toBe('#ffffff');
     });
 
