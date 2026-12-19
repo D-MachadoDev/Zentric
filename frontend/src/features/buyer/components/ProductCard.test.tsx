@@ -105,11 +105,11 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
 
     // Metadatos de categoría y disponibilidad
     expect(screen.getByText('Físico')).toBeInTheDocument();
-    expect(screen.getByText('Disponible')).toBeInTheDocument();
+    expect(screen.queryByText('Disponible')).not.toBeInTheDocument();
 
-    // Precio sans-serif limpio en una sola línea sin decimales ni IVA incl.
-    expect(screen.getByText(/\$ 1\.300/)).toBeInTheDocument();
-    expect(screen.getByText('COP')).toBeInTheDocument();
+    // Preserve the amount and currency returned by the API.
+    expect(screen.getByText(/\$ 1\.299,99/)).toBeInTheDocument();
+    expect(screen.getByText('USD')).toBeInTheDocument();
 
     // Botón de agregar al carrito de ancho completo
     const addButton = screen.getByRole('button', {
@@ -129,7 +129,7 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
     renderCard(<ProductCard product={unratedProduct} />);
 
     // Muestra "Sin reseñas" de forma honesta sin inventar calificaciones mock 4.9 o (128)
-    expect(screen.getByText(/Sin reseñas/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Sin reseñas/i)).not.toBeInTheDocument();
   });
 
   it('renderiza las imágenes del producto con optimización de carga diferida (loading="lazy" y decoding="async")', () => {
@@ -229,8 +229,9 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
 
     const { container } = renderCard(<ProductCard product={digitalProduct} />);
 
-    expect(screen.getByText('Entrega digital')).toBeInTheDocument();
+    expect(screen.getByText('Digital')).toBeInTheDocument();
+    expect(screen.queryByText('Entrega digital')).not.toBeInTheDocument();
     const dot = container.querySelector('span.bg-emerald-500');
-    expect(dot).toBeInTheDocument();
+    expect(dot).not.toBeInTheDocument();
   });
 });

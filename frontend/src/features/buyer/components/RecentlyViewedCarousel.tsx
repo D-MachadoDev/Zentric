@@ -1,6 +1,6 @@
 import { Button, Skeleton } from '@zentric/ui';
 import { ArrowRight, Clock } from 'lucide-react';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Product } from '../../../core';
 import { getDefaultSession, useRecentlyViewedQuery } from '../../../core';
 import { getRecentlyViewedProducts } from '../productImages';
@@ -46,11 +46,35 @@ export function RecentlyViewedCarousel({
   }, [data, hasActiveSession, isError, localHistory, maxItems]);
 
   const railRef = useRef<HTMLUListElement>(null);
+  const [scrollBounds, setScrollBounds] = useState({
+    left: false,
+    right: false,
+    overflow: false,
+  });
+  const hasProducts = products.length > 0;
+  useEffect(() => {
+    if (!hasProducts) return;
+    const rail = railRef.current;
+    if (!rail) return;
+    const update = () =>
+      setScrollBounds({
+        left: rail.scrollLeft > 1,
+        right: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1,
+        overflow: rail.scrollWidth > rail.clientWidth + 1,
+      });
+    update();
+    rail.addEventListener('scroll', update);
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(rail);
+    return () => {
+      rail.removeEventListener('scroll', update);
+      observer?.disconnect();
+    };
+  }, [hasProducts]);
   const scrollStep = (direction: -1 | 1) => {
     railRef.current?.scrollBy({ left: direction * SCROLL_STEP_PX, behavior: 'smooth' });
   };
-
-  const hasProducts = products.length > 0;
 
   if (!isLoading && !isError && !hasProducts) {
     return null;
@@ -63,7 +87,7 @@ export function RecentlyViewedCarousel({
           <Clock className="text-brand h-5 w-5" aria-hidden="true" />
           <h2 className="text-foreground text-lg font-bold sm:text-xl">{title}</h2>
         </div>
-        {hasProducts && (
+        {hasProducts && scrollBounds.overflow && (
           <div className="hidden items-center gap-2 sm:flex">
             <Button
               type="button"
@@ -71,6 +95,7 @@ export function RecentlyViewedCarousel({
               size="icon-sm"
               className="rounded-full"
               aria-label="Desplazar a la izquierda"
+              disabled={!scrollBounds.left}
               onClick={() => scrollStep(-1)}
             >
               <ArrowRight className="h-4 w-4 rotate-180" aria-hidden="true" />
@@ -81,6 +106,7 @@ export function RecentlyViewedCarousel({
               size="icon-sm"
               className="rounded-full"
               aria-label="Desplazar a la derecha"
+              disabled={!scrollBounds.right}
               onClick={() => scrollStep(1)}
             >
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

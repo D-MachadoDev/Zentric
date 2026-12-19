@@ -1,383 +1,114 @@
 import { Skeleton } from '@zentric/ui';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Category } from '../../../core';
-
-interface CategoryMeta {
-  image: string;
-  bg: string;
-}
-
-/**
- * Mapeo de fotografía de producto por categoría canónica del catálogo.
- */
-const CATEGORY_META_MAP: Record<string, CategoryMeta> = {
-  // 1. Tecnología
-  tecnologia: {
-    image:
-      'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-zinc-100 dark:bg-zinc-900',
-  },
-  computacion: {
-    image:
-      'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-zinc-100 dark:bg-zinc-900',
-  },
-  laptops: {
-    image:
-      'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-zinc-100 dark:bg-zinc-900',
-  },
-  electronica: {
-    image:
-      'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-zinc-100 dark:bg-zinc-900',
-  },
-
-  // 2. Audio Pro
-  audio: {
-    image:
-      'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#EFF4FA] dark:bg-sky-950/40',
-  },
-  sonido: {
-    image:
-      'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#EFF4FA] dark:bg-sky-950/40',
-  },
-  perifericos: {
-    image:
-      'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#EFF4FA] dark:bg-sky-950/40',
-  },
-
-  // 3. Hogar & Confort
-  hogar: {
-    image:
-      'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#F5F2EC] dark:bg-amber-950/40',
-  },
-  confort: {
-    image:
-      'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#F5F2EC] dark:bg-amber-950/40',
-  },
-
-  // 4. Moda & Calzado
-  moda: {
-    image:
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#FDEDEC] dark:bg-red-950/40',
-  },
-  calzado: {
-    image:
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#FDEDEC] dark:bg-red-950/40',
-  },
-  sneakers: {
-    image:
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#FDEDEC] dark:bg-red-950/40',
-  },
-
-  // 5. Deportes
-  deportes: {
-    image:
-      'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#EBF5FB] dark:bg-blue-950/40',
-  },
-  fitness: {
-    image:
-      'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#EBF5FB] dark:bg-blue-950/40',
-  },
-
-  // 6. Café & Despensa
-  supermercado: {
-    image:
-      'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#FEF9E7] dark:bg-yellow-950/40',
-  },
-  cafe: {
-    image:
-      'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#FEF9E7] dark:bg-yellow-950/40',
-  },
-  despensa: {
-    image:
-      'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#FEF9E7] dark:bg-yellow-950/40',
-  },
-
-  // 7. Servicios Digitales
-  digital: {
-    image:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#F4ECF7] dark:bg-purple-950/40',
-  },
-  suscripciones: {
-    image:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#F4ECF7] dark:bg-purple-950/40',
-  },
-
-  // 8. Belleza & Cuidado
-  belleza: {
-    image:
-      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#FDF2E9] dark:bg-rose-950/40',
-  },
-  cuidado: {
-    image:
-      'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#FDF2E9] dark:bg-rose-950/40',
-  },
-
-  // 9. Oficina & Papelería
-  oficina: {
-    image:
-      'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#EAECEE] dark:bg-slate-900',
-  },
-  papeleria: {
-    image:
-      'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-[#EAECEE] dark:bg-slate-900',
-  },
-
-  // 10. Varios & Novedades
-  otros: {
-    image:
-      'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-zinc-100 dark:bg-zinc-900',
-  },
-  varios: {
-    image:
-      'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-zinc-100 dark:bg-zinc-900',
-  },
-  novedades: {
-    image:
-      'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?w=200&auto=format&fit=crop&q=80',
-    bg: 'bg-zinc-100 dark:bg-zinc-900',
-  },
-};
-
-const DEFAULT_CATEGORY_META: CategoryMeta = {
-  image:
-    'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?w=200&auto=format&fit=crop&q=80',
-  bg: 'bg-zinc-100 dark:bg-zinc-900',
-};
-
-function getCategoryMeta(nameOrId: string): CategoryMeta {
-  const norm = nameOrId.toLowerCase().trim();
-  for (const [key, meta] of Object.entries(CATEGORY_META_MAP)) {
-    if (norm.includes(key)) return meta;
-  }
-  return DEFAULT_CATEGORY_META;
-}
-
-const CANONICAL_CATEGORIES: Category[] = [
-  { id: 'tecnologia', name: 'Tecnología', productCount: 420 },
-  { id: 'audio', name: 'Audio Pro', productCount: 180 },
-  { id: 'hogar', name: 'Hogar & Confort', productCount: 230 },
-  { id: 'moda', name: 'Moda & Calzado', productCount: 310 },
-  { id: 'deportes', name: 'Deportes', productCount: 140 },
-  { id: 'supermercado', name: 'Café & Despensa', productCount: 95 },
-  { id: 'belleza', name: 'Belleza & Cuidado', productCount: 165 },
-  { id: 'oficina', name: 'Oficina & Papelería', productCount: 120 },
-  { id: 'digital', name: 'Servicios Digitales', productCount: 60 },
-  { id: 'otros', name: 'Varios & Novedades', productCount: 110 },
-];
 
 export interface CategoryCircleRailProps {
   categories: Category[];
   selectedCategory?: string;
   onSelectCategory: (categoryId: string) => void;
-  onViewAll?: () => void;
   isLoading?: boolean;
 }
 
-/**
- * Riel de Categorías Circulares con Layout Adaptativo de 3 Estados (PLAN.md §6.2.4):
- * - Estado 1 (1 categoría): Micro-banner de colección activa especializada.
- * - Estado 2 (2 a 4 categorías): Flex balanceado y centrado simétricamente sin flechas de scroll.
- * - Estado 3 (5 o más categorías): Riel horizontal con scroll snap y flechas flotantes.
- */
 export function CategoryCircleRail({
   categories,
   selectedCategory,
   onSelectCategory,
-  onViewAll: _onViewAll,
   isLoading,
 }: CategoryCircleRailProps) {
-  const railRef = useRef<HTMLDivElement>(null);
-
-  if (isLoading) {
-    return (
-      <section
-        aria-label="Explorar por Categorías"
-        className="mb-1 w-full pt-0 pb-1 sm:mb-2"
-      >
-        <div className="mb-2 flex items-center justify-between">
-          <Skeleton className="h-6 w-44 rounded-md sm:h-7" />
-          <Skeleton className="hidden h-4 w-40 rounded-md sm:block" />
-        </div>
-        <div className="no-scrollbar -mx-4 flex items-center gap-3 overflow-x-auto scroll-smooth px-4 py-1 sm:mx-0 sm:gap-4 sm:px-0 lg:gap-5">
-          {Array.from({ length: 10 }, (_, i) => `category-circle-skeleton-${i}`).map(
-            (key) => (
-              <div
-                key={key}
-                data-testid="category-circle-skeleton"
-                className="flex shrink-0 flex-col items-center p-1"
-              >
-                <Skeleton className="size-16 rounded-full bg-slate-200 sm:size-20 dark:bg-zinc-800" />
-                <Skeleton className="mt-2 h-3.5 w-16 rounded-md sm:h-4 sm:w-20" />
-              </div>
-            ),
-          )}
-        </div>
-      </section>
+  const rail = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  useEffect(() => {
+    const element = rail.current;
+    if (
+      isLoading ||
+      !categories.length ||
+      !element ||
+      typeof ResizeObserver === 'undefined'
+    )
+      return;
+    const observer = new ResizeObserver(() =>
+      setOverflow(element.scrollWidth > element.clientWidth),
     );
-  }
-
-  // Estado 1: Exactamente 1 categoría -> Micro-banner de colección activa especializada
-  if (categories && categories.length === 1) {
-    const singleCat = categories[0];
-    if (!singleCat) return null;
-    const count = singleCat.productCount ?? 0;
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [categories, isLoading]);
+  if (isLoading)
     return (
-      <section aria-label="Explorar por Categorías" className="mb-2 w-full pt-0 pb-1">
-        <div className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-4 py-2.5 text-xs text-zinc-900 dark:text-zinc-100">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span className="font-semibold">
-              Explorando catálogo especializado: {singleCat.name}
-            </span>
-          </div>
-          <span className="text-zinc-500 dark:text-zinc-400">
-            {count > 0 ? `${count} referencias disponibles` : 'Disponibilidad inmediata'}
-          </span>
-        </div>
-      </section>
+      <div className="flex gap-2 overflow-hidden" aria-busy="true">
+        {Array.from({ length: 10 }, (_, i) => `category-${i}`).map((key) => (
+          <Skeleton
+            key={key}
+            data-testid="category-circle-skeleton"
+            className="h-11 w-32 shrink-0 rounded-lg"
+          />
+        ))}
+      </div>
     );
-  }
-
-  const itemsToRender =
-    categories && categories.length > 1 ? categories : CANONICAL_CATEGORIES;
-
-  const totalCount = itemsToRender.reduce((acc, cat) => acc + (cat.productCount ?? 0), 0);
-  const subtitleText =
-    totalCount > 0
-      ? `${totalCount.toLocaleString('es-CO')} referencias con stock inmediato`
-      : 'Disponibilidad inmediata';
-
-  const isCompactLayout = itemsToRender.length >= 2 && itemsToRender.length <= 4;
-  const hasActiveCategory = Boolean(selectedCategory && selectedCategory !== 'all');
-
-  const scrollStep = (direction: -1 | 1) => {
-    railRef.current?.scrollBy({ left: direction * 240, behavior: 'smooth' });
-  };
-
+  if (!categories.length) return null;
+  const count = categories.every((c) => c.productCount != null)
+    ? categories.reduce((sum, c) => sum + (c.productCount ?? 0), 0)
+    : null;
+  const control =
+    'bg-surface border-border grid size-9 cursor-pointer place-items-center rounded-lg border hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand';
   return (
-    <section
-      aria-label="Explorar por Categorías"
-      className="group/rail relative mb-1 w-full pt-0 pb-1 sm:mb-2"
-    >
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold tracking-tight text-zinc-900 sm:text-lg dark:text-white">
-            Explorar por Categoría
-          </h2>
-          <span className="sr-only">Categorías Principales</span>
-        </div>
-        <div className="flex items-center gap-3">
-          {hasActiveCategory && (
+    <section aria-label="Explorar por Categorías" className="py-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-bold tracking-tight">Categorías Principales</h2>
+        {count !== null && (
+          <span className="text-foreground-muted text-xs">
+            {count} {count === 1 ? 'referencia' : 'referencias'}
+          </span>
+        )}
+        {selectedCategory && selectedCategory !== 'all' && (
+          <button
+            type="button"
+            onClick={() => onSelectCategory('all')}
+            className="focus-visible:outline-brand min-h-9 cursor-pointer text-sm underline focus-visible:outline-2"
+          >
+            Ver todas
+          </button>
+        )}
+        {categories.length >= 5 && (
+          <div className={overflow ? 'ml-auto hidden gap-2 lg:flex' : 'hidden'}>
             <button
               type="button"
-              onClick={() => (_onViewAll ? _onViewAll() : onSelectCategory('all'))}
-              className="cursor-pointer text-xs font-semibold text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+              aria-label="Desplazar categorías a la izquierda"
+              className={control}
+              onClick={() => rail.current?.scrollBy({ left: -240 })}
             >
-              Ver todas
+              <ChevronLeft size={16} />
             </button>
-          )}
-          <span className="hidden text-xs font-medium text-zinc-600 sm:inline dark:text-zinc-400">
-            {subtitleText}
-          </span>
-        </div>
+            <button
+              type="button"
+              aria-label="Desplazar categorías a la derecha"
+              className={control}
+              onClick={() => rail.current?.scrollBy({ left: 240 })}
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        )}
       </div>
-
-      <div className="relative">
-        {/* Flecha Flotante Izquierda Desktop (solo en modo riel >= 5) */}
-        {!isCompactLayout && (
-          <button
-            type="button"
-            onClick={() => scrollStep(-1)}
-            className="absolute top-9 -left-3.5 z-20 hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 opacity-0 shadow-md transition-all group-hover/rail:opacity-100 hover:bg-zinc-100 sm:top-10 lg:flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            aria-label="Desplazar categorías a la izquierda"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-        )}
-
-        <div
-          ref={railRef}
-          className={
-            isCompactLayout
-              ? 'no-scrollbar flex items-center justify-start gap-2.5 overflow-x-auto py-1'
-              : 'no-scrollbar -mx-4 flex items-center justify-start gap-2.5 overflow-x-auto scroll-smooth px-4 py-1 sm:mx-0 sm:px-0'
-          }
-        >
-          {itemsToRender.slice(0, 10).map((cat) => {
-            const isSelected = selectedCategory === cat.id;
-            const meta = getCategoryMeta(`${cat.id} ${cat.name}`);
-
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => onSelectCategory(isSelected ? 'all' : cat.id)}
-                className={`group focus-visible:ring-brand/30 flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 transition-all focus-visible:ring-2 focus-visible:outline-none ${
-                  isSelected
-                    ? 'border-brand bg-brand/5 text-foreground shadow-xs'
-                    : 'border-border bg-surface text-foreground hover:border-foreground/30 hover:bg-surface-muted/60'
-                }`}
-                aria-label={`Filtrar por categoría ${cat.name}`}
-              >
-                <div
-                  className={`relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-black/5 ${meta.bg}`}
-                >
-                  <img
-                    src={meta.image}
-                    alt={cat.name}
-                    loading="lazy"
-                    className="size-full rounded-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <span
-                  className={`text-xs whitespace-nowrap transition-colors ${
-                    isSelected ? 'font-semibold' : 'font-medium'
-                  }`}
-                >
-                  {cat.name}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Flecha Flotante Derecha Desktop (solo en modo riel >= 5) */}
-        {!isCompactLayout && (
-          <button
-            type="button"
-            onClick={() => scrollStep(1)}
-            className="absolute top-9 -right-3.5 z-20 hidden h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 opacity-0 shadow-md transition-all group-hover/rail:opacity-100 hover:bg-zinc-100 sm:top-10 lg:flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            aria-label="Desplazar categorías a la derecha"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        )}
+      <div ref={rail} className="mt-1 flex gap-2 overflow-x-auto p-1">
+        {categories.map((cat) => {
+          const selected = cat.id === selectedCategory;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              aria-label={`Filtrar por categoría ${cat.name}`}
+              aria-pressed={selected}
+              onClick={() => onSelectCategory(selected ? 'all' : cat.id)}
+              className={`focus-visible:outline-brand flex min-h-11 shrink-0 grow cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ${selected ? 'border-brand bg-brand text-primary-foreground' : 'bg-surface border-border hover:border-brand'}`}
+            >
+              <span className="whitespace-nowrap">{cat.name}</span>
+              {cat.productCount != null && (
+                <span className="text-xs tabular-nums">{cat.productCount}</span>
+              )}
+            </button>
+          );
+        })}
       </div>
     </section>
   );
