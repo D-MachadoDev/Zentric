@@ -43,7 +43,7 @@ jobs:
         working-directory: frontend
         run: pnpm install --frozen-lockfile
 
-      - name: Frontend ESLint check (changed files)
+      - name: Frontend Biome check (changed files)
         run: |
           BASE_REF="${{ github.event.pull_request.base.sha || github.event.before }}"
           if [ -z "$BASE_REF" ] || [ "$BASE_REF" = "0000000000000000000000000000000000000000" ]; then
@@ -53,7 +53,7 @@ jobs:
           if [ -n "$CHANGED" ]; then
             echo "Linting changed TS/TSX files:"
             echo "$CHANGED"
-            pnpm --dir frontend exec eslint --quiet $CHANGED
+            pnpm --dir frontend exec biome check $CHANGED
           else
             echo "No frontend source TS/TSX files changed."
           fi
