@@ -5,18 +5,7 @@ import { useState } from 'react';
 import type { Product } from '../../../core';
 import { getProductImageUrl, getProductImageUrls } from '../productImages';
 import { useFavorite } from '../useFavorite';
-import {
-  formatProductType,
-  type ProductAvailability,
-  resolveProductAvailability,
-} from './productPresentation';
-
-const AVAILABILITY: Record<ProductAvailability, { label: string; dot: string }> = {
-  'in-stock': { label: 'Disponible', dot: 'bg-emerald-500' },
-  'low-stock': { label: 'Stock limitado', dot: 'bg-amber-500' },
-  'out-of-stock': { label: 'Agotado', dot: 'bg-rose-500' },
-  digital: { label: 'Entrega digital', dot: 'bg-emerald-500' },
-};
+import { formatProductType, resolveProductAvailability } from './productPresentation';
 
 export interface ProductCardProps {
   product: Product;
@@ -35,16 +24,6 @@ export interface ProductCardProps {
   onAddToCart?: (product: Product) => Promise<void> | void;
 }
 
-/**
- * Tarjeta Universal Unificada de Producto:
- * Réplica fiel del prototipo interactivo `prototypes/buyer-marketplace-v2.html`:
- * - Marco de imagen de estudio con esquinas suaves.
- * - Botón de favoritos con corazón interactivo en esquina superior derecha.
- * - Píldora de categoría y disponibilidad 'Envío 24h' con punto esmeralda.
- * - Calificación real conectada sin datos mock (`product.averageRating`).
- * - Precio en Geist Mono tabular-nums con 'COP IVA incl.'.
- * - Botón 'Agregar' al pie de alta conversión.
- */
 export function ProductCard({
   product,
   variant = 'grid',
@@ -90,7 +69,7 @@ export function ProductCard({
     }
   };
 
-  const availability = AVAILABILITY[resolveProductAvailability(product)];
+  const availability = resolveProductAvailability(product);
   const imageUrls = getProductImageUrls(product);
   const primaryImageUrl = imageUrls[0] ?? getProductImageUrl(product);
   const secondaryImageUrl = imageUrls[1];
@@ -119,13 +98,13 @@ export function ProductCard({
           className ?? ''
         }`}
       >
-        <div className="border-border bg-surface-muted/30 relative size-16 shrink-0 overflow-hidden rounded-lg border">
+        <div className="bg-surface-muted/50 relative size-16 shrink-0 overflow-hidden rounded-md">
           <img
             src={primaryImageUrl}
             alt={product.name}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full object-contain p-1"
           />
         </div>
         <div className="min-w-0 flex-1 space-y-1">
@@ -134,7 +113,7 @@ export function ProductCard({
               {vendorName}
             </div>
           )}
-          <h4 className="text-foreground group-hover:text-brand line-clamp-1 text-xs font-semibold transition-colors">
+          <h4 className="text-foreground group-hover:text-brand text-xs font-semibold wrap-anywhere transition-colors">
             {product.name}
           </h4>
           <div className="text-foreground text-xs font-bold tabular-nums">
@@ -151,19 +130,19 @@ export function ProductCard({
 
   return (
     <article
-      className={`group border-border bg-surface hover:border-foreground/25 relative flex h-full flex-col justify-between rounded-xl border p-3 shadow-xs transition-all duration-200 ease-out hover:shadow-md ${containerClasses} ${
+      className={`group border-border bg-surface hover:border-foreground/25 relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-xl border motion-safe:transition-colors ${containerClasses} ${
         className ?? ''
       }`}
     >
       <div className="flex flex-1 flex-col">
         {/* Marco de Imagen de Estudio Cuadrado */}
-        <div className="border-border bg-surface-muted/40 relative mb-2.5 aspect-square w-full overflow-hidden rounded-lg border">
+        <div className="bg-surface-muted/50 relative aspect-square w-full overflow-hidden">
           {/* Botón de Favoritos (Corazón) circular en esquina superior derecha */}
           <button
             type="button"
             onClick={handleFavoriteClick}
             aria-label={isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
-            className={`absolute top-1.5 right-1.5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white/95 text-zinc-600 shadow-xs transition-colors hover:text-red-500 sm:top-2 sm:right-2 sm:h-9 sm:w-9 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-300 ${
+            className={`focus-visible:outline-brand absolute top-1.5 right-1.5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white/95 text-zinc-600 shadow-xs transition-colors hover:text-red-500 focus-visible:outline-2 sm:top-2 sm:right-2 sm:h-9 sm:w-9 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-300 ${
               isFavorite
                 ? 'border-red-200 text-red-500 dark:border-red-900/60 dark:text-red-500'
                 : ''
@@ -176,32 +155,18 @@ export function ProductCard({
             />
           </button>
 
-          {/* Badges Pill Flotantes en esquina superior izquierda */}
-          {resolveProductAvailability(product) === 'low-stock' && (
-            <div className="absolute top-1.5 left-1.5 z-10 max-w-[calc(100%-3.25rem)] sm:top-2 sm:left-2">
-              <span className="inline-block max-w-full truncate rounded-full bg-rose-700 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase shadow-sm">
-                Últimas unidades
-              </span>
-            </div>
-          )}
-
           {/* Enlace de imagen hacia el detalle con marca de agua institucional como fallback */}
           <Link
             to="/buyer/catalog/$productId"
             params={{ productId: product.id }}
-            className="block h-full w-full focus-visible:outline-none"
+            className="block h-full w-full"
             tabIndex={-1}
             aria-hidden="true"
           >
             {imageFailed ? (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-zinc-50 text-zinc-300 select-none dark:bg-zinc-900/50 dark:text-zinc-700">
-                <span className="text-xl font-bold tracking-tight opacity-40">
-                  zentric<span className="text-emerald-500">.</span>
-                </span>
-                <span className="text-[10px] font-medium tracking-wider text-zinc-400 uppercase dark:text-zinc-500">
-                  Fotografía de Estudio
-                </span>
-              </div>
+              <span className="text-foreground-muted grid size-full place-items-center text-xs">
+                Sin imagen
+              </span>
             ) : (
               <img
                 src={primaryImageUrl}
@@ -209,7 +174,7 @@ export function ProductCard({
                 loading="lazy"
                 decoding="async"
                 onError={() => setImageFailed(true)}
-                className={`h-full w-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105 ${
+                className={`size-full object-cover object-center motion-safe:transition-[scale,opacity] motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-103 ${
                   secondaryImageUrl ? 'group-hover:opacity-0' : ''
                 }`}
               />
@@ -221,40 +186,30 @@ export function ProductCard({
                 loading="lazy"
                 decoding="async"
                 aria-hidden="true"
-                className="absolute inset-0 m-auto h-full w-full object-cover object-center opacity-0 transition-all duration-300 ease-out group-hover:scale-105 group-hover:opacity-100"
+                className="absolute inset-0 size-full object-cover object-center opacity-0 group-hover:opacity-100 motion-safe:transition-[scale,opacity] motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-103"
               />
             )}
           </Link>
         </div>
 
-        {/* Metadatos superiores: Categoría / Tipo + Disponibilidad */}
-        <div className="mb-1.5 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
-          <span className="text-foreground-muted max-w-full truncate font-medium">
-            {categoryTitle}
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
-            <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${availability.dot || 'bg-emerald-500'}`}
-            />
-            <span>{availability.label}</span>
-          </span>
-        </div>
+        <div className="px-2 pt-2 sm:px-4 sm:pt-3">
+          <p className="text-foreground-muted mb-1 truncate text-xs">
+            {availability === 'low-stock' ? 'Stock limitado' : categoryTitle}
+          </p>
 
-        {/* Título completo enlazado a la ficha (sin recortar nombres largos en móvil) */}
-        <Link
-          to="/buyer/catalog/$productId"
-          params={{ productId: product.id }}
-          className="focus-visible:ring-brand/30 block rounded focus-visible:ring-2 focus-visible:outline-none"
-        >
-          <h3 className="text-foreground hover:text-brand line-clamp-2 min-h-10 text-sm leading-snug font-semibold break-words transition-colors">
-            {product.name}
-          </h3>
-        </Link>
+          {/* Título completo enlazado a la ficha (sin recortar nombres largos en móvil) */}
+          <Link
+            to="/buyer/catalog/$productId"
+            params={{ productId: product.id }}
+            className="focus-visible:ring-brand block rounded focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            <h3 className="text-foreground hover:text-brand text-sm leading-snug font-semibold wrap-anywhere transition-colors">
+              {product.name}
+            </h3>
+          </Link>
 
-        {/* Calificación: Honesta y de altura fija */}
-        <div className="mt-1 flex h-5 items-center gap-1 text-xs">
-          {hasRating ? (
-            <>
+          {hasRating && (
+            <div className="mt-1 flex items-center gap-1 text-xs">
               <Star
                 className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
                 aria-hidden="true"
@@ -265,37 +220,29 @@ export function ProductCard({
               {productReviewCount !== undefined && productReviewCount > 0 && (
                 <span className="text-foreground-muted">({productReviewCount})</span>
               )}
-            </>
-          ) : (
-            <span className="text-foreground-muted flex items-center gap-1 text-xs">
-              <Star
-                className="text-foreground-muted/60 h-3 w-3 shrink-0"
-                aria-hidden="true"
-              />
-              Sin reseñas
-            </span>
+            </div>
           )}
         </div>
       </div>
 
       {/* Fila Inferior Anclada (mt-auto): Precio + Botón Agregar alineados */}
-      <div className="border-border mt-auto flex flex-col justify-end border-t pt-2.5">
-        <div className="mb-2 flex min-w-0 items-baseline gap-1 truncate">
-          <span className="text-foreground truncate font-sans text-base font-bold tracking-tight tabular-nums sm:text-lg">
-            $ {Math.round(product.price).toLocaleString('es-CO')}
+      <div className="mt-auto flex flex-col justify-end p-2 sm:px-4 sm:pb-4">
+        <div className="mb-2 flex min-w-0 flex-wrap items-baseline gap-1">
+          <span className="text-foreground font-sans text-lg font-bold tracking-tight wrap-anywhere tabular-nums sm:text-xl">
+            $ {product.price.toLocaleString('es-CO', { maximumFractionDigits: 2 })}
           </span>
           <span className="text-foreground-muted shrink-0 font-sans text-xs font-medium">
-            COP
+            {product.currency}
           </span>
         </div>
 
-        {resolveProductAvailability(product) === 'out-of-stock' ? (
+        {availability === 'out-of-stock' ? (
           <button
             type="button"
             disabled
             aria-disabled="true"
             aria-label={`Producto ${product.name} agotado`}
-            className="bg-surface-muted text-foreground-muted inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-1.5 overflow-hidden rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap opacity-75"
+            className="bg-surface-muted text-foreground-muted inline-flex h-10 w-full cursor-not-allowed items-center justify-center gap-1.5 overflow-hidden rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap opacity-75"
           >
             <span className="truncate">Agotado</span>
           </button>
@@ -311,7 +258,7 @@ export function ProductCard({
                   ? 'No fue posible agregar el producto'
                   : `Agregar ${product.name} al carrito`
             }
-            className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:ring-brand/30 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap shadow-xs transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+            className="bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-foreground inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
           >
             <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">

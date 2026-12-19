@@ -3,8 +3,7 @@ import { type Product, ProductType } from '../../../core';
 /**
  * Estado comercial con el que la vitrina del comprador comunica disponibilidad.
  *
- * Los productos digitales no dependen de inventario fisico (la entrega es
- * inmediata), asi que nunca se marcan como agotados. El umbral de escasez se
+ * La disponibilidad considera todas las variantes vendibles, incluso digitales. El umbral de escasez se
  * define una sola vez para que la grilla y el carrusel no cuenten distinto.
  */
 export type ProductAvailability = 'digital' | 'in-stock' | 'low-stock' | 'out-of-stock';
@@ -12,21 +11,23 @@ export type ProductAvailability = 'digital' | 'in-stock' | 'low-stock' | 'out-of
 const LOW_STOCK_THRESHOLD = 5;
 
 export function resolveProductAvailability(product: Product): ProductAvailability {
-  if (product.type === ProductType.Digital) {
-    return 'digital';
-  }
-
-  const availableStock = product.variants?.[0]?.availableStock;
-
-  if (availableStock === undefined) {
+  const variants = product.variants ?? [];
+  const sellable = variants.filter(
+    (variant) =>
+      variant.canBeSold &&
+      (variant.availableStock === undefined || variant.availableStock > 0),
+  );
+  if (variants.length > 0 && sellable.length === 0) return 'out-of-stock';
+  if (product.type === ProductType.Digital) return 'digital';
+  if (
+    sellable.some(
+      (variant) =>
+        variant.availableStock === undefined ||
+        variant.availableStock > LOW_STOCK_THRESHOLD,
+    )
+  )
     return 'in-stock';
-  }
-  if (availableStock === 0) {
-    return 'out-of-stock';
-  }
-  if (availableStock <= LOW_STOCK_THRESHOLD) {
-    return 'low-stock';
-  }
+  if (sellable.length > 0) return 'low-stock';
 
   return 'in-stock';
 }

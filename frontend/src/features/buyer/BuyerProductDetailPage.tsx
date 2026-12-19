@@ -3,7 +3,6 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-  Badge,
   Button,
   Input,
   RatingStars,
@@ -16,15 +15,9 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  FileCode,
   Heart,
-  Package,
-  RotateCcw,
-  ShieldCheck,
   ShoppingBag,
-  Truck,
   X,
-  Zap,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../app/providers/authContext';
@@ -443,41 +436,20 @@ export function BuyerProductDetailPage() {
       )}
 
       {/* ── 2. SECCIÓN PRINCIPAL ABOVE THE FOLD (En móvil: Foto → Buy Box → Detalles; en desktop: 7/5 sticky) ── */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:grid-rows-[max-content_1fr] lg:gap-x-8 lg:gap-y-4">
         {/* COLUMNA IZQUIERDA FILA 1: Galería fotográfica de estudio */}
-        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
+        <div className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <ProductGallery key={product.id} images={images} alt={product.name} />
         </div>
 
         {/* COLUMNA DERECHA: Buy Box persistente (en móvil inmediatamente debajo de la foto; en desktop sticky derecha) */}
-        <div className="space-y-3.5 self-start lg:sticky lg:top-20 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+        <div className="min-w-0 space-y-3.5 self-start lg:sticky lg:top-24 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
           {/* Cabecera del Buy Box */}
           <header className="space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-foreground-subtle text-xs font-bold tracking-wider uppercase sm:text-xs">
-                {product.brandName
-                  ? `${product.brandName} OFICIAL · CERTIFICADO`
-                  : 'OFICIAL · CERTIFICADO'}
-              </span>
-              <Badge
-                variant="outline"
-                className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  isPhysical
-                    ? 'border-brand/30 text-brand bg-brand/5'
-                    : 'border-info/30 text-info bg-info/5'
-                }`}
-              >
-                {isPhysical ? (
-                  <span className="flex items-center gap-1">
-                    <Package className="h-3 w-3" /> Producto Físico
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1">
-                    <FileCode className="h-3 w-3" /> Producto Digital
-                  </span>
-                )}
-              </Badge>
-            </div>
+            <p className="text-foreground-muted text-sm">
+              {product.brandName && <>{product.brandName} · </>}
+              {isPhysical ? 'Producto físico' : 'Producto digital'}
+            </p>
 
             <h1 className="text-foreground text-xl leading-snug font-bold tracking-tight sm:text-2xl">
               {product.name}
@@ -526,59 +498,28 @@ export function BuyerProductDetailPage() {
             </div>
           </header>
 
-          {/* Tarjeta Buy Box (Elevada, compacta y sobria) */}
-          <div className="border-border/80 bg-surface space-y-3.5 rounded-2xl border p-4 shadow-xs sm:p-5">
-            {/* Precio en Geist Sans tabular-nums + Envío 100% GRATUITO */}
+          <div className="border-border space-y-4 border-t pt-4">
             <div className="space-y-1">
-              <div className="flex items-baseline gap-2">
-                <span className="text-foreground font-sans text-2xl font-bold tabular-nums sm:text-3xl">
-                  ${Math.round(unitPrice).toLocaleString('es-CO')}
+              <p className="text-foreground text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+                $ {unitPrice.toLocaleString('es-CO')}{' '}
+                <span className="text-foreground-muted text-sm font-medium">
+                  {product.currency}
                 </span>
-                <span className="text-foreground-muted font-sans text-xs font-semibold">
-                  COP
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                  <Truck className="h-3.5 w-3.5" /> Envío 100% GRATUITO
-                </span>
-                {quantity > 1 && (
-                  <>
-                    <span className="text-foreground-muted/40" aria-hidden="true">
-                      ·
-                    </span>
-                    <span className="text-foreground-muted">
-                      {quantity} × ${Math.round(unitPrice).toLocaleString('es-CO')} ·
-                      Total{' '}
-                      <span className="text-foreground font-semibold tabular-nums">
-                        ${Math.round(totalPrice).toLocaleString('es-CO')}
-                      </span>
-                    </span>
-                  </>
-                )}
-              </div>
+              </p>
+              {quantity > 1 && !isSoldOut && (
+                <p className="text-foreground-muted text-sm">
+                  {quantity} unidades · Total $ {totalPrice.toLocaleString('es-CO')}{' '}
+                  {product.currency}
+                </p>
+              )}
             </div>
-
-            {/* Badge de disponibilidad con punto esmeralda */}
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-900 dark:border-emerald-800/80 dark:bg-emerald-950/90 dark:text-emerald-200">
-              <span
-                className="size-2 shrink-0 animate-pulse rounded-full bg-emerald-500"
-                aria-hidden="true"
-              />
-              <span>
-                {isPhysical
-                  ? 'Stock en Bodega Central · Despacho 24h'
-                  : 'Entrega Digital Inmediata · Licencia Verificada'}
-              </span>
-            </div>
-
             {/* Selector de variantes (si existen) */}
             {variants.length > 0 && (
-              <fieldset className="border-border/70 space-y-2 border-t pt-3">
-                <legend className="text-foreground mb-1.5 text-xs font-semibold">
+              <fieldset className="min-w-0 space-y-2">
+                <legend className="text-foreground mb-1.5 text-sm font-semibold">
                   Selecciona tu variante
                 </legend>
-                <div className="max-h-56 scrollbar-thin space-y-2 overflow-y-auto pr-0.5">
+                <div className="max-h-48 scrollbar-thin space-y-2 overflow-y-auto p-0.5">
                   {variants.map((variant: ProductVariant, index: number) => {
                     const isSelected = activeVariant?.id === variant.id;
                     const stock = variant.availableStock;
@@ -590,11 +531,11 @@ export function BuyerProductDetailPage() {
                       <label
                         key={variant.id}
                         title={`SKU ${variant.sku}`}
-                        className={`has-[:focus-visible]:ring-brand flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-xs transition-all has-[:focus-visible]:ring-2 ${
+                        className={`has-[:focus-visible]:ring-brand flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors has-[:focus-visible]:ring-2 ${
                           isSelected
-                            ? 'border-brand bg-surface-muted/60 font-medium shadow-xs'
-                            : 'bg-surface border-zinc-200/80 hover:border-zinc-400 dark:border-zinc-800'
-                        } ${inStock ? '' : 'opacity-60'}`}
+                            ? 'border-brand bg-surface font-semibold'
+                            : 'bg-surface border-border hover:border-foreground-muted'
+                        } ${inStock ? '' : 'text-foreground-muted'}`}
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <input
@@ -603,14 +544,14 @@ export function BuyerProductDetailPage() {
                             className="sr-only"
                             checked={isSelected}
                             onChange={() => setSelectedVariantId(variant.id)}
-                            aria-label={label}
+                            aria-label={inStock ? label : `${label}, no disponible`}
                           />
                           <span
                             aria-hidden="true"
                             className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
                               isSelected
                                 ? 'border-brand bg-brand'
-                                : 'border-zinc-300 dark:border-zinc-700'
+                                : 'border-foreground-muted'
                             }`}
                           >
                             {isSelected && (
@@ -619,34 +560,22 @@ export function BuyerProductDetailPage() {
                           </span>
 
                           <div className="min-w-0">
-                            <span className="text-foreground block truncate font-medium">
+                            <span className="text-foreground block font-medium wrap-anywhere">
                               {label}
                             </span>
-                            <div className="mt-0.5 flex items-center gap-1.5">
-                              {inStock ? (
-                                <Badge className="bg-success/15 text-success border-success/30 rounded-full px-2 py-0 text-xs">
-                                  Disponible
-                                </Badge>
-                              ) : (
-                                <Badge className="bg-danger/15 text-danger border-danger/30 rounded-full px-2 py-0 text-xs">
-                                  Agotado
-                                </Badge>
-                              )}
-                              {inStock && stock !== undefined && stock <= 3 && (
-                                <span className="text-foreground-muted text-xs">
-                                  Últimas {stock}
-                                </span>
-                              )}
-                            </div>
+                            {!inStock && !isSelected && (
+                              <span className="text-foreground-muted text-xs">
+                                {stock === 0 ? 'Agotado' : 'No disponible'}
+                              </span>
+                            )}
                           </div>
                         </div>
 
-                        {variant.price != null &&
-                          Math.round(variant.price) !== Math.round(unitPrice) && (
-                            <span className="text-foreground shrink-0 font-sans text-xs font-bold tabular-nums">
-                              ${Math.round(variant.price).toLocaleString('es-CO')}
-                            </span>
-                          )}
+                        {variant.price != null && variant.price !== unitPrice && (
+                          <span className="text-foreground shrink-0 font-sans text-xs font-bold tabular-nums">
+                            ${variant.price.toLocaleString('es-CO')}
+                          </span>
+                        )}
                       </label>
                     );
                   })}
@@ -654,23 +583,24 @@ export function BuyerProductDetailPage() {
               </fieldset>
             )}
 
-            {variants.length === 0 && (
-              <div className="border-border/70 flex items-center justify-between border-t pt-3 text-xs">
-                <span className="text-foreground-muted">Disponibilidad</span>
-                {isSoldOut ? (
-                  <span className="text-danger font-medium">Sin stock</span>
-                ) : (
-                  <span className="text-success font-medium">
-                    {availableStock !== undefined
-                      ? `${availableStock} unidades`
-                      : 'Stock verificado'}
-                  </span>
-                )}
-              </div>
-            )}
+            <p
+              role="status"
+              className={`flex items-center gap-2 text-sm font-medium ${isSoldOut ? 'text-foreground-muted' : 'text-success'}`}
+            >
+              {isSoldOut ? (
+                <AlertCircle aria-hidden="true" size={16} />
+              ) : (
+                <CheckCircle2 aria-hidden="true" size={16} />
+              )}
+              {isSoldOut
+                ? availableStock === 0
+                  ? 'Agotado'
+                  : 'No disponible'
+                : 'Disponible'}
+            </p>
 
             {/* Stepper de Cantidad */}
-            {!isSoldOut ? (
+            {!isSoldOut && (
               <div className="border-border/70 space-y-1.5 border-t pt-3">
                 <div className="text-foreground flex items-center justify-between text-xs font-medium">
                   <label htmlFor="quantity-input">Cantidad</label>
@@ -730,20 +660,12 @@ export function BuyerProductDetailPage() {
                   </p>
                 )}
               </div>
-            ) : (
-              <p className="text-danger border-border/70 border-t pt-3 text-xs font-medium">
-                Variante agotada — sin existencias disponibles.
-              </p>
             )}
 
             {/* Botones de Doble Llamado a la Acción (Dual High-Conversion CTAs) */}
-            <div
-              ref={buyBoxCtaRef}
-              className="border-border/70 space-y-2 border-t pt-3.5"
-            >
+            <div ref={buyBoxCtaRef} className="min-w-0 space-y-2.5">
               <Button
                 type="button"
-                pill
                 onClick={handleBuyNow}
                 disabled={
                   isSoldOut ||
@@ -752,20 +674,15 @@ export function BuyerProductDetailPage() {
                   addCartItemMutation.isPending ||
                   createCartMutation.isPending
                 }
-                className="bg-brand hover:bg-brand-strong text-primary-foreground flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold shadow-xs transition-all disabled:pointer-events-none disabled:opacity-50"
+                className="bg-brand hover:bg-brand-strong text-primary-foreground flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50"
               >
                 {isBuyingNow ? (
                   <span className="flex items-center gap-2">
                     <Clock className="h-4 w-4 motion-safe:animate-spin" />
                     Iniciando compra...
                   </span>
-                ) : isSoldOut ? (
-                  'Agotado en Bodega'
                 ) : (
-                  <span className="flex items-center gap-1.5">
-                    <Zap className="h-4 w-4" />
-                    Comprar Ahora
-                  </span>
+                  'Comprar Ahora'
                 )}
               </Button>
 
@@ -773,7 +690,6 @@ export function BuyerProductDetailPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  pill
                   onClick={handleAddToCart}
                   disabled={
                     isSoldOut ||
@@ -782,15 +698,13 @@ export function BuyerProductDetailPage() {
                     addCartItemMutation.isPending ||
                     createCartMutation.isPending
                   }
-                  className="border-border text-foreground hover:border-brand flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full text-xs font-medium transition-all disabled:opacity-50 sm:text-sm"
+                  className="border-border text-foreground hover:border-brand flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 sm:text-sm"
                 >
                   {addCartItemMutation.isPending || createCartMutation.isPending ? (
                     <span className="flex items-center gap-1.5">
                       <Clock className="h-3.5 w-3.5 motion-safe:animate-spin" />
-                      Reservando en bodega...
+                      Agregando...
                     </span>
-                  ) : isSoldOut ? (
-                    'Variante sin existencias'
                   ) : (
                     <span className="flex items-center gap-1.5">
                       <ShoppingBag className="h-3.5 w-3.5" />
@@ -803,46 +717,28 @@ export function BuyerProductDetailPage() {
                   type="button"
                   onClick={handleToggleWishlist}
                   aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-                  className={`touch-target flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all hover:scale-105 active:scale-95 ${
-                    isFavorite
-                      ? 'border-rose-200 bg-rose-50/90 text-rose-500 dark:border-rose-900/60 dark:bg-rose-950/50'
-                      : 'border-border text-foreground-muted hover:border-rose-300 hover:text-rose-500'
-                  }`}
+                  aria-pressed={isFavorite}
+                  className="text-foreground-muted hover:text-brand focus-visible:outline-brand grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg focus-visible:outline-2"
                 >
                   <Heart
-                    className={`h-4 w-4 transition-colors ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`}
+                    aria-hidden="true"
+                    className={isFavorite ? 'text-brand size-5 fill-current' : 'size-5'}
                   />
                 </button>
-              </div>
-            </div>
-
-            {/* Tira compacta de confianza */}
-            <div className="border-border/60 text-foreground-muted grid grid-cols-3 gap-2 border-t pt-2 text-center text-xs sm:text-xs">
-              <div className="flex flex-col items-center gap-1">
-                <ShieldCheck className="text-brand h-3.5 w-3.5" />
-                <span>Compra protegida</span>
-              </div>
-              <div className="flex flex-col items-center gap-1">
-                <CheckCircle2 className="text-brand h-3.5 w-3.5" />
-                <span>Garantía 1 año</span>
-              </div>
-              <div className="flex flex-col items-center gap-1">
-                <RotateCcw className="text-brand h-3.5 w-3.5" />
-                <span>Devolución 30 días</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* COLUMNA IZQUIERDA FILA 2: Acordeones limpios (debajo del Buy Box en móvil; izquierda fila 2 en desktop) */}
-        <div className="border-border/80 bg-surface divide-border/60 space-y-0 divide-y rounded-2xl border p-4 shadow-xs sm:p-5 lg:col-span-7 lg:col-start-1 lg:row-start-2">
+        <div className="border-border divide-border min-w-0 divide-y border-y lg:col-span-7 lg:col-start-1 lg:row-start-2">
           {/* Descripción */}
           <details className="group py-3" open>
             <summary className="text-foreground hover:text-brand flex cursor-pointer list-none items-center justify-between text-xs font-semibold transition-colors select-none sm:text-sm">
               <span>Descripción del Producto</span>
               <ChevronDown className="text-foreground-muted h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
             </summary>
-            <p className="text-foreground-muted mt-2.5 text-xs leading-relaxed whitespace-pre-line sm:text-[13px]">
+            <p className="text-foreground-muted mt-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-line">
               {product.description ||
                 'Sin descripción detallada provista por el vendedor.'}
             </p>
@@ -867,36 +763,6 @@ export function BuyerProductDetailPage() {
               </dl>
             </details>
           )}
-
-          {/* Compromiso y Logística */}
-          <details className="group py-3">
-            <summary className="text-foreground hover:text-brand flex cursor-pointer list-none items-center justify-between text-xs font-semibold transition-colors select-none sm:text-sm">
-              <span>Garantía y Despacho</span>
-              <ChevronDown className="text-foreground-muted h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
-            </summary>
-            <div className="text-foreground-muted mt-2.5 space-y-2 text-xs">
-              <div className="flex items-start gap-2">
-                <ShieldCheck className="text-brand mt-0.5 h-4 w-4 shrink-0" />
-                <span>Garantía directa de 12 meses con soporte técnico oficial.</span>
-              </div>
-              <div className="flex items-start gap-2">
-                <Truck className="text-brand mt-0.5 h-4 w-4 shrink-0" />
-                <span>
-                  {isPhysical
-                    ? 'Despacho con embalaje sellado y trazabilidad en tiempo real.'
-                    : 'Entrega de licencia digital y claves de acceso de forma instantánea.'}
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <RotateCcw className="text-brand mt-0.5 h-4 w-4 shrink-0" />
-                <span>Devolución simple en 30 días e inspección en bodega central.</span>
-              </div>
-              <p className="text-foreground-subtle border-border/40 border-t pt-1 text-xs">
-                Al pasar a pagar, el inventario queda reservado en bodega durante 15
-                minutos para completar el pago sin riesgo de sobreventa.
-              </p>
-            </div>
-          </details>
         </div>
       </div>
 
@@ -922,9 +788,11 @@ export function BuyerProductDetailPage() {
             </span>
             <div className="flex items-baseline gap-1.5">
               <span className="text-foreground font-sans text-base font-bold tabular-nums">
-                ${Math.round(totalPrice).toLocaleString('es-CO')}
+                ${totalPrice.toLocaleString('es-CO')}
               </span>
-              <span className="text-foreground-muted text-xs font-medium">COP</span>
+              <span className="text-foreground-muted text-xs font-medium">
+                {product.currency}
+              </span>
             </div>
           </div>
           <Button
@@ -940,7 +808,7 @@ export function BuyerProductDetailPage() {
             className="bg-brand hover:bg-brand-strong text-primary-foreground flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-xs font-semibold shadow-xs"
           >
             <ShoppingBag className="h-4 w-4" />
-            {isSoldOut ? 'Agotado' : 'Agregar'}
+            Agregar
           </Button>
         </section>
       )}
@@ -978,7 +846,7 @@ export function BuyerProductDetailPage() {
                 <span>
                   Reseña como{' '}
                   <strong className="text-foreground">
-                    {user.fullName || 'Comprador verificado'}
+                    {user.fullName || 'Comprador'}
                   </strong>
                 </span>
               </span>
@@ -1188,10 +1056,7 @@ export function BuyerProductDetailPage() {
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="text-foreground text-xs font-semibold sm:text-sm">
-                            {rev.buyerName || 'Comprador verificado'}
-                          </span>
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                            <CheckCircle2 className="size-2.5" /> Verificado
+                            {rev.buyerName || 'Comprador'}
                           </span>
                         </div>
                       </div>

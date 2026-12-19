@@ -40,7 +40,7 @@ describe('CategoryCircleRail Component (Layout Adaptativo y Conteo Dinámico)', 
     );
 
     // 45 + 30 + 22 = 97 referencias
-    expect(screen.getByText(/97 referencias con stock inmediato/i)).toBeInTheDocument();
+    expect(screen.getByText(/97 referencias/i)).toBeInTheDocument();
   });
 
   it('3. Estado 1: renderiza micro-banner de colección activa cuando hay exactamente 1 categoría', () => {
@@ -50,10 +50,8 @@ describe('CategoryCircleRail Component (Layout Adaptativo y Conteo Dinámico)', 
 
     render(<CategoryCircleRail categories={singleCategory} onSelectCategory={vi.fn()} />);
 
-    expect(
-      screen.getByText(/Explorando catálogo especializado: Audio Profesional/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/15 referencias disponibles/i)).toBeInTheDocument();
+    expect(screen.getByText(/Audio Profesional/i)).toBeInTheDocument();
+    expect(screen.getByText(/15 referencias/i)).toBeInTheDocument();
   });
 
   it('4. Estado 2: renderiza layout compacto sin flechas de scroll con 2 a 4 categorías', () => {
@@ -97,19 +95,25 @@ describe('CategoryCircleRail Component (Layout Adaptativo y Conteo Dinámico)', 
     expect(skeletons.length).toBe(10);
   });
 
-  it('7. renderiza 10 categorías canónicas completas (incluyendo Belleza y Oficina) cuando no se pasan categorías externas', () => {
+  it('does not invent categories when the API returns none', () => {
     render(<CategoryCircleRail categories={[]} onSelectCategory={vi.fn()} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 
-    expect(screen.getByText('Belleza & Cuidado')).toBeInTheDocument();
-    expect(screen.getByText('Oficina & Papelería')).toBeInTheDocument();
-    expect(screen.getByText('Tecnología')).toBeInTheDocument();
-    expect(screen.getByText('Audio Pro')).toBeInTheDocument();
-
-    const buttons = screen.getAllByRole('button', { name: /Filtrar por categoría/i });
-    expect(buttons).toHaveLength(10);
-
+  it('keeps long API labels on one line without truncating', () => {
+    render(
+      <CategoryCircleRail
+        categories={[
+          ...mockThreeCategories,
+          { id: 'beauty', name: 'Belleza & Cuidado', productCount: 1 },
+        ]}
+        onSelectCategory={vi.fn()}
+      />,
+    );
     const beautyLabel = screen.getByText('Belleza & Cuidado');
-    expect(beautyLabel).toHaveClass('line-clamp-2');
+    // Las categorías son píldoras en un riel horizontal: la etiqueta no se recorta
+    // a una línea fija; el riel hace scroll horizontal si no cabe.
+    expect(beautyLabel).toHaveClass('whitespace-nowrap');
     expect(beautyLabel).not.toHaveClass('line-clamp-1');
   });
 
