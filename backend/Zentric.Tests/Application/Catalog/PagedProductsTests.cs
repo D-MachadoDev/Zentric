@@ -31,6 +31,9 @@ namespace Zentric.Tests.Application.Catalog
         {
             public List<Product> Products { get; } = new();
 
+            /// <summary>Ultimo <c>search</c> recibido por el overload extendido (ZEN-INC-1-R1).</summary>
+            public string? LastSearch { get; private set; }
+
             public Task<(IReadOnlyList<Product> Items, int TotalItems)> GetPagedAsync(Guid? vendorId, ProductStatus? status, int skip, int take, CancellationToken cancellationToken = default)
             {
                 var all = Products.AsEnumerable();
@@ -52,6 +55,7 @@ namespace Zentric.Tests.Application.Catalog
                 Guid? vendorId, ProductStatus? status, int skip, int take, string? category,
                 string? search, ProductSort sort, ProductType? type, CancellationToken cancellationToken = default)
             {
+                LastSearch = search;
                 var query = Products.AsEnumerable();
                 if (vendorId.HasValue) query = query.Where(p => p.VendorId == vendorId.Value);
                 if (status.HasValue) query = query.Where(p => p.Status == status.Value);
@@ -295,6 +299,23 @@ namespace Zentric.Tests.Application.Catalog
 
             Assert.Single(result.Value.Items);
             Assert.Equal("Alpha", result.Value.Items[0].Name);
+        }
+
+        [Fact(DisplayName = "GetProductsPagedQueryHandler normaliza acentos y espacios antes de bajar al repositorio")]
+        public async Task Handle_SearchWithAccentsAndSpaces_PassesFoldedQueryToRepository()
+        {
+            var repo = new PagedFakeProductRepository();
+            repo.Products.Add(Product("camara reflex"));
+            var handler = new GetProductsPagedQueryHandler(repo, new NullInventoryRepository());
+
+            var result = await handler.Handle(
+                new GetProductsPagedQuery(null, AnyCallerId, Page: 0, Size: 20, Search: "  Cámara   Réflex "),
+                CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal("camara reflex", repo.LastSearch);
+            Assert.Single(result.Value.Items);
+            Assert.Equal(1, result.Value.TotalItems);
         }
 
         [Fact]
