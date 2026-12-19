@@ -300,14 +300,14 @@ export function BuyerCatalogPage() {
       <section
         id="catalogo"
         aria-label="Catálogo de productos"
-        className="space-y-4 border-t border-zinc-200 pt-4 sm:pt-6 dark:border-zinc-800"
+        className="border-border space-y-3 border-t pt-3 sm:pt-4"
       >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
               Catálogo de Productos
             </h1>
-            <p className="text-xs text-zinc-500 sm:text-sm">
+            <p className="text-foreground-muted text-xs sm:text-sm">
               {isLoading && totalItems === 0
                 ? 'Buscando productos publicados...'
                 : `${totalItems} ${totalItems === 1 ? 'producto publicado' : 'productos publicados'}`}

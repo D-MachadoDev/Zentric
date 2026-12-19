@@ -151,13 +151,13 @@ export function ProductCard({
 
   return (
     <article
-      className={`group relative flex h-full flex-col justify-between rounded-xl border border-zinc-200 bg-white p-2.5 shadow-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700 ${containerClasses} ${
+      className={`group border-border bg-surface hover:border-foreground/25 relative flex h-full flex-col justify-between rounded-xl border p-3 shadow-xs transition-all duration-200 ease-out hover:shadow-md ${containerClasses} ${
         className ?? ''
       }`}
     >
       <div className="flex flex-1 flex-col">
         {/* Marco de Imagen de Estudio Cuadrado */}
-        <div className="relative mb-2 aspect-square w-full overflow-hidden rounded-lg border border-zinc-200 bg-white sm:mb-2.5 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="border-border bg-surface-muted/40 relative mb-2.5 aspect-square w-full overflow-hidden rounded-lg border">
           {/* Botón de Favoritos (Corazón) circular en esquina superior derecha */}
           <button
             type="button"
@@ -227,9 +227,9 @@ export function ProductCard({
           </Link>
         </div>
 
-        {/* Metadatos superiores: Categoría / Tipo + Disponibilidad adaptables en móvil */}
-        <div className="mb-1.5 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px]">
-          <span className="max-w-full truncate font-medium tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
+        {/* Metadatos superiores: Categoría / Tipo + Disponibilidad */}
+        <div className="mb-1.5 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
+          <span className="text-foreground-muted max-w-full truncate font-medium">
             {categoryTitle}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
@@ -244,34 +244,32 @@ export function ProductCard({
         <Link
           to="/buyer/catalog/$productId"
           params={{ productId: product.id }}
-          className="block rounded focus-visible:ring-1 focus-visible:ring-zinc-400 focus-visible:outline-none"
+          className="focus-visible:ring-brand/30 block rounded focus-visible:ring-2 focus-visible:outline-none"
         >
-          <h3 className="min-h-9 text-xs leading-snug font-semibold break-words text-zinc-900 transition-colors hover:text-emerald-600 sm:min-h-10 sm:text-sm dark:text-zinc-100 dark:hover:text-emerald-400">
+          <h3 className="text-foreground hover:text-brand line-clamp-2 min-h-10 text-sm leading-snug font-semibold break-words transition-colors">
             {product.name}
           </h3>
         </Link>
 
-        {/* Calificación: Honesta y de altura fija a 20px (h-5) para evitar desfase vertical */}
-        <div className="mt-1 flex h-5 items-center gap-1 text-[11px] sm:text-xs">
+        {/* Calificación: Honesta y de altura fija */}
+        <div className="mt-1 flex h-5 items-center gap-1 text-xs">
           {hasRating ? (
             <>
               <Star
-                className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400 sm:h-3.5 sm:w-3.5"
+                className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
                 aria-hidden="true"
               />
-              <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+              <span className="text-foreground font-semibold">
                 {productRating.toFixed(1)}
               </span>
               {productReviewCount !== undefined && productReviewCount > 0 && (
-                <span className="text-zinc-500 dark:text-zinc-400">
-                  ({productReviewCount})
-                </span>
+                <span className="text-foreground-muted">({productReviewCount})</span>
               )}
             </>
           ) : (
-            <span className="flex items-center gap-1 text-[10px] text-zinc-600 sm:text-[11px] dark:text-zinc-400">
+            <span className="text-foreground-muted flex items-center gap-1 text-xs">
               <Star
-                className="h-3 w-3 shrink-0 text-zinc-400 dark:text-zinc-600"
+                className="text-foreground-muted/60 h-3 w-3 shrink-0"
                 aria-hidden="true"
               />
               Sin reseñas
@@ -280,13 +278,13 @@ export function ProductCard({
         </div>
       </div>
 
-      {/* Fila Inferior Anclada (mt-auto): Precio responsivo + Botón Agregar sin desfase */}
-      <div className="mt-auto flex flex-col justify-end border-t border-zinc-200 pt-2 sm:pt-3 dark:border-zinc-800">
-        <div className="mb-2 flex min-w-0 items-baseline gap-1 truncate sm:mb-2.5">
-          <span className="truncate font-sans text-sm font-bold tracking-tight text-zinc-950 sm:text-base lg:text-lg dark:text-white">
+      {/* Fila Inferior Anclada (mt-auto): Precio + Botón Agregar alineados */}
+      <div className="border-border mt-auto flex flex-col justify-end border-t pt-2.5">
+        <div className="mb-2 flex min-w-0 items-baseline gap-1 truncate">
+          <span className="text-foreground truncate font-sans text-base font-bold tracking-tight tabular-nums sm:text-lg">
             $ {Math.round(product.price).toLocaleString('es-CO')}
           </span>
-          <span className="shrink-0 font-sans text-[9px] font-medium text-zinc-600 sm:text-[10px] dark:text-zinc-400">
+          <span className="text-foreground-muted shrink-0 font-sans text-xs font-medium">
             COP
           </span>
         </div>
@@ -297,7 +295,7 @@ export function ProductCard({
             disabled
             aria-disabled="true"
             aria-label={`Producto ${product.name} agotado`}
-            className="inline-flex h-10 w-full cursor-not-allowed items-center justify-center gap-1.5 overflow-hidden rounded-md bg-zinc-100 px-2.5 text-xs font-semibold whitespace-nowrap text-zinc-500 opacity-75 dark:bg-zinc-800 dark:text-zinc-400"
+            className="bg-surface-muted text-foreground-muted inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-1.5 overflow-hidden rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap opacity-75"
           >
             <span className="truncate">Agotado</span>
           </button>
@@ -313,7 +311,7 @@ export function ProductCard({
                   ? 'No fue posible agregar el producto'
                   : `Agregar ${product.name} al carrito`
             }
-            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-md bg-zinc-900 px-2.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+            className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:ring-brand/30 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap shadow-xs transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
           >
             <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">
