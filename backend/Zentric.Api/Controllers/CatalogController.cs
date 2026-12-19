@@ -225,7 +225,7 @@ namespace Zentric.Api.Controllers
         /// <param name="page">Página basada en cero (primera página = 0).</param>
         /// <param name="size">Tamaño de página (1..100, por defecto 20).</param>
         /// <param name="category">Filtro opcional por categoría del producto.</param>
-        /// <param name="search">Búsqueda opcional por nombre o descripción, insensible a mayúsculas. Vacío o ausente no filtra.</param>
+        /// <param name="search">Búsqueda opcional sin distinción de mayúsculas ni acentos españoles. Se eliminan tokens repetidos y se toman hasta ocho; cada token debe aparecer en el nombre o la descripción. Vacío o ausente no filtra.</param>
         /// <param name="sort">Orden: <c>relevance</c> (por defecto, fecha de creación ascendente), <c>price-asc</c> o <c>price-desc</c>. Un valor fuera de esos tres responde 400.</param>
         /// <param name="type">Tipo de producto: <c>Physical</c> o <c>Digital</c>. Un valor fuera de esos dos responde 400.</param>
         /// <response code="200">Página de productos con metadatos de paginación.</response>

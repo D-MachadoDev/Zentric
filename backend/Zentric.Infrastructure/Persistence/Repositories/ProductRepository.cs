@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Zentric.Application.Catalog.Search;
 using Zentric.Domain.Products;
 using Zentric.Domain.Products.Enums;
 using Zentric.Domain.Products.Ports;
@@ -72,18 +73,39 @@ namespace Zentric.Infrastructure.Persistence.Repositories
         {
             var query = BuildFilteredProductQuery(vendorId, status, category);
 
-            // S3: busqueda libre sobre nombre o descripcion, insensible a mayusculas
-            // (el borde ya la recorto). Se usa ToLower() como en el filtro de categoria
-            // para que la traduccion a SQL sea la misma (lower + LIKE) y no dependa del
-            // proveedor de base de datos.
+            // S3: busqueda libre sobre nombre o descripcion, insensible a mayusculas y acentos.
+            // PostgreSQL no pliega acentos, asi que cada token se compara contra la columna
+            // plegada en SQL (lower + replace). La consulta llega plegada desde Application;
+            // se vuelve a plegar aqui porque el overload es publico y un llamante directo puede
+            // pasar texto crudo (Fold es idempotente). Cada token es un AND estricto: todos
+            // deben aparecer en Name o en Description.
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var searchLower = search.Trim().ToLower();
+                var tokens = (SearchTextNormalizer.NormalizeQuery(search) ?? string.Empty)
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                foreach (var token in tokens)
+                {
+                    // La cadena de Replace va inline porque EF Core solo traduce string.Replace
+                    // a replace(); un helper de C# normal rompe la traduccion a SQL. ToLower()
+                    // va antes de los Replace porque lower('Á') da á, no a.
+                    var value = token;
 #pragma warning disable CA1862
-                query = query.Where(p =>
-                    p.Name.ToLower().Contains(searchLower) ||
-                    p.Description.ToLower().Contains(searchLower));
+                    query = query.Where(p =>
+                        p.Name.ToLower()
+                            .Replace("a\u0301", "a").Replace("e\u0301", "e").Replace("i\u0301", "i")
+                            .Replace("o\u0301", "o").Replace("u\u0301", "u").Replace("u\u0308", "u").Replace("n\u0303", "n")
+                            .Replace("á", "a").Replace("é", "e").Replace("í", "i")
+                            .Replace("ó", "o").Replace("ú", "u").Replace("ü", "u").Replace("ñ", "n")
+                            .Contains(value)
+                        || p.Description.ToLower()
+                            .Replace("a\u0301", "a").Replace("e\u0301", "e").Replace("i\u0301", "i")
+                            .Replace("o\u0301", "o").Replace("u\u0301", "u").Replace("u\u0308", "u").Replace("n\u0303", "n")
+                            .Replace("á", "a").Replace("é", "e").Replace("í", "i")
+                            .Replace("ó", "o").Replace("ú", "u").Replace("ü", "u").Replace("ñ", "n")
+                            .Contains(value));
 #pragma warning restore CA1862
+                }
             }
 
             // S3: el tipo acota el catalogo (Fisico con stock/logistica vs Digital).

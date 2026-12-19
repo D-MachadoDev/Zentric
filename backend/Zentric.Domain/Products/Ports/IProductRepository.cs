@@ -43,9 +43,11 @@ namespace Zentric.Domain.Products.Ports
         /// ausencia equivale a <c>search == null</c>, <see cref="ProductSort.Relevance"/>
         /// y <c>type == null</c>, que reproducen el listado categorico de siempre.
         ///
-        /// <paramref name="search"/> baja ya recortado y en minusculas: el repositorio
-        /// aplica el filtro, no decide si existe. El filtro recae sobre <c>Name</c> o
-        /// <c>Description</c> con <c>contains</c> insensible a mayusculas.
+        /// <paramref name="search"/> baja con los tokens ya plegados (sin acentos, en
+        /// minusculas y deduplicados): el repositorio aplica un AND estricto por token sobre
+        /// <c>Name</c> o <c>Description</c> y compara contra la columna plegada en SQL. Ausente
+        /// o vacio no filtra. El tope es de ocho tokens: los tokens a partir del noveno se
+        /// descartan.
         ///
         /// La implementacion por defecto delega en el overload categorico para no
         /// romper a los dobles de prueba que solo conocen el contrato anterior; un

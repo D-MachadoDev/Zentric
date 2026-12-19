@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Zentric.Application.Catalog.Search;
 using Zentric.Application.Common.Messaging;
 using Zentric.Application.Common.Models;
 using Zentric.Domain.Inventories.Ports;
@@ -291,7 +292,7 @@ namespace Zentric.Application.Catalog.Queries
             var page = new PageRequest(request.Page, request.Size);
 
             var status = CatalogVisibility.VisibleStatus(request.VendorId, request.CallerId);
-            var search = string.IsNullOrWhiteSpace(request.Search) ? null : request.Search.Trim();
+            var search = SearchTextNormalizer.NormalizeQuery(request.Search);
             var sort = ProductPagedFilters.ParseSort(request.Sort);
             var type = ProductPagedFilters.ParseType(request.Type);
 
