@@ -14,36 +14,36 @@
 // 1. Core Semantic Dual Palette (14 Canonical Tokens)
 // ----------------------------------------------------------------------------
 
-/** Modo Claro "OLED Minimalist + Technical Emerald" — tokens :root de theme.css. */
+/** Modo Claro — tokens :root de theme.css. */
 export const colors = {
-  /** Lienzo blanco galería limpio. */
-  background: '#FFFFFF',
+  /** Lienzo neutro claro. */
+  background: '#F4F4F6',
   /** Tinta neutra Zinc 950 — texto primario (19:1 sobre blanco). */
   foreground: '#09090B',
-  /** Texto secundario Zinc 500 para descripciones y etiquetas (5.1:1). */
-  foregroundMuted: '#71717A',
-  /** Texto terciario / Zinc 400 subheadings y etiquetas. */
-  foregroundSubtle: '#A1A1AA',
+  /** Texto secundario para descripciones y etiquetas. */
+  foregroundMuted: '#52525B',
+  /** Texto terciario legible. */
+  foregroundSubtle: '#52525B',
 
-  /** Botón primario de compra negro sólido de alta gama. */
-  brand: '#09090B',
-  /** Hover/active de la acción primaria en claro (Zinc 900). */
-  brandStrong: '#18181B',
+  /** Acento tinta para acciones primarias. */
+  brand: '#111827',
+  /** Hover/active de la acción primaria. */
+  brandStrong: '#000000',
 
   /** Ámbar técnico. */
-  warning: '#D97706',
+  warning: '#B45309',
 
   /** Papel nítido de tarjeta arquitectónica (0px). */
   surface: '#FFFFFF',
-  /** Superficie teaser / Zinc 100 neutro. */
-  surfaceMuted: '#F4F4F5',
-  /** Borde estructural Zinc 200. */
-  border: '#E4E4E7',
+  /** Superficie secundaria de contraste suave. */
+  surfaceMuted: '#EBEDF0',
+  /** Borde estructural. */
+  border: '#D4D4D8',
   /** Borde sutil / Zinc 100 divisorio interno. */
   borderSubtle: '#F4F4F5',
 
-  /** Esmeralda técnico para stock verificado en bodega. */
-  success: '#059669',
+  /** Verde para stock verificado. */
+  success: '#047857',
   /** Error / acción destructiva. */
   danger: '#DC2626',
   /** Informativo / tránsito. */
@@ -59,28 +59,28 @@ export const colors = {
   actionBadge: '#09090B',
 } as const;
 
-/** Modo Oscuro "OLED Minimalist + Technical Emerald" — tokens .dark de theme.css. */
+/** Modo Oscuro — tokens .dark de theme.css. */
 export const darkColors = {
-  background: '#000000',
-  foreground: '#FAFAFA',
+  background: '#0E1116',
+  foreground: '#F4F4F5',
   foregroundMuted: '#A1A1AA',
   foregroundSubtle: '#71717A',
 
-  brand: '#FFFFFF',
+  brand: '#FAFAFA',
   brandStrong: '#E4E4E7',
 
   warning: '#FBBF24',
 
-  surface: '#09090B',
-  surfaceMuted: '#18181B',
-  border: '#27272A',
+  surface: '#161B22',
+  surfaceMuted: '#1F2630',
+  border: '#2B323D',
   borderSubtle: '#18181B',
 
-  success: '#10B981',
+  success: '#34D399',
   danger: '#F87171',
   info: '#38BDF8',
 
-  surfaceSecondary: '#0C0C0E',
+  surfaceSecondary: '#12161C',
   accentBurgundy: '#F87171',
   accentGold: '#FBBF24',
   actionBadge: '#27272A',

@@ -172,43 +172,49 @@ describe('tokens de color y paridad con theme.css (dual theme sección 9)', () =
         );
       }
     }
+    for (const role of Object.keys(roleAccents)) {
+      for (const mode of ['light', 'dark'] as const) {
+        expect(cssRoleToken(role, 'primary', mode)).toBe('var(--brand)');
+        expect(cssRoleToken(role, 'ring', mode)).toBe('var(--brand)');
+      }
+    }
     // El Comprador hereda :root / .dark: no existe scope propio.
     expect(css).not.toMatch(/\[data-role='buyer'\]/);
   });
 
   it('cumple exactamente con los codigos hex canonicos del SDD v2 (sección 9.1)', () => {
-    expect(colors.background).toBe('#FFFFFF');
+    expect(colors.background).toBe('#F4F4F6');
     expect(colors.surface).toBe('#FFFFFF');
-    expect(colors.surfaceMuted).toBe('#F4F4F5');
+    expect(colors.surfaceMuted).toBe('#EBEDF0');
     expect(colors.surfaceSecondary).toBe('#FAFAFA');
-    expect(colors.border).toBe('#E4E4E7');
+    expect(colors.border).toBe('#D4D4D8');
     expect(colors.borderSubtle).toBe('#F4F4F5');
     expect(colors.foreground).toBe('#09090B');
-    expect(colors.foregroundMuted).toBe('#71717A');
-    expect(colors.foregroundSubtle).toBe('#A1A1AA');
-    expect(colors.brand).toBe('#09090B');
-    expect(colors.brandStrong).toBe('#18181B');
-    expect(colors.warning).toBe('#D97706');
-    expect(colors.success).toBe('#059669');
+    expect(colors.foregroundMuted).toBe('#52525B');
+    expect(colors.foregroundSubtle).toBe('#52525B');
+    expect(colors.brand).toBe('#111827');
+    expect(colors.brandStrong).toBe('#000000');
+    expect(colors.warning).toBe('#B45309');
+    expect(colors.success).toBe('#047857');
     expect(colors.danger).toBe('#DC2626');
     expect(colors.info).toBe('#2563EB');
     expect(colors.accentBurgundy).toBe('#DC2626');
     expect(colors.accentGold).toBe('#F59E0B');
     expect(colors.actionBadge).toBe('#09090B');
 
-    expect(darkColors.background).toBe('#000000');
-    expect(darkColors.surface).toBe('#09090B');
-    expect(darkColors.surfaceMuted).toBe('#18181B');
-    expect(darkColors.surfaceSecondary).toBe('#0C0C0E');
-    expect(darkColors.border).toBe('#27272A');
+    expect(darkColors.background).toBe('#0E1116');
+    expect(darkColors.surface).toBe('#161B22');
+    expect(darkColors.surfaceMuted).toBe('#1F2630');
+    expect(darkColors.surfaceSecondary).toBe('#12161C');
+    expect(darkColors.border).toBe('#2B323D');
     expect(darkColors.borderSubtle).toBe('#18181B');
-    expect(darkColors.foreground).toBe('#FAFAFA');
+    expect(darkColors.foreground).toBe('#F4F4F5');
     expect(darkColors.foregroundMuted).toBe('#A1A1AA');
     expect(darkColors.foregroundSubtle).toBe('#71717A');
-    expect(darkColors.brand).toBe('#FFFFFF');
+    expect(darkColors.brand).toBe('#FAFAFA');
     expect(darkColors.brandStrong).toBe('#E4E4E7');
     expect(darkColors.warning).toBe('#FBBF24');
-    expect(darkColors.success).toBe('#10B981');
+    expect(darkColors.success).toBe('#34D399');
     expect(darkColors.danger).toBe('#F87171');
     expect(darkColors.info).toBe('#38BDF8');
     expect(darkColors.accentBurgundy).toBe('#F87171');
@@ -234,7 +240,7 @@ describe('tokens de color y paridad con theme.css (dual theme sección 9)', () =
     expect(cssTokenIn(':root', 'muted')).toBe('var(--surface-muted)');
     expect(cssTokenIn(':root', 'destructive')).toBe('var(--danger)');
     expect(cssTokenIn(':root', 'primary-foreground')?.toLowerCase()).toBe('#ffffff');
-    expect(cssTokenIn('.dark', 'primary-foreground')?.toLowerCase()).toBe('#09090b');
+    expect(cssTokenIn('.dark', 'primary-foreground')?.toLowerCase()).toBe('#0e1116');
   });
 
   it('declara el esquema de color nativo de cada modo (color-scheme)', () => {
@@ -245,7 +251,7 @@ describe('tokens de color y paridad con theme.css (dual theme sección 9)', () =
 
 describe('accesibilidad y contraste WCAG 2.1 (AA) en AMBOS modos (sección 9.4)', () => {
   const onBrandLight = '#FFFFFF';
-  const onBrandDark = '#09090B';
+  const onBrandDark = '#0E1116';
 
   it('modo claro: jerarquia de tinta 17.2 / 5.5:1 sobre lienzo', () => {
     expect(contrastRatio(colors.foreground, colors.background)).toBeGreaterThan(15);
@@ -269,6 +275,15 @@ describe('accesibilidad y contraste WCAG 2.1 (AA) en AMBOS modos (sección 9.4)'
     expect(
       contrastRatio(darkColors.foregroundSubtle, darkColors.surface),
     ).toBeGreaterThanOrEqual(3.5);
+  });
+
+  it('primary button and hover colors have AA text contrast', () => {
+    for (const brand of [colors.brand, colors.brandStrong]) {
+      expect(contrastRatio('#FFFFFF', brand)).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const brand of [darkColors.brand, darkColors.brandStrong]) {
+      expect(contrastRatio('#0E1116', brand)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('los 5 acentos de rol cumplen AA como texto y como relleno en modo claro', () => {
@@ -351,22 +366,22 @@ describe('accesibilidad y contraste WCAG 2.1 (AA) en AMBOS modos (sección 9.4)'
   });
 });
 
-describe('doctrina visual anti-IA generica v2 — OLED Minimalist + Technical Emerald (sección 9)', () => {
-  it('adopta negro OLED puro #000000 en modo oscuro y lienzo blanco nítido #FFFFFF en modo claro', () => {
-    expect(darkColors.background.toLowerCase()).toBe('#000000');
-    expect(colors.background.toLowerCase()).toBe('#ffffff');
+describe('paleta de superficies con profundidad (sección 9)', () => {
+  it('usa fondos con profundidad en ambos modos', () => {
+    expect(darkColors.background.toLowerCase()).toBe('#0e1116');
+    expect(colors.background.toLowerCase()).toBe('#f4f4f6');
     expect(colors.surface.toLowerCase()).toBe('#ffffff');
-    expect(cssTokenIn('.dark', 'background')?.toLowerCase()).toBe('#000000');
-    expect(cssTokenIn(':root', 'background')?.toLowerCase()).toBe('#ffffff');
+    expect(cssTokenIn('.dark', 'background')?.toLowerCase()).toBe('#0e1116');
+    expect(cssTokenIn(':root', 'background')?.toLowerCase()).toBe('#f4f4f6');
   });
 
   it('exige superficies y bordes zinc neutros en ambos modos', () => {
-    expect(colors.surfaceMuted).toBe('#F4F4F5');
-    expect(colors.border).toBe('#E4E4E7');
+    expect(colors.surfaceMuted).toBe('#EBEDF0');
+    expect(colors.border).toBe('#D4D4D8');
     expect(colors.borderSubtle).toBe('#F4F4F5');
-    expect(darkColors.surface).toBe('#09090B');
-    expect(darkColors.surfaceMuted).toBe('#18181B');
-    expect(darkColors.border).toBe('#27272A');
+    expect(darkColors.surface).toBe('#161B22');
+    expect(darkColors.surfaceMuted).toBe('#1F2630');
+    expect(darkColors.border).toBe('#2B323D');
   });
 
   it('no regresa al look v1 rechazado (cian neón sobre carbón saturado)', () => {
