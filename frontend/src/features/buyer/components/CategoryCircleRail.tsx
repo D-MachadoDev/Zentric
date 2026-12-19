@@ -324,8 +324,8 @@ export function CategoryCircleRail({
           ref={railRef}
           className={
             isCompactLayout
-              ? 'no-scrollbar flex items-center justify-center gap-4 overflow-x-auto py-1 sm:justify-start sm:gap-6'
-              : 'no-scrollbar -mx-4 flex items-center justify-start gap-3 overflow-x-auto scroll-smooth px-4 py-1 sm:mx-0 sm:gap-4 sm:px-0 lg:gap-5 xl:justify-center'
+              ? 'no-scrollbar flex items-center justify-start gap-2.5 overflow-x-auto py-1'
+              : 'no-scrollbar -mx-4 flex items-center justify-start gap-2.5 overflow-x-auto scroll-smooth px-4 py-1 sm:mx-0 sm:px-0'
           }
         >
           {itemsToRender.slice(0, 10).map((cat) => {
@@ -338,15 +338,15 @@ export function CategoryCircleRail({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelectCategory(isSelected ? 'all' : cat.id)}
-                className="group flex shrink-0 cursor-pointer flex-col items-center rounded-2xl p-1 transition-all focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
+                className={`group focus-visible:ring-brand/30 flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 transition-all focus-visible:ring-2 focus-visible:outline-none ${
+                  isSelected
+                    ? 'border-brand bg-brand/5 text-foreground shadow-xs'
+                    : 'border-border bg-surface text-foreground hover:border-foreground/30 hover:bg-surface-muted/60'
+                }`}
                 aria-label={`Filtrar por categoría ${cat.name}`}
               >
                 <div
-                  className={`relative flex size-16 items-center justify-center overflow-hidden rounded-full p-1 shadow-2xs transition-all duration-300 sm:size-20 ${meta.bg} ${
-                    isSelected
-                      ? 'scale-105 border-2 border-emerald-500 shadow-sm ring-2 ring-emerald-500/20'
-                      : 'border border-zinc-200 group-hover:scale-105 group-hover:border-zinc-400 dark:border-zinc-800 dark:group-hover:border-zinc-600'
-                  }`}
+                  className={`relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-black/5 ${meta.bg}`}
                 >
                   <img
                     src={meta.image}
@@ -356,10 +356,8 @@ export function CategoryCircleRail({
                   />
                 </div>
                 <span
-                  className={`mt-2 line-clamp-2 w-20 text-center text-xs leading-tight font-medium transition-colors sm:w-24 ${
-                    isSelected
-                      ? 'font-semibold text-emerald-600 dark:text-emerald-400'
-                      : 'text-zinc-700 group-hover:text-zinc-900 dark:text-zinc-300 dark:group-hover:text-white'
+                  className={`text-xs whitespace-nowrap transition-colors ${
+                    isSelected ? 'font-semibold' : 'font-medium'
                   }`}
                 >
                   {cat.name}
