@@ -1,8 +1,6 @@
 {
   "recommendations": [
     "sonarsource.sonarlint-vscode",
-    "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode",
     "ms-dotnettools.csdevkit"
   ]
 }
