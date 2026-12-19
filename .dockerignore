@@ -40,3 +40,7 @@ frontend
 # Sistema
 **/.DS_Store
 **/Thumbs.db
+
+# Indices y sockets locales (evita fallos de tar en docker build)
+.codegraph
+**/*.sock
