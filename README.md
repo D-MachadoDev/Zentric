@@ -7,66 +7,66 @@
 [![Frontend CI](https://img.shields.io/github/actions/workflow/status/D-MachadoDev/Zentric/frontend.yml?branch=main&style=flat-square&label=Frontend%20CI)](https://github.com/D-MachadoDev/Zentric/actions/workflows/frontend.yml)
 [![License MIT](https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square)](./LICENSE)
 
-Full-stack multi-vendor e-commerce marketplace built with **.NET 10** (Hexagonal Architecture, DDD, CQRS), **PostgreSQL 16**, and **React 19 + TypeScript**. Designed to coordinate buyers, sellers, warehouses, logistics operators, billing splits, and returns in one centralized platform with strict data integrity.
+Zentric is a full-stack (frontend and backend) online marketplace where multiple sellers list products for buyers. It manages stock across warehouses, tracks each seller's shipments, includes seller commissions in invoices, and handles returns. The app is built with .NET 10, React 19 + TypeScript, and PostgreSQL 16.
 
-**Live demo:** [zentric.me](https://zentric.me) · **Architecture case study:** [davidmachado.dev/projects/zentric](https://davidmachado.dev/projects/zentric)
+**Try the app:** [zentric.me](https://zentric.me) · **How Zentric is built:** [davidmachado.dev/projects/zentric](https://davidmachado.dev/projects/zentric)
 
 ---
 
-## Preview
+## Screenshots
 
 <table>
   <tr>
     <td>
-      <img src="./docs/images/zentric-buyer-catalog.png" alt="Zentric Buyer Catalog — Light Mode" width="100%" />
-      <p align="center"><sub>Public Marketplace Catalog &amp; Category Rail</sub></p>
+      <img src="./docs/images/zentric-buyer-catalog.png" alt="Zentric product catalog — light theme" width="100%" />
+      <p align="center"><sub>Product catalog and categories</sub></p>
     </td>
     <td>
-      <img src="./docs/images/zentric-product-detail.png" alt="Zentric Product Detail &amp; Variants" width="100%" />
-      <p align="center"><sub>Product Detail Page, SKU Variants &amp; Stock Availability</sub></p>
+      <img src="./docs/images/zentric-product-detail.png" alt="Product details, options, and stock" width="100%" />
+      <p align="center"><sub>Product details, options, and available stock</sub></p>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="./docs/images/zentric-catalog-grid-dark.png" alt="Zentric Catalog Grid — Dark Mode" width="88%" />
+  <img src="./docs/images/zentric-catalog-grid-dark.png" alt="Zentric product catalog — dark theme" width="88%" />
   <br />
-  <sub>Responsive Product Grid &amp; Dual-Theme Support (Dark Mode)</sub>
+  <sub>Product grid shown in dark mode</sub>
 </p>
 
 ---
 
-## The problem Zentric solves
+## Why Zentric exists
 
-Multi-vendor marketplaces break when inventory, pricing, fulfillment, and refunds live in disconnected CRUD endpoints:
-- Concurrent checkouts can oversell shared SKUs (`stock = -1`).
-- A single buyer order often spans multiple sellers and physical warehouses, requiring split fulfillment tracking and commission-aware invoicing.
-- Returns must distinguish physical stock (warehouse inspection + condition re-entry) from digital goods (instant email delivery, non-returnable).
+Online marketplaces can run into trouble when stock, prices, shipments, and refunds are handled separately without shared rules:
+- Two buyers may try to buy the last item at the same time. If both orders go through, the stock count can fall below zero.
+- One order may include products from different sellers or warehouses. Each shipment needs to be tracked, and invoices need to include the right seller commissions.
+- Physical returns need a warehouse inspection before an item can go back into available stock. Digital products may be sent by email immediately and cannot be returned under Zentric's stated rules.
 
-Zentric enforces these invariants inside a pure **Domain layer** backed by PostgreSQL conditional updates, fail-closed role authorization, and background reconciliation workers.
+Zentric is designed to keep these rules consistent. Its business-rules layer (`Zentric.Domain`) works with PostgreSQL updates that reduce stock only when enough remains, access rules that deny actions unless a user's role allows them, and background jobs that compare and sync related records.
 
-### Roles & boundaries
+### Who uses Zentric
 
-| Role | Scope & Responsibilities |
+| Role | What they do |
 |------|--------------------------|
-| **Buyer** | Public catalog, guest/authenticated cart, 15-minute reservation checkout, orders, reviews, and return requests. |
-| **Seller** | Product/SKU management, warehouse inventory, store profile, fulfillment preparation, and payout summaries. |
-| **Logistics Operator** | Warehouse receiving, packing, carrier dispatch, delivery certification, and physical return inspection. |
-| **Administrator** | Seller onboarding, warehouse creation, user governance, master/split invoices, and refund execution. |
-| **Supervisor** | Read-only operational oversight across orders, inventories, invoices, and returns. |
+| **Buyer** | Browses products, uses a guest or signed-in cart, checks out with a 15-minute stock hold, views orders, writes reviews, and requests returns. |
+| **Seller** | Manages products and their options, warehouse stock, store details, order packing, and summaries of payments owed to them. |
+| **Logistics Operator** | Receives and packs goods at warehouses, hands shipments to delivery companies, records delivery, and inspects physical returns. |
+| **Administrator** | Approves sellers, creates warehouses, manages users, prepares order and seller invoices, and issues refunds. |
+| **Supervisor** | Views orders, stock, invoices, and returns without changing them. |
 
 ---
 
-## Key engineering decisions
+## How the system is designed
 
-- **Hexagonal layering with strict persistence isolation:** `Zentric.Domain` has zero EF Core or ASP.NET dependencies; `Zentric.Infrastructure` maps aggregates via explicit `*DbModel` / `*Mapper` pairs.
-- **Race-condition-safe inventory reservation:** Conditional SQL updates prevent negative stock under concurrent checkouts ([ADR-0025](./docs/adr/ADR-0025-stock-negativo-update-condicional-atomico.md)).
-- **Custom CQRS mediator & validation pipeline:** In-house `IMediator` + `ValidationBehavior` (FluentValidation) without third-party mediator lock-in ([ADR-0007](./docs/adr/ADR-0007-dispatcher-propio-sustituye-mediatr.md)).
-- **Fail-closed authorization matrix:** `FallbackPolicy` requires authentication globally; 21 role policies are verified via reflection against every controller action in [EndpointAuthorizationMatrixTests.cs](./backend/Zentric.Tests/Presentation/EndpointAuthorizationMatrixTests.cs) ([ADR-0011](./docs/adr/ADR-0011-matriz-autorizacion-por-rol.md)).
-- **Background workers & reliability:** `CheckoutTimeoutService` releases expired 15-minute stock reservations, `OutboxProcessor` dispatches domain notifications, and `IdempotencyMiddleware` guards duplicate writes.
-- **Invoices & notifications:** PDF invoice generation (`PdfSharpCore` + Linux font resolver), Resend transactional emails, and RFC 7807 `application/problem+json` error contracts ([ADR-0015](./docs/adr/ADR-0015-contrato-de-error-http-problem-json.md)).
+- **Business rules stay separate from web and database code:** `Zentric.Domain` does not depend on EF Core or ASP.NET. `Zentric.Infrastructure` converts business objects to and from database models using `*DbModel` / `*Mapper` pairs.
+- **Stock cannot drop below zero during simultaneous checkouts:** PostgreSQL updates stock only when enough units remain ([ADR-0025](./docs/adr/ADR-0025-stock-negativo-update-condicional-atomico.md)).
+- **Requests are checked and sent to the right handler:** Zentric uses its own `IMediator` and `ValidationBehavior` with FluentValidation, rather than relying on an external mediator package ([ADR-0007](./docs/adr/ADR-0007-dispatcher-propio-sustituye-mediatr.md)).
+- **Access is denied unless a role is allowed:** `FallbackPolicy` requires users to sign in by default. A test checks 21 role rules against controller actions in [EndpointAuthorizationMatrixTests.cs](./backend/Zentric.Tests/Presentation/EndpointAuthorizationMatrixTests.cs) ([ADR-0011](./docs/adr/ADR-0011-matriz-autorizacion-por-rol.md)).
+- **Background jobs handle timeouts and repeat requests:** `CheckoutTimeoutService` releases stock after a 15-minute reservation expires, `OutboxProcessor` sends business notifications, and `IdempotencyMiddleware` prevents the same write from being processed twice.
+- **Invoices and email:** Zentric creates PDF invoices with `PdfSharpCore` and a Linux font resolver, sends transactional email through Resend, and returns API errors in the standard RFC 7807 `application/problem+json` format ([ADR-0015](./docs/adr/ADR-0015-contrato-de-error-http-problem-json.md)).
 
-Architecture Decision Records (`ADR-0001` … `ADR-0030`) live in [`docs/adr/`](./docs/adr/).
+The project records major design decisions as Architecture Decision Records (ADRs), numbered `ADR-0001` through `ADR-0032`, in [`docs/adr/`](./docs/adr/). `ADR-0031` and `ADR-0032` are proposed.
 
 ---
 
@@ -75,13 +75,14 @@ Architecture Decision Records (`ADR-0001` … `ADR-0030`) live in [`docs/adr/`](
 | Layer | Technologies |
 |-------|--------------|
 | **Backend** | .NET 10, ASP.NET Core, C#, FluentValidation, PdfSharpCore |
-| **Architecture** | Hexagonal (Ports & Adapters), Domain-Driven Design, CQRS |
-| **Database** | PostgreSQL 16.15, Entity Framework Core 10 (versioned migrations) |
-| **Security** | JWT (HS256, 256-bit key validation), PBKDF2 hashing, 21 RBAC policies |
+| **Architecture** | Hexagonal architecture (keeps business rules separate from frameworks and storage), Domain-Driven Design (DDD, models software around business rules), CQRS (separate reads from changes) |
+| **Database** | PostgreSQL 16.15, Entity Framework Core 10 (maps app data to the database and applies recorded schema changes) |
+| **Security** | Login tokens (JWT, signed with HS256 and a 256-bit key), PBKDF2 password hashing, 21 role-based access rules |
 | **Frontend** | React 19, TypeScript, Vite, TanStack Router, TanStack Query, Zod |
-| **UI & Styling** | Tailwind CSS v4, Radix UI / shadcn primitives, Lucide icons |
-| **Testing** | xUnit, Testcontainers (PostgreSQL), Vitest, Testing Library, Playwright, axe-core |
-| **Infra & CI** | Docker Compose, Nginx, GitHub Actions (`TreatWarningsAsErrors` enabled) |
+| **UI & Styling** | Tailwind CSS v4, Radix UI / shadcn components, Lucide icons |
+| **Testing** | xUnit, Testcontainers (temporary PostgreSQL databases for tests), Vitest, Testing Library, Playwright, axe-core |
+| **Hosting configuration** | Docker Compose, Nginx, Vercel frontend settings, Render API address |
+| **Automated checks (continuous integration)** | GitHub Actions; `TreatWarningsAsErrors` makes backend build warnings fail the build |
 
 ---
 
@@ -101,7 +102,7 @@ frontend/
   src/ui/                   # Design tokens, atoms, molecules, organisms & accessibility tests
   tests/e2e/                # Playwright E2E, visual & axe-core accessibility specs
 docs/
-  adr/                      # Architecture Decision Records (ADR-0001 … ADR-0030)
+  adr/                      # Architecture Decision Records (ADR-0001 … ADR-0032; ADR-0031 and ADR-0032 proposed)
   images/                   # Product screenshots
   spec/                     # Functional & technical domain specifications (Spanish)
 scripts/ops/                # PostgreSQL backup and restore scripts
@@ -109,11 +110,11 @@ scripts/ops/                # PostgreSQL backup and restore scripts
 
 ---
 
-## Running locally
+## Run Zentric locally
 
 ### 1. Docker Compose (recommended)
 
-Copy the environment template and set your local secrets (`POSTGRES_PASSWORD`, `JWT_SIGNING_KEY`, `BOOTSTRAP_ADMIN_PASSWORD`):
+Copy the sample environment file and set these local passwords and keys: `POSTGRES_PASSWORD`, `Jwt__SigningKey`, and `BOOTSTRAP_ADMIN_PASSWORD`. If your existing local `.env` file uses the old name `JWT_SIGNING_KEY`, rename that variable to `Jwt__SigningKey` and keep the same secret value.
 
 ```bash
 cp .env.example .env
@@ -123,23 +124,23 @@ docker compose up -d --build
 | Service | Local URL |
 |---------|-----------|
 | Frontend | http://localhost:15435 |
-| API & Swagger UI | http://localhost:15433/swagger |
-| Health / Readiness | http://localhost:15433/health · http://localhost:15433/ready |
-| PostgreSQL | `localhost:15432` (db `ZentricDb`, user `postgres`) |
+| API documentation | http://localhost:15433/swagger |
+| API status checks | http://localhost:15433/health · http://localhost:15433/ready |
+| PostgreSQL database | `localhost:15432` (db `ZentricDb`, user `postgres`) |
 
-Stop containers (preserving database volume):
+Stop the local services and keep the saved database:
 
 ```bash
 docker compose down
 ```
 
-Reset database cleanly (re-runs EF Core migrations and development seed):
+Reset the local database. **This deletes its saved data**, then recreates it with EF Core migrations and development sample data:
 
 ```bash
 docker compose down -v && docker compose up -d --build
 ```
 
-### 2. Local development (.NET 10 SDK + pnpm 12.6+)
+### 2. Run without Docker (.NET 10 SDK + pnpm 12.6+)
 
 ```bash
 # Backend
@@ -159,16 +160,16 @@ pnpm dev
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `POSTGRES_PASSWORD` | Yes | PostgreSQL password for local/prod compose |
-| `JWT_SIGNING_KEY` / `Jwt__SigningKey` | Yes | >=32-byte HS256 signing secret (API fails closed if missing) |
-| `BOOTSTRAP_ADMIN_PASSWORD` | First run | Creates initial Administrator if none exists |
-| `Cors__AllowedOrigins` | Prod | Explicit origin allowlist (no wildcards) |
-| `RESEND_API_KEY` | Optional | Transactional emails (invoices, password reset, return updates) |
-| `PAYMENTS_PROVIDER` | Optional | Defaults to `simulated` (`IPaymentGatewayService`) |
+| `POSTGRES_PASSWORD` | Yes | Password for the local or production database |
+| `Jwt__SigningKey` | Yes | Secret of at least 32 bytes used to sign login tokens; the API will not start without it |
+| `BOOTSTRAP_ADMIN_PASSWORD` | First run | Password for the first Administrator account |
+| `Cors__AllowedOrigins` | Prod | List of allowed website addresses; wildcards are not allowed |
+| `RESEND_API_KEY` | Optional | Sends emails for invoices, password resets, and return updates |
+| `PAYMENTS_PROVIDER` | Optional | Uses the simulated payment service by default (`IPaymentGatewayService`) |
 
 ### Development QA accounts (local `Development` only)
 
-When `ASPNETCORE_ENVIRONMENT=Development`, [AdministratorBootstrapper.cs](./backend/Zentric.Api/Bootstrap/AdministratorBootstrapper.cs) seeds demo catalog data and 4 local QA accounts (`Production` disables all seeded QA accounts):
+When `ASPNETCORE_ENVIRONMENT=Development`, [AdministratorBootstrapper.cs](./backend/Zentric.Api/Bootstrap/AdministratorBootstrapper.cs) creates sample catalog data and four accounts for local testing. `Production` disables these test accounts:
 
 | Role | Email | Password |
 |------|-------|----------|
@@ -177,11 +178,11 @@ When `ASPNETCORE_ENVIRONMENT=Development`, [AdministratorBootstrapper.cs](./back
 | Logistics Operator | `logistics@zentric.local` | `LogisticsLocal12345` |
 | Supervisor | `supervisor@zentric.local` | `SupervisorLocal12345` |
 
-The initial Administrator uses `BOOTSTRAP_ADMIN_EMAIL` (default `admin@zentric.local`) and `BOOTSTRAP_ADMIN_PASSWORD` from `.env`.
+The first Administrator account uses `BOOTSTRAP_ADMIN_EMAIL` (default `admin@zentric.local`) and `BOOTSTRAP_ADMIN_PASSWORD` from `.env`.
 
 ---
 
-## Testing & quality gates
+## Tests and checks
 
 ```bash
 # Backend unit & architecture tests (excludes Testcontainers E2E)
@@ -202,17 +203,17 @@ pnpm e2e
 
 ---
 
-## Known trade-offs & roadmap
+## Current limits and future work
 
-- **Payment gateway adapter:** Payment authorization currently runs through `SimulatedPaymentGateway` behind `IPaymentGatewayService` (`Payments:Provider=simulated`), ready to swap for Stripe/Wompi/PSE without modifying domain logic.
-- **E2E test isolation:** Playwright specs run serialized (`fullyParallel: false`) because they share one local database instance; per-worker database isolation is a planned improvement.
-- **Media storage:** Product image URLs are stored directly; direct S3/R2 signed-upload integration is left as a future infrastructure adapter.
+- **Payments:** Payment authorization currently uses `SimulatedPaymentGateway` through `IPaymentGatewayService` (`Payments:Provider=simulated`). Stripe, Wompi, or PSE could be connected later without changing the business rules.
+- **Browser test data:** Playwright tests run one at a time (`fullyParallel: false`) because they share a local database. A separate database for each test worker is planned.
+- **Product images:** The app stores image URLs directly. Uploading images to cloud storage such as S3/R2 is future work.
 
 ---
 
 ## License & contact
 
-Released under the [MIT License](./LICENSE).
+Zentric is released under the [MIT License](./LICENSE).
 
 - **Portfolio & Architecture Breakdown:** [davidmachado.dev/projects/zentric](https://davidmachado.dev/projects/zentric)
 - **GitHub:** [@D-MachadoDev](https://github.com/D-MachadoDev)

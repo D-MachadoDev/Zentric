@@ -41,7 +41,7 @@ services:
       # es preferible a firmar con un secreto por defecto.
       Jwt__Issuer: zentric-api
       Jwt__Audience: zentric-client
-      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Defina JWT_SIGNING_KEY de al menos 256 bits en .env}
+      Jwt__SigningKey: ${Jwt__SigningKey:?Defina Jwt__SigningKey de al menos 256 bits en .env}
       # Alta del primer Administrador (solo si no existe ninguno). Es la unica
       # via por la que un rol privilegiado entra al sistema: el auto-registro
       # anonimo esta limitado a Compradores.
