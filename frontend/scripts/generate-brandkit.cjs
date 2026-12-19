@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Generador de tokens y metadatos de identidad para Zentric.
- * Lee las definiciones de color de Frontend-Design-System.md o theme.css
+ * Lee las definiciones de color de theme.css
  * y produce tokens consumibles en formato JSON, CSS y configuracion de Tailwind.
  */
 
@@ -9,10 +9,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const REPO = path.resolve(ROOT, '..');
-const SPEC = path.join(REPO, 'frontendSDD', 'Frontend-Design-System.md');
-const THEME_CSS = path.join(ROOT, 'packages', 'ui', 'src', 'styles', 'theme.css');
-const OUT = path.join(ROOT, 'apps', 'frontend', 'public', 'brandkit');
+const THEME_CSS = path.join(ROOT, 'src', 'ui', 'styles', 'theme.css');
+const OUT = path.join(ROOT, 'public', 'brandkit');
 
 function parseFromThemeCss() {
   const css = fs.readFileSync(THEME_CSS, 'utf-8');
@@ -84,51 +82,7 @@ function parseFromThemeCss() {
   return { palette, roles };
 }
 
-function parseLaw() {
-  if (!fs.existsSync(SPEC)) {
-    return parseFromThemeCss();
-  }
-  const text = fs.readFileSync(SPEC, 'utf-8');
-  const section9 = text.split(/^## 9\./m)[1] ?? text;
-  const s91 = section9.split(/^### 9\.2/m)[0] ?? section9;
-  const s92 = section9.split(/^### 9\.2/m)[1]?.split(/^### 9\.3/m)[0] ?? '';
-
-  const palette = {};
-  for (const line of s91.split(/\r?\n/)) {
-    if (!line.trim().startsWith('|')) continue;
-    const cells = line.split('|').map((c) => c.trim());
-    const m = (cells[1] ?? '').match(/`--([a-z-]+)`/);
-    if (!m) continue;
-    const light = (cells[2] ?? '').match(/`?(#[0-9A-Fa-f]{6})`?/);
-    const dark = (cells[3] ?? '').match(/`?(#[0-9A-Fa-f]{6})`?/);
-    if (light && dark)
-      palette[m[1]] = { light: light[1].toUpperCase(), dark: dark[1].toUpperCase() };
-  }
-
-  const roles = {};
-  for (const line of s92.split(/\r?\n/)) {
-    if (!line.trim().startsWith('|')) continue;
-    const cells = line.split('|').map((c) => c.trim());
-    const m = (cells[1] ?? '').match(/\*\*(\w+)\*\*/);
-    if (!m) continue;
-    const hexes =
-      cells
-        .slice(2, 6)
-        .join(' ')
-        .match(/#[0-9A-Fa-f]{6}/g) ?? [];
-    if (hexes.length < 4) continue;
-    roles[m[1].toLowerCase()] = {
-      light: hexes[0].toUpperCase(),
-      lightHover: hexes[1].toUpperCase(),
-      dark: hexes[2].toUpperCase(),
-      darkHover: hexes[3].toUpperCase(),
-    };
-  }
-
-  return { palette, roles };
-}
-
-const { palette: P, roles: R } = parseLaw();
+const { palette: P, roles: R } = parseFromThemeCss();
 const brand = R.buyer ?? {
   light: '#0F766E',
   lightHover: '#0B5D56',
@@ -137,15 +91,15 @@ const brand = R.buyer ?? {
 };
 
 if (Object.keys(P).length < 8) {
-  console.error('ERROR: no se pudo parsear la paleta §9.1. Revisa theme.css o el spec.');
+  console.error('ERROR: no se pudo parsear la paleta §9.1. Revisa theme.css.');
   process.exit(1);
 }
 
 const designTokens = {
   $meta: {
-    source: 'packages/ui/src/styles/theme.css (§9.1 / §9.2)',
+    source: 'src/ui/styles/theme.css (§9.1 / §9.2)',
     generated: new Date().toISOString().slice(0, 10),
-    note: 'Paleta dual. El acento de marca es el jade Comprador; los demas roles re-mapean --brand via data-role.',
+    note: 'Paleta dual. El acento de marca es el acento Comprador; los demas roles re-mapean --brand via data-role.',
   },
   color: {
     light: Object.fromEntries(Object.entries(P).map(([k, v]) => [k, v.light])),
@@ -182,7 +136,7 @@ function kebab(s) {
 }
 
 function buildVariablesCss() {
-  let css = `/* Brandkit Zentric - generado desde packages/ui/src/styles/theme.css (§9).
+  let css = `/* Brandkit Zentric - generado desde src/ui/styles/theme.css (§9).
    No editar a mano: regenerar con \`pnpm brandkit:generate\`. */
 
 :root {
@@ -221,9 +175,9 @@ function buildTailwindConfig() {
     )
     .join('\n');
 
-  return `/** Brandkit Zentric - generado desde packages/ui/src/styles/theme.css (§9).
+  return `/** Brandkit Zentric - generado desde src/ui/styles/theme.css (§9).
  *  No editar a mano: regenerar con \`pnpm brandkit:generate\`.
- *  La app ya define su propia paleta en packages/ui/src/styles/theme.css (fuente
+ *  La app ya define su propia paleta en src/ui/styles/theme.css (fuente
  *  unica real); este archivo es un espejo para consumidores externos. */
 
 export const roleAccent = {

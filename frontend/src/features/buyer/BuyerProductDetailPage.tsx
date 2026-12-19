@@ -59,6 +59,17 @@ function variantLabel(variant: ProductVariant, index: number): string {
   return `Opción ${index + 1}`;
 }
 
+function attributeContainsPrice(name: string, value: string, price: number): boolean {
+  if (name === '__price__') return false;
+  const monetaryName = /\b(precio|valor|monto|importe|price|amount)\b/i.test(name);
+  const explicitCurrency = /\$|\b(?:COP|USD)\b/i.test(value);
+  if (!monetaryName && !explicitCurrency) return false;
+  const normalized = value.replace(/\$|\b(?:COP|USD)\b/gi, '').trim();
+  if (!/^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(normalized)) return false;
+  const amount = Number(normalized.replace(/\./g, '').replace(',', '.'));
+  return Math.abs(amount - price) < 0.005;
+}
+
 /**
  * Ficha de detalle de producto (PDP) con encaje Above the Fold en Desktop.
  *
@@ -571,11 +582,19 @@ export function BuyerProductDetailPage() {
                           </div>
                         </div>
 
-                        {variant.price != null && variant.price !== unitPrice && (
-                          <span className="text-foreground shrink-0 font-sans text-xs font-bold tabular-nums">
-                            ${variant.price.toLocaleString('es-CO')}
-                          </span>
-                        )}
+                        {variant.price != null &&
+                          variant.price !== unitPrice &&
+                          !(variant.attributes ?? []).some((attribute) =>
+                            attributeContainsPrice(
+                              attribute.name,
+                              attribute.value,
+                              variant.price ?? 0,
+                            ),
+                          ) && (
+                            <span className="text-foreground shrink-0 font-sans text-xs font-bold tabular-nums">
+                              ${variant.price.toLocaleString('es-CO')}
+                            </span>
+                          )}
                       </label>
                     );
                   })}
