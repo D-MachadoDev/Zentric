@@ -11,9 +11,7 @@ supersedes: []
 
 ## Contexto
 
-Existía una discrepancia entre documentos respecto a cómo representar la cancelación de un despacho logístico (FulfillmentOrder):
-- Los documentos de dominio anteriores discrepaban sobre el estado de cancelación: uno
-  especificaba `Cancelled` y otro `CancelledByStockBreak`.
+En versiones anteriores de la documentación del dominio aparecían dos nombres para el estado de cancelación de `FulfillmentOrder`: `Cancelled` y `CancelledByStockBreak`. Esta diferencia era documental; este ADR unifica la representación en `Cancelled` y registra el motivo por separado.
 
 Tener estados específicos para cada motivo de cancelación (ej. `CancelledByUser`, `CancelledByStockBreak`) no escala bien si se agregan más motivos a futuro.
 

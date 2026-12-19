@@ -30,7 +30,7 @@ frontend/
   public/           # static assets
 ```
 
-The canonical frontend specification lives in [`../docs/spec/frontend/`](../docs/spec/frontend/).
+Key architecture decisions live in [`../docs/adr/`](../docs/adr/). Legacy SDD specifications were archived outside the repository.
 
 ## Commands
 
