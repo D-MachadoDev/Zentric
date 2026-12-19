@@ -59,15 +59,31 @@ function variantLabel(variant: ProductVariant, index: number): string {
   return `Opción ${index + 1}`;
 }
 
-function attributeContainsPrice(name: string, value: string, price: number): boolean {
+function attributeContainsPrice(
+  name: string,
+  value: string,
+  price: number,
+  currency: string,
+): boolean {
   if (name === '__price__') return false;
   const monetaryName = /\b(precio|valor|monto|importe|price|amount)\b/i.test(name);
-  const explicitCurrency = /\$|\b(?:COP|USD)\b/i.test(value);
-  if (!monetaryName && !explicitCurrency) return false;
-  const normalized = value.replace(/\$|\b(?:COP|USD)\b/gi, '').trim();
-  if (!/^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/.test(normalized)) return false;
-  const amount = Number(normalized.replace(/\./g, '').replace(',', '.'));
-  return Math.abs(amount - price) < 0.005;
+  const codes = [...value.matchAll(/\b(?:COP|USD)\b/gi)].map((match) =>
+    match[0].toUpperCase(),
+  );
+  if (codes.some((code) => code !== currency.toUpperCase())) return false;
+  const amounts = [
+    ...value.matchAll(
+      /(?<![\d.,])(?:\$\s*|\b(?:COP|USD)\s*)?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?(?![\d.,])(?:\s*(?:COP|USD)\b)?/gi,
+    ),
+  ];
+  return amounts.some((match) => {
+    if (!monetaryName && !/\$|\b(?:COP|USD)\b/i.test(match[0])) return false;
+    const number = match[0]
+      .replace(/\$|\b(?:COP|USD)\b|\s/gi, '')
+      .replace(/\./g, '')
+      .replace(',', '.');
+    return Math.abs(Number(number) - price) < 0.005;
+  });
 }
 
 /**
@@ -589,6 +605,7 @@ export function BuyerProductDetailPage() {
                               attribute.name,
                               attribute.value,
                               variant.price ?? 0,
+                              product.currency,
                             ),
                           ) && (
                             <span className="text-foreground shrink-0 font-sans text-xs font-bold tabular-nums">

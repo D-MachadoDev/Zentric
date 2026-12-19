@@ -36,7 +36,7 @@ const RegisterBuyerSchema = z
 type RegisterBuyerFormData = z.infer<typeof RegisterBuyerSchema>;
 
 /**
- * Pantalla de Registro de Comprador (Frontend SDD C4-4 sección 2 y Frontend-Role-Modules sección 2.1).
+ * Pantalla de Registro de Comprador.
  * Alta pública que envía `role: "Buyer"` a POST /api/users.
  * Homologada bajo la doctrina de los 5 Átomos Congelados (Card max-w-[420px], rounded-xl, Shopify Polaris / Retail).
  */

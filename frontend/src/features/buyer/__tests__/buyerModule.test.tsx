@@ -2087,7 +2087,7 @@ describe('Módulo del Comprador', () => {
     const mockProfileData: UserProfile = {
       id: 'usr-buyer-001',
       email: 'comprador@zentric.co',
-      fullName: 'Carlos Comprador SDD',
+      fullName: 'Comprador de prueba',
       documentNumber: '1098765432',
       role: 'Buyer',
       phone: '+57 300 123 4567',
@@ -2109,7 +2109,7 @@ describe('Módulo del Comprador', () => {
 
       renderWithClient(<BuyerProfilePage />);
 
-      expect(await screen.findByDisplayValue('Carlos Comprador SDD')).toBeInTheDocument();
+      expect(await screen.findByDisplayValue('Comprador de prueba')).toBeInTheDocument();
       expect(screen.getByDisplayValue('comprador@zentric.co')).toBeInTheDocument();
       expect(screen.getByDisplayValue('+57 300 123 4567')).toBeInTheDocument();
       expect(screen.getByDisplayValue('1098765432')).toBeInTheDocument();
@@ -2138,10 +2138,10 @@ describe('Módulo del Comprador', () => {
 
       renderWithClient(<BuyerProfilePage />);
 
-      expect(await screen.findByDisplayValue('Carlos Comprador SDD')).toBeInTheDocument();
+      expect(await screen.findByDisplayValue('Comprador de prueba')).toBeInTheDocument();
 
       // Modificar datos en el formulario
-      fireEvent.change(screen.getByDisplayValue('Carlos Comprador SDD'), {
+      fireEvent.change(screen.getByDisplayValue('Comprador de prueba'), {
         target: { value: 'Carlos Actualizado' },
       });
       fireEvent.change(screen.getByDisplayValue('+57 300 123 4567'), {
@@ -2193,7 +2193,7 @@ describe('Módulo del Comprador', () => {
 
       renderWithClient(<BuyerProfilePage />);
 
-      expect(await screen.findByDisplayValue('Carlos Comprador SDD')).toBeInTheDocument();
+      expect(await screen.findByDisplayValue('Comprador de prueba')).toBeInTheDocument();
 
       const submitBtn = screen.getByRole('button', {
         name: /Guardar Cambios de Perfil/i,
@@ -2214,7 +2214,7 @@ describe('Módulo del Comprador', () => {
 
       renderWithClient(<BuyerProfilePage />);
 
-      expect(await screen.findByDisplayValue('Carlos Comprador SDD')).toBeInTheDocument();
+      expect(await screen.findByDisplayValue('Comprador de prueba')).toBeInTheDocument();
 
       // Alternar a Direcciones de Entrega
       const addressesTab = screen.getByRole('tab', { name: /Direcciones de Entrega/i });
@@ -2289,7 +2289,7 @@ describe('Módulo del Comprador', () => {
 
       renderWithClient(<BuyerProfilePage />);
 
-      expect(await screen.findByDisplayValue('Carlos Comprador SDD')).toBeInTheDocument();
+      expect(await screen.findByDisplayValue('Comprador de prueba')).toBeInTheDocument();
       const favoritesTab = screen.getByRole('tab', { name: /Mis Favoritos/i });
       fireEvent.click(favoritesTab);
 
@@ -2410,6 +2410,19 @@ describe('Product availability regression', () => {
 });
 
 describe('Gallery zoom and variant pricing', () => {
+  it('uses a taller frame for portrait images', () => {
+    const { container } = render(
+      <ProductGallery images={['/portrait.jpg']} alt="Portrait" />,
+    );
+    const picture = screen.getByRole('img', { name: 'Portrait' });
+    Object.defineProperty(picture, 'naturalWidth', { value: 400 });
+    Object.defineProperty(picture, 'naturalHeight', { value: 800 });
+    fireEvent.load(picture);
+    expect(container.querySelector('figure > div')).toHaveClass(
+      'aspect-[4/5]',
+      'max-w-[52svh]',
+    );
+  });
   it('keeps the zoomed photo when arrow keys are pressed', () => {
     const { container } = render(
       <ProductGallery images={['/one.jpg', '/two.jpg']} alt="Product" />,
@@ -2434,6 +2447,29 @@ describe('Gallery zoom and variant pricing', () => {
     expect(scroll).toHaveBeenNthCalledWith(1, { left: 80, behavior: 'auto' });
     expect(scroll).toHaveBeenNthCalledWith(2, { left: -80, behavior: 'auto' });
   });
+  it('keeps the price when a decimal format is ambiguous', async () => {
+    mockParams = { productId: mockDigitalProduct.id };
+    vi.spyOn(appServices.api, 'getProductById').mockResolvedValue({
+      ...mockDigitalProduct,
+      currency: 'USD',
+      variants: [
+        { id: 'default', sku: 'D', canBeSold: true, price: 5 },
+        {
+          id: 'other',
+          sku: 'O',
+          canBeSold: true,
+          price: 42,
+          attributes: [{ name: 'Valor', value: '$42.50 USD' }],
+        },
+      ],
+    });
+    vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
+    renderWithClient(<BuyerProductDetailPage />);
+    const row = (await screen.findByRole('radio', { name: 'Valor: $42.50 USD' })).closest(
+      'label',
+    );
+    expect(row?.textContent?.match(/\$42/g)).toHaveLength(2);
+  });
   it('does not repeat a price already present in the variant attribute', async () => {
     mockParams = { productId: mockDigitalProduct.id };
     vi.spyOn(appServices.api, 'getProductById').mockResolvedValue({
@@ -2453,6 +2489,20 @@ describe('Gallery zoom and variant pricing', () => {
           canBeSold: true,
           price: 256,
           attributes: [{ name: 'Capacidad', value: '256 GB' }],
+        },
+        {
+          id: 'gift',
+          sku: 'GIFT',
+          canBeSold: true,
+          price: 500000,
+          attributes: [{ name: 'Cupo', value: 'Bono Digital $500.000 COP' }],
+        },
+        {
+          id: 'usd',
+          sku: 'USD',
+          canBeSold: true,
+          price: 42,
+          attributes: [{ name: 'Valor', value: 'USD 42' }],
         },
         {
           id: 'fraction',
@@ -2488,6 +2538,15 @@ describe('Gallery zoom and variant pricing', () => {
     renderWithClient(<BuyerProductDetailPage />);
     const radio = await screen.findByRole('radio', { name: 'Valor: $100.000' });
     expect(radio.closest('label')?.textContent?.match(/100\.000/g)).toHaveLength(1);
+    expect(
+      screen
+        .getByRole('radio', { name: 'Cupo: Bono Digital $500.000 COP' })
+        .closest('label')
+        ?.textContent?.match(/500\.000/g),
+    ).toHaveLength(1);
+    expect(
+      screen.getByRole('radio', { name: 'Valor: USD 42' }).closest('label'),
+    ).toHaveTextContent('$42');
     expect(
       screen.getByRole('radio', { name: 'Talla: 42' }).closest('label'),
     ).toHaveTextContent('$42');

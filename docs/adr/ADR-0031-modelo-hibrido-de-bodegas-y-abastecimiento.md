@@ -7,7 +7,7 @@
 
 ## Contexto
 
-El addendum del Owner define la administración de bodegas centrales y propias, la incorporación del vendedor y los destinos permitidos para `AddStock`. La especificación funcional vigente recoge estas reglas en [alcance y decisiones de negocio](../spec/frontend/01-negocio/01-alcance-y-decisiones.md) y en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md).
+El addendum del Owner define la administración de bodegas centrales y propias, la incorporación del vendedor y los destinos permitidos para `AddStock`. La especificación funcional vigente recoge estas reglas en alcance y decisiones de negocio y en el modelo de dominio compartido.
 
 ## Decisión
 

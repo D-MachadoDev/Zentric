@@ -40,6 +40,6 @@ Además, la regla PED-01 establece un límite de 15 minutos para las reservas pr
 ## Regla vigente
 
 **Este ADR registra por qué se tomó la decisión; no sustituye la especificación funcional.**
-La regla vigente del carrito y el checkout está en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md); este ADR conserva el motivo para modelar `Cart` como estado de `CustomerOrder`.
+La regla vigente del carrito y el checkout está en el modelo de dominio compartido; este ADR conserva el motivo para modelar `Cart` como estado de `CustomerOrder`.
 
 Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

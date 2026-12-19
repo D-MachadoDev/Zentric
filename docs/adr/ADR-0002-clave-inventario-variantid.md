@@ -14,7 +14,7 @@ supersedes: []
 La especificación de dominio definía la clave del inventario de dos formas
 incompatibles:
 
-- El [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md):
+- El modelo de dominio compartido:
   el inventario se lleva por `VariantId` ("Tiene su propio `VariantId` (que sirve
   como SKU para el inventario)"), y `Product.cs` define `ProductVariant` como entidad hija
   que "maneja las combinaciones (ej. Talla/Color)".
@@ -68,7 +68,7 @@ la opción B3, no elegida. Se registra como pregunta abierta.
 
 ## Documentos actualizados en la misma decisión
 
-- El [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md) documenta `ProductVariant`,
+- El modelo de dominio compartido documenta `ProductVariant`,
   `VariantId` y la clave compuesta del inventario.
 - Código: `Zentric.Domain/Products/ProductVariant.cs`,
   `Zentric.Domain/Products/ValueObjects/VariantAttribute.cs`,

@@ -111,12 +111,10 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
     expect(screen.getByText(/\$ 1\.299,99/)).toBeInTheDocument();
     expect(screen.getByText('USD')).toBeInTheDocument();
 
-    // Botón de agregar al carrito de ancho completo
-    const addButton = screen.getByRole('button', {
-      name: /Agregar Apple iPhone 16 Pro Max al carrito/i,
-    });
-    expect(addButton).toBeInTheDocument();
-    expect(addButton).toHaveClass('w-full');
+    expect(screen.getByRole('link', { name: 'Elegir opción' })).toHaveAttribute(
+      'href',
+      '/buyer/catalog/$productId',
+    );
   });
 
   it('muestra estado honesto "Sin reseñas" cuando el producto no tiene calificaciones en el backend', () => {
@@ -206,7 +204,12 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
     const user = userEvent.setup();
     const handleAddToCart = vi.fn().mockResolvedValue(undefined);
 
-    renderCard(<ProductCard product={mockProduct} onAddToCart={handleAddToCart} />);
+    renderCard(
+      <ProductCard
+        product={{ ...mockProduct, variants: mockProduct.variants?.slice(0, 1) }}
+        onAddToCart={handleAddToCart}
+      />,
+    );
 
     const addButton = screen.getByRole('button', {
       name: /Agregar Apple iPhone 16 Pro Max al carrito/i,
@@ -215,7 +218,12 @@ describe('Componente ProductCard (Tarjeta Universal de Producto)', () => {
 
     await user.click(addButton);
 
-    expect(handleAddToCart).toHaveBeenCalledWith(mockProduct);
+    expect(handleAddToCart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: mockProduct.id,
+        variants: mockProduct.variants?.slice(0, 1),
+      }),
+    );
     expect(
       await screen.findByRole('button', { name: /Producto agregado al carrito/i }),
     ).toBeInTheDocument();

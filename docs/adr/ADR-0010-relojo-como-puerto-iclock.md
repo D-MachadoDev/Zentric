@@ -17,7 +17,7 @@ H-06 llevaba abierto desde la auditoría inicial: **79 usos de `DateTime.UtcNow`
 
 | Decisión | Regla | Síntoma de ser intratable |
 |---|---|---|
-| Ventana de 15 minutos del carrito | PED-01, recogida en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md) | `CheckoutTimeoutService` calculaba `DateTime.UtcNow.AddMinutes(-15)` dentro del `BackgroundService`: comprobar que un carrito **no** expira a los 14 minutos exigía esperar en tiempo real o confiar en márgenes de reloj |
+| Ventana de 15 minutos del carrito | PED-01, recogida en el modelo de dominio compartido | `CheckoutTimeoutService` calculaba `DateTime.UtcNow.AddMinutes(-15)` dentro del `BackgroundService`: comprobar que un carrito **no** expira a los 14 minutos exigía esperar en tiempo real o confiar en márgenes de reloj |
 | Caducidad del token (60 min) | [ADR-0009](ADR-0009-autenticacion-jwt-rg01.md) | El emisor JWT construía `exp` con el reloj del sistema; un test de caducidad dormiría una hora o fracasaría según la hora del ejecutor |
 
 El resultado previsible apareció en la suite: los casos de la ventana de expiración se

@@ -17,7 +17,7 @@ decisión quedaba un estado inalcanzable (riesgo R-10): un producto `Physical` s
 variantes no puede tener inventario ni reservarse, y el
 `InventoryReservationService` no tenía comportamiento definido para ese caso.
 
-El catálogo vigente, descrito en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md), trata
+El catálogo vigente, descrito en el modelo de dominio compartido, trata
 los productos `Digital` como venta final sin logística ni inventario.
 
 ## Decisión
@@ -63,7 +63,7 @@ Van más allá del enunciado original y quedaron **ratificadas por el Owner el 2
 | Alternativa | Decisión | Motivo |
 |---|---|---|
 | **C1. Variante opcional en todos** | Rechazada | Deja el estado inválido que bloqueaba la reserva; el servicio tendría que rechazar en tiempo de ejecución algo que el dominio puede impedir por construcción |
-| **C2. Obligatoria en todos** | Rechazada | Contradice la regla vigente del [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md): obligaría a inventar una variante "unidad" para productos digitales que no tienen logística ni inventario |
+| **C2. Obligatoria en todos** | Rechazada | Contradice la regla vigente del modelo de dominio compartido: obligaría a inventar una variante "unidad" para productos digitales que no tienen logística ni inventario |
 | **C3. Obligatoria solo en `Physical`** | **Aceptada** | Es la más fiel al catálogo actual y elimina el estado inválido donde sí importa |
 
 ## Consecuencias
@@ -83,7 +83,7 @@ Van más allá del enunciado original y quedaron **ratificadas por el Owner el 2
 
 ## Documentos actualizados en la misma decisión
 
-- El [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md) recoge la variante obligatoria para productos `Physical`.
+- El modelo de dominio compartido recoge la variante obligatoria para productos `Physical`.
 - Código: `Zentric.Domain/Products/Product.cs` y
   `Zentric.Tests/Products/ProductTests.cs`.
 

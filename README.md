@@ -104,7 +104,6 @@ frontend/
 docs/
   adr/                      # Architecture Decision Records (ADR-0001 … ADR-0032; ADR-0031 and ADR-0032 proposed)
   images/                   # Product screenshots
-  spec/                     # Functional & technical domain specifications (Spanish)
 scripts/ops/                # PostgreSQL backup and restore scripts
 ```
 
