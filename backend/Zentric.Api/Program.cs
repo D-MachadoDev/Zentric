@@ -239,11 +239,13 @@ var app = builder.Build();
 
 // Migraciones automaticas en desarrollo para asegurar esquema inicial en contenedores efimeros.
 // El Administrador inicial se crea en el bloque de bootstrap posterior.
-if (app.Environment.IsDevelopment())
+var migrateOnly = builder.Configuration.GetValue<bool>("Database:MigrateOnly");
+if (app.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup") || migrateOnly)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ZentricDbContext>();
     await db.Database.MigrateAsync();
+    if (migrateOnly) return;
 }
 
 if (app.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("Swagger:Enabled"))
