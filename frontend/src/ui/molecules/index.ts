@@ -10,7 +10,6 @@ export * from './Pagination';
 export * from './PasswordInput';
 export * from './RatingStars';
 export * from './RouteLoading';
-export * from './SearchInput';
 export * from './StatCard';
 export * from './StateView';
 export * from './StatusBadge';
