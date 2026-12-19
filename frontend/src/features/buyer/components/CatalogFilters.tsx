@@ -77,10 +77,10 @@ export function CatalogFilters({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onTypeFilterChange(option.value)}
-                  className={`shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-3.5 ${
+                  className={`focus-visible:ring-brand/30 shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none sm:px-3.5 ${
                     isSelected
-                      ? 'bg-zinc-900 text-white shadow-xs dark:bg-white dark:text-zinc-950'
-                      : 'border border-zinc-200 font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900'
+                      ? 'bg-brand text-primary-foreground shadow-xs'
+                      : 'border-border text-foreground-muted hover:bg-surface-muted hover:text-foreground border font-medium'
                   }`}
                 >
                   {option.label}
@@ -101,8 +101,18 @@ export function CatalogFilters({
               onChange={(event) => onSearchTermChange(event.target.value)}
               aria-label="Buscar por nombre o especificación"
               placeholder="Buscar por nombre o especificación..."
-              className="h-8 w-full rounded-full border border-zinc-200 bg-zinc-50 pr-3 pl-8 text-xs text-zinc-900 transition-colors placeholder:text-zinc-400 focus:ring-1 focus:ring-zinc-400 focus:outline-none sm:h-9 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+              className="border-border bg-surface-muted text-foreground placeholder:text-foreground-muted focus-visible:border-brand focus-visible:ring-brand/25 h-8 w-full rounded-full border pr-8 pl-8 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:h-9"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => onSearchTermChange('')}
+                aria-label="Limpiar búsqueda"
+                className="text-foreground-muted hover:text-foreground focus-visible:ring-brand/30 absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-full p-0.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -117,7 +127,7 @@ export function CatalogFilters({
               aria-label="Ordenar por"
               value={sort}
               onChange={(event) => onSortChange(event.target.value as CatalogSort)}
-              className="h-8 cursor-pointer appearance-none rounded-md border border-zinc-200 bg-white pr-7 pl-2.5 text-xs font-medium text-zinc-900 transition-colors focus:ring-1 focus:ring-zinc-400 focus:outline-none sm:h-9 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
+              className="border-border bg-surface text-foreground focus-visible:border-brand focus-visible:ring-brand/25 h-8 cursor-pointer appearance-none rounded-md border pr-7 pl-2.5 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none sm:h-9"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -181,9 +191,9 @@ export function CatalogFilters({
           <button
             type="button"
             onClick={onClearFilters}
-            className="inline-flex cursor-pointer items-center gap-1 text-xs text-zinc-500 transition-colors hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400"
+            className="text-foreground-muted hover:text-danger focus-visible:ring-brand/30 inline-flex cursor-pointer items-center gap-1 rounded-sm text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
             Limpiar filtros
           </button>
         </div>

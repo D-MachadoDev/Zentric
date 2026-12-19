@@ -464,35 +464,35 @@ export function SupervisorDashboardPage() {
 
             <div className="grid grid-cols-1 gap-4 font-mono text-xs sm:grid-cols-3">
               <div className="border-border bg-surface-muted/40 space-y-1 rounded-none border p-3.5">
-                <span className="text-foreground-muted block text-[10px] uppercase">
+                <span className="text-foreground-muted block text-xs uppercase">
                   Factura Maestra (100%)
                 </span>
                 <span className="text-foreground block text-base font-bold tabular-nums">
                   ${totalFacturado.toLocaleString('es-CO')}
                 </span>
-                <span className="text-foreground-muted text-[10px]">
+                <span className="text-foreground-muted text-xs">
                   {masterInvoices.length} comprobantes
                 </span>
               </div>
               <div className="border-border bg-surface-muted/40 space-y-1 rounded-none border p-3.5">
-                <span className="text-foreground-muted block text-[10px] uppercase">
+                <span className="text-foreground-muted block text-xs uppercase">
                   Retención Zentric (5%)
                 </span>
                 <span className="text-brand block text-base font-bold tabular-nums">
                   ${totalComisiones.toLocaleString('es-CO')}
                 </span>
-                <span className="text-foreground-muted text-[10px]">
+                <span className="text-foreground-muted text-xs">
                   {zentricInvoices.length} notas de comisión
                 </span>
               </div>
               <div className="border-border bg-surface-muted/40 space-y-1 rounded-none border p-3.5">
-                <span className="text-foreground-muted block text-[10px] uppercase">
+                <span className="text-foreground-muted block text-xs uppercase">
                   Liquidación Vendedores (95%)
                 </span>
                 <span className="text-foreground block text-base font-bold tabular-nums">
                   ${totalLiquidadoVendedor.toLocaleString('es-CO')}
                 </span>
-                <span className="text-foreground-muted text-[10px]">
+                <span className="text-foreground-muted text-xs">
                   {vendorInvoices.length} liquidaciones
                 </span>
               </div>
@@ -549,7 +549,7 @@ export function SupervisorDashboardPage() {
               </div>
             </div>
 
-            <div className="text-foreground-muted space-y-1 font-mono text-[11px]">
+            <div className="text-foreground-muted space-y-1 font-mono text-xs">
               <div className="flex justify-between">
                 <span>Base de Datos:</span>
                 <span className="text-foreground">{health?.database ?? 'up'}</span>
@@ -571,7 +571,7 @@ export function SupervisorDashboardPage() {
               <ShieldAlert className="h-4 w-4" />
               <span>Aislamiento de Privacidad (Sin PII)</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               Por cumplimiento de la política{' '}
               <code className="text-foreground font-mono">UserAdministration</code>, el
               Supervisor audita identificadores transaccionales sin consultar el

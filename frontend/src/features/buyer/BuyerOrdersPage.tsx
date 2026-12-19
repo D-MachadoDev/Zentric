@@ -125,14 +125,15 @@ export function BuyerOrdersPage() {
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-full space-y-8">
-        <Skeleton className="bg-surface h-8 w-48" />
+      <div className="w-full max-w-full space-y-8" role="status" aria-busy="true">
+        <Skeleton className="bg-surface-muted h-8 w-48" />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          <Skeleton className="bg-surface h-28 rounded-2xl" />
-          <Skeleton className="bg-surface h-28 rounded-2xl" />
-          <Skeleton className="bg-surface h-28 rounded-2xl" />
+          <Skeleton className="bg-surface-muted h-28 rounded-xl" />
+          <Skeleton className="bg-surface-muted h-28 rounded-xl" />
+          <Skeleton className="bg-surface-muted h-28 rounded-xl" />
         </div>
-        <Skeleton className="bg-surface h-80 rounded-2xl" />
+        <Skeleton className="bg-surface-muted h-80 rounded-xl" />
+        <span className="sr-only">Cargando historial de pedidos…</span>
       </div>
     );
   }
@@ -194,7 +195,7 @@ export function BuyerOrdersPage() {
             className="border-border text-foreground-muted hover:text-foreground"
           >
             <RefreshCw
-              className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
+              className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
             />
             Refrescar
           </Button>

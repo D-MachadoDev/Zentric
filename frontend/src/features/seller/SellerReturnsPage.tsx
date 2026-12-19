@@ -264,7 +264,9 @@ export function SellerReturnsPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground rounded-full"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -296,7 +298,7 @@ export function SellerReturnsPage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'All' | ReturnStatus)}
               aria-label="Filtrar por estado de devolución"
-              className="bg-surface border-border text-foreground focus:border-brand rounded-full border px-4 py-2 text-sm focus:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todos los estados</option>
               {Object.values(ReturnStatus).map((status) => (
@@ -321,7 +323,7 @@ export function SellerReturnsPage() {
                 setInspectionFilter(e.target.value as 'All' | 'good' | 'damaged')
               }
               aria-label="Filtrar por dictamen de inspección"
-              className="bg-surface border-border text-foreground focus:border-brand rounded-full border px-3 py-1.5 text-xs focus:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todas las inspecciones</option>
               <option value="good">Buen estado (Apto)</option>
@@ -333,7 +335,7 @@ export function SellerReturnsPage() {
               value={warehouseFilter}
               onChange={(e) => setWarehouseFilter(e.target.value)}
               aria-label="Filtrar por bodega de recepción"
-              className="bg-surface border-border text-foreground focus:border-brand rounded-full border px-3 py-1.5 text-xs focus:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todas las bodegas de recepción</option>
               {allWarehouses.map((w: Warehouse) => (
@@ -350,7 +352,7 @@ export function SellerReturnsPage() {
                 setSortOrder(e.target.value as 'recent' | 'oldest' | 'highest-qty')
               }
               aria-label="Ordenar devoluciones"
-              className="bg-surface border-border text-foreground focus:border-brand rounded-full border px-3 py-1.5 text-xs focus:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="recent">Más recientes primero</option>
               <option value="oldest">Más antiguos primero</option>
@@ -401,7 +403,7 @@ export function SellerReturnsPage() {
                     onClick={() => setSelectedReturnId(r.id)}
                     className={`focus-visible:ring-brand block w-full cursor-pointer rounded-none border p-5 text-left transition-all focus-visible:ring-2 focus-visible:outline-none ${
                       isSelected
-                        ? 'border-brand bg-surface-muted shadow-brand/5 shadow-lg'
+                        ? 'border-brand bg-surface-muted shadow-brand/5 shadow-sm'
                         : 'border-border bg-surface hover:border-border/80 hover:bg-surface-muted/40'
                     }`}
                   >
@@ -419,7 +421,7 @@ export function SellerReturnsPage() {
                           {variantInfo?.name ?? 'Producto devuelto'} • {r.quantity}{' '}
                           unidades
                         </div>
-                        <div className="text-foreground-muted font-mono text-[11px]">
+                        <div className="text-foreground-muted font-mono text-xs">
                           Pedido: #{r.customerOrderId.substring(0, 8)} • Bodega:{' '}
                           {warehouse?.location ?? r.warehouseId}
                         </div>
@@ -477,7 +479,7 @@ export function SellerReturnsPage() {
                 <p className="text-brand truncate font-mono text-xs">
                   ID: {selectedReturn.id}
                 </p>
-                <p className="text-foreground-muted text-[11px]">
+                <p className="text-foreground-muted text-xs">
                   Pedido: {selectedReturn.customerOrderId}
                 </p>
               </div>
@@ -507,7 +509,7 @@ export function SellerReturnsPage() {
                         : 'Dictamen Desfavorable'}
                     </span>
                   </div>
-                  <p className="text-foreground-muted text-[11px] leading-relaxed">
+                  <p className="text-foreground-muted text-xs leading-relaxed">
                     {selectedReturn.isGoodCondition
                       ? 'El operador logístico verificó que el producto devuelto se encuentra íntegro y sin daños.'
                       : 'El operador logístico constató que el producto presenta anomalías, rotura o empaque violentado.'}
@@ -552,7 +554,7 @@ export function SellerReturnsPage() {
                     className="bg-brand text-primary-foreground hover:bg-brand/90 w-full rounded-full font-semibold"
                   >
                     {approveMutation.isPending ? (
-                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                      <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />
                     ) : (
                       <Check className="mr-2 h-4 w-4" />
                     )}
@@ -567,7 +569,7 @@ export function SellerReturnsPage() {
                     className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive w-full rounded-full"
                   >
                     {rejectMutation.isPending ? (
-                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                      <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />
                     ) : (
                       <X className="mr-2 h-4 w-4" />
                     )}
@@ -580,7 +582,7 @@ export function SellerReturnsPage() {
                 <div className="border-brand/30 bg-brand/10 space-y-1 rounded-none border p-4 text-center">
                   <CheckCircle2 className="text-brand mx-auto h-6 w-6" />
                   <p className="text-brand text-xs font-semibold">Devolución Aprobada</p>
-                  <p className="text-foreground-muted text-[11px]">
+                  <p className="text-foreground-muted text-xs">
                     Pendiente de liquidación y desembolso de reembolso por el
                     Administrador.
                   </p>
@@ -593,7 +595,7 @@ export function SellerReturnsPage() {
                   <p className="text-destructive text-xs font-semibold">
                     Devolución Rechazada
                   </p>
-                  <p className="text-foreground-muted text-[11px]">
+                  <p className="text-foreground-muted text-xs">
                     La solicitud fue denegada comercialmente por el vendedor.
                   </p>
                 </div>
@@ -605,7 +607,7 @@ export function SellerReturnsPage() {
                   <p className="text-brand text-xs font-semibold">
                     Reembolsada al Comprador
                   </p>
-                  <p className="text-foreground-muted text-[11px]">
+                  <p className="text-foreground-muted text-xs">
                     El Administrador ya acreditó el reembolso financiero al comprador.
                   </p>
                 </div>
@@ -613,7 +615,7 @@ export function SellerReturnsPage() {
 
               {/* Nota AD*/}
               <div className="border-border bg-surface-muted/30 rounded-none border p-3.5">
-                <p className="text-foreground-muted text-[11px] leading-relaxed">
+                <p className="text-foreground-muted text-xs leading-relaxed">
                   <strong>ADR-0006:</strong> Al aprobar una devolución sobre producto
                   físico en buen estado, el backend reingresa automáticamente las
                   existencias a la categoría de <em>Stock Usado</em> (usedQuantity).

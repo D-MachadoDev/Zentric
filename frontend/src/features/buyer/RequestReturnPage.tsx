@@ -103,13 +103,14 @@ export function RequestReturnPage() {
       <div className="border-border flex items-center gap-4 border-b pb-4">
         <Link
           to="/buyer/orders"
-          className="hover:bg-surface-muted text-foreground-muted hover:text-foreground rounded-lg p-2 transition-colors"
+          aria-label="Volver a mis pedidos"
+          className="hover:bg-surface-muted text-foreground-muted hover:text-foreground focus-visible:ring-brand/30 rounded-lg p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
         <div>
           <h1 className="text-foreground flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <RotateCcw className="text-brand h-6 w-6" />
+            <RotateCcw className="text-brand h-6 w-6" aria-hidden="true" />
             Solicitud de Devolución
           </h1>
           <p className="text-foreground-muted mt-1 text-sm">
@@ -122,12 +123,16 @@ export function RequestReturnPage() {
       {feedback && (
         <Alert
           variant={feedback.type === 'success' ? 'default' : 'destructive'}
-          className="border-border bg-surface"
+          className={
+            feedback.type === 'success'
+              ? 'border-success/30 bg-success/10 text-success'
+              : 'border-destructive/30 bg-destructive/10 text-destructive'
+          }
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4" />
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <AlertCircle className="h-4 w-4" />
+            <AlertCircle className="h-4 w-4" aria-hidden="true" />
           )}
           <AlertTitle className="text-sm font-bold">
             {feedback.type === 'success' ? 'Éxito' : 'Error'}
@@ -163,7 +168,7 @@ export function RequestReturnPage() {
                 setSelectedOrderId(e.target.value);
                 setSelectedVariantId('');
               }}
-              className="border-border bg-surface-muted text-foreground focus:border-brand w-full rounded-lg border px-3.5 py-2 text-sm focus:outline-none"
+              className="border-border bg-surface-muted text-foreground focus-visible:border-brand focus-visible:ring-brand/25 w-full rounded-lg border px-3.5 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="">-- Seleccionar Pedido --</option>
               {(deliveredOrders ?? []).map((order: OrderListItem) => (
@@ -186,9 +191,8 @@ export function RequestReturnPage() {
               >
                 2. Artículo a Devolver
               </span>
-              <div
-                className="grid grid-cols-1 gap-3"
-                role="radiogroup"
+              <fieldset
+                className="m-0 grid grid-cols-1 gap-3 border-0 p-0"
                 aria-labelledby="return-item-label"
               >
                 {orderItems.map((item: OrderItem) => (
@@ -200,30 +204,33 @@ export function RequestReturnPage() {
                       setQuantity(1);
                     }}
                     aria-pressed={selectedVariantId === item.variantId}
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-all ${
+                    className={`focus-visible:ring-brand/30 flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition-all focus-visible:ring-2 focus-visible:outline-none ${
                       selectedVariantId === item.variantId
                         ? 'border-brand bg-brand/5'
                         : 'border-border bg-surface-muted hover:border-brand/50'
-                    } text-left`}
+                    }`}
                   >
                     <div className="bg-surface border-border/50 flex h-10 w-10 items-center justify-center rounded-lg border">
-                      <Package className="text-foreground-muted h-5 w-5" />
+                      <Package
+                        className="text-foreground-muted h-5 w-5"
+                        aria-hidden="true"
+                      />
                     </div>
                     <div className="flex-1">
                       <p className="text-foreground text-sm font-medium">
                         {item.productName ?? 'Artículo de compra'}
                       </p>
-                      <p className="text-foreground-muted text-xs">
+                      <p className="text-foreground-muted text-xs tabular-nums">
                         {item.sku ? `SKU: ${item.sku} · ` : ''}Cantidad comprada:{' '}
                         {item.quantity}
                       </p>
                     </div>
                     {selectedVariantId === item.variantId && (
-                      <CheckCircle2 className="text-brand h-5 w-5" />
+                      <CheckCircle2 className="text-brand h-5 w-5" aria-hidden="true" />
                     )}
                   </button>
                 ))}
-              </div>
+              </fieldset>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -268,11 +275,11 @@ export function RequestReturnPage() {
             type="checkbox"
             checked={acceptedTerms}
             onChange={(e) => setAcceptedTerms(e.target.checked)}
-            className="mt-0.5"
+            className="border-border accent-brand focus-visible:ring-brand/30 mt-0.5 size-4 rounded focus-visible:ring-2 focus-visible:outline-none"
           />
           <span>
             Acepto los{' '}
-            <Link to="/terms" className="text-brand underline">
+            <Link to="/terms" className="text-brand font-medium underline">
               Términos y Condiciones
             </Link>{' '}
             y las Políticas de Devolución de Zentric (estilo Mercado Libre: el comprador
@@ -289,16 +296,19 @@ export function RequestReturnPage() {
             !acceptedTerms ||
             requestReturnMutation.isPending
           }
-          className="bg-brand hover:bg-brand/90 text-primary-foreground shadow-brand/20 h-12 w-full text-sm font-bold shadow-lg disabled:opacity-40"
+          className="bg-brand hover:bg-brand-strong text-primary-foreground h-11 w-full rounded-lg text-sm font-semibold shadow-xs disabled:opacity-40"
         >
           {requestReturnMutation.isPending ? (
             <span className="flex items-center gap-2">
-              <RotateCcw className="h-4 w-4 animate-spin" />
+              <RotateCcw
+                className="h-4 w-4 motion-safe:animate-spin"
+                aria-hidden="true"
+              />
               Registrando solicitud...
             </span>
           ) : (
             <span className="flex items-center gap-2">
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Enviar Solicitud de Devolución
             </span>
           )}

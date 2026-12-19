@@ -308,7 +308,9 @@ export function SellerFulfillmentsPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -342,7 +344,7 @@ export function SellerFulfillmentsPage() {
                 setStatusFilter(e.target.value as 'All' | FulfillmentStatus)
               }
               aria-label="Filtrar por estado de despacho"
-              className="bg-surface border-border text-foreground focus:border-brand rounded-lg border px-3 py-2 text-sm focus:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todos los estados</option>
               {Object.values(FulfillmentStatus).map((status) => (
@@ -365,7 +367,7 @@ export function SellerFulfillmentsPage() {
               value={warehouseFilter}
               onChange={(e) => setWarehouseFilter(e.target.value)}
               aria-label="Filtrar por bodega de origen"
-              className="bg-surface border-border text-foreground focus:border-brand rounded-lg border px-2.5 py-1.5 text-xs focus:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todas las bodegas</option>
               {allWarehouses.map((w: Warehouse) => (
@@ -384,7 +386,7 @@ export function SellerFulfillmentsPage() {
                 )
               }
               aria-label="Filtrar por estado de guía"
-              className="bg-surface border-border text-foreground focus:border-brand rounded-lg border px-2.5 py-1.5 text-xs focus:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todas las guías</option>
               <option value="with-tracking">Con guía generada</option>
@@ -398,7 +400,7 @@ export function SellerFulfillmentsPage() {
                 setSortOrder(e.target.value as 'recent' | 'oldest' | 'most-packages')
               }
               aria-label="Ordenar despachos"
-              className="bg-surface border-border text-foreground focus:border-brand rounded-lg border px-2.5 py-1.5 text-xs focus:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="recent">Más recientes primero</option>
               <option value="oldest">Más antiguos primero</option>
@@ -506,7 +508,7 @@ export function SellerFulfillmentsPage() {
                 <p className="text-brand truncate font-mono text-xs">
                   ID: {selectedFulfillment.id}
                 </p>
-                <p className="text-foreground-muted text-[11px]">
+                <p className="text-foreground-muted text-xs">
                   Pedido Asociado: {selectedFulfillment.customerOrderId}
                 </p>
               </div>
@@ -534,7 +536,7 @@ export function SellerFulfillmentsPage() {
                           <div className="text-foreground font-mono font-semibold">
                             Guía: {s.trackingNumber}
                           </div>
-                          <div className="text-foreground-muted flex items-center gap-1 text-[11px]">
+                          <div className="text-foreground-muted flex items-center gap-1 text-xs">
                             <WarehouseIcon className="h-3 w-3" />
                             {warehouse?.location ?? s.warehouseId}
                           </div>
@@ -559,7 +561,7 @@ export function SellerFulfillmentsPage() {
                     className="bg-brand text-primary-foreground hover:bg-brand/90 w-full rounded-full font-semibold shadow-xs"
                   >
                     {packMutation.isPending ? (
-                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                      <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />
                     ) : (
                       <PackageCheck className="mr-2 h-4 w-4" />
                     )}
@@ -575,7 +577,7 @@ export function SellerFulfillmentsPage() {
                     className="bg-brand text-primary-foreground hover:bg-brand/90 w-full rounded-full font-semibold shadow-xs"
                   >
                     {dispatchMutation.isPending ? (
-                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                      <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />
                     ) : (
                       <Send className="mr-2 h-4 w-4" />
                     )}
@@ -589,7 +591,7 @@ export function SellerFulfillmentsPage() {
                     <p className="text-foreground text-xs font-medium">
                       En Tránsito hacia el Comprador
                     </p>
-                    <p className="text-foreground-muted text-[11px]">
+                    <p className="text-foreground-muted text-xs">
                       La certificación de entrega final (Delivered) corresponde
                       exclusivamente al Operador Logístico (AuthorizationPolicies).
                     </p>
@@ -602,7 +604,7 @@ export function SellerFulfillmentsPage() {
                     <p className="text-brand text-xs font-semibold">
                       Entrega Certificada
                     </p>
-                    <p className="text-foreground-muted text-[11px]">
+                    <p className="text-foreground-muted text-xs">
                       El comprador ha recibido satisfactoriamente este envío.
                     </p>
                   </div>
@@ -614,7 +616,7 @@ export function SellerFulfillmentsPage() {
                       <Ban className="h-4 w-4" /> Despacho Cancelado
                     </div>
                     {selectedFulfillment.cancellationReason && (
-                      <p className="text-foreground-muted text-[11px]">
+                      <p className="text-foreground-muted text-xs">
                         Motivo: {selectedFulfillment.cancellationReason}
                       </p>
                     )}
@@ -651,7 +653,7 @@ export function SellerFulfillmentsPage() {
                       ✕
                     </button>
                   </div>
-                  <p className="text-foreground-muted text-[11px] leading-relaxed">
+                  <p className="text-foreground-muted text-xs leading-relaxed">
                     Advierte que no existen unidades físicas disponibles en la bodega.
                     Esto cancelará el despacho y devolverá el saldo al comprador
                     (ADR-0014/ADR-0022).
@@ -669,7 +671,7 @@ export function SellerFulfillmentsPage() {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="ghost-variant-id"
-                        className="text-foreground-muted block text-[11px]"
+                        className="text-foreground-muted block text-xs"
                       >
                         ID de Variante
                       </label>
@@ -678,7 +680,7 @@ export function SellerFulfillmentsPage() {
                           value={ghostVariantId}
                           onChange={(e) => setGhostVariantId(e.target.value)}
                           aria-label="Seleccionar variante de producto"
-                          className="bg-surface border-destructive/30 text-foreground focus:border-destructive w-full rounded-none border px-2.5 py-1.5 text-xs focus:outline-none"
+                          className="bg-surface border-destructive/30 text-foreground focus-visible:border-destructive focus-visible:ring-destructive/25 w-full rounded-lg border px-2.5 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
                         >
                           <option value="">
                             -- Seleccionar del catálogo o ingresar UUID --
@@ -703,7 +705,7 @@ export function SellerFulfillmentsPage() {
                     <div>
                       <label
                         htmlFor="ghost-warehouse-id"
-                        className="text-foreground-muted mb-1 block text-[11px]"
+                        className="text-foreground-muted mb-1 block text-xs"
                       >
                         Bodega del Quiebre
                       </label>
@@ -712,7 +714,7 @@ export function SellerFulfillmentsPage() {
                         value={ghostWarehouseId}
                         onChange={(e) => setGhostWarehouseId(e.target.value)}
                         aria-label="Seleccionar bodega física del quiebre"
-                        className="bg-surface border-destructive/30 text-foreground focus:border-destructive w-full rounded-none border px-2.5 py-2 text-xs focus:outline-none"
+                        className="bg-surface border-destructive/30 text-foreground focus-visible:border-destructive focus-visible:ring-destructive/25 w-full rounded-lg border px-2.5 py-2 text-xs focus-visible:ring-2 focus-visible:outline-none"
                       >
                         <option value="">-- Seleccionar Bodega --</option>
                         {allWarehouses.map((w: Warehouse) => (
@@ -726,7 +728,7 @@ export function SellerFulfillmentsPage() {
                     <div>
                       <label
                         htmlFor="ghost-quantity"
-                        className="text-foreground-muted mb-1 block text-[11px]"
+                        className="text-foreground-muted mb-1 block text-xs"
                       >
                         Cantidad Faltante
                       </label>

@@ -322,7 +322,7 @@ export function CreateUserPage() {
                     <option value={UserRole.Buyer}>Comprador</option>
                   </select>
                   {formErrors.role && (
-                    <p className="text-destructive text-[11px]">{formErrors.role}</p>
+                    <p className="text-destructive text-xs">{formErrors.role}</p>
                   )}
                 </div>
 
@@ -335,8 +335,8 @@ export function CreateUserPage() {
                 >
                   {createMutation.isPending ? (
                     <>
-                      <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Creando
-                      Usuario...
+                      <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />{' '}
+                      Creando Usuario...
                     </>
                   ) : (
                     <>

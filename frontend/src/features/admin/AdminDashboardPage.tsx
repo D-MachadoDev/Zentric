@@ -293,7 +293,7 @@ export function AdminDashboardPage() {
           className="border-border text-foreground-muted hover:text-foreground"
         >
           <RefreshCw
-            className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`}
+            className={`h-4 w-4 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`}
             aria-hidden="true"
           />
           Actualizar
@@ -435,7 +435,7 @@ export function AdminDashboardPage() {
               <h3 className="text-foreground font-sans text-sm font-semibold">
                 Libro Mayor Split (5% / 95%)
               </h3>
-              <span className="text-brand font-mono text-[10px] uppercase">ADR-0023</span>
+              <span className="text-brand font-mono text-xs uppercase">ADR-0023</span>
             </div>
             <dl className="border-border-subtle space-y-2 border-t pt-3 font-mono text-xs tabular-nums">
               <div className="flex items-center justify-between">

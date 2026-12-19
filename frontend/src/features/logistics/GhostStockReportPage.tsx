@@ -338,8 +338,8 @@ export function GhostStockReportPage({ fulfillmentId }: GhostStockReportPageProp
             >
               {cancelGhostMutation.isPending ? (
                 <>
-                  <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Cancelando
-                  Despacho...
+                  <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />{' '}
+                  Cancelando Despacho...
                 </>
               ) : (
                 <>

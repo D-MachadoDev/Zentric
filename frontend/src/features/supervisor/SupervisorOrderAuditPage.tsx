@@ -335,12 +335,12 @@ export function SupervisorOrderAuditPage({
                         {NOMBRES_DE_ESTADO_DE_DESPACHO[ful.status]}
                       </Badge>
                     </div>
-                    <div className="text-foreground-muted flex justify-between font-mono text-[11px]">
+                    <div className="text-foreground-muted flex justify-between font-mono text-xs">
                       <span>Vendedor: #{ful.vendorId.substring(0, 8)}</span>
                       <span>Paquetes: {ful.shipments.length}</span>
                     </div>
                     {ful.cancellationReason && (
-                      <div className="text-destructive font-mono text-[11px]">
+                      <div className="text-destructive font-mono text-xs">
                         Motivo Cancelación: {ful.cancellationReason}
                       </div>
                     )}
@@ -349,7 +349,7 @@ export function SupervisorOrderAuditPage({
                         {ful.shipments.map((ship) => (
                           <div
                             key={ship.id}
-                            className="text-foreground-muted flex justify-between font-mono text-[11px]"
+                            className="text-foreground-muted flex justify-between font-mono text-xs"
                           >
                             <span>Bodega: #{ship.warehouseId.substring(0, 8)}</span>
                             <span className="text-brand">
@@ -370,7 +370,7 @@ export function SupervisorOrderAuditPage({
         <section className="space-y-6 lg:col-span-4">
           <div className="border-border bg-surface space-y-5 rounded-none border p-6">
             <div className="border-border border-b pb-4">
-              <span className="text-foreground-muted block font-mono text-[11px] uppercase">
+              <span className="text-foreground-muted block font-mono text-xs uppercase">
                 Conciliación Financiera
               </span>
               <h3 className="text-foreground mt-1 flex items-center gap-2 text-base font-bold">
@@ -410,7 +410,7 @@ export function SupervisorOrderAuditPage({
                       <Badge
                         variant="outline"
                         pill={true}
-                        className="border-border text-brand text-[10px]"
+                        className="border-border text-brand text-xs"
                       >
                         {inv.type === InvoiceType.Master
                           ? 'Factura Maestra'
@@ -419,7 +419,7 @@ export function SupervisorOrderAuditPage({
                             : 'Liquidación Vendedor (95%)'}
                       </Badge>
                     </div>
-                    <div className="text-foreground-muted flex justify-between text-[11px]">
+                    <div className="text-foreground-muted flex justify-between text-xs">
                       <span>
                         {inv.vendorId
                           ? `Vend: #${inv.vendorId.substring(0, 8)}`
@@ -432,7 +432,7 @@ export function SupervisorOrderAuditPage({
                   </div>
                 ))}
 
-                <div className="bg-brand/10 border-brand/30 space-y-1 rounded-none border p-3 font-mono text-[11px]">
+                <div className="bg-brand/10 border-brand/30 space-y-1 rounded-none border p-3 font-mono text-xs">
                   <div className="text-brand flex items-center justify-between font-bold">
                     <span className="flex items-center gap-1">
                       <Layers className="h-3.5 w-3.5" />
@@ -455,7 +455,7 @@ export function SupervisorOrderAuditPage({
               <ShieldCheck className="h-4 w-4" />
               <span>Expediente 360° en Modo Sólo Lectura</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               Esta vista consolida la trazabilidad de extremo a extremo del pedido sin
               habilitar botones de facturación, anulación ni alteración logística.
             </p>

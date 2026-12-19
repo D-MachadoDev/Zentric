@@ -347,14 +347,15 @@ export function BuyerProductDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="w-full max-w-full space-y-4">
+      <div className="w-full max-w-full space-y-4" role="status" aria-busy="true">
         <SlowWakeNotice isLoading={isLoading} />
         <Skeleton className="bg-surface-muted h-4 w-40 rounded-full" />
         <Skeleton className="bg-surface-muted h-8 w-2/3 rounded-lg" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <Skeleton className="bg-surface-muted aspect-square max-h-[460px] rounded-2xl lg:col-span-7" />
-          <Skeleton className="bg-surface-muted h-[460px] rounded-2xl lg:col-span-5" />
+          <Skeleton className="bg-surface-muted aspect-square max-h-[460px] rounded-xl lg:col-span-7" />
+          <Skeleton className="bg-surface-muted h-[460px] rounded-xl lg:col-span-5" />
         </div>
+        <span className="sr-only">Cargando detalle del producto…</span>
       </div>
     );
   }
@@ -453,14 +454,14 @@ export function BuyerProductDetailPage() {
           {/* Cabecera del Buy Box */}
           <header className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-foreground-subtle text-[10px] font-bold tracking-wider uppercase sm:text-[11px]">
+              <span className="text-foreground-subtle text-xs font-bold tracking-wider uppercase sm:text-xs">
                 {product.brandName
                   ? `${product.brandName} OFICIAL · CERTIFICADO`
                   : 'OFICIAL · CERTIFICADO'}
               </span>
               <Badge
                 variant="outline"
-                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                   isPhysical
                     ? 'border-brand/30 text-brand bg-brand/5'
                     : 'border-info/30 text-info bg-info/5'
@@ -591,7 +592,7 @@ export function BuyerProductDetailPage() {
                         title={`SKU ${variant.sku}`}
                         className={`has-[:focus-visible]:ring-brand flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-xs transition-all has-[:focus-visible]:ring-2 ${
                           isSelected
-                            ? 'border-zinc-950 bg-zinc-50 font-medium shadow-xs dark:border-white dark:bg-zinc-900/60'
+                            ? 'border-brand bg-surface-muted/60 font-medium shadow-xs'
                             : 'bg-surface border-zinc-200/80 hover:border-zinc-400 dark:border-zinc-800'
                         } ${inStock ? '' : 'opacity-60'}`}
                       >
@@ -608,12 +609,12 @@ export function BuyerProductDetailPage() {
                             aria-hidden="true"
                             className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
                               isSelected
-                                ? 'border-zinc-950 bg-zinc-950 dark:border-white dark:bg-white'
+                                ? 'border-brand bg-brand'
                                 : 'border-zinc-300 dark:border-zinc-700'
                             }`}
                           >
                             {isSelected && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-white dark:bg-zinc-950" />
+                              <span className="bg-primary-foreground h-1.5 w-1.5 rounded-full" />
                             )}
                           </span>
 
@@ -623,16 +624,16 @@ export function BuyerProductDetailPage() {
                             </span>
                             <div className="mt-0.5 flex items-center gap-1.5">
                               {inStock ? (
-                                <Badge className="bg-success/15 text-success border-success/30 rounded-full px-2 py-0 text-[10px]">
+                                <Badge className="bg-success/15 text-success border-success/30 rounded-full px-2 py-0 text-xs">
                                   Disponible
                                 </Badge>
                               ) : (
-                                <Badge className="bg-danger/15 text-danger border-danger/30 rounded-full px-2 py-0 text-[10px]">
+                                <Badge className="bg-danger/15 text-danger border-danger/30 rounded-full px-2 py-0 text-xs">
                                   Agotado
                                 </Badge>
                               )}
                               {inStock && stock !== undefined && stock <= 3 && (
-                                <span className="text-foreground-muted text-[10px]">
+                                <span className="text-foreground-muted text-xs">
                                   Últimas {stock}
                                 </span>
                               )}
@@ -674,7 +675,7 @@ export function BuyerProductDetailPage() {
                 <div className="text-foreground flex items-center justify-between text-xs font-medium">
                   <label htmlFor="quantity-input">Cantidad</label>
                   {availableStock !== undefined && !isSoldOut && (
-                    <span className="text-foreground-muted text-[11px]">
+                    <span className="text-foreground-muted text-xs">
                       Máximo {availableStock}
                     </span>
                   )}
@@ -724,7 +725,7 @@ export function BuyerProductDetailPage() {
                   </Button>
                 </div>
                 {isExceedingStock && (
-                  <p className="text-danger text-[11px]">
+                  <p className="text-danger text-xs">
                     La cantidad máxima disponible en bodega es {maxStock}.
                   </p>
                 )}
@@ -755,7 +756,7 @@ export function BuyerProductDetailPage() {
               >
                 {isBuyingNow ? (
                   <span className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 animate-spin" />
+                    <Clock className="h-4 w-4 motion-safe:animate-spin" />
                     Iniciando compra...
                   </span>
                 ) : isSoldOut ? (
@@ -785,7 +786,7 @@ export function BuyerProductDetailPage() {
                 >
                   {addCartItemMutation.isPending || createCartMutation.isPending ? (
                     <span className="flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 animate-spin" />
+                      <Clock className="h-3.5 w-3.5 motion-safe:animate-spin" />
                       Reservando en bodega...
                     </span>
                   ) : isSoldOut ? (
@@ -816,7 +817,7 @@ export function BuyerProductDetailPage() {
             </div>
 
             {/* Tira compacta de confianza */}
-            <div className="border-border/60 text-foreground-muted grid grid-cols-3 gap-2 border-t pt-2 text-center text-[10px] sm:text-[11px]">
+            <div className="border-border/60 text-foreground-muted grid grid-cols-3 gap-2 border-t pt-2 text-center text-xs sm:text-xs">
               <div className="flex flex-col items-center gap-1">
                 <ShieldCheck className="text-brand h-3.5 w-3.5" />
                 <span>Compra protegida</span>
@@ -890,7 +891,7 @@ export function BuyerProductDetailPage() {
                 <RotateCcw className="text-brand mt-0.5 h-4 w-4 shrink-0" />
                 <span>Devolución simple en 30 días e inspección en bodega central.</span>
               </div>
-              <p className="text-foreground-subtle border-border/40 border-t pt-1 text-[11px]">
+              <p className="text-foreground-subtle border-border/40 border-t pt-1 text-xs">
                 Al pasar a pagar, el inventario queda reservado en bodega durante 15
                 minutos para completar el pago sin riesgo de sobreventa.
               </p>
@@ -916,14 +917,14 @@ export function BuyerProductDetailPage() {
           className="border-border bg-surface fixed right-0 bottom-0 left-0 z-40 flex items-center justify-between gap-3 border-t px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] sm:hidden"
         >
           <div className="min-w-0 flex-1">
-            <span className="text-foreground-muted block truncate text-[11px] font-medium">
+            <span className="text-foreground-muted block truncate text-xs font-medium">
               {product.name}
             </span>
             <div className="flex items-baseline gap-1.5">
               <span className="text-foreground font-sans text-base font-bold tabular-nums">
                 ${Math.round(totalPrice).toLocaleString('es-CO')}
               </span>
-              <span className="text-foreground-muted text-[10px] font-medium">COP</span>
+              <span className="text-foreground-muted text-xs font-medium">COP</span>
             </div>
           </div>
           <Button
@@ -948,7 +949,7 @@ export function BuyerProductDetailPage() {
       <section id="seccion-resenas" className="border-border/70 space-y-8 border-t pt-10">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-1">
-            <span className="text-brand text-[11px] font-bold tracking-wider uppercase">
+            <span className="text-brand text-xs font-bold tracking-wider uppercase">
               Opiniones y valoraciones
             </span>
             <h2 className="text-foreground text-2xl font-bold tracking-tight">
@@ -1072,9 +1073,9 @@ export function BuyerProductDetailPage() {
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="Cuéntanos tu experiencia con el producto, calidad de materiales, rendimiento y detalles destacados..."
                   maxLength={500}
-                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted/60 focus:border-brand focus:ring-brand w-full resize-none rounded-xl border px-3.5 py-2.5 text-xs focus:ring-1 focus:outline-none sm:text-sm"
+                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted/60 focus-visible:border-brand focus-visible:ring-brand/25 w-full resize-none rounded-xl border px-3.5 py-2.5 text-xs focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
                 />
-                <div className="text-foreground-muted flex justify-between text-[11px]">
+                <div className="text-foreground-muted flex justify-between text-xs tabular-nums">
                   <span>Mínimo 10 caracteres recomendados</span>
                   <span>{reviewComment.length} / 500</span>
                 </div>
@@ -1111,7 +1112,7 @@ export function BuyerProductDetailPage() {
                   {reviewImages.length < 4 && (
                     <label className="border-border/80 hover:border-brand/60 text-foreground-muted hover:text-brand bg-surface-muted/20 flex size-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed transition-colors sm:size-20">
                       <Camera className="size-5" />
-                      <span className="text-[10px] font-medium">Adjuntar</span>
+                      <span className="text-xs font-medium">Adjuntar</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -1189,13 +1190,13 @@ export function BuyerProductDetailPage() {
                           <span className="text-foreground text-xs font-semibold sm:text-sm">
                             {rev.buyerName || 'Comprador verificado'}
                           </span>
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                             <CheckCircle2 className="size-2.5" /> Verificado
                           </span>
                         </div>
                       </div>
                     </div>
-                    <span className="text-foreground-muted text-[11px] tabular-nums">
+                    <span className="text-foreground-muted text-xs tabular-nums">
                       {new Date(rev.createdAt).toLocaleDateString('es-CO', {
                         year: 'numeric',
                         month: 'short',

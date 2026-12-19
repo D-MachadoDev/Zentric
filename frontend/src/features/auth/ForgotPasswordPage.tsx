@@ -86,15 +86,15 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
     >
       <Card
         surface="secondary"
-        className="gap-0 rounded-xl border border-zinc-200/80 p-6 shadow-xs sm:p-7 dark:border-zinc-800/80"
+        className="border-border gap-0 rounded-xl border p-6 shadow-xs sm:p-8"
       >
         {!isSubmitted ? (
           <>
-            <CardHeader className="space-y-1 p-0 pb-3">
+            <CardHeader className="space-y-1 p-0 pb-4">
               {isSellerPortal && (
                 <div className="mb-1">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/30 bg-teal-500/5 px-2.5 py-1 text-xs font-medium text-teal-600 dark:text-teal-400">
-                    <Store className="size-3.5 text-teal-600 dark:text-teal-400" />
+                  <span className="border-brand/30 bg-brand/10 text-brand inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium">
+                    <Store className="size-3.5" aria-hidden="true" />
                     <span>Acceso Corporativo</span>
                   </span>
                 </div>
@@ -152,13 +152,14 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                       disabled={isPending}
                       aria-invalid={Boolean(fieldError)}
                       aria-describedby={fieldError ? 'email-error' : undefined}
-                      className="border-border bg-surface text-foreground placeholder:text-foreground-muted h-10 rounded-lg border pl-10 text-sm transition-colors focus:border-teal-600 focus:ring-1 focus:ring-teal-500/20 focus:outline-none dark:focus:border-teal-400"
+                      className="border-border bg-surface text-foreground placeholder:text-foreground-muted focus-visible:border-brand focus-visible:ring-brand/25 h-10 rounded-lg border pl-10 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
                     />
                   </div>
                   {fieldError && (
                     <p
                       id="email-error"
-                      className="text-destructive text-[11px] font-medium"
+                      role="alert"
+                      className="text-destructive text-xs font-medium"
                     >
                       {fieldError}
                     </p>
@@ -169,7 +170,7 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                   type="submit"
                   disabled={isPending}
                   size="lg"
-                  className="mt-1.5 h-10 w-full cursor-pointer rounded-lg bg-zinc-900 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 dark:focus-visible:ring-zinc-100"
+                  className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:ring-brand mt-1.5 h-10 w-full cursor-pointer rounded-lg text-sm font-semibold shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.99]"
                 >
                   {isPending ? (
                     <span className="flex items-center justify-center gap-2">
@@ -204,8 +205,8 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
           </>
         ) : (
           /* Estado Enviado / Confirmación de Envío */
-          <div className="space-y-4 py-2 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-teal-500/25 bg-teal-500/10 text-teal-600 dark:text-teal-400">
+          <div className="space-y-4 py-2 text-center" role="status">
+            <div className="border-success/25 bg-success/10 text-success mx-auto flex h-12 w-12 items-center justify-center rounded-full border">
               <MailCheck className="h-6 w-6" aria-hidden="true" />
             </div>
 
@@ -231,10 +232,10 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
                 type="button"
                 onClick={() => navigate({ to: loginPath })}
                 size="lg"
-                className="h-10 w-full cursor-pointer rounded-lg bg-zinc-900 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-black active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+                className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:ring-brand h-10 w-full cursor-pointer rounded-lg text-sm font-semibold shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.99]"
               >
                 <span className="flex items-center justify-center gap-2">
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   Volver a iniciar sesión
                 </span>
               </Button>
@@ -242,7 +243,7 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
               <button
                 type="button"
                 onClick={handleResetForm}
-                className="text-foreground-muted cursor-pointer pt-1 text-xs font-medium transition-colors hover:text-teal-600 hover:underline dark:hover:text-teal-400"
+                className="text-foreground-muted hover:text-foreground focus-visible:ring-brand/30 cursor-pointer rounded-xs pt-1 text-xs font-medium transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
               >
                 ¿No recibiste el correo? Intentar con otra dirección
               </button>

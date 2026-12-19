@@ -159,21 +159,21 @@ export function CorporateLoginPage() {
     <div data-role={activeRole} className="mx-auto w-full max-w-[460px] py-2 sm:py-3">
       <Card
         surface="secondary"
-        className="gap-0 rounded-xl border border-zinc-200/80 p-6 shadow-xs sm:p-7 dark:border-zinc-800/80"
+        className="border-border gap-0 rounded-xl border p-6 shadow-xs sm:p-8"
       >
-        <CardHeader className="space-y-3 p-0 pb-4">
+        <CardHeader className="space-y-3 p-0 pb-5">
           {/* Selector segmentado superior de estaciones RBAC */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+            <div className="text-foreground-muted flex items-center justify-between text-xs">
               <span className="font-semibold tracking-wider uppercase">
                 Estación Operativa
               </span>
-              <span className="font-medium text-teal-600 dark:text-teal-400">
+              <span className="text-brand font-semibold">
                 RBAC: {selectedIdentity.label}
               </span>
             </div>
             <div
-              className="grid grid-cols-4 gap-1 rounded-lg border border-zinc-200/60 bg-zinc-100 p-1 dark:border-zinc-700/60 dark:bg-zinc-800/80"
+              className="border-border bg-surface-muted grid grid-cols-4 gap-1 rounded-lg border p-1"
               role="tablist"
               aria-label="Estaciones operativas"
             >
@@ -187,10 +187,10 @@ export function CorporateLoginPage() {
                     aria-selected={isSelected}
                     data-role={item.role}
                     onClick={() => selectRoleStation(item)}
-                    className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-all ${
+                    className={`focus-visible:ring-brand/40 flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:outline-none ${
                       isSelected
-                        ? 'bg-white font-semibold text-zinc-900 shadow-xs dark:bg-zinc-900 dark:text-zinc-100'
-                        : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
+                        ? 'bg-surface text-foreground font-semibold shadow-xs'
+                        : 'text-foreground-muted hover:text-foreground'
                     }`}
                   >
                     <LogoMark userRole={item.role} className="size-3.5 shrink-0" />
@@ -309,7 +309,7 @@ export function CorporateLoginPage() {
               <div className="flex justify-end">
                 <Link
                   to="/recuperar-contrasena"
-                  className="text-xs font-medium text-teal-600 underline-offset-2 hover:underline dark:text-teal-400"
+                  className="text-brand focus-visible:ring-brand/30 rounded-xs text-xs font-medium underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:outline-none"
                 >
                   ¿Olvidaste tu contraseña?
                 </Link>
@@ -317,7 +317,7 @@ export function CorporateLoginPage() {
             </div>
 
             {/* Checkboxes de Términos Operativos y Confidencialidad */}
-            <div className="space-y-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/60 p-2.5 text-xs text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:text-zinc-400">
+            <div className="border-border bg-surface-muted/60 text-foreground-muted space-y-2 rounded-lg border p-3 text-xs">
               <label className="flex cursor-pointer items-start gap-2 select-none">
                 <input
                   type="checkbox"
@@ -328,20 +328,20 @@ export function CorporateLoginPage() {
                       setFieldErrors((prev) => ({ ...prev, legal: undefined }));
                     }
                   }}
-                  className="mt-0.5 size-3.5 rounded border-zinc-300 accent-teal-600 dark:border-zinc-700"
+                  className="border-border accent-brand mt-0.5 size-3.5 rounded"
                 />
                 <span className="leading-snug">
                   Acepto los{' '}
                   <Link
                     to="/terminos-y-condiciones"
-                    className="font-medium text-zinc-900 underline underline-offset-2 hover:text-teal-600 dark:text-zinc-200 dark:hover:text-teal-400"
+                    className="text-foreground hover:text-brand font-medium underline underline-offset-2"
                   >
                     Términos de Operación ({selectedIdentity.label})
                   </Link>{' '}
                   y{' '}
                   <Link
                     to="/politica-de-privacidad"
-                    className="font-medium text-zinc-900 underline underline-offset-2 hover:text-teal-600 dark:text-zinc-200 dark:hover:text-teal-400"
+                    className="text-foreground hover:text-brand font-medium underline underline-offset-2"
                   >
                     Privacidad
                   </Link>
@@ -359,13 +359,13 @@ export function CorporateLoginPage() {
                       setFieldErrors((prev) => ({ ...prev, legal: undefined }));
                     }
                   }}
-                  className="mt-0.5 size-3.5 rounded border-zinc-300 accent-teal-600 dark:border-zinc-700"
+                  className="border-border accent-brand mt-0.5 size-3.5 rounded"
                 />
                 <span className="leading-snug">
                   Cumplo la{' '}
                   <Link
                     to="/cookies"
-                    className="font-medium text-zinc-900 underline underline-offset-2 hover:text-teal-600 dark:text-zinc-200 dark:hover:text-teal-400"
+                    className="text-foreground hover:text-brand font-medium underline underline-offset-2"
                   >
                     Política de Confidencialidad y Tratamiento de Datos
                   </Link>
@@ -374,7 +374,7 @@ export function CorporateLoginPage() {
               </label>
 
               {fieldErrors.legal && (
-                <p className="text-destructive pt-0.5 text-xs font-medium">
+                <p role="alert" className="text-destructive pt-0.5 text-xs font-medium">
                   {fieldErrors.legal}
                 </p>
               )}
@@ -384,31 +384,31 @@ export function CorporateLoginPage() {
             <Button
               type="submit"
               disabled={loginMutation.isPending}
-              className="h-10 w-full rounded-lg bg-zinc-900 font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+              className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:ring-brand h-10 w-full cursor-pointer rounded-lg font-semibold shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-offset-2"
             >
               {loginMutation.isPending ? (
                 <span className="flex items-center justify-center gap-2">
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
                   Abriendo estación como {selectedIdentity.label}...
                 </span>
               ) : (
                 <span className="flex items-center justify-center gap-2">
                   Entrar como {selectedIdentity.label}
-                  <ArrowRight className="size-4" />
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </span>
               )}
             </Button>
           </form>
 
           {/* Pie de Auditoría por IP y Enlace a Compradores */}
-          <div className="flex items-center justify-between border-t border-zinc-200/80 pt-1 text-[11px] text-zinc-500 dark:border-zinc-800/80 dark:text-zinc-400">
+          <div className="border-border text-foreground-muted flex items-center justify-between border-t pt-2.5 text-xs">
             <div className="flex items-center gap-1.5">
-              <Lock className="size-3 shrink-0 text-teal-600 dark:text-teal-400" />
+              <Lock className="text-brand size-3 shrink-0" aria-hidden="true" />
               <span>TLS 1.3 · Acceso auditado por IP</span>
             </div>
             <Link
               to="/login"
-              className="font-medium text-zinc-700 transition-colors hover:text-teal-600 dark:text-zinc-300 dark:hover:text-teal-400"
+              className="text-foreground hover:text-brand font-medium transition-colors"
             >
               Acceso Compradores →
             </Link>

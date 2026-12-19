@@ -173,7 +173,9 @@ export function FulfillmentOperationsPage({
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -205,7 +207,7 @@ export function FulfillmentOperationsPage({
           <div className="border-border bg-surface space-y-6 rounded-none border p-6 sm:p-8">
             <div className="border-border flex items-center justify-between border-b pb-4">
               <div>
-                <span className="text-foreground-muted block font-mono text-[11px]">
+                <span className="text-foreground-muted block font-mono text-xs">
                   ORDEN DE ENVÍO
                 </span>
                 <h3 className="text-foreground mt-0.5 text-lg font-bold">
@@ -231,7 +233,7 @@ export function FulfillmentOperationsPage({
 
             <div className="grid grid-cols-2 gap-4 text-xs">
               <div className="bg-surface-muted/60 border-border rounded-none border p-3.5">
-                <span className="text-foreground-muted block font-sans text-[11px]">
+                <span className="text-foreground-muted block font-sans text-xs">
                   Pedido Relacionado
                 </span>
                 <span className="text-foreground mt-1 block font-mono font-semibold">
@@ -240,7 +242,7 @@ export function FulfillmentOperationsPage({
               </div>
 
               <div className="bg-surface-muted/60 border-border rounded-none border p-3.5">
-                <span className="text-foreground-muted block font-sans text-[11px]">
+                <span className="text-foreground-muted block font-sans text-xs">
                   Vendedor Titular
                 </span>
                 <span className="text-brand mt-1 block font-semibold">
@@ -270,13 +272,13 @@ export function FulfillmentOperationsPage({
                         <span className="text-foreground font-mono">
                           Guía: {s.trackingNumber}
                         </span>
-                        <span className="text-foreground-muted block font-mono text-[11px]">
+                        <span className="text-foreground-muted block font-mono text-xs">
                           Bodega: #{s.warehouseId.substring(0, 8)}
                         </span>
                       </div>
                       <Badge
                         variant="outline"
-                        className="border-border text-brand font-mono text-[10px]"
+                        className="border-border text-brand font-mono text-xs"
                       >
                         Asignada
                       </Badge>
@@ -368,7 +370,7 @@ export function FulfillmentOperationsPage({
                 <h4 className="text-brand text-xs font-bold tracking-wider uppercase">
                   Entrega Certificada
                 </h4>
-                <p className="text-foreground-muted text-[11px]">
+                <p className="text-foreground-muted text-xs">
                   Ciclo de despacho cerrado exitosamente. El comprador ha recibido el
                   producto.
                 </p>
@@ -382,7 +384,7 @@ export function FulfillmentOperationsPage({
                   Despacho Cancelado
                 </h4>
                 {fulfillment.cancellationReason && (
-                  <p className="text-destructive font-mono text-[11px]">
+                  <p className="text-destructive font-mono text-xs">
                     {fulfillment.cancellationReason}
                   </p>
                 )}
@@ -414,7 +416,7 @@ export function FulfillmentOperationsPage({
               <ShieldCheck className="h-4 w-4" />
               <span>Potestad Exclusiva de Entrega</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               La certificación de entrega es potestad exclusiva del Operador Logístico. El
               Vendedor no puede ejecutar esta acción, para prevenir fraudes en la
               liquidación de fondos.

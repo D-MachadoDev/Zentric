@@ -172,8 +172,11 @@ export function LoginPage() {
   const renderAviso = () => {
     if (search.aviso === 'sin-sesion') {
       return (
-        <div className="flex items-center gap-2.5 rounded-lg border border-teal-500/25 bg-teal-500/10 px-3 py-2 text-xs text-teal-800 dark:text-teal-300">
-          <AlertCircle className="size-4 shrink-0 text-teal-600 dark:text-teal-400" />
+        <div
+          role="status"
+          className="border-info/25 bg-info/10 text-info flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs"
+        >
+          <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
           <div className="leading-snug">
             <span className="font-semibold">Sesión Requerida. </span>
             <span>Ingresa con tu cuenta para consultar tus pedidos y direcciones.</span>
@@ -183,8 +186,11 @@ export function LoginPage() {
     }
     if (search.aviso === 'expirada') {
       return (
-        <div className="flex items-center gap-2.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
-          <Clock className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div
+          role="status"
+          className="border-warning/25 bg-warning/10 text-warning flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs"
+        >
+          <Clock className="size-4 shrink-0" aria-hidden="true" />
           <div className="leading-snug">
             <span className="font-semibold">Sesión Expirada. </span>
             <span>
@@ -196,8 +202,11 @@ export function LoginPage() {
     }
     if (search.aviso === 'cuenta-creada') {
       return (
-        <div className="flex items-center gap-2.5 rounded-lg border border-teal-500/25 bg-teal-500/10 px-3 py-2 text-xs text-teal-800 dark:text-teal-300">
-          <CheckCircle2 className="size-4 shrink-0 text-teal-600 dark:text-teal-400" />
+        <div
+          role="status"
+          className="border-success/25 bg-success/10 text-success flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs"
+        >
+          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
           <div className="leading-snug">
             <span className="font-semibold">Cuenta Creada Exitosamente. </span>
             <span>Inicia sesión para continuar con tu compra.</span>
@@ -212,16 +221,16 @@ export function LoginPage() {
     <div data-role="buyer" className="mx-auto w-full max-w-[420px] py-2 sm:py-3">
       <Card
         surface="secondary"
-        className="gap-0 rounded-xl border border-zinc-200/80 p-6 shadow-xs sm:p-7 dark:border-zinc-800/80"
+        className="border-border gap-0 rounded-xl border p-6 shadow-xs sm:p-8"
       >
-        <CardHeader className="space-y-1.5 p-0 pb-4">
+        <CardHeader className="space-y-1.5 p-0 pb-5">
           {guestItemCount > 0 && (
             <div className="mb-2">
               <Link
                 to="/buyer/cart"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/30 bg-teal-500/5 px-2.5 py-1 text-xs font-medium text-teal-600 transition-colors hover:border-teal-500/50 dark:text-teal-400"
+                className="border-success/30 bg-success/10 text-success hover:border-success/50 focus-visible:ring-brand/30 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
               >
-                <ShoppingBag className="size-3.5 text-teal-600 dark:text-teal-400" />
+                <ShoppingBag className="size-3.5" aria-hidden="true" />
                 <span>{guestItemCount} ítem(s) en tu carrito</span>
               </Link>
             </div>
@@ -273,7 +282,10 @@ export function LoginPage() {
                 Correo electrónico
               </Label>
               <div className="relative">
-                <Mail className="text-foreground-muted pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
+                <Mail
+                  className="text-foreground-muted pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+                  aria-hidden="true"
+                />
                 <Input
                   id="email"
                   name="email"
@@ -290,11 +302,15 @@ export function LoginPage() {
                   disabled={loginMutation.isPending}
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted h-10 rounded-lg border pl-10 text-sm transition-colors focus:border-teal-600 focus:ring-1 focus:ring-teal-500/20 focus:outline-none dark:focus:border-teal-400"
+                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted focus-visible:border-brand focus-visible:ring-brand/25 h-10 rounded-lg border pl-10 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 />
               </div>
               {fieldErrors.email && (
-                <p id="email-error" className="text-destructive text-[11px] font-medium">
+                <p
+                  id="email-error"
+                  role="alert"
+                  className="text-destructive text-xs font-medium"
+                >
                   {fieldErrors.email}
                 </p>
               )}
@@ -327,7 +343,8 @@ export function LoginPage() {
               {fieldErrors.password && (
                 <p
                   id="password-error"
-                  className="text-destructive text-[11px] font-medium"
+                  role="alert"
+                  className="text-destructive text-xs font-medium"
                 >
                   {fieldErrors.password}
                 </p>
@@ -352,7 +369,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => navigate({ to: '/recuperar-contrasena' })}
-                className="text-foreground-muted cursor-pointer rounded-xs text-xs font-medium transition-colors hover:text-teal-600 hover:underline focus-visible:ring-2 focus-visible:ring-teal-500/30 focus-visible:outline-none dark:hover:text-teal-400"
+                className="text-foreground-muted hover:text-foreground focus-visible:ring-brand/30 cursor-pointer rounded-xs text-xs font-medium transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none"
               >
                 ¿Olvidaste tu contraseña?
               </button>
@@ -362,7 +379,7 @@ export function LoginPage() {
               type="submit"
               disabled={loginMutation.isPending}
               size="lg"
-              className="mt-1.5 h-10 w-full cursor-pointer rounded-lg bg-zinc-900 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 dark:focus-visible:ring-zinc-100"
+              className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:ring-brand mt-1.5 h-10 w-full cursor-pointer rounded-lg text-sm font-semibold shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.99]"
             >
               {loginMutation.isPending ? (
                 <span className="flex items-center justify-center gap-2">
@@ -377,11 +394,11 @@ export function LoginPage() {
               )}
             </Button>
 
-            <div className="text-foreground-muted flex flex-wrap items-center justify-center gap-1.5 pt-1 text-center text-[11px] [text-wrap:balance]">
+            <div className="text-foreground-muted flex flex-wrap items-center justify-center gap-1.5 pt-1 text-center text-xs [text-wrap:balance]">
               <span>Al continuar, aceptas nuestros</span>
               <Link
                 to="/terms"
-                className="text-foreground font-medium underline underline-offset-2 transition-colors hover:text-teal-600"
+                className="text-foreground hover:text-brand font-medium underline underline-offset-2 transition-colors"
               >
                 Términos de Servicio
               </Link>
@@ -390,7 +407,7 @@ export function LoginPage() {
               </span>
               <Link
                 to="/privacy"
-                className="text-foreground font-medium underline underline-offset-2 transition-colors hover:text-teal-600"
+                className="text-foreground hover:text-brand font-medium underline underline-offset-2 transition-colors"
               >
                 Política de Privacidad
               </Link>

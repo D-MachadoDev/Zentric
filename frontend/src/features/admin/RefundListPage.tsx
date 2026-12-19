@@ -152,7 +152,9 @@ export function RefundListPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -279,12 +281,12 @@ export function RefundListPage() {
                           ) : ret.isGoodCondition === false ? (
                             <Badge
                               variant="outline"
-                              className="border-destructive/30 text-destructive text-[10px]"
+                              className="border-destructive/30 text-destructive text-xs"
                             >
                               Dañado
                             </Badge>
                           ) : (
-                            <span className="text-foreground-muted text-[11px]">
+                            <span className="text-foreground-muted text-xs">
                               Pendiente
                             </span>
                           )}
@@ -308,7 +310,7 @@ export function RefundListPage() {
           {selectedReturn ? (
             <div className="border-border bg-surface space-y-6 rounded-none border p-6">
               <div className="border-border border-b pb-4">
-                <span className="text-foreground-muted block font-mono text-[11px]">
+                <span className="text-foreground-muted block font-mono text-xs">
                   EXPEDIENTE DE REEMBOLSO
                 </span>
                 <h3 className="text-foreground mt-1 text-lg font-bold">
@@ -321,7 +323,7 @@ export function RefundListPage() {
 
               <div className="space-y-3 font-mono text-xs">
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Pedido Asociado
                   </span>
                   <span className="text-foreground">
@@ -330,14 +332,14 @@ export function RefundListPage() {
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Variante / SKU
                   </span>
                   <span className="text-brand">#{selectedReturn.variantId}</span>
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Cantidad a Reembolsar
                   </span>
                   <span className="text-foreground font-bold tabular-nums">
@@ -346,7 +348,7 @@ export function RefundListPage() {
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Veredicto Físico de Recepción
                   </span>
                   <span className="text-foreground font-sans">
@@ -357,7 +359,7 @@ export function RefundListPage() {
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Aprobación Comercial del Vendedor
                   </span>
                   <span className="text-foreground font-sans">
@@ -407,7 +409,7 @@ export function RefundListPage() {
               <ShieldCheck className="h-4 w-4" />
               <span>Gobernanza Financiera (ADR-0006)</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               El desembolso financiero sólo puede ser ejecutado por el Administrador una
               vez que el vendedor titular emitió su aprobación formal, protegiendo los
               balances de liquidación comercial.

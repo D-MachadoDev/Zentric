@@ -201,12 +201,13 @@ export function BuyerProfilePage() {
 
   if (isLoadingProfile) {
     return (
-      <div className="w-full max-w-full space-y-8">
-        <Skeleton className="bg-surface h-8 w-48" />
+      <div className="w-full max-w-full space-y-8" role="status" aria-busy="true">
+        <Skeleton className="bg-surface-muted h-8 w-48" />
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-8" />
-          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-4" />
+          <Skeleton className="bg-surface-muted h-96 rounded-xl lg:col-span-8" />
+          <Skeleton className="bg-surface-muted h-96 rounded-xl lg:col-span-4" />
         </div>
+        <span className="sr-only">Cargando perfil…</span>
       </div>
     );
   }
@@ -332,7 +333,7 @@ export function BuyerProfilePage() {
           />
           <span>Mis Favoritos</span>
           {favoriteItems.length > 0 && (
-            <span className="rounded-full border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold text-rose-600 tabular-nums dark:text-rose-400">
+            <span className="rounded-full border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-xs font-bold text-rose-600 tabular-nums dark:text-rose-400">
               {favoriteItems.length}
             </span>
           )}
@@ -705,7 +706,7 @@ export function BuyerProfilePage() {
                   <div>
                     <h3 className="text-foreground flex items-center gap-2 text-sm font-semibold">
                       Custodia y Depósito en Garantía (Escrow)
-                      <Badge className="border-0 bg-emerald-500/15 px-2 py-0 text-[10px] text-emerald-700 dark:text-emerald-300">
+                      <Badge className="border-0 bg-emerald-500/15 px-2 py-0 text-xs text-emerald-700 dark:text-emerald-300">
                         Activo por Defecto
                       </Badge>
                     </h3>
@@ -737,7 +738,7 @@ export function BuyerProfilePage() {
                 </div>
                 <Badge
                   variant="outline"
-                  className="border-border text-foreground-muted text-[10px]"
+                  className="border-border text-foreground-muted text-xs"
                 >
                   Disponible en Checkout
                 </Badge>
@@ -763,7 +764,7 @@ export function BuyerProfilePage() {
                 </div>
                 <Badge
                   variant="outline"
-                  className="border-border text-foreground-muted text-[10px]"
+                  className="border-border text-foreground-muted text-xs"
                 >
                   Tokenizado PCI-DSS
                 </Badge>
@@ -872,7 +873,7 @@ export function BuyerProfilePage() {
 
                   <div>
                     {item.category && (
-                      <span className="text-foreground-subtle text-[10px] font-semibold tracking-wider uppercase">
+                      <span className="text-foreground-subtle text-xs font-semibold tracking-wider uppercase">
                         {item.category}
                       </span>
                     )}

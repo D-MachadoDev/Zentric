@@ -102,12 +102,12 @@ export function ResetPasswordPage({ onSubmitReset }: ResetPasswordPageProps) {
     <div data-role="auth-reset" className="mx-auto w-full max-w-[420px] py-2 sm:py-3">
       <Card
         surface="secondary"
-        className="gap-0 rounded-xl border border-zinc-200/80 p-6 shadow-xs sm:p-7 dark:border-zinc-800/80"
+        className="border-border gap-0 rounded-xl border p-6 shadow-xs sm:p-8"
       >
-        <CardHeader className="space-y-1 p-0 pb-3">
+        <CardHeader className="space-y-1 p-0 pb-4">
           <div className="mb-1">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/30 bg-teal-500/5 px-2.5 py-1 text-xs font-medium text-teal-600 dark:text-teal-400">
-              <KeyRound className="size-3.5 text-teal-600 dark:text-teal-400" />
+            <span className="border-border bg-surface-muted text-foreground inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium">
+              <KeyRound className="text-success size-3.5" aria-hidden="true" />
               <span>Seguridad de la Cuenta</span>
             </span>
           </div>
@@ -167,7 +167,7 @@ export function ResetPasswordPage({ onSubmitReset }: ResetPasswordPageProps) {
                   disabled={isPending}
                   aria-invalid={Boolean(fieldErrors.password)}
                   aria-describedby={fieldErrors.password ? 'password-error' : undefined}
-                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted h-10 rounded-lg border pr-11 pl-10 text-sm transition-colors focus:border-teal-600 focus:ring-1 focus:ring-teal-500/20 focus:outline-none dark:focus:border-teal-400"
+                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted focus-visible:border-brand focus-visible:ring-brand/25 h-10 rounded-lg border pr-11 pl-10 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 />
                 <button
                   type="button"
@@ -187,7 +187,8 @@ export function ResetPasswordPage({ onSubmitReset }: ResetPasswordPageProps) {
               {fieldErrors.password && (
                 <p
                   id="password-error"
-                  className="text-destructive text-[11px] font-medium"
+                  role="alert"
+                  className="text-destructive text-xs font-medium"
                 >
                   {fieldErrors.password}
                 </p>
@@ -222,7 +223,7 @@ export function ResetPasswordPage({ onSubmitReset }: ResetPasswordPageProps) {
                   aria-describedby={
                     fieldErrors.confirmPassword ? 'confirm-error' : undefined
                   }
-                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted h-10 rounded-lg border pr-11 pl-10 text-sm transition-colors focus:border-teal-600 focus:ring-1 focus:ring-teal-500/20 focus:outline-none dark:focus:border-teal-400"
+                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted focus-visible:border-brand focus-visible:ring-brand/25 h-10 rounded-lg border pr-11 pl-10 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 />
                 <button
                   type="button"
@@ -244,7 +245,8 @@ export function ResetPasswordPage({ onSubmitReset }: ResetPasswordPageProps) {
               {fieldErrors.confirmPassword && (
                 <p
                   id="confirm-error"
-                  className="text-destructive text-[11px] font-medium"
+                  role="alert"
+                  className="text-destructive text-xs font-medium"
                 >
                   {fieldErrors.confirmPassword}
                 </p>
@@ -256,7 +258,7 @@ export function ResetPasswordPage({ onSubmitReset }: ResetPasswordPageProps) {
               type="submit"
               disabled={isPending}
               size="lg"
-              className="mt-2 h-10 w-full cursor-pointer rounded-lg bg-zinc-900 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-zinc-950 focus-visible:ring-offset-2 active:scale-[0.99] dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100 dark:focus-visible:ring-zinc-100"
+              className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:ring-brand mt-2 h-10 w-full cursor-pointer rounded-lg text-sm font-semibold shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.99]"
             >
               {isPending ? (
                 <span className="flex items-center justify-center gap-2">

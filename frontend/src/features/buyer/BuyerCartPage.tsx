@@ -250,7 +250,7 @@ export function BuyerCartPage() {
             {isGuestMode && (
               <Badge
                 variant="outline"
-                className="border-brand/40 bg-brand/10 text-brand text-[10px] font-bold tracking-wider uppercase"
+                className="border-brand/40 bg-brand/10 text-brand text-xs font-bold tracking-wider uppercase"
               >
                 Modo Invitado
               </Badge>
@@ -327,7 +327,7 @@ export function BuyerCartPage() {
                 >
                   {/* Miniatura en marco limpio sin doble recuadro */}
                   <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <div className="flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-100 p-0 sm:size-22 dark:bg-zinc-900">
+                    <div className="bg-surface-muted flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-xl p-0 sm:size-22">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
@@ -392,7 +392,7 @@ export function BuyerCartPage() {
                         />
                       </div>
                       {item.quantity > 1 && (
-                        <div className="text-foreground-muted text-[11px] tabular-nums">
+                        <div className="text-foreground-muted text-xs tabular-nums">
                           <MoneyAmount
                             amount={item.unitPrice}
                             currency={activeCart?.currency ?? 'COP'}
@@ -486,18 +486,18 @@ export function BuyerCartPage() {
                   {!isGuestMode && (
                     <Link
                       to="/buyer/profile"
-                      className="text-brand text-[11px] font-semibold hover:underline"
+                      className="text-brand text-xs font-semibold hover:underline"
                     >
                       {hasSavedAddress ? 'Modificar' : 'Configurar'}
                     </Link>
                   )}
                 </div>
                 {isGuestMode ? (
-                  <p className="text-foreground-muted text-[11px]">
+                  <p className="text-foreground-muted text-xs">
                     Podrás confirmar tu dirección exacta en el siguiente paso.
                   </p>
                 ) : hasSavedAddress ? (
-                  <div className="text-foreground-muted text-[11px]">
+                  <div className="text-foreground-muted text-xs">
                     <p className="text-foreground font-medium">
                       {shippingAddress?.street}
                     </p>
@@ -507,7 +507,7 @@ export function BuyerCartPage() {
                     </p>
                   </div>
                 ) : (
-                  <p className="text-foreground-muted text-[11px]">
+                  <p className="text-foreground-muted text-xs">
                     Podrás ingresar tu dirección de entrega en la pantalla de pago.
                   </p>
                 )}
@@ -560,7 +560,7 @@ export function BuyerCartPage() {
               >
                 {checkoutMutation.isPending ? (
                   <span className="flex items-center gap-2">
-                    <Clock className="size-4 animate-spin" />
+                    <Clock className="size-4 motion-safe:animate-spin" />
                     <span>Reservando stock en bodega...</span>
                   </span>
                 ) : isGuestMode ? (
@@ -585,13 +585,13 @@ export function BuyerCartPage() {
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
                   <div className="space-y-0.5 leading-relaxed">
                     <p className="font-bold">Transacción Certificada por Red Zentric</p>
-                    <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
+                    <p className="text-xs text-zinc-700 dark:text-zinc-300">
                       Reserva garantizada de stock en bodega por 15 minutos.
                     </p>
                   </div>
                 </div>
 
-                <div className="text-foreground-muted border-border/50 border-t pt-2 text-center text-[11px]">
+                <div className="text-foreground-muted border-border/50 border-t pt-2 text-center text-xs">
                   <p className="font-medium">Medios de pago autorizados:</p>
                   <p className="text-foreground-muted mt-0.5 font-semibold tracking-wide">
                     PSE · Bancolombia · Tarjetas Corporativas
@@ -661,7 +661,7 @@ export function BuyerCartPage() {
           aria-labelledby="delete-dialog-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
         >
-          <div className="bg-surface border-border animate-in fade-in-0 zoom-in-95 w-full max-w-md space-y-4 rounded-xl border p-6 shadow-2xl duration-150">
+          <div className="bg-surface border-border animate-in fade-in-0 zoom-in-95 w-full max-w-md space-y-4 rounded-xl border p-6 shadow-sm duration-150">
             <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-rose-500/10">
                 <Trash2 className="size-5" />
@@ -741,7 +741,7 @@ export function BuyerCartPage() {
       {deleteFeedback && (
         <Alert
           variant={deleteFeedback.type === 'success' ? 'success' : 'destructive'}
-          className="fixed right-4 bottom-4 z-50 w-full max-w-sm shadow-xl"
+          className="fixed right-4 bottom-4 z-50 w-full max-w-sm shadow-md"
           role="alert"
         >
           <AlertTitle className="flex items-center gap-2">
@@ -761,7 +761,7 @@ export function BuyerCartPage() {
       {quantityFeedback && (
         <Alert
           variant={quantityFeedback.type === 'success' ? 'success' : 'destructive'}
-          className="fixed right-4 bottom-4 z-50 w-full max-w-sm shadow-xl"
+          className="fixed right-4 bottom-4 z-50 w-full max-w-sm shadow-md"
           role="alert"
           style={{ bottom: deleteFeedback ? '5.5rem' : '1rem' }}
         >

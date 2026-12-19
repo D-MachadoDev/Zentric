@@ -90,7 +90,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
     <div className="bg-surface-muted/40 text-foreground min-h-screen antialiased transition-colors duration-200">
       {/* ── Barra Superior Delicada de Marca (Print Hidden) ── */}
       <div className="no-print pointer-events-none fixed top-0 right-0 left-0 z-50 h-[2.5px]">
-        <div className="h-full w-full bg-gradient-to-r from-teal-600 via-teal-500 to-teal-400" />
+        <div className="bg-brand h-full w-full" />
       </div>
 
       {/* ── Cabecera Exclusiva para Impresión (@media print) ── */}
@@ -118,7 +118,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
               aria-label="Zentric Marketplace"
             >
               <span>zentric</span>
-              <span className="font-black text-teal-600 dark:text-teal-400">.</span>
+              <span className="text-brand font-black">.</span>
             </Link>
             <span className="bg-border hidden h-4 w-px md:inline-block" />
             <span className="text-foreground-muted hidden text-xs font-semibold md:inline-block">
@@ -140,7 +140,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                   onClick={() => handleTabChange(key)}
                   className={`rounded-md px-3 py-1.5 text-xs whitespace-nowrap transition-colors ${
                     isActive
-                      ? 'bg-surface-muted font-semibold text-teal-700 shadow-2xs dark:text-teal-400'
+                      ? 'bg-surface-muted text-brand font-semibold shadow-xs'
                       : 'text-foreground-muted hover:bg-surface-muted/60 font-medium'
                   }`}
                 >
@@ -164,7 +164,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
 
             <Link
               to="/buyer"
-              className="inline-flex items-center gap-1 pl-1 text-xs font-semibold text-teal-600 hover:underline dark:text-teal-400"
+              className="text-brand focus-visible:ring-brand/30 inline-flex items-center gap-1 rounded-sm pl-1 text-xs font-semibold hover:underline focus-visible:ring-2 focus-visible:outline-none"
             >
               <ArrowLeft className="size-3" />
               <span>Volver</span>
@@ -179,25 +179,29 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
         <aside className="no-print w-full shrink-0 space-y-4 lg:sticky lg:top-20 lg:w-72 lg:self-start">
           {/* Buscador reactivo */}
           <div className="relative">
-            <Search className="text-foreground-subtle absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+            <Search
+              className="text-foreground-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+              aria-hidden="true"
+            />
             <input
-              type="text"
+              type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Buscar capítulo o término legal"
               placeholder="Buscar capítulo o término…"
-              className="border-border bg-surface text-foreground placeholder:text-foreground-subtle focus:border-brand w-full rounded-lg border py-2 pr-3 pl-9 text-xs transition-colors focus:outline-none"
+              className="border-border bg-surface text-foreground placeholder:text-foreground-subtle focus-visible:border-brand focus-visible:ring-brand/25 w-full rounded-lg border py-2 pr-3 pl-9 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
             />
           </div>
 
           {/* Índice de Capítulos (Sticky TOC) */}
           <div className="border-border/80 bg-surface rounded-xl border p-3.5 shadow-2xs">
             <div className="border-border mb-2 flex items-center justify-between border-b pb-2">
-              <span className="text-foreground-muted text-[11px] font-semibold tracking-wider uppercase">
+              <span className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
                 Capítulos del contrato
               </span>
               <span
                 data-testid="active-doc-badge"
-                className="bg-surface-muted text-foreground-muted rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                className="bg-surface-muted text-foreground-muted rounded px-1.5 py-0.5 text-xs font-semibold tabular-nums"
               >
                 {activeDoc.badge}
               </span>
@@ -221,7 +225,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                     }`}
                   >
                     <span className="truncate pr-2">{chapter.title}</span>
-                    <span className="shrink-0 font-mono text-[10px] opacity-60">
+                    <span className="shrink-0 font-mono text-xs opacity-60">
                       {chapter.num.replace('Capítulo ', 'C.')}
                     </span>
                   </a>
@@ -289,7 +293,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                   {/* Encabezado del Capítulo */}
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="bg-surface-muted text-foreground-muted rounded px-2 py-0.5 font-mono text-[11px] font-bold">
+                      <span className="bg-surface-muted text-foreground-muted rounded px-2 py-0.5 font-mono text-xs font-bold">
                         {chapter.num}
                       </span>
                       <h2 className="text-foreground text-base font-bold tracking-tight sm:text-lg">
@@ -316,7 +320,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                         className="space-y-1.5 text-sm leading-relaxed sm:text-[15px]"
                       >
                         <h3 className="text-foreground flex items-baseline gap-2 text-sm font-bold sm:text-base">
-                          <span className="font-mono text-xs font-bold text-teal-600 dark:text-teal-400">
+                          <span className="text-brand text-xs font-bold tabular-nums">
                             {sub.code}.
                           </span>
                           <span>{sub.title}</span>

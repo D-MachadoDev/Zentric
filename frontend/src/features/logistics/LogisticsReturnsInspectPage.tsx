@@ -184,7 +184,9 @@ export function LogisticsReturnsInspectPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -301,12 +303,12 @@ export function LogisticsReturnsInspectPage() {
                           ) : ret.isGoodCondition === false ? (
                             <Badge
                               variant="outline"
-                              className="border-destructive/30 text-destructive text-[10px]"
+                              className="border-destructive/30 text-destructive text-xs"
                             >
                               Dañado
                             </Badge>
                           ) : (
-                            <span className="text-warning font-mono text-[11px]">
+                            <span className="text-warning font-mono text-xs">
                               Por Inspeccionar
                             </span>
                           )}
@@ -340,7 +342,7 @@ export function LogisticsReturnsInspectPage() {
           {selectedReturn ? (
             <div className="border-border bg-surface space-y-5 rounded-none border p-6">
               <div className="border-border border-b pb-3">
-                <span className="text-foreground-muted block font-mono text-[11px]">
+                <span className="text-foreground-muted block font-mono text-xs">
                   EXPEDIENTE DE RECEPCIÓN
                 </span>
                 <h3 className="text-foreground mt-1 text-base font-bold">
@@ -350,7 +352,7 @@ export function LogisticsReturnsInspectPage() {
 
               <div className="space-y-2.5 font-mono text-xs">
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Pedido:
                   </span>
                   <span className="text-foreground">
@@ -358,7 +360,7 @@ export function LogisticsReturnsInspectPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Producto:
                   </span>
                   <span className="text-foreground">
@@ -366,7 +368,7 @@ export function LogisticsReturnsInspectPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Vendedor:
                   </span>
                   <span className="text-brand">
@@ -374,7 +376,7 @@ export function LogisticsReturnsInspectPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-foreground-muted block font-sans text-[11px]">
+                  <span className="text-foreground-muted block font-sans text-xs">
                     Unidades Recibidas:
                   </span>
                   <span className="text-foreground font-bold tabular-nums">
@@ -451,7 +453,7 @@ export function LogisticsReturnsInspectPage() {
               <ShieldCheck className="h-4 w-4" />
               <span>Separación de Competencias (ADR-0018)</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               El Operador Logístico asienta únicamente la condición física del producto.
               La decisión de aceptar o rechazar comercialmente la devolución corresponde
               al vendedor dueño de la variante (ADR-0006).

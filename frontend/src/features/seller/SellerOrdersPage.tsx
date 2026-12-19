@@ -227,7 +227,7 @@ export function SellerOrdersPage() {
           className="border-border text-foreground-muted hover:text-foreground rounded-full"
         >
           <RefreshCw
-            className={`mr-2 h-4 w-4 ${isFetchingOrders ? 'animate-spin' : ''}`}
+            className={`mr-2 h-4 w-4 ${isFetchingOrders ? 'motion-safe:animate-spin' : ''}`}
           />
           Refrescar
         </Button>
@@ -254,7 +254,7 @@ export function SellerOrdersPage() {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as 'All' | OrderStatus)}
                 aria-label="Filtrar por estado del pedido"
-                className="bg-surface-muted/50 border-border text-foreground focus:border-brand rounded-full border px-3.5 py-2 text-xs focus:outline-none"
+                className="bg-surface-muted/50 border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3.5 py-2 text-xs focus-visible:ring-2 focus-visible:outline-none"
               >
                 <option value="All">Todos los estados</option>
                 {Object.values(OrderStatus)
@@ -270,7 +270,7 @@ export function SellerOrdersPage() {
             {/* Fila Secundaria: Filtros de Rango de Monto, Volumen y Orden */}
             <div className="border-border/60 flex flex-wrap items-center justify-between gap-2.5 border-t pt-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-foreground-muted font-mono text-[11px] font-medium tracking-wider uppercase">
+                <span className="text-foreground-muted font-mono text-xs font-medium tracking-wider uppercase">
                   Filtros:
                 </span>
                 <select
@@ -281,7 +281,7 @@ export function SellerOrdersPage() {
                       e.target.value as 'All' | 'under-100k' | '100k-500k' | 'over-500k',
                     )
                   }
-                  className="border-border bg-background/80 text-foreground focus:border-brand rounded-lg border px-2.5 py-1 text-xs focus:outline-none"
+                  className="border-border bg-background/80 text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1 text-xs focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <option value="All">Todos los montos</option>
                   <option value="under-100k">Micro-ventas (&lt; $100.000)</option>
@@ -295,7 +295,7 @@ export function SellerOrdersPage() {
                   onChange={(e) =>
                     setItemCountFilter(e.target.value as 'All' | 'single' | 'multiple')
                   }
-                  className="border-border bg-background/80 text-foreground focus:border-brand rounded-lg border px-2.5 py-1 text-xs focus:outline-none"
+                  className="border-border bg-background/80 text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1 text-xs focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <option value="All">Todos los volúmenes</option>
                   <option value="single">Pedido simple (1 ítem)</option>
@@ -310,7 +310,7 @@ export function SellerOrdersPage() {
                       e.target.value as 'recent' | 'highest-amount' | 'lowest-amount',
                     )
                   }
-                  className="border-border bg-background/80 text-foreground focus:border-brand rounded-lg border px-2.5 py-1 text-xs focus:outline-none"
+                  className="border-border bg-background/80 text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-lg border px-2.5 py-1 text-xs focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <option value="recent">Más recientes</option>
                   <option value="highest-amount">Mayor importe</option>
@@ -434,7 +434,7 @@ export function SellerOrdersPage() {
                 <p className="text-brand truncate font-mono text-xs">
                   ID: {activeOrder.id}
                 </p>
-                <p className="text-foreground-muted text-[11px]">
+                <p className="text-foreground-muted text-xs">
                   Creado: {new Date(activeOrder.createdAt).toLocaleString()}
                 </p>
               </div>
@@ -470,7 +470,7 @@ export function SellerOrdersPage() {
                               />
                             </span>
                           </div>
-                          <div className="text-foreground-muted flex justify-between font-mono text-[11px]">
+                          <div className="text-foreground-muted flex justify-between font-mono text-xs">
                             <span>
                               SKU: {info?.sku ?? item.variantId.substring(0, 8)}
                             </span>
@@ -502,7 +502,7 @@ export function SellerOrdersPage() {
                     />
                   </span>
                 </div>
-                <p className="text-foreground-muted text-[11px]">
+                <p className="text-foreground-muted text-xs">
                   Monto bruto atribuido a tus productos antes de comisiones de plataforma.
                 </p>
               </div>
@@ -510,7 +510,7 @@ export function SellerOrdersPage() {
               {/* Cumplimiento AD*/}
               <div className="border-border bg-surface-muted/30 flex items-start gap-2.5 rounded-none border p-3.5">
                 <ShieldCheck className="text-brand mt-0.5 h-4 w-4 shrink-0" />
-                <p className="text-foreground-muted text-[11px] leading-relaxed">
+                <p className="text-foreground-muted text-xs leading-relaxed">
                   Tus datos están protegidos: Los datos del comprador y los importes de
                   otros vendedores no se muestran en tu panel, garantizando la privacidad
                   en tu liquidación.
