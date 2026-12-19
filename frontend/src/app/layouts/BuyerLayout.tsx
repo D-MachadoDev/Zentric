@@ -1,15 +1,7 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Button } from '@zentric/ui';
-import {
-  Clock,
-  LogOut,
-  Search,
-  ShieldCheck,
-  ShoppingBag,
-  ShoppingCart,
-  User,
-} from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Button, useDebounce } from '@zentric/ui';
+import { Clock, LogOut, Search, ShoppingBag, ShoppingCart, User } from 'lucide-react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { UserRole, useCategoriesQuery, useOrdersQuery } from '../../core';
 import { getGuestCartCount, subscribeGuestCart } from '../../features/buyer/guestCart';
 import { BuyerFooter } from '../components/BuyerFooter';
@@ -29,10 +21,22 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
   const navigate = useNavigate();
   const { user, logout, session } = useAuth();
 
-  const [headerSearch, setHeaderSearch] = useState('');
+  const urlSearch = routerState.location.search as {
+    q?: string;
+    cat?: string;
+    page?: number;
+    type?: string;
+    sort?: string;
+  };
+  const queryText = urlSearch.q == null ? '' : String(urlSearch.q);
+  const isCatalogPath = currentPath === '/buyer' || currentPath === '/buyer/catalog';
+  const [headerSearch, setHeaderSearch] = useState(queryText);
+  const debouncedSearch = useDebounce(headerSearch, 300);
+  const searchDirty = useRef(false);
+  const latestSearch = useRef(headerSearch);
+  latestSearch.current = headerSearch;
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [guestItemCount, setGuestItemCount] = useState(() => getGuestCartCount());
-  const searchInputContainerRef = useRef<HTMLDivElement>(null);
 
   const token = session.getAccessToken();
   const effectiveRole = user?.role ?? session.getRole();
@@ -68,8 +72,12 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        const input = searchInputContainerRef.current?.querySelector('input');
-        input?.focus();
+        const inputs = document.querySelectorAll<HTMLInputElement>(
+          'header input[type=search]',
+        );
+        Array.from(inputs)
+          .find((input) => input.getClientRects().length > 0)
+          ?.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -136,14 +144,39 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
   const activeCategoryId = (routerState.location.search as { cat?: string } | undefined)
     ?.cat;
 
-  const handleHeaderSearch = (value: string) => {
-    if (!value.trim()) return;
-    void navigate({
-      to: '/buyer' as never,
-      hash: 'catalogo',
-      resetScroll: false,
-      search: { q: value.trim() } as never,
-    });
+  const handleHeaderSearch = useCallback(
+    (value: string) => {
+      const q = value.trim();
+      if (isCatalogPath && queryText === q) return;
+      const next = isCatalogPath ? { ...urlSearch } : {};
+      delete next.page;
+      if (q) next.q = q;
+      else delete next.q;
+      void navigate({
+        to: '/buyer',
+        hash: 'catalogo',
+        replace: isCatalogPath,
+        resetScroll: !isCatalogPath,
+        search: next as never,
+      });
+    },
+    [isCatalogPath, navigate, queryText, urlSearch],
+  );
+
+  useEffect(() => {
+    searchDirty.current = false;
+    setHeaderSearch(queryText);
+  }, [queryText]);
+
+  useEffect(() => {
+    if (!searchDirty.current || debouncedSearch !== latestSearch.current) return;
+    searchDirty.current = false;
+    handleHeaderSearch(debouncedSearch);
+  }, [debouncedSearch, handleHeaderSearch]);
+
+  const updateHeaderSearch = (value: string) => {
+    searchDirty.current = true;
+    setHeaderSearch(value);
   };
 
   const handleLogout = () => {
@@ -161,30 +194,6 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
       data-role="buyer"
       className="bg-background text-foreground flex min-h-screen flex-col"
     >
-      {/* ── 0. Franja Superior Institucional (alto contraste en móvil y desktop) ── */}
-      <div className="w-full border-b border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-950 sm:px-4 dark:border-emerald-800/80 dark:bg-emerald-950 dark:text-emerald-100">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 2xl:max-w-[1600px]">
-          <div className="mx-auto flex items-center gap-2 text-center sm:mx-0 sm:text-left">
-            <span className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-600 dark:bg-emerald-400" />
-            <span className="font-semibold text-emerald-900 dark:text-emerald-200">
-              Envíos 100% gratuitos a nivel nacional en todas tus compras
-            </span>
-            <span className="hidden text-emerald-700/60 md:inline dark:text-emerald-400/60">
-              ·
-            </span>
-            <span className="hidden text-emerald-800 md:inline dark:text-emerald-300">
-              Despacho en 24h con seguro de carga y tracking directo
-            </span>
-          </div>
-          <div className="hidden shrink-0 items-center gap-4 text-xs text-emerald-800 sm:flex dark:text-emerald-200">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
-              Garantía y Devolución Fácil
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* ── 1. Cinta de Reserva Atómica Activa (15 min) ── */}
       {activePendingOrder && !currentPath.endsWith('/pay') && (
         <section
@@ -208,7 +217,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
             <Link
               to="/buyer/orders/$orderId/pay"
               params={{ orderId: activePendingOrder.id }}
-              className="bg-warning text-primary-foreground hover:bg-warning/90 inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-mono text-xs font-bold transition-colors"
+              className="bg-amber-800 text-white hover:bg-amber-900 inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-mono text-xs font-bold transition-colors"
             >
               Completar Pago Ahora →
             </Link>
@@ -232,9 +241,15 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
           </Link>
 
           {/* Búsqueda central amplia — Estilo Polaris Utilitarian Minimalism con atajo visual ⌘K (solo desktop) */}
-          <div
-            ref={searchInputContainerRef}
-            className="mx-4 hidden max-w-md flex-1 sm:flex md:mx-6"
+          {/* biome-ignore lint/a11y/useSemanticElements: A search form provides native submit semantics. */}
+          <form
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              searchDirty.current = false;
+              handleHeaderSearch(headerSearch);
+            }}
+            className="mx-4 hidden min-w-0 max-w-md flex-1 sm:flex md:mx-6"
           >
             <div className="relative w-full">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
@@ -243,18 +258,13 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
               <input
                 type="search"
                 value={headerSearch}
-                onChange={(e) => setHeaderSearch(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    handleHeaderSearch(headerSearch);
-                  }
-                }}
+                onChange={(e) => updateHeaderSearch(e.target.value)}
                 placeholder={
                   activeCategoryId
                     ? `Buscar en ${(categories ?? []).find((c) => c.id === activeCategoryId)?.name ?? activeCategoryId}...`
                     : 'Buscar por producto, marca o referencia...'
                 }
-                className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pr-12 pl-10 text-sm text-zinc-900 placeholder-zinc-400 transition-colors focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white dark:focus:border-zinc-500 dark:focus:ring-zinc-500"
+                className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pr-12 pl-10 text-sm text-zinc-900 placeholder:text-foreground-muted focus:border-brand focus:ring-brand transition-colors focus:ring-2 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                 aria-label="Buscar en todo el marketplace"
               />
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
@@ -263,7 +273,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                 </kbd>
               </div>
             </div>
-          </div>
+          </form>
 
           {/* Acciones de Cabecera y Navegación del Comprador (Responsive de clase mundial) */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -303,7 +313,7 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
               <Link
                 to="/buyer/cart"
                 id="nav-cart-btn"
-                className="touch-target flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 sm:h-auto sm:gap-2 sm:px-4 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="touch-target flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-zinc-400 bg-transparent px-2.5 py-1.5 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-100 sm:h-auto sm:gap-2 sm:px-4 dark:text-white dark:hover:bg-zinc-800"
               >
                 <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Carrito</span>
@@ -357,8 +367,8 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
               <div className="flex items-center gap-1 sm:gap-2">
                 {/* Acceso móvil: botón pill Registrarse visible */}
                 <Link
-                  to="/login"
-                  className="touch-target inline-flex items-center justify-center rounded-full bg-zinc-900 px-3 py-1 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 sm:hidden dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  to="/register"
+                  className="touch-target inline-flex items-center justify-center rounded-full bg-brand text-primary-foreground hover:bg-brand-strong px-3 py-1 text-xs font-semibold shadow-xs transition-colors sm:hidden"
                   aria-label="Registrarse o iniciar sesión"
                 >
                   Registrarse
@@ -372,8 +382,8 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                   Iniciar Sesión
                 </Link>
                 <Link
-                  to="/login"
-                  className="hidden items-center justify-center rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-zinc-800 sm:inline-flex dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  to="/register"
+                  className="hidden items-center justify-center rounded-full bg-brand text-primary-foreground hover:bg-brand-strong px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors sm:inline-flex"
                 >
                   Registrarse
                 </Link>
@@ -383,7 +393,16 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
         </div>
 
         {/* Fila 2: Barra de búsqueda visible fija a todo el ancho en móvil (< 640px) */}
-        <div className="px-4 pt-0.5 pb-2.5 sm:hidden">
+        {/* biome-ignore lint/a11y/useSemanticElements: A search form provides native submit semantics. */}
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            searchDirty.current = false;
+            handleHeaderSearch(headerSearch);
+          }}
+          className="px-4 pt-0.5 pb-2.5 sm:hidden"
+        >
           <div className="relative w-full">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
               <Search className="h-4 w-4 text-zinc-400" />
@@ -391,18 +410,13 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
             <input
               type="search"
               value={headerSearch}
-              onChange={(e) => setHeaderSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  handleHeaderSearch(headerSearch);
-                }
-              }}
+              onChange={(e) => updateHeaderSearch(e.target.value)}
               placeholder="Buscar por producto, marca o referencia..."
-              className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pr-4 pl-10 text-xs text-zinc-900 placeholder-zinc-400 transition-colors focus:ring-1 focus:ring-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+              className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pr-4 pl-10 text-xs text-zinc-900 placeholder:text-foreground-muted focus:border-brand focus:ring-brand transition-colors focus:ring-2 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
               aria-label="Buscar en todo el marketplace"
             />
           </div>
-        </div>
+        </form>
       </header>
 
       {/* ── 3. Contenido Principal del Marketplace (Above the fold optimizado) ── */}

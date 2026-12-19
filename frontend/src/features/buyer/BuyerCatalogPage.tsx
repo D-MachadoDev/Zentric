@@ -6,10 +6,9 @@ import {
   Button,
   Skeleton,
   StateView,
-  useDebounce,
 } from '@zentric/ui';
 import { Package, RefreshCw } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Product, ProductType } from '../../core';
 import {
   getDefaultSession,
@@ -39,12 +38,10 @@ import { getProductImageUrl } from './productImages';
 const CATALOG_PAGE_SIZE = 12;
 /** Centinela de "sin filtro de categoria" (el backend tambien trata `all` como ausente). */
 const ALL_CATEGORIES = 'all';
-/** Milisegundos que se espera antes de mandar la busqueda al servidor. */
-const SEARCH_DEBOUNCE_MS = 300;
 
 type CatalogSearch = {
   cat?: string;
-  q?: string;
+  q?: unknown;
   page?: string | number;
 };
 
@@ -77,8 +74,9 @@ export function BuyerCatalogPage() {
   const createCartMutation = useCreateCartMutation();
   const addCartItemMutation = useAddCartItemMutation();
 
+  const [scrollRequest, setScrollRequest] = useState(0);
   const [page, setPage] = useState(() => readPageParam(search?.page));
-  const [searchInput, setSearchInput] = useState(search?.q ?? '');
+  const searchInput = search?.q == null ? '' : String(search.q);
   const [typeFilter, setTypeFilter] = useState<CatalogTypeFilter>('Todos');
   const [selectedCategory, setSelectedCategory] = useState<string>(
     search?.cat ?? ALL_CATEGORIES,
@@ -86,7 +84,7 @@ export function BuyerCatalogPage() {
   const [sort, setSort] = useState<CatalogSort>('relevance');
 
   const urlCategory = search?.cat;
-  const urlQuery = search?.q;
+  const urlQuery = searchInput;
   const urlPage = readPageParam(search?.page);
   const [seenUrl, setSeenUrl] = useState(() => ({
     cat: urlCategory,
@@ -98,7 +96,6 @@ export function BuyerCatalogPage() {
     setSeenUrl({ cat: urlCategory, q: urlQuery, page: urlPage });
 
     if (seenUrl.q !== urlQuery) {
-      setSearchInput(urlQuery ?? '');
       setPage(1);
     }
     if (seenUrl.cat !== urlCategory) {
@@ -109,8 +106,6 @@ export function BuyerCatalogPage() {
       setPage(urlPage);
     }
   }
-
-  const debouncedSearch = useDebounce(searchInput.trim(), SEARCH_DEBOUNCE_MS);
 
   const {
     data: categories,
@@ -130,7 +125,7 @@ export function BuyerCatalogPage() {
     page,
     size: CATALOG_PAGE_SIZE,
     category: selectedCategory !== ALL_CATEGORIES ? selectedCategory : undefined,
-    search: debouncedSearch !== '' ? debouncedSearch : undefined,
+    search: searchInput.trim() || undefined,
     sort,
     type: typeFilter !== 'Todos' ? typeFilter : (undefined as ProductType | undefined),
   });
@@ -165,13 +160,22 @@ export function BuyerCatalogPage() {
     const target =
       document.getElementById('catalogo') ?? document.getElementById('product-grid');
     if (target) {
-      const topOffset = target.getBoundingClientRect().top + window.scrollY - 80;
+      const headerHeight =
+        document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+      const topOffset =
+        target.getBoundingClientRect().top + window.scrollY - headerHeight - 12;
       window.scrollTo({
         top: Math.max(0, topOffset),
         behavior: resolveScrollBehavior(),
       });
     }
   }, []);
+
+  useEffect(() => {
+    if (scrollRequest === 0) return;
+    const frame = window.requestAnimationFrame(scrollToProductGrid);
+    return () => window.cancelAnimationFrame(frame);
+  }, [scrollRequest, scrollToProductGrid]);
 
   const buildSearchParams = useCallback(
     (overrides: { cat?: string | null; page?: number | null; q?: string | null }) => {
@@ -206,9 +210,9 @@ export function BuyerCatalogPage() {
         }) as never,
         resetScroll: false,
       });
-      scrollToProductGrid();
+      setScrollRequest((value) => value + 1);
     },
-    [buildSearchParams, navigate, scrollToProductGrid],
+    [buildSearchParams, navigate],
   );
 
   const handlePageChange = useCallback(
@@ -218,13 +222,12 @@ export function BuyerCatalogPage() {
         search: buildSearchParams({ page: nextPage }) as never,
         resetScroll: false,
       });
-      scrollToProductGrid();
+      setScrollRequest((value) => value + 1);
     },
-    [buildSearchParams, navigate, scrollToProductGrid],
+    [buildSearchParams, navigate],
   );
 
   const handleClearFilters = useCallback(() => {
-    setSearchInput('');
     setTypeFilter('Todos');
     setSelectedCategory(ALL_CATEGORIES);
     setSort('relevance');
@@ -238,6 +241,7 @@ export function BuyerCatalogPage() {
 
   const handleAddToCart = useCallback(
     async (product: Product) => {
+      if (resolveProductAvailability(product) === 'out-of-stock') return;
       const matchedVariant = product.variants?.find(
         (candidate) =>
           candidate.canBeSold &&
@@ -281,26 +285,28 @@ export function BuyerCatalogPage() {
     <div className="space-y-3 pt-0 pb-1 sm:space-y-4 sm:pb-2">
       <SlowWakeNotice isLoading={isLoading} />
 
-      {/* ── 1. Bento Hero Showcase (Dual Bento 8 cols + 4 cols - Prototipo v2) ── */}
-      <CatalogHero
-        onExploreAll={scrollToProductGrid}
-        onSelectCategory={handleSelectCategory}
-      />
+      {!hasActiveFilters && page === 1 && (
+        <CatalogHero
+          onExploreAll={() => {
+            document.getElementById('catalogo')?.focus({ preventScroll: true });
+            scrollToProductGrid();
+          }}
+        />
+      )}
 
-      {/* ── 2. Explorar por Categoría (Círculos de Producto con Stock Inmediato) ── */}
       <CategoryCircleRail
         categories={categories ?? []}
         selectedCategory={selectedCategory}
         onSelectCategory={handleSelectCategory}
-        onViewAll={scrollToProductGrid}
         isLoading={isCategoriesLoading}
       />
 
       {/* ── 3. Sección completa del catálogo: filtros, grilla y paginación ── */}
       <section
         id="catalogo"
+        tabIndex={-1}
         aria-label="Catálogo de productos"
-        className="border-border space-y-3 border-t pt-3 sm:pt-4"
+        className="border-border scroll-mt-24 space-y-3 border-t pt-3 sm:pt-4"
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -332,10 +338,6 @@ export function BuyerCatalogPage() {
 
         <CatalogFilters
           searchTerm={searchInput}
-          onSearchTermChange={(value) => {
-            setSearchInput(value);
-            setPage(1);
-          }}
           typeFilter={typeFilter}
           onTypeFilterChange={(value) => {
             setTypeFilter(value);
@@ -379,7 +381,7 @@ export function BuyerCatalogPage() {
           </Alert>
         ) : isLoading ? (
           <div
-            className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 2xl:grid-cols-5"
+            className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6"
             aria-busy="true"
           >
             {Array.from({ length: 8 }, (_, index) => `catalog-skeleton-${index}`).map(
@@ -431,7 +433,7 @@ export function BuyerCatalogPage() {
                   <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
                     Artículos sugeridos con disponibilidad inmediata:
                   </h3>
-                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 2xl:grid-cols-5">
+                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
                     {popularProducts.slice(0, 5).map((product) => (
                       <ProductCard
                         key={`suggested-${product.id}`}
@@ -462,7 +464,7 @@ export function BuyerCatalogPage() {
         ) : (
           <div
             id="product-grid"
-            className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 2xl:grid-cols-5"
+            className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6"
           >
             {products.map((product) => (
               <ProductCard

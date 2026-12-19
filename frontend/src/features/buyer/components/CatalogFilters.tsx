@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { type Category, ProductType } from '../../../core';
 import { CategoryChips } from './CategoryChips';
 
@@ -7,7 +7,6 @@ export type CatalogTypeFilter = 'Todos' | ProductType;
 
 interface CatalogFiltersProps {
   searchTerm: string;
-  onSearchTermChange: (value: string) => void;
   typeFilter: CatalogTypeFilter;
   onTypeFilterChange: (value: CatalogTypeFilter) => void;
   sort: CatalogSort;
@@ -42,7 +41,6 @@ const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
  */
 export function CatalogFilters({
   searchTerm,
-  onSearchTermChange,
   typeFilter,
   onTypeFilterChange,
   sort,
@@ -88,32 +86,6 @@ export function CatalogFilters({
               );
             })}
           </fieldset>
-
-          {/* Buscador de catálogo inline (ancho completo en móvil, compacto en desktop) */}
-          <div className="relative w-full flex-1 sm:max-w-xs">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(event) => onSearchTermChange(event.target.value)}
-              aria-label="Buscar por nombre o especificación"
-              placeholder="Buscar por nombre o especificación..."
-              className="border-border bg-surface-muted text-foreground placeholder:text-foreground-muted focus-visible:border-brand focus-visible:ring-brand/25 h-8 w-full rounded-full border pr-8 pl-8 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:h-9"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => onSearchTermChange('')}
-                aria-label="Limpiar búsqueda"
-                className="text-foreground-muted hover:text-foreground focus-visible:ring-brand/30 absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded-full p-0.5 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
         </div>
 
         {/* Selector de ordenación a la derecha (con appearance-none y chevron sobrio) */}
