@@ -2,7 +2,7 @@ namespace Zentric.Domain.Payments.Enums
 {
     /// <summary>
     /// Estado de un pago. El rechazo comercial es un estado, no una excepcion.
-    /// Nombre del comprobante alineado con el invariante 9 del SDD: no se
+    /// Nombre del comprobante del pago: no se
     /// almacenan tarjetas ni billeteras, solo el resultado del cobro.
     /// </summary>
     public enum PaymentStatus

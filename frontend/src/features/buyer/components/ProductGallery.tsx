@@ -13,6 +13,7 @@ import { useRef, useState } from 'react';
 export function ProductGallery({ images, alt }: { images: string[]; alt: string }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
+  const [portraits, setPortraits] = useState<string[]>([]);
 
   const viewer = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
   return (
     <figure className="space-y-3 sm:space-y-4">
       <div
-        className={`bg-surface-muted/50 relative mx-auto flex max-h-[65svh] w-full items-center justify-center overflow-hidden rounded-xl ${hasMany || isBroken ? 'aspect-square' : 'min-h-40'}`}
+        className={`bg-surface-muted/50 relative mx-auto flex max-h-[65svh] w-full items-center justify-center overflow-hidden rounded-xl ${current && portraits.includes(current) ? 'aspect-[4/5] max-w-[52svh]' : hasMany || isBroken ? 'aspect-square' : 'min-h-40'}`}
       >
         {isBroken ? (
           <div className="text-foreground-muted flex h-full w-full flex-col items-center justify-center gap-2">
@@ -66,6 +67,15 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
               alt={alt}
               loading="eager"
               decoding="async"
+              onLoad={(event) => {
+                if (
+                  current &&
+                  event.currentTarget.naturalHeight > event.currentTarget.naturalWidth
+                )
+                  setPortraits((previous) =>
+                    previous.includes(current) ? previous : [...previous, current],
+                  );
+              }}
               onError={() => {
                 if (current) setFailed((prev) => [...prev, current]);
               }}
@@ -124,7 +134,7 @@ export function ProductGallery({ images, alt }: { images: string[]; alt: string 
         ref={viewer}
         aria-modal="true"
         aria-label={`Fotos de ${alt}`}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-black/90 p-0 text-white backdrop:bg-black/90 open:flex open:flex-col [html:has(&[open])]:overflow-hidden"
+        className="fixed inset-0 m-auto h-[min(85dvh,900px)] max-h-[85dvh] w-[min(94vw,1100px)] max-w-none overflow-hidden rounded-2xl bg-surface p-0 text-foreground shadow-2xl backdrop:bg-black/55 open:flex open:flex-col [html:has(&[open])]:overflow-hidden"
         onClose={() => setZoomed(false)}
         onKeyDown={(event) => {
           if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;

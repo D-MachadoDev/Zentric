@@ -246,6 +246,14 @@ export function ProductCard({
           >
             <span className="truncate">Agotado</span>
           </button>
+        ) : (product.variants?.length ?? 0) > 1 ? (
+          <Link
+            to="/buyer/catalog/$productId"
+            params={{ productId: product.id }}
+            className="bg-foreground text-background flex h-10 items-center justify-center rounded-lg text-sm font-medium"
+          >
+            Elegir opción
+          </Link>
         ) : (
           <button
             type="button"
@@ -271,6 +279,14 @@ export function ProductCard({
                     : 'Agregar'}
             </span>
           </button>
+        )}
+        {addFeedback === 'success' && (
+          <Link
+            to="/buyer/cart"
+            className="text-foreground mt-2 text-center text-sm underline"
+          >
+            Ver carrito
+          </Link>
         )}
       </div>
     </article>

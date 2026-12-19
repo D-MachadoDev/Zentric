@@ -182,7 +182,7 @@ describe('tokens de color y paridad con theme.css (dual theme sección 9)', () =
     expect(css).not.toMatch(/\[data-role='buyer'\]/);
   });
 
-  it('cumple exactamente con los codigos hex canonicos del SDD v2 (sección 9.1)', () => {
+  it('cumple exactamente con los codigos hex canonicos de la paleta', () => {
     expect(colors.background).toBe('#F4F4F6');
     expect(colors.surface).toBe('#FFFFFF');
     expect(colors.surfaceMuted).toBe('#EBEDF0');

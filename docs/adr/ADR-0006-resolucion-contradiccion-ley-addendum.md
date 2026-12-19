@@ -46,7 +46,7 @@ Las reglas específicas adoptadas son:
 
 **Este ADR registra por qué se tomó la decisión; no sustituye la especificación funcional.**
 La especificación funcional vigente describe los ciclos de pedidos, logística, devoluciones y
-facturación en el [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md); este ADR
+facturación en el modelo de dominio compartido; este ADR
 conserva el criterio de precedencia aplicado para resolver las contradicciones.
 
 Si este documento y la especificación discrepan, prevalece la especificación y se actualiza este ADR.

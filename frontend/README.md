@@ -30,7 +30,7 @@ frontend/
   public/           # static assets
 ```
 
-Key architecture decisions live in [`../docs/adr/`](../docs/adr/). Legacy SDD specifications were archived outside the repository.
+Key architecture decisions live in [`../docs/adr/`](../docs/adr/).
 
 ## Commands
 
@@ -41,7 +41,7 @@ pnpm build            # typecheck + production bundle
 pnpm test             # Vitest unit tests (run once)
 pnpm test:watch       # Vitest in watch mode
 pnpm typecheck        # tsc --noEmit
-pnpm lint             # ESLint
+pnpm lint             # Biome
 pnpm e2e              # Playwright end-to-end
 pnpm quality:gate     # typecheck + tests + design-system audit
 ```

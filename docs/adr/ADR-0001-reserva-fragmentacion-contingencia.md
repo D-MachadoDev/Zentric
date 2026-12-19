@@ -83,7 +83,7 @@ Ejemplos normativos (bodega A = 6, bodega B = 4):
 ## Documentos actualizados en la misma decisión
 
 - La especificación funcional vigente conserva el vocabulario de inventario en el
-  [modelo de dominio compartido](../spec/frontend/zentric-domain-sdd.md); la selección de bodega y
+  modelo de dominio compartido; la selección de bodega y
   el fraccionamiento se rigen por esta decisión.
 
 ## Estado

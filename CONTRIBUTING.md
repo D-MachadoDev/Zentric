@@ -84,7 +84,7 @@ A PR can only be merged when these checks pass:
 - **Frontend checks** — typecheck, tests + coverage, build, SonarCloud gate.
 - **End-to-end browser tests** — Playwright against the real stack.
 - **Lighthouse CI** — performance budget on the production build.
-- **Secrets (Gitleaks) & Dependency Audit** — secret scan, ESLint on
+- **Secrets (Gitleaks) & Dependency Audit** — secret scan, Biome on
   changed files, `pnpm audit`, NuGet vulnerability check.
 
 The PR must also be up to date with `main` before merging. Prefer
@@ -95,7 +95,7 @@ The PR must also be up to date with `main` before merging. Prefer
 Husky hooks are installed on `pnpm install` (see `frontend/package.json`).
 They run:
 
-- `pre-commit`: Gitleaks secret scan, lint-staged (ESLint + Prettier),
+- `pre-commit`: Gitleaks secret scan, lint-staged (Biome),
   TypeScript typecheck, backend release build when backend files change.
 - `commit-msg`: Conventional Commits validation.
 - `pre-push`: frontend tests and backend tests.
