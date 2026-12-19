@@ -535,15 +535,8 @@ export function SupervisorDashboardPage() {
               <span className="text-foreground-muted text-xs font-semibold tracking-wider uppercase">
                 Estado del Servidor
               </span>
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    isHealthy && !isErrorHealth
-                      ? 'bg-brand'
-                      : 'bg-destructive animate-pulse'
-                  }`}
-                />
-                <span className="text-foreground font-mono text-xs">
+              <div role="status">
+                <span className="text-foreground text-sm font-semibold">
                   {isHealthy && !isErrorHealth ? 'Operativo' : 'Degradado'}
                 </span>
               </div>

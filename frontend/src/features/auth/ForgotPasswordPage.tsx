@@ -114,7 +114,7 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
               {submitError && (
                 <div
                   role="alert"
-                  className="border-destructive/25 bg-destructive/10 text-destructive flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs dark:text-red-400"
+                  className="text-destructive flex items-start gap-2.5 py-2 text-sm"
                 >
                   <AlertCircle className="size-4 shrink-0" />
                   <span className="leading-snug">{submitError}</span>
@@ -206,7 +206,7 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
         ) : (
           /* Estado Enviado / Confirmación de Envío */
           <div className="space-y-4 py-2 text-center" role="status">
-            <div className="border-success/25 bg-success/10 text-success mx-auto flex h-12 w-12 items-center justify-center rounded-full border">
+            <div className="text-success flex justify-center">
               <MailCheck className="h-6 w-6" aria-hidden="true" />
             </div>
 
@@ -214,13 +214,13 @@ export function ForgotPasswordPage({ onSubmitRequest }: ForgotPasswordPageProps)
               <h2 className="font-heading text-foreground text-xl font-bold tracking-tight">
                 Revisa tu bandeja de entrada
               </h2>
-              <p className="text-foreground-muted mx-auto max-w-xs text-xs leading-relaxed [text-wrap:balance]">
+              <p className="text-foreground-muted mx-auto max-w-xs text-sm leading-relaxed [text-wrap:balance] wrap-anywhere">
                 Hemos enviado las instrucciones para restablecer tu contraseña a{' '}
                 <strong className="text-foreground font-semibold">{email}</strong>.
               </p>
             </div>
 
-            <div className="bg-surface border-border text-foreground-muted rounded-lg border p-3 text-left text-xs">
+            <div className="text-foreground-muted text-sm">
               <p className="leading-snug">
                 Si no encuentras el correo en los próximos minutos, revisa tu carpeta de
                 spam o correo no deseado.

@@ -223,10 +223,9 @@ export function SellerReturnsPage() {
           </AlertDescription>
         </Alert>
         <Button
-          pill
           onClick={() => refetch()}
           variant="outline"
-          className="border-border text-foreground hover:bg-border rounded-full"
+          className="border-border text-foreground hover:bg-border rounded-md"
         >
           <RefreshCw className="mr-2 h-4 w-4" /> Reintentar
         </Button>
@@ -257,12 +256,11 @@ export function SellerReturnsPage() {
         </div>
 
         <Button
-          pill
           variant="outline"
           size="sm"
           onClick={() => refetch()}
           disabled={isFetching}
-          className="border-border text-foreground-muted hover:text-foreground rounded-full"
+          className="border-border text-foreground-muted hover:text-foreground rounded-md"
         >
           <RefreshCw
             className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
@@ -272,7 +270,7 @@ export function SellerReturnsPage() {
       </div>
 
       {actionSuccess && (
-        <Alert className="border-brand/40 bg-brand/10 text-brand rounded-none">
+        <Alert className="border-border bg-surface text-success rounded-none">
           <CheckCircle2 className="text-brand h-4 w-4" />
           <AlertDescription className="text-xs">{actionSuccess}</AlertDescription>
         </Alert>
@@ -283,22 +281,23 @@ export function SellerReturnsPage() {
         {/* Lado Izquierdo (65%): Bandeja de Devoluciones ───────────────── */}
         <section className="space-y-6 lg:col-span-8">
           {/* Filtros */}
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
               <Search className="text-foreground-muted absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
               <Input
                 type="text"
+                aria-label="Buscar por ID, pedido o variante"
                 placeholder="Buscar por ID, pedido o variante..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-surface border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-full pl-10"
+                className="bg-surface border-border text-foreground placeholder:text-foreground-muted focus:border-brand rounded-md pl-10"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'All' | ReturnStatus)}
               aria-label="Filtrar por estado de devolución"
-              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand rounded-md border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todos los estados</option>
               {Object.values(ReturnStatus).map((status) => (
@@ -323,7 +322,7 @@ export function SellerReturnsPage() {
                 setInspectionFilter(e.target.value as 'All' | 'good' | 'damaged')
               }
               aria-label="Filtrar por dictamen de inspección"
-              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand rounded-md border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todas las inspecciones</option>
               <option value="good">Buen estado (Apto)</option>
@@ -335,7 +334,7 @@ export function SellerReturnsPage() {
               value={warehouseFilter}
               onChange={(e) => setWarehouseFilter(e.target.value)}
               aria-label="Filtrar por bodega de recepción"
-              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand rounded-md border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Todas las bodegas de recepción</option>
               {allWarehouses.map((w: Warehouse) => (
@@ -352,7 +351,7 @@ export function SellerReturnsPage() {
                 setSortOrder(e.target.value as 'recent' | 'oldest' | 'highest-qty')
               }
               aria-label="Ordenar devoluciones"
-              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
+              className="bg-surface border-border text-foreground focus-visible:border-brand focus-visible:ring-brand rounded-md border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="recent">Más recientes primero</option>
               <option value="oldest">Más antiguos primero</option>
@@ -362,11 +361,10 @@ export function SellerReturnsPage() {
             {/* Botón de Limpiar Filtros */}
             {activeFiltersCount > 0 && (
               <Button
-                pill
                 variant="ghost"
                 size="sm"
                 onClick={handleResetFilters}
-                className="text-brand hover:text-brand-hover hover:bg-brand/10 h-8 gap-1.5 rounded-full px-3 text-xs"
+                className="text-brand hover:text-brand-hover hover:bg-brand/10 h-8 gap-1.5 rounded-md px-3 text-xs"
               >
                 <RotateCcw className="h-3 w-3" />
                 Limpiar filtros ({activeFiltersCount})
@@ -430,10 +428,8 @@ export function SellerReturnsPage() {
                       <div className="flex items-center justify-between gap-3 sm:justify-end">
                         <div className="text-right">
                           <span
-                            className={`rounded-full px-2 py-1 text-xs font-medium ${
-                              r.isGoodCondition
-                                ? 'bg-brand/10 text-brand border-brand/30 border'
-                                : 'bg-destructive/10 text-destructive border-destructive/30 border'
+                            className={`text-sm font-medium ${
+                              r.isGoodCondition ? 'text-foreground' : 'text-destructive'
                             }`}
                           >
                             {r.isGoodCondition ? 'Buen Estado' : 'Dañado / No Apto'}
@@ -548,10 +544,9 @@ export function SellerReturnsPage() {
                   </h3>
 
                   <Button
-                    pill
                     onClick={() => handleApprove(selectedReturn.id)}
                     disabled={approveMutation.isPending}
-                    className="bg-brand text-primary-foreground hover:bg-brand/90 w-full rounded-full font-semibold"
+                    className="bg-brand text-primary-foreground hover:bg-brand/90 w-full rounded-md font-semibold"
                   >
                     {approveMutation.isPending ? (
                       <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />
@@ -562,11 +557,10 @@ export function SellerReturnsPage() {
                   </Button>
 
                   <Button
-                    pill
                     variant="outline"
                     onClick={() => handleReject(selectedReturn.id)}
                     disabled={rejectMutation.isPending}
-                    className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive w-full rounded-full"
+                    className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive w-full rounded-md"
                   >
                     {rejectMutation.isPending ? (
                       <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />

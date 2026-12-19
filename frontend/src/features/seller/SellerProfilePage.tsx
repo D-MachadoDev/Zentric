@@ -2,7 +2,6 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-  Badge,
   Button,
   Input,
   Skeleton,
@@ -185,21 +184,15 @@ export function SellerProfilePage() {
         {/* Badge de Verificación Institucional */}
         <div>
           {isVerified ? (
-            <Badge
-              variant="outline"
-              className="border-success/30 text-success dark:text-success bg-success/10 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-            >
+            <span className="text-success flex items-center gap-1.5 text-sm font-semibold">
               <ShieldCheck className="text-success size-3.5" />
               Tienda Verificada
-            </Badge>
+            </span>
           ) : (
-            <Badge
-              variant="outline"
-              className="border-warning/30 text-warning dark:text-warning bg-warning/10 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-            >
+            <span className="text-warning flex items-center gap-1.5 text-sm font-semibold">
               <Clock className="text-warning size-3.5" />
               Sin Verificar
-            </Badge>
+            </span>
           )}
         </div>
       </div>
@@ -242,7 +235,7 @@ export function SellerProfilePage() {
                 <img
                   src={logoUrl}
                   alt={storeName || 'Logotipo de la tienda'}
-                  className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-105"
                 />
               ) : (
                 <div className="bg-brand/5 text-brand flex h-full w-full flex-col items-center justify-center">
@@ -250,7 +243,7 @@ export function SellerProfilePage() {
                 </div>
               )}
               {/* Overlay hover sutil */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 text-xs font-semibold text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              <div className="bg-foreground/90 text-background absolute inset-0 flex flex-col items-center justify-center text-sm font-semibold opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:transition-opacity">
                 <Camera className="mb-1 size-5" />
                 <span>Cambiar</span>
               </div>

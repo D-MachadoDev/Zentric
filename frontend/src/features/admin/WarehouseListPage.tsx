@@ -447,13 +447,9 @@ export function WarehouseListPage() {
                         </TableCell>
                         <TableCell className="px-4 py-4">
                           {w.isActive ? (
-                            <span className="text-brand inline-flex items-center gap-1.5 text-xs">
-                              <span className="bg-brand h-1.5 w-1.5 rounded-full" />
-                              Activa
-                            </span>
+                            <span className="text-brand text-sm font-medium">Activa</span>
                           ) : (
-                            <span className="text-foreground-muted inline-flex items-center gap-1.5 text-xs">
-                              <span className="bg-foreground-muted h-1.5 w-1.5 rounded-full" />
+                            <span className="text-foreground-muted text-sm font-medium">
                               Inactiva
                             </span>
                           )}
@@ -737,7 +733,7 @@ export function WarehouseListPage() {
 
       {/* ── Modal de Edición de Bodega ───────────────────────────────────── */}
       {editingWarehouse && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm duration-200">
+        <div className="motion-safe:animate-in motion-safe:fade-in bg-background/85 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm duration-200">
           <div
             role="dialog"
             aria-modal="true"

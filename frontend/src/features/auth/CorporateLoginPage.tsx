@@ -228,7 +228,7 @@ export function CorporateLoginPage() {
           {submitError && (
             <div
               role="alert"
-              className="border-destructive/25 bg-destructive/10 text-destructive flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs dark:text-red-400"
+              className="text-destructive flex items-start gap-2.5 py-2 text-sm"
             >
               <AlertCircle className="size-4 shrink-0" />
               <span className="leading-snug">{submitError}</span>
@@ -388,7 +388,10 @@ export function CorporateLoginPage() {
             >
               {loginMutation.isPending ? (
                 <span className="flex items-center justify-center gap-2">
-                  <span className="h-4 w-4 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-4 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin"
+                  />
                   Abriendo estación como {selectedIdentity.label}...
                 </span>
               ) : (

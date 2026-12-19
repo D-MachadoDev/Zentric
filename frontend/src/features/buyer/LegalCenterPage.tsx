@@ -98,11 +98,11 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
         <p className="text-xl font-bold">
           zentric. — Documentación Legal y Contractual Oficial
         </p>
-        <p className="text-xs text-zinc-600">
+        <p className="text-foreground text-xs">
           {LEGAL_METADATA.legalEntity} · {LEGAL_METADATA.nit} ·{' '}
           {LEGAL_METADATA.commercialRegistry}
         </p>
-        <p className="text-xs text-zinc-500">
+        <p className="text-foreground-muted text-xs">
           Versión {LEGAL_METADATA.contractVersion} · {LEGAL_METADATA.jurisdiction} · Ley
           527 de 1999, Ley 1480 de 2011 y Ley 1581 de 2012
         </p>
@@ -286,7 +286,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                 <article
                   key={chapter.id}
                   id={chapter.id}
-                  className={`scroll-mt-20 space-y-4 print:break-inside-avoid print:border-t print:border-zinc-300 print:pt-4 ${
+                  className={`print:border-border mx-auto max-w-[68ch] scroll-mt-20 space-y-4 print:break-inside-avoid print:border-t print:pt-4 ${
                     index > 0 ? 'border-border/80 border-t pt-8' : ''
                   }`}
                 >
@@ -302,7 +302,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                     </div>
 
                     {/* Resumen Normativo en Lenguaje Claro (Plain Language Callout) */}
-                    <div className="border-border bg-surface-muted/50 space-y-1 rounded-r-md border-l-2 p-3 print:border-zinc-500 print:bg-zinc-100">
+                    <div className="border-border bg-surface-muted/50 print:border-border space-y-1 rounded-r-md border-l-2 p-3 print:bg-transparent">
                       <span className="text-foreground text-xs font-semibold">
                         Resumen normativo del capítulo:
                       </span>
@@ -317,7 +317,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                     {chapter.subclauses.map((sub) => (
                       <div
                         key={sub.code}
-                        className="space-y-1.5 text-sm leading-relaxed sm:text-[15px]"
+                        className="space-y-1.5 text-sm leading-relaxed sm:text-base"
                       >
                         <h3 className="text-foreground flex items-baseline gap-2 text-sm font-bold sm:text-base">
                           <span className="text-brand text-xs font-bold tabular-nums">
@@ -326,7 +326,7 @@ export function LegalCenterPage({ defaultTab = 'terms' }: LegalCenterPageProps) 
                           <span>{sub.title}</span>
                         </h3>
                         <div
-                          className="text-foreground-muted border-border border-l-2 pl-4 text-xs leading-relaxed font-normal sm:text-sm"
+                          className="text-foreground text-sm leading-7 sm:text-base"
                           // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted, static legal copy authored in this repo (only <strong> tags)
                           dangerouslySetInnerHTML={{ __html: sub.text }}
                         />

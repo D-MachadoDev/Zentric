@@ -469,12 +469,6 @@ export function AdminDashboardPage() {
 
             <div className="flex items-center gap-2.5" role="status" aria-live="polite">
               <span
-                aria-hidden="true"
-                className={`size-2 rounded-full ${
-                  plataformaOperativa ? 'bg-success' : 'bg-danger animate-pulse'
-                }`}
-              />
-              <span
                 className={`text-sm font-medium ${plataformaOperativa ? 'text-foreground' : 'text-danger'}`}
               >
                 {plataformaOperativa ? 'Plataforma operativa' : 'Plataforma degradada'}

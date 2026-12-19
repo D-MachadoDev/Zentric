@@ -179,13 +179,13 @@ export function SellerPayoutsPage() {
       {/* ── Tarjetas de Saldo y Métricas ────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {/* Tarjeta Destacada: Crédito a Favor Zentric */}
-        <div className="border-success/30 bg-success/5 dark:bg-success/10 flex flex-col justify-between rounded-2xl border-2 p-6 shadow-xs">
+        <div className="border-border bg-surface flex flex-col justify-between rounded-2xl border-2 p-6 shadow-xs">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-success dark:text-success text-xs font-bold tracking-wider uppercase">
                 Crédito a Favor Zentric
               </span>
-              <div className="bg-success/20 text-success dark:text-success rounded-xl p-2">
+              <div className="text-success p-2">
                 <Wallet className="size-4" />
               </div>
             </div>
@@ -304,14 +304,14 @@ export function SellerPayoutsPage() {
                         {isSettlement ? (
                           <Badge
                             variant="outline"
-                            className="border-success/30 text-success dark:text-success bg-success/10 rounded-full px-2 py-0.5 text-xs font-semibold"
+                            className="text-success border-transparent bg-transparent px-0 text-xs font-semibold"
                           >
                             + Venta Liquidada
                           </Badge>
                         ) : (
                           <Badge
                             variant="outline"
-                            className="border-info/30 text-info dark:text-info bg-info/10 rounded-full px-2 py-0.5 text-xs font-semibold"
+                            className="border-border text-foreground rounded-md bg-transparent px-2 py-0.5 text-xs font-medium"
                           >
                             - Aplicación a Compras
                           </Badge>
