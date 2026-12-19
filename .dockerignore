@@ -30,7 +30,6 @@
 
 # Documentacion: no necesaria en runtime
 backendSDD
-frontendSDD
 *.md
 LICENSE
 

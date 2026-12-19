@@ -23,7 +23,6 @@ coverage
 # Documentacion
 *.md
 ../backendSDD
-../frontendSDD
 
 # Control de versiones y editores
 .git

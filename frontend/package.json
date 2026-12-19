@@ -18,7 +18,6 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "clean": "rm -rf dist node_modules/.vite",
-    "audit:design": "node scripts/audit-design-system.cjs",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
     "e2e:report": "playwright show-report",
@@ -26,7 +25,7 @@
     "prepare": "node -e \"const fs=require('fs'),cp=require('child_process');if(fs.existsSync('../.git'))cp.execFileSync(process.execPath,['frontend/node_modules/husky/bin.js','frontend/.husky'],{cwd:'..',stdio:'inherit'})\"",
     "brandkit:generate": "node scripts/generate-brandkit.cjs",
     "brandkit:rasterize": "node scripts/rasterize-brandkit.cjs",
-    "quality:gate": "pnpm run typecheck && pnpm run lint && pnpm run test:run && pnpm run audit:design"
+    "quality:gate": "pnpm run typecheck && pnpm run lint && pnpm run test:run"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

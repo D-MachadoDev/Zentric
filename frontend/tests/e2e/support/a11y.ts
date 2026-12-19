@@ -6,8 +6,7 @@ import { expect, type Page } from '@playwright/test';
  *
  * `@axe-core/playwright` v4 expone `AxeBuilder` (no `checkA11y`). Este helper
  * centraliza:
- *   - las reglas WCAG que aplican al proyecto (2.1 AA, el estandar de la
- *     compuerta sección 7.5 de `frontendSDD/Frontend-Design-System.md`),
+ *   - las reglas WCAG que aplican al proyecto (2.1/2.2 AA),
  *   - el formato del mensaje de fallo, que debe ser legible en el reporte.
  */
 
