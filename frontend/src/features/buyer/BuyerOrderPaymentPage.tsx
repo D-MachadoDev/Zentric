@@ -216,12 +216,17 @@ export function BuyerOrderPaymentPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-5xl space-y-6 p-6 sm:p-10">
-        <Skeleton className="bg-surface h-8 w-48" />
+      <div
+        className="mx-auto w-full max-w-5xl space-y-6 p-6 sm:p-10"
+        role="status"
+        aria-busy="true"
+      >
+        <Skeleton className="bg-surface-muted h-8 w-48" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-7" />
-          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-5" />
+          <Skeleton className="bg-surface-muted h-96 rounded-xl lg:col-span-7" />
+          <Skeleton className="bg-surface-muted h-96 rounded-xl lg:col-span-5" />
         </div>
+        <span className="sr-only">Cargando consola de pago…</span>
       </div>
     );
   }
@@ -397,7 +402,7 @@ export function BuyerOrderPaymentPage() {
                     <span>{street}</span>
                     <Badge
                       variant="outline"
-                      className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0 text-[10px] font-medium text-emerald-700 dark:text-emerald-300"
+                      className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0 text-xs font-medium text-emerald-700 dark:text-emerald-300"
                     >
                       Verificado
                     </Badge>
@@ -546,7 +551,7 @@ export function BuyerOrderPaymentPage() {
               </div>
               <Badge
                 variant="outline"
-                className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+                className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
               >
                 Pasarela Segura
               </Badge>
@@ -571,7 +576,7 @@ export function BuyerOrderPaymentPage() {
                 </div>
                 <div className="mt-3">
                   <span className="text-foreground block text-xs font-bold">PSE</span>
-                  <span className="text-foreground-muted mt-0.5 block text-[11px]">
+                  <span className="text-foreground-muted mt-0.5 block text-xs">
                     Débito bancario en línea
                   </span>
                 </div>
@@ -596,7 +601,7 @@ export function BuyerOrderPaymentPage() {
                   <span className="text-foreground block text-xs font-bold">
                     Tarjeta Crédito / Débito
                   </span>
-                  <span className="text-foreground-muted mt-0.5 block text-[11px]">
+                  <span className="text-foreground-muted mt-0.5 block text-xs">
                     Visa, Mastercard, Amex
                   </span>
                 </div>
@@ -621,7 +626,7 @@ export function BuyerOrderPaymentPage() {
                   <span className="text-foreground block text-xs font-bold">
                     Billetera Móvil
                   </span>
-                  <span className="text-foreground-muted mt-0.5 block text-[11px]">
+                  <span className="text-foreground-muted mt-0.5 block text-xs">
                     Nequi · Daviplata
                   </span>
                 </div>
@@ -664,7 +669,7 @@ export function BuyerOrderPaymentPage() {
             >
               {payOrderMutation.isPending ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Clock className="h-4 w-4 animate-spin" />
+                  <Clock className="h-4 w-4 motion-safe:animate-spin" />
                   Procesando con el banco...
                 </span>
               ) : isExpired ? (
@@ -677,7 +682,7 @@ export function BuyerOrderPaymentPage() {
               )}
             </Button>
 
-            <div className="text-foreground-muted flex items-center justify-center gap-1.5 text-[11px]">
+            <div className="text-foreground-muted flex items-center justify-center gap-1.5 text-xs">
               <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Garantía de compra protegida · Despacho oficial</span>
             </div>
@@ -716,7 +721,7 @@ export function BuyerOrderPaymentPage() {
                       ? 'Reserva Expirada'
                       : 'Tiempo Restante de Reserva Atómica'}
                   </h3>
-                  <p className="text-foreground-muted mt-0.5 text-[11px] leading-tight">
+                  <p className="text-foreground-muted mt-0.5 text-xs leading-tight">
                     {isExpired
                       ? canStillPayWithStock
                         ? 'El tiempo concluyó, pero aún hay stock disponible en bodega.'
@@ -755,7 +760,7 @@ export function BuyerOrderPaymentPage() {
                 >
                   <RefreshCw
                     className={`mr-1.5 h-3 w-3 ${
-                      renewReservationMutation.isPending ? 'animate-spin' : ''
+                      renewReservationMutation.isPending ? 'motion-safe:animate-spin' : ''
                     }`}
                   />
                   {renewReservationMutation.isPending
@@ -799,7 +804,7 @@ export function BuyerOrderPaymentPage() {
                       <p className="text-foreground truncate font-semibold">
                         {item.productName || `Artículo #${item.variantId.slice(0, 8)}`}
                       </p>
-                      <p className="text-foreground-muted text-[11px]">
+                      <p className="text-foreground-muted text-xs">
                         Cant: {item.quantity} ×{' '}
                         <MoneyAmount amount={item.unitPrice} currency={order.currency} />
                       </p>

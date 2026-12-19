@@ -294,7 +294,7 @@ export function InvoiceManagementPage() {
           className="border-border text-foreground-muted hover:text-foreground"
         >
           <RefreshCw
-            className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`}
+            className={`h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
             aria-hidden="true"
           />
           Refrescar
@@ -406,7 +406,7 @@ export function InvoiceManagementPage() {
                           {NOMBRES_DE_COMPROBANTE[inv.type]}
                         </StatusBadge>
                         {inv.type === InvoiceType.VendorDetail && inv.vendorId && (
-                          <div className="text-foreground-muted mt-1 font-mono text-[10px]">
+                          <div className="text-foreground-muted mt-1 font-mono text-xs">
                             Vendedor #{inv.vendorId.slice(0, 8)}
                           </div>
                         )}

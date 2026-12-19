@@ -196,7 +196,7 @@ export function SellerPayoutsPage() {
               />
             </div>
           </div>
-          <p className="text-foreground-muted mt-3 text-[11px]">
+          <p className="text-foreground-muted mt-3 text-xs">
             Neto liquidado disponible para gastar en el marketplace.
           </p>
         </div>
@@ -219,7 +219,7 @@ export function SellerPayoutsPage() {
               />
             </div>
           </div>
-          <p className="text-foreground-muted mt-3 text-[11px]">
+          <p className="text-foreground-muted mt-3 text-xs">
             Total histórico acumulado de ventas entregadas y liquidadas.
           </p>
         </div>
@@ -242,7 +242,7 @@ export function SellerPayoutsPage() {
               />
             </div>
           </div>
-          <p className="text-foreground-muted mt-3 text-[11px]">
+          <p className="text-foreground-muted mt-3 text-xs">
             Monto reinvertido en compras y adquisiciones comerciales.
           </p>
         </div>
@@ -271,7 +271,7 @@ export function SellerPayoutsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
-                <tr className="border-border/60 bg-surface-muted/30 text-foreground-muted border-b text-[11px] font-semibold tracking-wider uppercase">
+                <tr className="border-border/60 bg-surface-muted/30 text-foreground-muted border-b text-xs font-semibold tracking-wider uppercase">
                   <th className="px-6 py-3">Referencia / Concepto</th>
                   <th className="px-6 py-3">Fecha</th>
                   <th className="px-6 py-3">Tipo</th>
@@ -289,7 +289,7 @@ export function SellerPayoutsPage() {
                     >
                       <td className="px-6 py-4">
                         <div className="text-foreground font-semibold">{mov.concept}</div>
-                        <div className="text-foreground-muted font-mono text-[11px]">
+                        <div className="text-foreground-muted font-mono text-xs">
                           {mov.reference}
                         </div>
                       </td>
@@ -304,14 +304,14 @@ export function SellerPayoutsPage() {
                         {isSettlement ? (
                           <Badge
                             variant="outline"
-                            className="border-success/30 text-success dark:text-success bg-success/10 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                            className="border-success/30 text-success dark:text-success bg-success/10 rounded-full px-2 py-0.5 text-xs font-semibold"
                           >
                             + Venta Liquidada
                           </Badge>
                         ) : (
                           <Badge
                             variant="outline"
-                            className="border-info/30 text-info dark:text-info bg-info/10 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                            className="border-info/30 text-info dark:text-info bg-info/10 rounded-full px-2 py-0.5 text-xs font-semibold"
                           >
                             - Aplicación a Compras
                           </Badge>
@@ -332,7 +332,7 @@ export function SellerPayoutsPage() {
                       <td className="px-6 py-4 text-center">
                         <Badge
                           variant="outline"
-                          className="border-border text-foreground-muted rounded-full px-2 py-0.5 text-[11px]"
+                          className="border-border text-foreground-muted rounded-full px-2 py-0.5 text-xs"
                         >
                           {mov.status}
                         </Badge>

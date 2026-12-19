@@ -234,7 +234,7 @@ export function SellerProfilePage() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="border-border/80 hover:border-brand bg-surface-muted/30 focus:ring-brand group relative size-28 cursor-pointer overflow-hidden rounded-full border-2 shadow-xs transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none sm:size-32"
+              className="border-border/80 hover:border-brand bg-surface-muted/30 focus-visible:ring-brand group relative size-28 cursor-pointer overflow-hidden rounded-full border-2 shadow-xs transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:size-32"
               title="Haz clic para cambiar el logotipo o foto de la tienda"
               aria-label="Cambiar foto o logotipo de la tienda"
             >
@@ -260,7 +260,7 @@ export function SellerProfilePage() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="bg-brand text-primary-foreground hover:bg-brand-strong focus:ring-brand absolute right-0 bottom-0 cursor-pointer rounded-full p-2 shadow-md transition-colors focus:ring-2 focus:outline-none"
+              className="bg-brand text-primary-foreground hover:bg-brand-strong focus-visible:ring-brand absolute right-0 bottom-0 cursor-pointer rounded-full p-2 shadow-md transition-colors focus-visible:ring-2 focus-visible:outline-none"
               title="Subir logo o imagen"
               aria-label="Subir logo o imagen"
             >
@@ -304,7 +304,7 @@ export function SellerProfilePage() {
               </Button>
             )}
           </div>
-          <span className="text-foreground-muted text-center text-[11px]">
+          <span className="text-foreground-muted text-center text-xs">
             PNG o WEBP recomendado (formato cuadrado). Máximo 2 MB.
           </span>
         </div>
@@ -326,7 +326,7 @@ export function SellerProfilePage() {
             required
             className="bg-surface border-border rounded-xl text-sm font-medium"
           />
-          <div className="text-foreground-muted flex justify-between text-[11px]">
+          <div className="text-foreground-muted flex justify-between text-xs">
             <span>Nombre visible en todas las publicaciones y fichas de producto.</span>
             <span>{storeName.length} / 150</span>
           </div>

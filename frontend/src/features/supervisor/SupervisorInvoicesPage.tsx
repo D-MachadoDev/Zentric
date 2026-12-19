@@ -169,7 +169,9 @@ export function SupervisorInvoicesPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground transition-all active:scale-[0.98]"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -262,7 +264,7 @@ export function SupervisorInvoicesPage() {
                             <Badge
                               variant="outline"
                               pill
-                              className="border-brand/40 text-brand font-mono text-[10px]"
+                              className="border-brand/40 text-brand font-mono text-xs"
                             >
                               Maestra
                             </Badge>
@@ -270,7 +272,7 @@ export function SupervisorInvoicesPage() {
                             <Badge
                               variant="outline"
                               pill
-                              className="border-warning/40 text-warning font-mono text-[10px]"
+                              className="border-warning/40 text-warning font-mono text-xs"
                             >
                               Comisión 5%
                             </Badge>
@@ -279,12 +281,12 @@ export function SupervisorInvoicesPage() {
                               <Badge
                                 variant="outline"
                                 pill
-                                className="border-foreground-muted/40 text-foreground-muted font-mono text-[10px]"
+                                className="border-foreground-muted/40 text-foreground-muted font-mono text-xs"
                               >
                                 Vendedor 95%
                               </Badge>
                               {inv.vendorId && (
-                                <div className="text-foreground-muted font-mono text-[10px]">
+                                <div className="text-foreground-muted font-mono text-xs">
                                   Vend: #{inv.vendorId.substring(0, 6)}
                                 </div>
                               )}
@@ -296,11 +298,11 @@ export function SupervisorInvoicesPage() {
                           className="text-foreground px-4 py-4 text-right font-mono font-bold tabular-nums"
                         >
                           ${inv.totalAmount.toLocaleString('es-CO')}{' '}
-                          <span className="text-foreground-muted text-[10px]">
+                          <span className="text-foreground-muted text-xs">
                             {inv.currency}
                           </span>
                         </TableCell>
-                        <TableCell className="text-foreground-muted px-4 py-4 font-mono text-[11px]">
+                        <TableCell className="text-foreground-muted px-4 py-4 font-mono text-xs">
                           {inv.issuedAt ? inv.issuedAt.substring(0, 10) : '—'}
                         </TableCell>
                       </TableRow>
@@ -357,7 +359,7 @@ export function SupervisorInvoicesPage() {
           {selectedInvoice && (
             <div className="border-border bg-surface space-y-4 rounded-none border p-6">
               <div className="border-border border-b pb-3">
-                <span className="text-foreground-muted block font-mono text-[11px] uppercase">
+                <span className="text-foreground-muted block font-mono text-xs uppercase">
                   Comprobante Seleccionado
                 </span>
                 <h4 className="text-foreground mt-1 font-mono text-base font-bold">
@@ -406,7 +408,7 @@ export function SupervisorInvoicesPage() {
               <ShieldCheck className="h-4 w-4" />
               <span>Política BillingRead (Sólo Lectura)</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               La emisión y la anulación legal de comprobantes tributarios están reservadas
               exclusivamente al rol Administrador bajo la política{' '}
               <code className="text-foreground font-mono">BillingGenerate</code>.

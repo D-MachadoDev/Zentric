@@ -161,7 +161,9 @@ export function SupervisorOrdersPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground transition-all active:scale-[0.98]"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -269,7 +271,7 @@ export function SupervisorOrdersPage() {
                           className="text-brand px-4 py-4 text-right font-mono font-bold tabular-nums"
                         >
                           ${ord.totalAmount.toLocaleString('es-CO')}{' '}
-                          <span className="text-foreground-muted text-[10px]">
+                          <span className="text-foreground-muted text-xs">
                             {ord.currency}
                           </span>
                         </TableCell>
@@ -307,7 +309,7 @@ export function SupervisorOrdersPage() {
           {selectedOrder ? (
             <div className="border-border bg-surface space-y-5 rounded-none border p-6">
               <div className="border-border border-b pb-4">
-                <span className="text-foreground-muted block font-mono text-[11px] uppercase">
+                <span className="text-foreground-muted block font-mono text-xs uppercase">
                   Resumen de Pedido Seleccionado
                 </span>
                 <h3 className="text-foreground mt-1 font-mono text-lg font-bold">
@@ -376,7 +378,7 @@ export function SupervisorOrdersPage() {
               <ShieldCheck className="h-4 w-4" />
               <span>Política OrderRead (Sólo Lectura)</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               El Supervisor tiene visibilidad global sobre todos los estados del ciclo de
               compra sin permisos para cancelar órdenes, ejecutar pagos ni modificar
               direcciones de entrega.

@@ -317,7 +317,9 @@ export function WarehouseListPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -392,7 +394,7 @@ export function WarehouseListPage() {
                             <Building2 className="text-brand h-4 w-4" />
                             {w.name}
                           </div>
-                          <div className="text-foreground-muted mt-0.5 font-mono text-[11px]">
+                          <div className="text-foreground-muted mt-0.5 font-mono text-xs">
                             ID: {w.id}
                           </div>
                         </TableCell>
@@ -407,7 +409,7 @@ export function WarehouseListPage() {
                           className="text-foreground px-4 py-4 font-mono font-semibold tabular-nums"
                         >
                           {w.capacity.toLocaleString('es-CO')}{' '}
-                          <span className="text-foreground-muted text-[10px] uppercase">
+                          <span className="text-foreground-muted text-xs uppercase">
                             m³
                           </span>
                         </TableCell>
@@ -421,7 +423,7 @@ export function WarehouseListPage() {
                               />
                               <span>{owner.title}</span>
                             </div>
-                            <div className="text-foreground-muted font-mono text-[11px]">
+                            <div className="text-foreground-muted font-mono text-xs">
                               {owner.subtitle}
                             </div>
                           </div>
@@ -430,14 +432,14 @@ export function WarehouseListPage() {
                           {w.type === WarehouseType.Marketplace ? (
                             <Badge
                               variant="outline"
-                              className="border-brand/40 text-brand font-mono text-[11px]"
+                              className="border-brand/40 text-brand font-mono text-xs"
                             >
                               Central Marketplace
                             </Badge>
                           ) : (
                             <Badge
                               variant="outline"
-                              className="border-warning/40 text-warning font-mono text-[11px]"
+                              className="border-warning/40 text-warning font-mono text-xs"
                             >
                               Vendedor
                             </Badge>
@@ -495,7 +497,7 @@ export function WarehouseListPage() {
                 <Plus className="text-brand h-4 w-4" />
                 Registrar Bodega Física
               </h3>
-              <p className="text-foreground-muted mt-1 text-[11px]">
+              <p className="text-foreground-muted mt-1 text-xs">
                 Alta de nuevo nodo logístico central o delegado.
               </p>
             </div>
@@ -613,7 +615,7 @@ export function WarehouseListPage() {
               {/* Tipo */}
               {isSellerMode ? (
                 <div className="border-brand/30 bg-brand/10 space-y-1 rounded-none border p-3">
-                  <span className="text-brand block font-mono text-[10px] font-semibold tracking-wider uppercase">
+                  <span className="text-brand block font-mono text-xs font-semibold tracking-wider uppercase">
                     Titularidad Automática de Vendedor
                   </span>
                   <p className="text-caption text-foreground-muted">
@@ -707,8 +709,8 @@ export function WarehouseListPage() {
               >
                 {createMutation.isPending ? (
                   <>
-                    <RefreshCw className="mr-2 h-3.5 w-3.5 animate-spin" /> Registrando
-                    Bodega...
+                    <RefreshCw className="mr-2 h-3.5 w-3.5 motion-safe:animate-spin" />{' '}
+                    Registrando Bodega...
                   </>
                 ) : (
                   <>
@@ -724,7 +726,7 @@ export function WarehouseListPage() {
               <Layers className="h-4 w-4" />
               <span>Regla Canónica de Bodegas</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               Las bodegas centrales pertenecen a la infraestructura de Zentric y no tienen
               dueño asignado. Las bodegas propias pertenecen a un vendedor específico para
               su almacenamiento.
@@ -740,7 +742,7 @@ export function WarehouseListPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-warehouse-title"
-            className="bg-surface border-border w-full max-w-lg space-y-5 rounded-none border p-6 shadow-2xl"
+            className="bg-surface border-border w-full max-w-lg space-y-5 rounded-none border p-6 shadow-sm"
           >
             <div className="border-border flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
@@ -754,7 +756,7 @@ export function WarehouseListPage() {
                   >
                     Editar Bodega Física
                   </h3>
-                  <p className="text-foreground-muted font-mono text-[11px]">
+                  <p className="text-foreground-muted font-mono text-xs">
                     ID: {editingWarehouse.id}
                   </p>
                 </div>
@@ -798,7 +800,7 @@ export function WarehouseListPage() {
                   className="bg-surface-muted border-border text-foreground focus:border-brand rounded-none text-xs"
                 />
                 {editErrors.name && (
-                  <p className="text-destructive text-[11px]">{editErrors.name}</p>
+                  <p className="text-destructive text-xs">{editErrors.name}</p>
                 )}
               </div>
 
@@ -819,7 +821,7 @@ export function WarehouseListPage() {
                   className="bg-surface-muted border-border text-foreground focus:border-brand rounded-none text-xs"
                 />
                 {editErrors.location && (
-                  <p className="text-destructive text-[11px]">{editErrors.location}</p>
+                  <p className="text-destructive text-xs">{editErrors.location}</p>
                 )}
               </div>
 
@@ -844,7 +846,7 @@ export function WarehouseListPage() {
                   className="bg-surface-muted border-border text-foreground focus:border-brand rounded-none font-mono text-xs"
                 />
                 {editErrors.capacity && (
-                  <p className="text-destructive text-[11px]">{editErrors.capacity}</p>
+                  <p className="text-destructive text-xs">{editErrors.capacity}</p>
                 )}
               </div>
 
@@ -853,7 +855,7 @@ export function WarehouseListPage() {
                   <div className="text-foreground-muted text-xs font-semibold">
                     Estado Operativo
                   </div>
-                  <div className="text-foreground-muted text-[11px]">
+                  <div className="text-foreground-muted text-xs">
                     {editFormData.isActive
                       ? 'Bodega activa para recepción de stock y despachos'
                       : 'Bodega inactiva temporalmente'}
@@ -889,7 +891,8 @@ export function WarehouseListPage() {
                 >
                   {updateMutation.isPending ? (
                     <>
-                      <RefreshCw className="mr-1.5 h-3 w-3 animate-spin" /> Guardando...
+                      <RefreshCw className="mr-1.5 h-3 w-3 motion-safe:animate-spin" />{' '}
+                      Guardando...
                     </>
                   ) : (
                     'Guardar Cambios'

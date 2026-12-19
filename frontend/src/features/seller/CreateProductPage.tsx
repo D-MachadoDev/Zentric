@@ -430,7 +430,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                   <Package className="text-brand h-5 w-5" />
                   <div>
                     <span className="block text-sm font-bold">Físico</span>
-                    <span className="text-foreground-muted text-[11px]">
+                    <span className="text-foreground-muted text-xs">
                       Hogar, Moda, Despensa, Deporte, Tech
                     </span>
                   </div>
@@ -449,7 +449,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                   <FileCode className="text-info h-5 w-5" />
                   <div>
                     <span className="block text-sm font-bold">Digital</span>
-                    <span className="text-foreground-muted text-[11px]">
+                    <span className="text-foreground-muted text-xs">
                       Membresías y licencias
                     </span>
                   </div>
@@ -497,7 +497,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                   aria-label="Categoría del Producto"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="border-border bg-surface-muted text-foreground focus:border-brand w-full rounded-none border px-4 py-2 text-sm focus:outline-none"
+                  className="border-border bg-surface-muted text-foreground focus-visible:border-brand focus-visible:ring-brand/25 w-full rounded-lg border px-4 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <option value="tecnologia">Tecnología</option>
                   <option value="hogar">Hogar & Confort</option>
@@ -569,7 +569,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                     onChange={(e) => setDigitalDownloadUrl(e.target.value)}
                     className="bg-surface-muted border-border text-foreground px-4 font-mono text-xs"
                   />
-                  <p className="text-foreground-muted text-[11px]">
+                  <p className="text-foreground-muted text-xs">
                     El comprador recibirá este enlace por correo después de pagar. Pega
                     una URL http(s) directa al archivo o página de descarga.
                   </p>
@@ -624,7 +624,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                 {fieldErrors.price && (
                   <FieldError id="product-price-error">{fieldErrors.price}</FieldError>
                 )}
-                <p className="text-foreground-muted text-[11px]">
+                <p className="text-foreground-muted text-xs">
                   Precio de referencia del producto con separador de miles. Abajo puedes
                   asignar un precio específico a cada SKU si varía.
                 </p>
@@ -648,7 +648,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                   <span className="text-foreground block text-xs font-bold tracking-wide uppercase">
                     Modalidad de Producto
                   </span>
-                  <p className="text-foreground-muted mt-0.5 text-[11px]">
+                  <p className="text-foreground-muted mt-0.5 text-xs">
                     ¿Este producto es una opción única o tiene variaciones (tallas,
                     colores, tipos)?
                   </p>
@@ -682,7 +682,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                       <span className="block text-xs font-bold">
                         Producto Simple (Opción única)
                       </span>
-                      <p className="text-foreground-muted mt-0.5 text-[10px] leading-relaxed">
+                      <p className="text-foreground-muted mt-0.5 text-xs leading-relaxed">
                         No necesitas variantes. El producto se registra con su SKU
                         estándar directamente para inventario.
                       </p>
@@ -707,7 +707,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                       <span className="block text-xs font-bold">
                         Producto con Variantes
                       </span>
-                      <p className="text-foreground-muted mt-0.5 text-[10px] leading-relaxed">
+                      <p className="text-foreground-muted mt-0.5 text-xs leading-relaxed">
                         Tallas, colores, sabores o modelos diferenciados con su propio SKU
                         y precio.
                       </p>
@@ -729,7 +729,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                     <button
                       type="button"
                       onClick={() => setShowVariantGuide(!showVariantGuide)}
-                      className="text-foreground-muted hover:text-foreground cursor-pointer font-mono text-[10px] underline"
+                      className="text-foreground-muted hover:text-foreground cursor-pointer font-mono text-xs underline"
                     >
                       {showVariantGuide ? 'Ocultar guía' : 'Ver explicación'}
                     </button>
@@ -747,7 +747,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                         agregas sus <strong className="text-foreground">variantes</strong>
                         :
                       </p>
-                      <div className="border-border bg-surface space-y-1.5 rounded-none border p-3 font-mono text-[11px]">
+                      <div className="border-border bg-surface space-y-1.5 rounded-none border p-3 font-mono text-xs">
                         <div>
                           <span className="text-brand font-bold">1. Atributo:</span> La
                           cualidad que cambia (ej. <em>Variedad</em>,{' '}
@@ -776,7 +776,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                       ? 'Código de Inventario (SKU)'
                       : 'Variantes del Producto (SKU) y Precios Individuales'}
                   </h3>
-                  <p className="text-foreground-muted text-[11px]">
+                  <p className="text-foreground-muted text-xs">
                     {isSimpleProductMode && variants.length <= 1
                       ? 'Código único de bodega asignado a este producto.'
                       : type === ProductType.Physical
@@ -828,7 +828,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
 
                     {(!isSimpleProductMode || variants.length > 1) && (
                       <div className="space-y-1.5">
-                        <span className="text-foreground-muted flex items-center gap-1 font-mono text-[10px]">
+                        <span className="text-foreground-muted flex items-center gap-1 font-mono text-xs">
                           <Sparkles className="text-brand h-3 w-3" /> Plantillas
                           sugeridas:
                         </span>
@@ -838,7 +838,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                               key={preset.name}
                               type="button"
                               onClick={() => handleApplyPreset(index, preset)}
-                              className="border-border bg-surface text-foreground-muted hover:border-brand/50 hover:text-brand cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[10px] transition-colors"
+                              className="border-border bg-surface text-foreground-muted hover:border-brand/50 hover:text-brand cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-xs transition-colors"
                               title={preset.exampleDescription}
                             >
                               + {preset.name}
@@ -859,7 +859,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                         <div className="mb-1 flex items-center justify-between">
                           <label
                             htmlFor={`variant-sku-${index}`}
-                            className="text-foreground-muted block font-mono text-[10px] uppercase"
+                            className="text-foreground-muted block font-mono text-xs uppercase"
                           >
                             Código SKU
                           </label>
@@ -900,7 +900,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                         <div>
                           <label
                             htmlFor={`variant-price-${index}`}
-                            className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                            className="text-foreground-muted mb-1 block font-mono text-xs uppercase"
                           >
                             Precio SKU (COP)
                           </label>
@@ -948,7 +948,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                       >
                         <label
                           htmlFor={`variant-attr-name-${index}`}
-                          className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                          className="text-foreground-muted mb-1 block font-mono text-xs uppercase"
                         >
                           Atributo (¿Qué cambia?)
                         </label>
@@ -973,7 +973,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                       >
                         <label
                           htmlFor={`variant-attr-value-${index}`}
-                          className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                          className="text-foreground-muted mb-1 block font-mono text-xs uppercase"
                         >
                           Valor (¿Qué opción es?)
                         </label>
@@ -995,7 +995,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                         <div>
                           <label
                             htmlFor={`variant-attr2-name-${index}`}
-                            className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                            className="text-foreground-muted mb-1 block font-mono text-xs uppercase"
                           >
                             2° Atributo Opcional (ej. Talla / Presentación / Garantía)
                           </label>
@@ -1012,7 +1012,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                         <div>
                           <label
                             htmlFor={`variant-attr2-value-${index}`}
-                            className="text-foreground-muted mb-1 block font-mono text-[10px] uppercase"
+                            className="text-foreground-muted mb-1 block font-mono text-xs uppercase"
                           >
                             Valor 2° Atributo
                           </label>
@@ -1049,7 +1049,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
               >
                 {createProductMutation.isPending ? (
                   <span className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 animate-spin" />
+                    <Clock className="h-4 w-4 motion-safe:animate-spin" />
                     Registrando en el catálogo...
                   </span>
                 ) : (
@@ -1059,7 +1059,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                   </span>
                 )}
               </Button>
-              <p className="text-foreground-muted text-center text-[11px]">
+              <p className="text-foreground-muted text-center text-xs">
                 Al publicar, el producto quedará guardado en tu catálogo. Luego podrás
                 cargar el stock inicial.
               </p>
@@ -1147,7 +1147,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                 <h2 className="text-foreground-muted font-mono text-sm tracking-wider uppercase">
                   Vista Previa del Catálogo
                 </h2>
-                <span className="text-brand bg-brand/10 border-brand/20 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[10px]">
+                <span className="text-brand bg-brand/10 border-brand/20 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-xs">
                   <Sparkles className="h-3 w-3" /> En Vivo
                 </span>
               </div>
@@ -1180,7 +1180,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                   )}
 
                   <div className="absolute top-2.5 right-2.5">
-                    <span className="bg-surface/90 text-foreground border-border/50 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold shadow-xs backdrop-blur-xs">
+                    <span className="bg-surface/90 text-foreground border-border/50 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold shadow-xs backdrop-blur-xs">
                       {type === ProductType.Physical ? (
                         <Package className="text-brand h-3 w-3" />
                       ) : (
@@ -1193,14 +1193,14 @@ export function CreateProductPage({ productId }: { productId?: string }) {
 
                 <div className="space-y-3 p-5">
                   <div className="space-y-1">
-                    <div className="text-foreground-muted flex items-center gap-2 text-[11px]">
+                    <div className="text-foreground-muted flex items-center gap-2 text-xs">
                       <span className="text-brand font-mono font-medium">
                         {type === ProductType.Physical
                           ? 'Producto Físico'
                           : 'Licencia Digital'}
                       </span>
                       <span>·</span>
-                      <span className="text-success dark:text-success font-mono text-[10px] uppercase">
+                      <span className="text-success dark:text-success font-mono text-xs uppercase">
                         {category}
                       </span>
                       <span>·</span>
@@ -1219,7 +1219,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
 
                   {/* Jerarquía Tipográfica de Precios Optimizada */}
                   <div className="border-border border-t pt-3">
-                    <span className="text-foreground-muted mb-0.5 block font-mono text-[10px] tracking-wider uppercase">
+                    <span className="text-foreground-muted mb-0.5 block font-mono text-xs tracking-wider uppercase">
                       {variants.length > 1 ? 'Desde (Precio Base)' : 'Precio'}
                     </span>
                     <div className="flex items-baseline gap-1.5">
@@ -1234,7 +1234,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
 
                   {/* Selector en Buy Box del Comprador */}
                   <div className="border-border space-y-2 border-t pt-3">
-                    <span className="text-foreground-muted block font-mono text-[10px] tracking-wider uppercase">
+                    <span className="text-foreground-muted block font-mono text-xs tracking-wider uppercase">
                       Selector en Buy Box del Comprador ({variants.length})
                     </span>
                     <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
@@ -1262,7 +1262,7 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                                   ? labelParts.join(' · ')
                                   : `Opción #${i + 1}`}
                               </div>
-                              <div className="text-foreground-muted truncate font-mono text-[10px]">
+                              <div className="text-foreground-muted truncate font-mono text-xs">
                                 SKU: {v.sku || 'PENDIENTE'}
                               </div>
                             </div>
@@ -1271,11 +1271,11 @@ export function CreateProductPage({ productId }: { productId?: string }) {
                                 <span className="text-brand font-sans text-sm font-bold tabular-nums">
                                   ${formatPriceWithDots(effectivePrice || 0)}
                                 </span>
-                                <span className="text-foreground-muted font-mono text-[10px] font-normal uppercase">
+                                <span className="text-foreground-muted font-mono text-xs font-normal uppercase">
                                   COP
                                 </span>
                               </div>
-                              <span className="text-foreground-muted block font-mono text-[10px]">
+                              <span className="text-foreground-muted block font-mono text-xs">
                                 Opción #{i + 1}
                               </span>
                             </div>

@@ -239,7 +239,7 @@ export function SellerProductsPage() {
             className="border-border text-foreground-muted hover:text-foreground rounded-full"
           >
             <RefreshCw
-              className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
+              className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
             />
             Refrescar
           </Button>
@@ -327,7 +327,7 @@ export function SellerProductsPage() {
               onChange={(e) =>
                 setTypeFilter(e.target.value as 'All' | 'Physical' | 'Digital')
               }
-              className="border-border bg-surface-muted/40 hover:bg-surface-muted/70 text-foreground focus:border-brand rounded-full border px-3.5 py-1.5 text-xs transition-colors focus:outline-none"
+              className="border-border bg-surface-muted/40 hover:bg-surface-muted/70 text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Tipo: Todos</option>
               <option value="Physical">Físicos (con bodega)</option>
@@ -340,7 +340,7 @@ export function SellerProductsPage() {
                 aria-label="Filtrar por categoría"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="border-border bg-surface-muted/40 hover:bg-surface-muted/70 text-foreground focus:border-brand rounded-full border px-3.5 py-1.5 text-xs transition-colors focus:outline-none"
+                className="border-border bg-surface-muted/40 hover:bg-surface-muted/70 text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
               >
                 <option value="All">Categoría: Todas</option>
                 {availableCategories.map((cat) => (
@@ -358,7 +358,7 @@ export function SellerProductsPage() {
               onChange={(e) =>
                 setVariantsFilter(e.target.value as 'All' | 'has-variants' | 'single')
               }
-              className="border-border bg-surface-muted/40 hover:bg-surface-muted/70 text-foreground focus:border-brand rounded-full border px-3.5 py-1.5 text-xs transition-colors focus:outline-none"
+              className="border-border bg-surface-muted/40 hover:bg-surface-muted/70 text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="All">Estructura: Todas</option>
               <option value="has-variants">Con variantes (SKUs)</option>
@@ -374,7 +374,7 @@ export function SellerProductsPage() {
                   e.target.value as 'recent' | 'name-asc' | 'price-asc' | 'price-desc',
                 )
               }
-              className="border-border bg-surface-muted/40 hover:bg-surface-muted/70 text-foreground focus:border-brand rounded-full border px-3.5 py-1.5 text-xs transition-colors focus:outline-none"
+              className="border-border bg-surface-muted/40 hover:bg-surface-muted/70 text-foreground focus-visible:border-brand focus-visible:ring-brand/25 rounded-full border px-3.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               <option value="recent">Orden: Más recientes</option>
               <option value="name-asc">Orden: Nombre (A–Z)</option>

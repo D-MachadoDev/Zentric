@@ -524,7 +524,7 @@ export function SellerProductDetailPage() {
                           </span>
                           <Badge
                             variant="outline"
-                            className={`rounded-full font-mono text-[10px] ${
+                            className={`rounded-full font-mono text-xs ${
                               v.canBeSold
                                 ? 'border-brand/30 text-brand'
                                 : 'border-destructive/30 text-destructive'
@@ -538,21 +538,21 @@ export function SellerProductDetailPage() {
                             {v.attributes.map((attr) => (
                               <span
                                 key={`${v.id}-${attr.name}`}
-                                className="border-border bg-surface text-foreground-muted rounded-full border px-2 py-0.5 font-mono text-[10px]"
+                                className="border-border bg-surface text-foreground-muted rounded-full border px-2 py-0.5 font-mono text-xs"
                               >
                                 {attr.name}: {attr.value}
                               </span>
                             ))}
                           </div>
                         )}
-                        <span className="text-foreground-muted block font-mono text-[11px]">
+                        <span className="text-foreground-muted block font-mono text-xs">
                           ID: {v.id}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-4">
                         <div className="text-right font-mono">
-                          <span className="text-foreground-muted block text-[10px] uppercase">
+                          <span className="text-foreground-muted block text-xs uppercase">
                             Precio SKU
                           </span>
                           <span className="text-brand text-sm font-bold tabular-nums">
@@ -594,7 +594,7 @@ export function SellerProductDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowVariantGuide(!showVariantGuide)}
-                className="text-foreground-muted hover:text-foreground cursor-pointer font-mono text-[10px] underline"
+                className="text-foreground-muted hover:text-foreground cursor-pointer font-mono text-xs underline"
               >
                 {showVariantGuide ? 'Ocultar guía' : 'Ver explicación'}
               </button>
@@ -610,7 +610,7 @@ export function SellerProductDetailPage() {
                   productos distintos. Agregas cada opción como una{' '}
                   <strong className="text-foreground">variante</strong>.
                 </p>
-                <div className="border-border bg-surface space-y-2 rounded-none border p-3 font-mono text-[11px]">
+                <div className="border-border bg-surface space-y-2 rounded-none border p-3 font-mono text-xs">
                   <div>
                     <span className="text-brand font-bold">1. Atributo:</span> La cualidad
                     que varía (ej. <em>Variedad</em>, <em>Presentación</em>,{' '}
@@ -636,7 +636,7 @@ export function SellerProductDetailPage() {
               <h3 className="text-foreground font-mono text-xs font-bold uppercase">
                 Agregar Nueva Variante (SKU)
               </h3>
-              <p className="text-foreground-muted text-[11px] leading-relaxed">
+              <p className="text-foreground-muted text-xs leading-relaxed">
                 Define las opciones de tu producto. El código SKU se calcula
                 automáticamente.
               </p>
@@ -656,7 +656,7 @@ export function SellerProductDetailPage() {
 
               {/* Plantillas Rápidas con un click */}
               <div className="space-y-1.5">
-                <span className="text-foreground-muted flex items-center gap-1 font-mono text-[10px] uppercase">
+                <span className="text-foreground-muted flex items-center gap-1 font-mono text-xs uppercase">
                   <Sparkles className="text-brand h-3 w-3" /> Atributos sugeridos (haz
                   clic para auto-llenar):
                 </span>
@@ -666,7 +666,7 @@ export function SellerProductDetailPage() {
                       key={preset.name}
                       type="button"
                       onClick={() => handleApplyPreset(preset)}
-                      className="border-border bg-surface-muted/60 text-foreground-muted hover:border-brand/60 hover:text-brand hover:bg-brand/5 cursor-pointer rounded-full border px-2.5 py-1 text-left font-mono text-[11px] transition-all"
+                      className="border-border bg-surface-muted/60 text-foreground-muted hover:border-brand/60 hover:text-brand hover:bg-brand/5 cursor-pointer rounded-full border px-2.5 py-1 text-left font-mono text-xs transition-all"
                       title={preset.exampleDescription}
                     >
                       + {preset.name}
@@ -680,7 +680,7 @@ export function SellerProductDetailPage() {
                 <div className="space-y-1">
                   <label
                     htmlFor="new-variant-attr-name"
-                    className="text-foreground-muted block font-mono text-[10px] uppercase"
+                    className="text-foreground-muted block font-mono text-xs uppercase"
                   >
                     Atributo (¿Qué cambia?)
                   </label>
@@ -698,7 +698,7 @@ export function SellerProductDetailPage() {
                 <div className="space-y-1">
                   <label
                     htmlFor="new-variant-attr-value"
-                    className="text-foreground-muted block font-mono text-[10px] uppercase"
+                    className="text-foreground-muted block font-mono text-xs uppercase"
                   >
                     Valor (¿Qué opción es?)
                   </label>
@@ -720,7 +720,7 @@ export function SellerProductDetailPage() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="new-variant-sku"
-                    className="text-foreground-muted flex items-center gap-1.5 font-mono text-[10px] uppercase"
+                    className="text-foreground-muted flex items-center gap-1.5 font-mono text-xs uppercase"
                   >
                     Código SKU
                     {!isSkuManual && newSku && (
@@ -732,7 +732,7 @@ export function SellerProductDetailPage() {
                   <button
                     type="button"
                     onClick={handleRegenerateSku}
-                    className="text-brand flex cursor-pointer items-center gap-1 font-mono text-[10px] hover:underline"
+                    className="text-brand flex cursor-pointer items-center gap-1 font-mono text-xs hover:underline"
                     title="Regenerar SKU automáticamente según el producto y la variante"
                   >
                     <Sparkles className="h-3 w-3" /> Auto-generar
@@ -748,7 +748,7 @@ export function SellerProductDetailPage() {
                   placeholder="Ej. LIM-EUR-01"
                   className="bg-surface-muted/40 border-border rounded-none font-mono text-xs"
                 />
-                <p className="text-foreground-muted font-mono text-[10px]">
+                <p className="text-foreground-muted font-mono text-xs">
                   {isSkuManual
                     ? 'Has editado el SKU manualmente. Clic en "Auto-generar" para restaurar el formato automático.'
                     : 'Código único para bodega e inventario. Se autocompleta con el producto y variante.'}
@@ -759,7 +759,7 @@ export function SellerProductDetailPage() {
               <div className="space-y-1">
                 <label
                   htmlFor="new-variant-price"
-                  className="text-foreground-muted block font-mono text-[10px] uppercase"
+                  className="text-foreground-muted block font-mono text-xs uppercase"
                 >
                   Precio SKU (COP) — Opcional
                 </label>
@@ -772,7 +772,7 @@ export function SellerProductDetailPage() {
                   placeholder={formatPriceWithDots(String(product.price))}
                   className="bg-surface-muted/40 border-border rounded-none font-mono text-xs"
                 />
-                <p className="text-foreground-muted font-mono text-[10px]">
+                <p className="text-foreground-muted font-mono text-xs">
                   {newPrice.trim()
                     ? `Precio fijado: ${formatPriceWithDots(newPrice)} COP`
                     : `Vacío usa el precio base del producto (${formatPriceWithDots(String(product.price))} COP).`}

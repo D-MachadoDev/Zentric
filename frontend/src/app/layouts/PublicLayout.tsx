@@ -37,7 +37,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
   }, [currentPath]);
 
   return (
-    <div className="bg-background text-foreground relative flex min-h-screen flex-col antialiased transition-colors duration-200 selection:bg-zinc-800 selection:text-white dark:selection:bg-zinc-200 dark:selection:text-zinc-900">
+    <div className="bg-background text-foreground selection:bg-brand selection:text-primary-foreground relative flex min-h-screen flex-col antialiased transition-colors duration-200">
       {/* Cabecera institucional unificada */}
       <PublicHeader />
 
@@ -52,10 +52,10 @@ export function PublicLayout({ children }: PublicLayoutProps) {
 
       {/* Pie de página institucional: en auth es distraction-free con sello de tranquilidad */}
       {isAuth ? (
-        <footer className="relative z-10 flex flex-col items-center justify-center gap-2 py-4 text-xs text-zinc-500 transition-colors sm:flex-row sm:gap-3 dark:text-zinc-400">
-          <div className="flex items-center gap-1.5 font-medium text-zinc-700 dark:text-zinc-300">
+        <footer className="text-foreground-muted relative z-10 flex flex-col items-center justify-center gap-2 py-4 text-xs transition-colors sm:flex-row sm:gap-3">
+          <div className="text-foreground flex items-center gap-1.5 font-medium">
             <svg
-              className="size-3.5 shrink-0 text-teal-600 dark:text-teal-400"
+              className="text-success size-3.5 shrink-0"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -71,13 +71,10 @@ export function PublicLayout({ children }: PublicLayoutProps) {
             </svg>
             <span>Compra protegida · Garantía Zentric</span>
           </div>
-          <span
-            className="hidden text-zinc-300 sm:inline dark:text-zinc-700"
-            aria-hidden="true"
-          >
+          <span className="text-border hidden sm:inline" aria-hidden="true">
             ·
           </span>
-          <span className="font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+          <span className="text-foreground-muted text-xs tabular-nums">
             © {new Date().getFullYear()} Zentric Marketplace Inc.
           </span>
         </footer>

@@ -215,7 +215,9 @@ export function SupervisorInventoryAuditPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground transition-all active:scale-[0.98]"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -263,7 +265,7 @@ export function SupervisorInventoryAuditPage() {
               {selectedInventory && (
                 <div className="bg-surface-muted/50 border-border grid grid-cols-4 gap-2 rounded-none border p-3.5 text-center text-xs">
                   <div>
-                    <span className="text-foreground-muted block text-[10px] uppercase">
+                    <span className="text-foreground-muted block text-xs uppercase">
                       Disponible
                     </span>
                     <span className="text-foreground font-mono font-bold tabular-nums">
@@ -271,7 +273,7 @@ export function SupervisorInventoryAuditPage() {
                     </span>
                   </div>
                   <div>
-                    <span className="text-foreground-muted block text-[10px] uppercase">
+                    <span className="text-foreground-muted block text-xs uppercase">
                       Reservado
                     </span>
                     <span className="text-warning font-mono font-bold tabular-nums">
@@ -279,7 +281,7 @@ export function SupervisorInventoryAuditPage() {
                     </span>
                   </div>
                   <div>
-                    <span className="text-foreground-muted block text-[10px] uppercase">
+                    <span className="text-foreground-muted block text-xs uppercase">
                       Usado
                     </span>
                     <span className="text-foreground-muted font-mono font-bold tabular-nums">
@@ -287,7 +289,7 @@ export function SupervisorInventoryAuditPage() {
                     </span>
                   </div>
                   <div>
-                    <span className="text-foreground-muted block text-[10px] uppercase">
+                    <span className="text-foreground-muted block text-xs uppercase">
                       Dañado
                     </span>
                     <span className="text-destructive font-mono font-bold tabular-nums">
@@ -369,7 +371,8 @@ export function SupervisorInventoryAuditPage() {
               >
                 {adjustMutation.isPending ? (
                   <>
-                    <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Procesando Acta...
+                    <RefreshCw className="mr-2 h-4 w-4 motion-safe:animate-spin" />{' '}
+                    Procesando Acta...
                   </>
                 ) : (
                   <>
@@ -469,12 +472,12 @@ export function SupervisorInventoryAuditPage() {
                         </span>
                       </div>
                       {(variantLabel || warehouseLabel) && (
-                        <div className="text-foreground mb-1 truncate font-sans text-[11px]">
+                        <div className="text-foreground mb-1 truncate font-sans text-xs">
                           {variantLabel ?? 'Variante catalogada'}{' '}
                           {warehouseLabel ? `· ${warehouseLabel}` : ''}
                         </div>
                       )}
-                      <div className="text-foreground-muted flex justify-between font-mono text-[11px]">
+                      <div className="text-foreground-muted flex justify-between font-mono text-xs">
                         <span>Bod: #{inv.warehouseId.substring(0, 8)}</span>
                         <span>ID: #{inv.id.substring(0, 8)}</span>
                       </div>

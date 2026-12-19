@@ -150,12 +150,17 @@ export function BuyerOrderDetailPage() {
 
   if (isLoadingOrder) {
     return (
-      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <Skeleton className="bg-surface h-8 w-48 rounded-lg" />
+      <div
+        className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8"
+        role="status"
+        aria-busy="true"
+      >
+        <Skeleton className="bg-surface-muted h-8 w-48 rounded-lg" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-8" />
-          <Skeleton className="bg-surface h-96 rounded-2xl lg:col-span-4" />
+          <Skeleton className="bg-surface-muted h-96 rounded-xl lg:col-span-8" />
+          <Skeleton className="bg-surface-muted h-96 rounded-xl lg:col-span-4" />
         </div>
+        <span className="sr-only">Cargando detalle del pedido…</span>
       </div>
     );
   }
@@ -230,12 +235,12 @@ export function BuyerOrderDetailPage() {
               {copiedId ? (
                 <>
                   <Check className="text-brand h-3 w-3" />
-                  <span className="text-brand text-[11px] font-semibold">¡Copiado!</span>
+                  <span className="text-brand text-xs font-semibold">¡Copiado!</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3 w-3" />
-                  <span className="text-[11px]">Copiar ID</span>
+                  <span className="text-xs">Copiar ID</span>
                 </>
               )}
             </button>
@@ -385,14 +390,14 @@ export function BuyerOrderDetailPage() {
                           {vendorName && (
                             <Badge
                               variant="outline"
-                              className="border-border text-foreground-muted rounded-full px-2 py-0.5 text-[11px] font-medium"
+                              className="border-border text-foreground-muted rounded-full px-2 py-0.5 text-xs font-medium"
                             >
                               Vendedor: {vendorName}
                             </Badge>
                           )}
                           <Badge
                             variant="outline"
-                            className="border-brand/30 text-brand rounded-full px-2 py-0.5 font-mono text-[11px] font-medium"
+                            className="border-brand/30 text-brand rounded-full px-2 py-0.5 font-mono text-xs font-medium"
                           >
                             SKU: {sku}
                           </Badge>
@@ -402,7 +407,7 @@ export function BuyerOrderDetailPage() {
 
                     <div className="border-border/50 flex shrink-0 items-center justify-between gap-5 border-t pt-2 text-right sm:justify-end sm:border-t-0 sm:pt-0">
                       <div>
-                        <span className="text-foreground-muted block text-[11px] tracking-wider uppercase">
+                        <span className="text-foreground-muted block text-xs tracking-wider uppercase">
                           Cantidad
                         </span>
                         <span className="text-foreground text-xs font-bold tabular-nums">
@@ -410,7 +415,7 @@ export function BuyerOrderDetailPage() {
                         </span>
                       </div>
                       <div>
-                        <span className="text-foreground-muted block text-[11px] tracking-wider uppercase">
+                        <span className="text-foreground-muted block text-xs tracking-wider uppercase">
                           Unitario
                         </span>
                         <div className="text-foreground-muted font-mono text-xs tabular-nums">
@@ -421,7 +426,7 @@ export function BuyerOrderDetailPage() {
                         </div>
                       </div>
                       <div>
-                        <span className="text-foreground-muted block text-[11px] tracking-wider uppercase">
+                        <span className="text-foreground-muted block text-xs tracking-wider uppercase">
                           Subtotal
                         </span>
                         <div className="text-foreground font-mono text-sm font-bold tabular-nums">
@@ -475,7 +480,7 @@ export function BuyerOrderDetailPage() {
                         <span className="text-foreground text-xs font-bold">
                           Paquete #{ful.id.slice(0, 8).toUpperCase()}
                         </span>
-                        <span className="text-foreground-muted text-[11px]">
+                        <span className="text-foreground-muted text-xs">
                           · Centro de Distribución
                         </span>
                       </div>
@@ -502,7 +507,7 @@ export function BuyerOrderDetailPage() {
                               <button
                                 type="button"
                                 onClick={() => handleCopyTracking(s.trackingNumber)}
-                                className="text-foreground-muted hover:text-foreground border-border inline-flex cursor-pointer items-center gap-1 rounded-md border p-1 text-[11px] transition-colors"
+                                className="text-foreground-muted hover:text-foreground border-border inline-flex cursor-pointer items-center gap-1 rounded-md border p-1 text-xs transition-colors"
                                 title="Copiar número de guía"
                               >
                                 {copiedTracking === s.trackingNumber ? (
@@ -550,7 +555,7 @@ export function BuyerOrderDetailPage() {
                     </span>
                     <Badge
                       variant="outline"
-                      className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0 text-[10px] font-medium text-emerald-700 dark:text-emerald-300"
+                      className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-2 py-0 text-xs font-medium text-emerald-700 dark:text-emerald-300"
                     >
                       Validez Tributaria
                     </Badge>
@@ -566,7 +571,7 @@ export function BuyerOrderDetailPage() {
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <span className="text-foreground-muted block text-[11px] tracking-wider uppercase">
+                    <span className="text-foreground-muted block text-xs tracking-wider uppercase">
                       Total Facturado
                     </span>
                     <div className="text-brand font-mono text-sm font-bold tabular-nums">
@@ -585,7 +590,7 @@ export function BuyerOrderDetailPage() {
                     className="border-border text-foreground flex cursor-pointer items-center gap-1.5 rounded-full text-xs"
                   >
                     {isDownloadingPdf ? (
-                      <Loader2 className="size-3.5 animate-spin" />
+                      <Loader2 className="size-3.5 motion-safe:animate-spin" />
                     ) : (
                       <Download className="size-3.5" />
                     )}
@@ -638,7 +643,7 @@ export function BuyerOrderDetailPage() {
                           {NOMBRES_DE_ESTADO_DE_DEVOLUCION[ret.status]}
                         </StatusBadge>
                       </div>
-                      <div className="text-foreground-muted flex items-center justify-between text-[11px]">
+                      <div className="text-foreground-muted flex items-center justify-between text-xs">
                         <span>Cantidad: {ret.quantity} ud(s)</span>
                         <span>
                           {ret.isGoodCondition
@@ -697,7 +702,7 @@ export function BuyerOrderDetailPage() {
                 <ShieldCheck className="h-4 w-4" />
                 <span>Garantía Oficial Zentric</span>
               </div>
-              <p className="text-foreground-muted text-[11px] leading-relaxed">
+              <p className="text-foreground-muted text-xs leading-relaxed">
                 Despacho con embalaje certificado, póliza de transporte asegurado y
                 política de satisfacción directa.
               </p>

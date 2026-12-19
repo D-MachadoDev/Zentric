@@ -171,7 +171,9 @@ export function SupervisorReturnsPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground transition-all active:scale-[0.98]"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -275,7 +277,7 @@ export function SupervisorReturnsPage() {
                             <Badge
                               variant="outline"
                               pill={true}
-                              className="border-destructive/30 text-destructive font-mono text-[10px]"
+                              className="border-destructive/30 text-destructive font-mono text-xs"
                             >
                               Dañado / No Apto
                             </Badge>
@@ -283,7 +285,7 @@ export function SupervisorReturnsPage() {
                             <Badge
                               variant="outline"
                               pill={true}
-                              className="border-warning/40 text-warning font-mono text-[10px]"
+                              className="border-warning/40 text-warning font-mono text-xs"
                             >
                               Pendiente Inspección
                             </Badge>
@@ -318,7 +320,7 @@ export function SupervisorReturnsPage() {
           {activeReturn ? (
             <div className="border-border bg-surface space-y-5 rounded-none border p-6">
               <div className="border-border border-b pb-4">
-                <span className="text-foreground-muted block font-mono text-[11px] uppercase">
+                <span className="text-foreground-muted block font-mono text-xs uppercase">
                   Expediente de Devolución
                 </span>
                 <h3 className="text-foreground mt-1 font-mono text-lg font-bold">
@@ -405,7 +407,7 @@ export function SupervisorReturnsPage() {
               <ShieldCheck className="h-4 w-4" />
               <span>Política ReturnRead (ADR-0006 y ADR-0018)</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               El Supervisor verifica la coherencia entre el dictamen físico del Operador
               Logístico, la decisión comercial del Vendedor y el desembolso final del
               Administrador sin alterar los estados.

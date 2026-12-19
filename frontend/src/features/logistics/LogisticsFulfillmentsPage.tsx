@@ -240,7 +240,9 @@ export function LogisticsFulfillmentsPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -262,13 +264,13 @@ export function LogisticsFulfillmentsPage() {
               : 'border-border bg-surface hover:border-warning/50'
           }`}
         >
-          <span className="text-foreground-muted block font-mono text-[11px] tracking-wider uppercase">
+          <span className="text-foreground-muted block font-mono text-xs tracking-wider uppercase">
             1. Por Empacar
           </span>
           <span className="text-warning mt-1 block font-mono text-2xl font-bold tabular-nums">
             {pendingPackTotal}
           </span>
-          <span className="text-foreground-muted font-mono text-[10px]">
+          <span className="text-foreground-muted font-mono text-xs">
             En cola de preparación
           </span>
         </button>
@@ -288,13 +290,13 @@ export function LogisticsFulfillmentsPage() {
               : 'border-border bg-surface hover:border-brand/50'
           }`}
         >
-          <span className="text-foreground-muted block font-mono text-[11px] tracking-wider uppercase">
+          <span className="text-foreground-muted block font-mono text-xs tracking-wider uppercase">
             2. En Muelle
           </span>
           <span className="text-brand mt-1 block font-mono text-2xl font-bold tabular-nums">
             {packedTotal}
           </span>
-          <span className="text-foreground-muted font-mono text-[10px]">
+          <span className="text-foreground-muted font-mono text-xs">
             Listos para despacho
           </span>
         </button>
@@ -314,13 +316,13 @@ export function LogisticsFulfillmentsPage() {
               : 'border-border bg-surface hover:border-brand/50'
           }`}
         >
-          <span className="text-foreground-muted block font-mono text-[11px] tracking-wider uppercase">
+          <span className="text-foreground-muted block font-mono text-xs tracking-wider uppercase">
             3. En Tránsito
           </span>
           <span className="text-foreground mt-1 block font-mono text-2xl font-bold tabular-nums">
             {dispatchedTotal}
           </span>
-          <span className="text-foreground-muted font-mono text-[10px]">
+          <span className="text-foreground-muted font-mono text-xs">
             Con guía de transporte
           </span>
         </button>
@@ -340,13 +342,13 @@ export function LogisticsFulfillmentsPage() {
               : 'border-border bg-surface hover:border-success/40'
           }`}
         >
-          <span className="text-foreground-muted block font-mono text-[11px] tracking-wider uppercase">
+          <span className="text-foreground-muted block font-mono text-xs tracking-wider uppercase">
             4. Entregados
           </span>
           <span className="text-success mt-1 block font-mono text-2xl font-bold tabular-nums">
             {deliveredTotal}
           </span>
-          <span className="text-foreground-muted font-mono text-[10px]">
+          <span className="text-foreground-muted font-mono text-xs">
             Entrega certificada
           </span>
         </button>
@@ -426,13 +428,13 @@ export function LogisticsFulfillmentsPage() {
                       >
                         <TableCell className="text-foreground px-4 py-4 font-mono font-semibold">
                           <div>#{ful.id.substring(0, 8)}</div>
-                          <div className="text-foreground-muted font-mono text-[10px]">
+                          <div className="text-foreground-muted font-mono text-xs">
                             Despacho
                           </div>
                         </TableCell>
                         <TableCell className="text-foreground-muted px-4 py-4 font-mono">
                           <div>#{ful.customerOrderId.substring(0, 8)}</div>
-                          <div className="text-foreground-muted font-sans text-[10px]">
+                          <div className="text-foreground-muted font-sans text-xs">
                             Pedido Comercial
                           </div>
                         </TableCell>
@@ -440,14 +442,14 @@ export function LogisticsFulfillmentsPage() {
                           <div className="text-foreground text-xs font-semibold">
                             {vendorLabel}
                           </div>
-                          <div className="text-foreground-muted font-mono text-[11px]">
+                          <div className="text-foreground-muted font-mono text-xs">
                             {vendorSub}
                           </div>
                         </TableCell>
                         <TableCell className="px-4 py-4">
                           <Badge
                             variant="outline"
-                            className={`font-mono text-[11px] ${
+                            className={`font-mono text-xs ${
                               ful.status === FulfillmentStatus.PendingPack
                                 ? 'border-warning/50 text-warning bg-warning/15 font-semibold'
                                 : ful.status === FulfillmentStatus.Packed ||
@@ -621,7 +623,7 @@ export function LogisticsFulfillmentsPage() {
               <PackageCheck className="h-4 w-4" />
               <span>Flujo Logístico Canónico</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               Las órdenes de despacho avanzan en orden: por empacar, en muelle, en
               tránsito y entregado. La certificación de entrega es potestad exclusiva del
               Operador Logístico.

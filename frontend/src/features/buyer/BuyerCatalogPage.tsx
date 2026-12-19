@@ -386,7 +386,7 @@ export function BuyerCatalogPage() {
               (key) => (
                 <div
                   key={key}
-                  className="space-y-3 rounded-xl border border-zinc-200 bg-white p-3 sm:p-4 dark:border-zinc-800 dark:bg-zinc-900/50"
+                  className="border-border bg-surface space-y-3 rounded-xl border p-3 sm:p-4"
                 >
                   <Skeleton className="aspect-square w-full rounded-lg" />
                   <Skeleton className="h-4 w-3/4" />
@@ -399,7 +399,7 @@ export function BuyerCatalogPage() {
         ) : products.length === 0 ? (
           selectedCategory !== ALL_CATEGORIES ? (
             <div className="space-y-6">
-              <div className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/70 p-6 text-center sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/40">
+              <div className="border-border bg-surface-muted/50 space-y-3 rounded-xl border p-6 text-center sm:p-8">
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                   <Package className="h-5 w-5" />
                 </div>

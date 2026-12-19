@@ -179,7 +179,9 @@ export function UserListPage() {
             disabled={isFetching}
             className="border-border text-foreground-muted hover:text-foreground"
           >
-            <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+            />
             Refrescar
           </Button>
           <Link to="/admin/users/new">
@@ -303,7 +305,7 @@ export function UserListPage() {
                       >
                         <TableCell className="px-4 py-4">
                           <div className="text-foreground font-medium">{u.name}</div>
-                          <div className="text-foreground-muted font-mono text-[11px]">
+                          <div className="text-foreground-muted font-mono text-xs">
                             {u.email}
                           </div>
                         </TableCell>
@@ -355,7 +357,7 @@ export function UserListPage() {
           {selectedUser ? (
             <div className="border-border bg-surface space-y-6 rounded-none border p-6">
               <div className="border-border border-b pb-4">
-                <span className="text-foreground-muted block font-mono text-[11px]">
+                <span className="text-foreground-muted block font-mono text-xs">
                   EXPEDIENTE DE IDENTIDAD
                 </span>
                 <h3 className="text-foreground mt-1 text-lg font-bold">
@@ -368,14 +370,14 @@ export function UserListPage() {
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <span className="text-foreground-muted block text-[11px]">
+                  <span className="text-foreground-muted block text-xs">
                     Correo Electrónico
                   </span>
                   <p className="text-foreground mt-0.5 font-mono">{selectedUser.email}</p>
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block text-[11px]">
+                  <span className="text-foreground-muted block text-xs">
                     Documento de Identidad
                   </span>
                   <p className="text-foreground mt-0.5 font-mono">
@@ -384,16 +386,16 @@ export function UserListPage() {
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block text-[11px]">
+                  <span className="text-foreground-muted block text-xs">
                     Identificador Único (UUID)
                   </span>
-                  <p className="text-foreground-muted mt-0.5 font-mono text-[11px] break-all">
+                  <p className="text-foreground-muted mt-0.5 font-mono text-xs break-all">
                     {selectedUser.id}
                   </p>
                 </div>
 
                 <div>
-                  <span className="text-foreground-muted block text-[11px]">
+                  <span className="text-foreground-muted block text-xs">
                     Estado de la Cuenta
                   </span>
                   <p className="mt-0.5 font-semibold">

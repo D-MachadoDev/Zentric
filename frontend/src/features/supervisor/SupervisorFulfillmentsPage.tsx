@@ -168,7 +168,9 @@ export function SupervisorFulfillmentsPage() {
           disabled={isFetching}
           className="border-border text-foreground-muted hover:text-foreground transition-all active:scale-[0.98]"
         >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw
+            className={`mr-2 h-4 w-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
+          />
           Refrescar
         </Button>
       </div>
@@ -292,7 +294,7 @@ export function SupervisorFulfillmentsPage() {
           {selectedFulfillment ? (
             <div className="border-border bg-surface space-y-5 rounded-none border p-6">
               <div className="border-border border-b pb-4">
-                <span className="text-foreground-muted block font-mono text-[11px] uppercase">
+                <span className="text-foreground-muted block font-mono text-xs uppercase">
                   Expediente Logístico
                 </span>
                 <h3 className="text-foreground mt-1 font-mono text-lg font-bold">
@@ -366,7 +368,7 @@ export function SupervisorFulfillmentsPage() {
                             {ship.trackingNumber}
                           </span>
                         </div>
-                        <div className="flex justify-between text-[11px]">
+                        <div className="flex justify-between text-xs">
                           <span className="text-foreground-muted">Bodega Origen:</span>
                           <span className="text-foreground">
                             #{ship.warehouseId.substring(0, 8)}
@@ -389,7 +391,7 @@ export function SupervisorFulfillmentsPage() {
               <ShieldCheck className="h-4 w-4" />
               <span>Política FulfillmentRead (Sólo Lectura)</span>
             </div>
-            <p className="text-foreground-muted text-[11px] leading-relaxed">
+            <p className="text-foreground-muted text-xs leading-relaxed">
               Las transiciones operativas de empaque, despacho, entrega y cancelación por
               quiebre están reservadas al Operador Logístico y al Vendedor.
             </p>
