@@ -149,6 +149,7 @@ const mockCategories: Category[] = [
  */
 const mockHeroProducts: Product[] = Array.from({ length: 6 }).map((_, index) => ({
   ...mockPhysicalProduct,
+  imageUrl: 'https://example.test/product.jpg',
   id: `hero-prod-${index + 1}`,
   name: `Destacado Alfa ${index + 1}`,
   price: 1200000 + index,
@@ -321,6 +322,21 @@ describe('Módulo del Comprador', () => {
       mockCatalogChrome();
     });
 
+    it('normaliza una búsqueda numérica sin perder el encabezado', async () => {
+      mockSearch = { q: 42 };
+      const listSpy = mockPagedFromFixtures([]);
+      renderWithClient(<BuyerCatalogPage />);
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Catálogo de Productos' }),
+      ).toBeInTheDocument();
+      await waitFor(() =>
+        expect(listSpy).toHaveBeenCalledWith(
+          expect.objectContaining({ search: '42' }),
+          expect.anything(),
+        ),
+      );
+    });
+
     it('renderiza el catálogo de productos con paginación y filtros', async () => {
       vi.spyOn(appServices.api, 'listProductsPaged').mockResolvedValue({
         items: [mockPhysicalProduct, mockDigitalProduct],
@@ -333,7 +349,10 @@ describe('Módulo del Comprador', () => {
       renderWithClient(<BuyerCatalogPage />);
 
       expect(await screen.findByText('Teclado Mecánico Ergonómico')).toBeInTheDocument();
-      expect(screen.getByText('Catálogo de Productos')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Catálogo de Productos' }),
+      ).toBeInTheDocument();
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
       expect(screen.getByText('Licencia Software Cloud')).toBeInTheDocument();
       expect(screen.getByText('Físico')).toBeInTheDocument();
       expect(screen.getByText('Digital')).toBeInTheDocument();
@@ -342,12 +361,10 @@ describe('Módulo del Comprador', () => {
     it('envía la búsqueda y el tipo al backend y refleja el resultado real (S3)', async () => {
       const listSpy = mockPagedFromFixtures([mockPhysicalProduct, mockDigitalProduct]);
 
-      renderWithClient(<BuyerCatalogPage />);
-      await screen.findByText('Teclado Mecánico Ergonómico');
-
-      // La búsqueda viaja al servidor (con debounce) y la grilla pinta lo que devuelve
-      const searchInput = screen.getByPlaceholderText(/Buscar por nombre/i);
-      fireEvent.change(searchInput, { target: { value: 'Licencia' } });
+      mockSearch = { q: 'Licencia' };
+      const view = renderWithClient(<BuyerCatalogPage />);
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+      expect(screen.getByText('«Licencia»')).toBeInTheDocument();
 
       await waitFor(() => {
         expect(listSpy).toHaveBeenCalledWith(
@@ -361,7 +378,9 @@ describe('Módulo del Comprador', () => {
       expect(screen.getByText('Licencia Software Cloud')).toBeInTheDocument();
 
       // Filtrar por Físicos
-      fireEvent.change(searchInput, { target: { value: '' } });
+      mockSearch = {};
+      view.unmount();
+      renderWithClient(<BuyerCatalogPage />);
       fireEvent.click(screen.getByRole('button', { name: 'Físicos' }));
 
       await waitFor(() => {
@@ -411,17 +430,15 @@ describe('Módulo del Comprador', () => {
         totalPages: 0,
       });
 
+      mockSearch = { q: 'algo_que_no_existe' };
       renderWithClient(<BuyerCatalogPage />);
 
       expect(await screen.findByText(/No se encontraron productos/i)).toBeInTheDocument();
-
-      // Escribir en búsqueda para probar botón de limpiar filtros
-      const searchInput = screen.getByPlaceholderText(/Buscar por nombre/i);
-      fireEvent.change(searchInput, { target: { value: 'algo_que_no_existe' } });
+      expect(screen.getByText('«algo_que_no_existe»')).toBeInTheDocument();
 
       const clearBtn = await screen.findByRole('button', { name: /Limpiar filtros/i });
       fireEvent.click(clearBtn);
-      expect(searchInput).toHaveValue('');
+      expect(mockNavigate).toHaveBeenCalledWith(expect.objectContaining({ search: {} }));
     });
 
     it('muestra alerta de error si falla la consulta y permite refrescar', async () => {
@@ -571,6 +588,41 @@ describe('Módulo del Comprador', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('scrolls to the updated catalog after the hero disappears', async () => {
+      mockPagedFromFixtures([mockPhysicalProduct]);
+      let frame: FrameRequestCallback | undefined;
+      const raf = vi
+        .spyOn(window, 'requestAnimationFrame')
+        .mockImplementation((callback) => {
+          frame = callback;
+          return 1;
+        });
+      const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+      try {
+        renderWithClient(<BuyerCatalogPage />);
+        await screen.findByRole('region', { name: 'Referencias Destacadas' });
+        const catalog = document.getElementById('catalogo');
+        expect(catalog).not.toBeNull();
+        if (!catalog) throw new Error('Catalog missing');
+        vi.spyOn(catalog, 'getBoundingClientRect').mockReturnValue({
+          top: 240,
+        } as DOMRect);
+        fireEvent.click(
+          screen.getByRole('button', { name: /Periféricos & Teclados, 8 productos/ }),
+        );
+        expect(
+          screen.queryByRole('region', { name: 'Referencias Destacadas' }),
+        ).not.toBeInTheDocument();
+        expect(scroll).not.toHaveBeenCalled();
+        expect(frame).toBeDefined();
+        act(() => frame?.(0));
+        expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ top: 228 }));
+      } finally {
+        raf.mockRestore();
+        scroll.mockRestore();
+      }
+    });
+
     it('filtra productos por la categoría real elegida en el chip (S1)', async () => {
       const listSpy = mockPagedFromFixtures([mockPhysicalProduct]);
 
@@ -704,6 +756,7 @@ describe('Módulo del Comprador', () => {
       renderWithClient(<BuyerCatalogPage />);
 
       expect(await screen.findByText('Destacado Alfa 1')).toBeInTheDocument();
+      expect(screen.getByText('Destacado Alfa 5')).toBeVisible();
       expect(screen.getByRole('img', { name: 'Destacado Alfa 1' })).toBeInTheDocument();
 
       // El precio del destacado es el real del backend, en cifras mono
@@ -771,7 +824,7 @@ describe('Módulo del Comprador', () => {
       expect(screen.getByRole('radio', { name: /Opción 1/i })).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: /Opción 2/i })).toBeInTheDocument();
       expect(screen.getByText('Disponible')).toBeInTheDocument();
-      expect(screen.getByText('Agotado')).toBeInTheDocument();
+      expect(screen.getByText('No disponible')).toBeInTheDocument();
     });
 
     it('permite incrementar y decrementar la cantidad a comprar', async () => {
@@ -871,9 +924,8 @@ describe('Módulo del Comprador', () => {
       // Seleccionar la segunda variante que está agotada
       fireEvent.click(screen.getByRole('radio', { name: /Opción 2/i }));
 
-      expect(
-        screen.getByRole('button', { name: /Variante sin existencias/i }),
-      ).toBeDisabled();
+      expect(screen.getByRole('button', { name: /Agregar al Carrito/i })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /Comprar Ahora/i })).toBeDisabled();
     });
 
     it('muestra alerta de error si el producto no existe o falla la consulta y soporta producto Digital sin descripción', async () => {
@@ -894,7 +946,7 @@ describe('Módulo del Comprador', () => {
         description: '',
       });
       renderWithClient(<BuyerProductDetailPage />);
-      expect(await screen.findByText('Producto Digital')).toBeInTheDocument();
+      expect(await screen.findByText('Producto digital')).toBeInTheDocument();
       expect(
         screen.getByText('Sin descripción detallada provista por el vendedor.'),
       ).toBeInTheDocument();
@@ -1070,8 +1122,7 @@ describe('Módulo del Comprador', () => {
           screen.queryByLabelText(/Guardar en lista de deseos/i),
         ).not.toBeInTheDocument();
 
-        const shippingPill = screen.getByText('Envío 100% Gratuito').closest('div');
-        expect(shippingPill).toHaveClass('bg-white/95');
+        expect(screen.queryByText('Envío 100% Gratuito')).not.toBeInTheDocument();
 
         // Simular scroll más allá del Buy Box
         await waitFor(() => expect(observerCallback).not.toBeNull());
@@ -1112,16 +1163,12 @@ describe('Módulo del Comprador', () => {
       // Galería de fotos con marco y alt
       expect(
         screen.getByRole('img', { name: 'Teclado Mecánico Ergonómico' }),
-      ).toBeInTheDocument();
+      ).toHaveClass('object-contain');
 
-      // Badges y sellos de disponibilidad
-      expect(screen.getByText(/OFICIAL · CERTIFICADO/i)).toBeInTheDocument();
+      expect(screen.queryByText(/OFICIAL · CERTIFICADO/i)).not.toBeInTheDocument();
       expect(
-        screen.getByText(/Stock en Bodega Central · Despacho 24h/i),
-      ).toBeInTheDocument();
-      expect(screen.getAllByText(/Envío 100% GRATUITO/i).length).toBeGreaterThanOrEqual(
-        1,
-      );
+        screen.queryByText(/Stock en Bodega Central · Despacho 24h/i),
+      ).not.toBeInTheDocument();
     });
 
     it('renderiza los sellos de confianza compactos sin duplicar barra móvil en la vista inicial', async () => {
@@ -1133,9 +1180,9 @@ describe('Módulo del Comprador', () => {
       await screen.findByText('Teclado Mecánico Ergonómico');
 
       // Tira compacta de confianza
-      expect(screen.getByText('Compra protegida')).toBeInTheDocument();
-      expect(screen.getByText('Garantía 1 año')).toBeInTheDocument();
-      expect(screen.getByText('Devolución 30 días')).toBeInTheDocument();
+      expect(screen.queryByText('Compra protegida')).not.toBeInTheDocument();
+      expect(screen.queryByText('Garantía 1 año')).not.toBeInTheDocument();
+      expect(screen.queryByText('Devolución 30 días')).not.toBeInTheDocument();
 
       // En la vista inicial con el Buy Box visible no debe existir barra inferior redundante
       expect(
@@ -2334,5 +2381,29 @@ describe('Módulo del Comprador', () => {
       expect(toggleSpy).toHaveBeenCalledWith('p-test-card');
       expect(isProductFavorite('p-test-card')).toBe(true);
     });
+  });
+});
+
+describe('Product availability regression', () => {
+  it('respects sellability across physical, digital and multiple variants', async () => {
+    const { resolveProductAvailability } = await import(
+      '../components/productPresentation'
+    );
+    const unavailable = { id: 'v1', sku: 'one', canBeSold: false };
+    expect(
+      resolveProductAvailability({ ...mockPhysicalProduct, variants: [unavailable] }),
+    ).toBe('out-of-stock');
+    expect(
+      resolveProductAvailability({ ...mockDigitalProduct, variants: [unavailable] }),
+    ).toBe('out-of-stock');
+    expect(
+      resolveProductAvailability({
+        ...mockPhysicalProduct,
+        variants: [
+          unavailable,
+          { id: 'v2', sku: 'two', canBeSold: true, availableStock: 10 },
+        ],
+      }),
+    ).toBe('in-stock');
   });
 });
