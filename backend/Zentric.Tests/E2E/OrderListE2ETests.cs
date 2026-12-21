@@ -29,7 +29,7 @@ namespace Zentric.Tests.E2E
             var mine = await _factory.PaidOrder.GetAsync();
 
             using var client = _factory.Actors.ClientFor("Buyer");
-            using var response = await client.GetAsync("/api/Orders");
+            using var response = await client.GetAsync("/api/Orders?size=100");
             response.EnsureSuccessStatusCode();
 
             Assert.Contains(mine.OrderId, await ReadIdsAsync(response));
@@ -45,7 +45,7 @@ namespace Zentric.Tests.E2E
             var mine = await _factory.PaidOrder.GetAsync();
 
             using var client = _factory.Actors.ClientFor("Buyer2");
-            using var response = await client.GetAsync("/api/Orders");
+            using var response = await client.GetAsync("/api/Orders?size=100");
             response.EnsureSuccessStatusCode();
 
             Assert.DoesNotContain(mine.OrderId, await ReadIdsAsync(response));
@@ -64,7 +64,7 @@ namespace Zentric.Tests.E2E
             var mine = await _factory.PaidOrder.GetAsync();
 
             using var client = _factory.Actors.ClientFor("Seller");
-            using var response = await client.GetAsync("/api/Orders");
+            using var response = await client.GetAsync("/api/Orders?size=100");
             response.EnsureSuccessStatusCode();
 
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
@@ -92,7 +92,7 @@ namespace Zentric.Tests.E2E
             var mine = await _factory.PaidOrder.GetAsync();
 
             using var client = _factory.Actors.ClientFor(actor);
-            using var response = await client.GetAsync("/api/Orders");
+            using var response = await client.GetAsync("/api/Orders?size=100");
             response.EnsureSuccessStatusCode();
 
             Assert.Contains(mine.OrderId, await ReadIdsAsync(response));

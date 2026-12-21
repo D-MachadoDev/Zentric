@@ -3,12 +3,16 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Zentric.Domain.Orders.Enums;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Zentric.Domain.Common.Ports;
 using Zentric.Domain.Orders.Ports;
 using Zentric.Domain.Inventories.Events;
 using Zentric.Domain.Inventories.Ports;
+using Zentric.Domain.Logistics.Enums;
+using Zentric.Domain.Logistics.Ports;
 using Zentric.Application.Common.Ports;
 using Zentric.Infrastructure.Persistence;
 
@@ -47,63 +51,64 @@ namespace Zentric.Infrastructure.BackgroundServices
 
         public async Task<int> ProcessExpiredOrdersAsync(CancellationToken stoppingToken = default)
         {
-            using var scope = _serviceProvider.CreateScope();
-            var orderRepo = scope.ServiceProvider.GetRequiredService<ICustomerOrderRepository>();
-            var inventoryRepo = scope.ServiceProvider.GetRequiredService<IInventoryRepository>();
-            var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            var dispatcher = _domainEventDispatcher ?? scope.ServiceProvider.GetService<IDomainEventDispatcher>();
-
-            // (/): el umbral sale del reloj inyectado, no de
-            // DateTime.UtcNow, para que el barrido sea determinista en pruebas.
-            // FIX: El timeout de 15 minutos empieza en CheckoutStartedAt, no en CreatedAt.
             var threshold = _clock.UtcNow.AddMinutes(-15).UtcDateTime;
-            var expiredOrders = await orderRepo.GetExpiredOrdersAsync(threshold, stoppingToken);
+            using var discovery = _serviceProvider.CreateScope();
+            var candidates = await discovery.ServiceProvider.GetRequiredService<ICustomerOrderRepository>()
+                .GetExpiredOrdersAsync(threshold, stoppingToken);
+            var processedCount = 0;
 
-            if (expiredOrders.Count == 0)
-            {
-                return 0;
-            }
-
-            int processedCount = 0;
-
-            foreach (var order in expiredOrders)
+            foreach (var candidate in candidates)
             {
                 try
                 {
-                    // Restitucion de inventario multialmacen (AD/ AD):
-                    // No asume una sola bodega; busca y casa las cantidades reservadas
-                    // entre todas las bodegas asociadas a la variante.
-                    await Zentric.Domain.Inventories.Services.InventoryReservationService.ReturnReservedForOrderAsync(
-                        order,
-                        inventoryRepo,
-                        stoppingToken);
-
+                    using var scope = _serviceProvider.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<ZentricDbContext>();
+                    var orders = scope.ServiceProvider.GetRequiredService<ICustomerOrderRepository>();
+                    var inventory = scope.ServiceProvider.GetRequiredService<IInventoryRepository>();
+                    var fulfillments = scope.ServiceProvider.GetRequiredService<IFulfillmentOrderRepository>();
+                    var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                    await using var transaction = await db.Database.BeginTransactionAsync(stoppingToken);
+                    var locked = await db.Database.SqlQuery<Guid>($"SELECT \"Id\" AS \"Value\" FROM \"CustomerOrders\" WHERE \"Id\" = {candidate.Id} FOR UPDATE SKIP LOCKED")
+                        .ToListAsync(stoppingToken);
+                    if (locked.Count == 0) continue;
+                    var order = await orders.GetByIdForBuyerAsync(candidate.Id, candidate.BuyerId, stoppingToken);
+                    if (order == null || (order.Status != OrderStatus.Cart && order.Status != OrderStatus.PendingPayment)
+                        || !order.CheckoutStartedAt.HasValue || order.CheckoutStartedAt.Value >= threshold) continue;
+                    var variants = order.Items.Select(item => item.VariantId).Distinct().ToArray();
+                    await db.Inventories.FromSqlInterpolated($"SELECT * FROM \"Inventories\" WHERE \"VariantId\" = ANY ({variants}) AND \"DeletedAt\" IS NULL ORDER BY \"Id\" FOR UPDATE")
+                        .AsNoTracking().ToListAsync(stoppingToken);
+                    await Zentric.Domain.Inventories.Services.InventoryReservationService.ReturnReservedForOrderAsync(order, inventory, stoppingToken);
+                    var fulfillmentOrders = await fulfillments.GetByCustomerOrderIdAsync(order.Id, stoppingToken);
+                    foreach (var fulfillmentOrder in fulfillmentOrders)
+                    {
+                        if (fulfillmentOrder.Status == FulfillmentStatus.PendingPack)
+                        {
+                            fulfillmentOrder.CancelBeforePayment("Checkout reservation expired.");
+                            await fulfillments.UpdateAsync(fulfillmentOrder, stoppingToken);
+                        }
+                    }
                     order.CancelDueToTimeout();
-                    await orderRepo.UpdateAsync(order, stoppingToken);
-
-                    // ADnotificacion y despacho de evento CartExpiredDomainEvent
-                    var expiredEvent = new CartExpiredDomainEvent(order.Id, _clock.UtcNow);
-                    if (dispatcher != null)
-                    {
-                        dispatcher.AddEvent(expiredEvent);
-                        await dispatcher.DispatchEventsAsync(stoppingToken);
-                    }
-                    if (_logger.IsEnabled(LogLevel.Information))
-                    {
-                        _logger.LogInformation("CartExpiredDomainEvent emitted: OrderId={OrderId}, ExpiredAt={ExpiredAt}", expiredEvent.OrderId, expiredEvent.ExpiredAt);
-                    }
-
-                    // Persistencia individual por pedido: un fallo en una orden aislada no anula el lote
+                    await orders.UpdateAsync(order, stoppingToken);
                     await uow.SaveChangesAsync(stoppingToken);
+                    await transaction.CommitAsync(stoppingToken);
                     processedCount++;
-                    if (_logger.IsEnabled(LogLevel.Information))
+                    try
                     {
-                        _logger.LogInformation("CheckoutTimeoutService: Expired order {OrderId} and returned inventory to available.", order.Id);
+                        var dispatcher = _domainEventDispatcher ?? scope.ServiceProvider.GetService<IDomainEventDispatcher>();
+                        if (dispatcher != null)
+                        {
+                            dispatcher.AddEvent(new CartExpiredDomainEvent(order.Id, _clock.UtcNow));
+                            await dispatcher.DispatchEventsAsync(stoppingToken);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to dispatch expiry event for order {OrderId}.", order.Id);
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "CheckoutTimeoutService: Error processing expired order {OrderId}. Skipping order to preserve batch progress.", order.Id);
+                    _logger.LogError(ex, "Failed to expire order {OrderId}.", candidate.Id);
                 }
             }
 

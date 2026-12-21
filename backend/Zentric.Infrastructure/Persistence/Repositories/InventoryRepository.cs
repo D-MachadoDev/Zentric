@@ -218,6 +218,16 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             });
         }
 
+        public async Task LockByVariantIdsAsync(IReadOnlyCollection<Guid> variantIds, CancellationToken cancellationToken = default)
+        {
+            if (variantIds.Count == 0) return;
+            var ids = variantIds.Distinct().ToArray();
+            await _dbContext.Inventories
+                .FromSqlInterpolated($"SELECT * FROM \"Inventories\" WHERE \"VariantId\" = ANY ({ids}) AND \"DeletedAt\" IS NULL ORDER BY \"Id\" FOR UPDATE")
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<IEnumerable<Inventory>> GetByVariantIdAsync(Guid variantId, CancellationToken cancellationToken = default)
         {
             var dbModels = await _dbContext.Inventories

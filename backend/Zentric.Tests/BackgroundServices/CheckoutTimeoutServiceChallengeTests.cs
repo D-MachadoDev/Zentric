@@ -19,59 +19,98 @@ using Zentric.Domain.Orders.Ports;
 using Zentric.Domain.Products.ValueObjects;
 using Zentric.Infrastructure.BackgroundServices;
 using Zentric.Infrastructure.Persistence;
+using Zentric.Infrastructure.Persistence.Repositories;
 using Zentric.Tests.Security;
 
 namespace Zentric.Tests.BackgroundServices
 {
+    [Collection(CheckoutTimeoutPostgresFixture.CollectionName)]
     public class CheckoutTimeoutServiceChallengeTests
     {
-        private readonly Mock<ICustomerOrderRepository> _orderRepoMock = new();
-        private readonly Mock<IInventoryRepository> _inventoryRepoMock = new();
-        private readonly Mock<IUnitOfWork> _uowMock = new();
+        private readonly CheckoutTimeoutPostgresFixture _fixture;
         private readonly Mock<IDomainEventDispatcher> _dispatcherMock = new();
         private readonly Mock<ILogger<CheckoutTimeoutService>> _loggerMock = new();
         private readonly ManualClock _clock = new(new DateTimeOffset(2026, 10, 16, 15, 0, 0, TimeSpan.Zero));
 
-        private ServiceProvider CreateServiceProvider()
+        public CheckoutTimeoutServiceChallengeTests(CheckoutTimeoutPostgresFixture fixture)
         {
-            var services = new ServiceCollection();
-            services.AddScoped(_ => _orderRepoMock.Object);
-            services.AddScoped(_ => _inventoryRepoMock.Object);
-            services.AddScoped(_ => _uowMock.Object);
-            services.AddScoped(_ => _dispatcherMock.Object);
-            return services.BuildServiceProvider();
+            _fixture = fixture;
+        }
+
+        private ServiceProvider CreateServiceProvider(
+            CheckoutTimeoutPostgresFixture.OrderRepoCallLog? orderLog = null,
+            CheckoutTimeoutPostgresFixture.InventoryRepoCallLog? inventoryLog = null,
+            CheckoutTimeoutPostgresFixture.UnitOfWorkCallLog? uowLog = null)
+        {
+            return _fixture.CreateServiceProvider(services =>
+            {
+                if (orderLog != null)
+                {
+                    services.AddScoped<ICustomerOrderRepository>(sp =>
+                        new CheckoutTimeoutPostgresFixture.RecordingOrderRepository(
+                            new CustomerOrderRepository(sp.GetRequiredService<ZentricDbContext>()),
+                            orderLog));
+                }
+
+                if (inventoryLog != null)
+                {
+                    services.AddScoped<IInventoryRepository>(sp =>
+                        new CheckoutTimeoutPostgresFixture.RecordingInventoryRepository(
+                            new InventoryRepository(sp.GetRequiredService<ZentricDbContext>()),
+                            inventoryLog));
+                }
+
+                if (uowLog != null)
+                {
+                    services.AddScoped<IUnitOfWork>(sp =>
+                        new CheckoutTimeoutPostgresFixture.RecordingUnitOfWork(
+                            new CheckoutTimeoutPostgresFixture.SaveChangesUnitOfWork(sp.GetRequiredService<ZentricDbContext>()),
+                            uowLog));
+                }
+
+                services.AddScoped(_ => _dispatcherMock.Object);
+            });
         }
 
         [Fact]
         public async Task ProcessExpiredOrders_OrderWithZeroItems_CancelsOrderAndEmitsEvent()
         {
-            // Boundary condition 1: Order with 0 items (e.g., abandoned empty cart)
+            await _fixture.ResetAsync();
+
+            // Boundary condition 1: Expired PendingPayment order with 0 items
             var buyerId = Guid.NewGuid();
-            var emptyOrder = new CustomerOrder(buyerId); // Status = Cart, Items = []
+            var emptyOrder = new CustomerOrder(buyerId);
+            await _fixture.SeedExpiredOrderAsync(emptyOrder, _clock.UtcNow);
 
-            _orderRepoMock
-                .Setup(r => r.GetExpiredOrdersAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<CustomerOrder> { emptyOrder });
+            var orderLog = new CheckoutTimeoutPostgresFixture.OrderRepoCallLog();
+            var inventoryLog = new CheckoutTimeoutPostgresFixture.InventoryRepoCallLog();
+            var uowLog = new CheckoutTimeoutPostgresFixture.UnitOfWorkCallLog();
 
-            var sp = CreateServiceProvider();
-            var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
+            using var sp = CreateServiceProvider(orderLog, inventoryLog, uowLog);
+            using var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
 
             var processed = await service.ProcessExpiredOrdersAsync(CancellationToken.None);
 
             Assert.Equal(1, processed);
-            Assert.Equal(OrderStatus.Cancelled, emptyOrder.Status);
-            Assert.Equal(OrderCancellationCause.PaymentTimeout, emptyOrder.CancellationCause);
 
-            _orderRepoMock.Verify(r => r.UpdateAsync(emptyOrder, It.IsAny<CancellationToken>()), Times.Once);
+            var reloadedOrder = await _fixture.ReloadOrderAsync(emptyOrder.Id, buyerId);
+            Assert.NotNull(reloadedOrder);
+            Assert.Equal(OrderStatus.Cancelled, reloadedOrder.Status);
+            Assert.Equal(OrderCancellationCause.PaymentTimeout, reloadedOrder.CancellationCause);
+            Assert.False(string.IsNullOrWhiteSpace(reloadedOrder.CancellationReason));
+
+            Assert.Single(orderLog.UpdatedOrderIds, id => id == emptyOrder.Id);
             _dispatcherMock.Verify(d => d.AddEvent(It.Is<CartExpiredDomainEvent>(e => e.OrderId == emptyOrder.Id)), Times.Once);
             _dispatcherMock.Verify(d => d.DispatchEventsAsync(It.IsAny<CancellationToken>()), Times.Once);
-            _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
-            _inventoryRepoMock.Verify(r => r.UpdateAsync(It.IsAny<Inventory>(), It.IsAny<CancellationToken>()), Times.Never);
+            Assert.Equal(1, uowLog.SaveCount);
+            Assert.Empty(inventoryLog.UpdatedInventoryIds);
         }
 
         [Fact]
         public async Task ProcessExpiredOrders_NoAvailableReservation_CancelsOrderWithoutThrowing()
         {
+            await _fixture.ResetAsync();
+
             // Boundary condition 2: Expired order whose items have 0 reserved stock in inventory
             var buyerId = Guid.NewGuid();
             var variantId = Guid.NewGuid();
@@ -82,33 +121,38 @@ namespace Zentric.Tests.BackgroundServices
             var warehouseId = Guid.NewGuid();
             var inventory = new Inventory(variantId, warehouseId, availableQuantity: 10, reservedQuantity: 0, damagedQuantity: 0);
 
-            _orderRepoMock
-                .Setup(r => r.GetExpiredOrdersAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<CustomerOrder> { order });
+            await _fixture.SeedExpiredOrderAsync(order, _clock.UtcNow, inventory);
 
-            _inventoryRepoMock
-                .Setup(r => r.GetByVariantIdAsync(variantId, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<Inventory> { inventory });
+            var orderLog = new CheckoutTimeoutPostgresFixture.OrderRepoCallLog();
+            var inventoryLog = new CheckoutTimeoutPostgresFixture.InventoryRepoCallLog();
+            var uowLog = new CheckoutTimeoutPostgresFixture.UnitOfWorkCallLog();
 
-            var sp = CreateServiceProvider();
-            var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
+            using var sp = CreateServiceProvider(orderLog, inventoryLog, uowLog);
+            using var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
 
             var processed = await service.ProcessExpiredOrdersAsync(CancellationToken.None);
 
             Assert.Equal(1, processed);
-            Assert.Equal(OrderStatus.Cancelled, order.Status);
-            Assert.Equal(OrderCancellationCause.PaymentTimeout, order.CancellationCause);
-            Assert.Equal(10, inventory.AvailableQuantity);
-            Assert.Equal(0, inventory.ReservedQuantity);
 
-            _inventoryRepoMock.Verify(r => r.UpdateAsync(It.IsAny<Inventory>(), It.IsAny<CancellationToken>()), Times.Never);
-            _orderRepoMock.Verify(r => r.UpdateAsync(order, It.IsAny<CancellationToken>()), Times.Once);
-            _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+            var reloadedOrder = await _fixture.ReloadOrderAsync(order.Id, buyerId);
+            var reloadedInventory = await _fixture.ReloadInventoryAsync(inventory.Id);
+            Assert.NotNull(reloadedOrder);
+            Assert.NotNull(reloadedInventory);
+            Assert.Equal(OrderStatus.Cancelled, reloadedOrder.Status);
+            Assert.Equal(OrderCancellationCause.PaymentTimeout, reloadedOrder.CancellationCause);
+            Assert.Equal(10, reloadedInventory.AvailableQuantity);
+            Assert.Equal(0, reloadedInventory.ReservedQuantity);
+
+            Assert.Empty(inventoryLog.UpdatedInventoryIds);
+            Assert.Single(orderLog.UpdatedOrderIds, id => id == order.Id);
+            Assert.Equal(1, uowLog.SaveCount);
         }
 
         [Fact]
         public async Task ProcessExpiredOrders_MultiWarehousePartialReservation_ReturnsAllAvailableReservationsAndCancels()
         {
+            await _fixture.ResetAsync();
+
             // Boundary condition 3: Multi-warehouse partial returns
             // Item quantity is 10, but only 5 are reserved across two warehouses (WH1: 3, WH2: 2)
             var buyerId = Guid.NewGuid();
@@ -122,51 +166,61 @@ namespace Zentric.Tests.BackgroundServices
             var inv1 = new Inventory(variantId, wh1, availableQuantity: 5, reservedQuantity: 3, damagedQuantity: 0);
             var inv2 = new Inventory(variantId, wh2, availableQuantity: 8, reservedQuantity: 2, damagedQuantity: 0);
 
-            _orderRepoMock
-                .Setup(r => r.GetExpiredOrdersAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<CustomerOrder> { order });
+            await _fixture.SeedExpiredOrderAsync(order, _clock.UtcNow, inv1, inv2);
 
-            _inventoryRepoMock
-                .Setup(r => r.GetByVariantIdAsync(variantId, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<Inventory> { inv1, inv2 });
+            var orderLog = new CheckoutTimeoutPostgresFixture.OrderRepoCallLog();
+            var inventoryLog = new CheckoutTimeoutPostgresFixture.InventoryRepoCallLog();
+            var uowLog = new CheckoutTimeoutPostgresFixture.UnitOfWorkCallLog();
 
-            var sp = CreateServiceProvider();
-            var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
+            using var sp = CreateServiceProvider(orderLog, inventoryLog, uowLog);
+            using var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
 
             var processed = await service.ProcessExpiredOrdersAsync(CancellationToken.None);
 
             Assert.Equal(1, processed);
-            Assert.Equal(OrderStatus.Cancelled, order.Status);
+
+            var reloadedOrder = await _fixture.ReloadOrderAsync(order.Id, buyerId);
+            var reloadedInv1 = await _fixture.ReloadInventoryAsync(inv1.Id);
+            var reloadedInv2 = await _fixture.ReloadInventoryAsync(inv2.Id);
+            Assert.NotNull(reloadedOrder);
+            Assert.NotNull(reloadedInv1);
+            Assert.NotNull(reloadedInv2);
+            Assert.Equal(OrderStatus.Cancelled, reloadedOrder.Status);
+            Assert.Equal(OrderCancellationCause.PaymentTimeout, reloadedOrder.CancellationCause);
 
             // inv1 had 3 reserved -> returned 3 -> reserved: 0, available: 8
-            Assert.Equal(0, inv1.ReservedQuantity);
-            Assert.Equal(8, inv1.AvailableQuantity);
+            Assert.Equal(0, reloadedInv1.ReservedQuantity);
+            Assert.Equal(8, reloadedInv1.AvailableQuantity);
 
             // inv2 had 2 reserved -> returned 2 -> reserved: 0, available: 10
-            Assert.Equal(0, inv2.ReservedQuantity);
-            Assert.Equal(10, inv2.AvailableQuantity);
+            Assert.Equal(0, reloadedInv2.ReservedQuantity);
+            Assert.Equal(10, reloadedInv2.AvailableQuantity);
 
-            _inventoryRepoMock.Verify(r => r.UpdateAsync(inv1, It.IsAny<CancellationToken>()), Times.Once);
-            _inventoryRepoMock.Verify(r => r.UpdateAsync(inv2, It.IsAny<CancellationToken>()), Times.Once);
-            _orderRepoMock.Verify(r => r.UpdateAsync(order, It.IsAny<CancellationToken>()), Times.Once);
-            _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+            Assert.Single(inventoryLog.UpdatedInventoryIds, id => id == inv1.Id);
+            Assert.Single(inventoryLog.UpdatedInventoryIds, id => id == inv2.Id);
+            Assert.Single(orderLog.UpdatedOrderIds, id => id == order.Id);
+            Assert.Equal(1, uowLog.SaveCount);
         }
 
         [Fact]
         public async Task ProcessExpiredOrders_MixedBatch_AllBoundaryOrdersProcessedIndependently()
         {
+            await _fixture.ResetAsync();
+
             var buyerId = Guid.NewGuid();
             var variant1 = Guid.NewGuid();
             var variant2 = Guid.NewGuid();
 
-            // Order 1: 0 items
+            // Order 1: Expired PendingPayment with 0 items
             var orderZero = new CustomerOrder(buyerId);
+            await _fixture.SeedExpiredOrderAsync(orderZero, _clock.UtcNow);
 
             // Order 2: No reservation in inventory
             var orderNoRes = new CustomerOrder(buyerId);
             orderNoRes.AddItem(variant1, Guid.NewGuid(), 2, new Money(10_000m, "COP"));
             orderNoRes.Checkout();
             var invNoRes = new Inventory(variant1, Guid.NewGuid(), availableQuantity: 5, reservedQuantity: 0, damagedQuantity: 0);
+            await _fixture.SeedExpiredOrderAsync(orderNoRes, _clock.UtcNow, invNoRes);
 
             // Order 3: Multi-warehouse partial reservation
             var orderPartial = new CustomerOrder(buyerId);
@@ -174,35 +228,52 @@ namespace Zentric.Tests.BackgroundServices
             orderPartial.Checkout();
             var invPartA = new Inventory(variant2, Guid.NewGuid(), availableQuantity: 2, reservedQuantity: 3, damagedQuantity: 0);
             var invPartB = new Inventory(variant2, Guid.NewGuid(), availableQuantity: 4, reservedQuantity: 1, damagedQuantity: 0);
+            await _fixture.SeedExpiredOrderAsync(orderPartial, _clock.UtcNow, invPartA, invPartB);
 
-            _orderRepoMock
-                .Setup(r => r.GetExpiredOrdersAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<CustomerOrder> { orderZero, orderNoRes, orderPartial });
-
-            _inventoryRepoMock
-                .Setup(r => r.GetByVariantIdAsync(variant1, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<Inventory> { invNoRes });
-
-            _inventoryRepoMock
-                .Setup(r => r.GetByVariantIdAsync(variant2, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<Inventory> { invPartA, invPartB });
-
-            var sp = CreateServiceProvider();
-            var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
+            var uowLog = new CheckoutTimeoutPostgresFixture.UnitOfWorkCallLog();
+            using var sp = CreateServiceProvider(uowLog: uowLog);
+            using var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
 
             var processed = await service.ProcessExpiredOrdersAsync(CancellationToken.None);
 
             Assert.Equal(3, processed);
-            Assert.Equal(OrderStatus.Cancelled, orderZero.Status);
-            Assert.Equal(OrderStatus.Cancelled, orderNoRes.Status);
-            Assert.Equal(OrderStatus.Cancelled, orderPartial.Status);
 
-            _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Exactly(3));
+            var reloadedZero = await _fixture.ReloadOrderAsync(orderZero.Id, buyerId);
+            var reloadedNoRes = await _fixture.ReloadOrderAsync(orderNoRes.Id, buyerId);
+            var reloadedPartial = await _fixture.ReloadOrderAsync(orderPartial.Id, buyerId);
+            var reloadedInvNoRes = await _fixture.ReloadInventoryAsync(invNoRes.Id);
+            var reloadedInvPartA = await _fixture.ReloadInventoryAsync(invPartA.Id);
+            var reloadedInvPartB = await _fixture.ReloadInventoryAsync(invPartB.Id);
+
+            Assert.NotNull(reloadedZero);
+            Assert.NotNull(reloadedNoRes);
+            Assert.NotNull(reloadedPartial);
+            Assert.NotNull(reloadedInvNoRes);
+            Assert.NotNull(reloadedInvPartA);
+            Assert.NotNull(reloadedInvPartB);
+
+            Assert.Equal(OrderStatus.Cancelled, reloadedZero.Status);
+            Assert.Equal(OrderCancellationCause.PaymentTimeout, reloadedZero.CancellationCause);
+            Assert.Equal(OrderStatus.Cancelled, reloadedNoRes.Status);
+            Assert.Equal(OrderCancellationCause.PaymentTimeout, reloadedNoRes.CancellationCause);
+            Assert.Equal(OrderStatus.Cancelled, reloadedPartial.Status);
+            Assert.Equal(OrderCancellationCause.PaymentTimeout, reloadedPartial.CancellationCause);
+
+            Assert.Equal(5, reloadedInvNoRes.AvailableQuantity);
+            Assert.Equal(0, reloadedInvNoRes.ReservedQuantity);
+            Assert.Equal(5, reloadedInvPartA.AvailableQuantity);
+            Assert.Equal(0, reloadedInvPartA.ReservedQuantity);
+            Assert.Equal(5, reloadedInvPartB.AvailableQuantity);
+            Assert.Equal(0, reloadedInvPartB.ReservedQuantity);
+
+            Assert.Equal(3, uowLog.SaveCount);
         }
 
         [Fact]
         public async Task ProcessExpiredOrders_MultiVariantOrder_MixedReservations_RestoresAvailableAndCancels()
         {
+            await _fixture.ResetAsync();
+
             // Order with 2 variants:
             // Variant 1 has full reservation in WH1
             // Variant 2 has no reservation
@@ -218,38 +289,41 @@ namespace Zentric.Tests.BackgroundServices
             var invVar1 = new Inventory(variant1, Guid.NewGuid(), availableQuantity: 0, reservedQuantity: 3, damagedQuantity: 0);
             var invVar2 = new Inventory(variant2, Guid.NewGuid(), availableQuantity: 5, reservedQuantity: 0, damagedQuantity: 0);
 
-            _orderRepoMock
-                .Setup(r => r.GetExpiredOrdersAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<CustomerOrder> { order });
+            await _fixture.SeedExpiredOrderAsync(order, _clock.UtcNow, invVar1, invVar2);
 
-            _inventoryRepoMock
-                .Setup(r => r.GetByVariantIdAsync(variant1, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<Inventory> { invVar1 });
+            var orderLog = new CheckoutTimeoutPostgresFixture.OrderRepoCallLog();
+            var inventoryLog = new CheckoutTimeoutPostgresFixture.InventoryRepoCallLog();
+            var uowLog = new CheckoutTimeoutPostgresFixture.UnitOfWorkCallLog();
 
-            _inventoryRepoMock
-                .Setup(r => r.GetByVariantIdAsync(variant2, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new List<Inventory> { invVar2 });
-
-            var sp = CreateServiceProvider();
-            var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
+            using var sp = CreateServiceProvider(orderLog, inventoryLog, uowLog);
+            using var service = new CheckoutTimeoutService(sp, _loggerMock.Object, _clock, _dispatcherMock.Object);
 
             var processed = await service.ProcessExpiredOrdersAsync(CancellationToken.None);
 
             Assert.Equal(1, processed);
-            Assert.Equal(OrderStatus.Cancelled, order.Status);
+
+            var reloadedOrder = await _fixture.ReloadOrderAsync(order.Id, buyerId);
+            var reloadedInvVar1 = await _fixture.ReloadInventoryAsync(invVar1.Id);
+            var reloadedInvVar2 = await _fixture.ReloadInventoryAsync(invVar2.Id);
+            Assert.NotNull(reloadedOrder);
+            Assert.NotNull(reloadedInvVar1);
+            Assert.NotNull(reloadedInvVar2);
+
+            Assert.Equal(OrderStatus.Cancelled, reloadedOrder.Status);
+            Assert.Equal(OrderCancellationCause.PaymentTimeout, reloadedOrder.CancellationCause);
 
             // invVar1: restored 3 -> available: 3, reserved: 0
-            Assert.Equal(3, invVar1.AvailableQuantity);
-            Assert.Equal(0, invVar1.ReservedQuantity);
-            _inventoryRepoMock.Verify(r => r.UpdateAsync(invVar1, It.IsAny<CancellationToken>()), Times.Once);
+            Assert.Equal(3, reloadedInvVar1.AvailableQuantity);
+            Assert.Equal(0, reloadedInvVar1.ReservedQuantity);
+            Assert.Single(inventoryLog.UpdatedInventoryIds, id => id == invVar1.Id);
 
             // invVar2: never touched
-            Assert.Equal(5, invVar2.AvailableQuantity);
-            Assert.Equal(0, invVar2.ReservedQuantity);
-            _inventoryRepoMock.Verify(r => r.UpdateAsync(invVar2, It.IsAny<CancellationToken>()), Times.Never);
+            Assert.Equal(5, reloadedInvVar2.AvailableQuantity);
+            Assert.Equal(0, reloadedInvVar2.ReservedQuantity);
+            Assert.DoesNotContain(invVar2.Id, inventoryLog.UpdatedInventoryIds);
 
-            _orderRepoMock.Verify(r => r.UpdateAsync(order, It.IsAny<CancellationToken>()), Times.Once);
-            _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+            Assert.Single(orderLog.UpdatedOrderIds, id => id == order.Id);
+            Assert.Equal(1, uowLog.SaveCount);
         }
     }
 }

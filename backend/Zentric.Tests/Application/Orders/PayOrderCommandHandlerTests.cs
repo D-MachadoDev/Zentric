@@ -28,7 +28,7 @@ namespace Zentric.Tests.Application.Orders
     /// Pasarela que aprueba siempre. El cobro ocurre antes de marcar el
     /// pedido como pagado, asi que los tests del handler necesitan una pasarela.
     /// </summary>
-    public sealed class ApprovingPaymentGateway : IPaymentGatewayService
+    public sealed class ApprovingPaymentGateway : ISimulatedPaymentGateway
     {
         public List<Money> ChargedAmounts { get; } = new();
 
@@ -41,7 +41,7 @@ namespace Zentric.Tests.Application.Orders
     }
 
     /// <summary>Pasarela que rechaza siempre, para probar el rechazo como resultado de negocio.</summary>
-    public sealed class DecliningPaymentGateway : IPaymentGatewayService
+    public sealed class DecliningPaymentGateway : ISimulatedPaymentGateway
     {
         public Task<PaymentResult> ChargeAsync(
             Guid orderId, Money amount, CancellationToken cancellationToken = default)
@@ -181,8 +181,35 @@ namespace Zentric.Tests.Application.Orders
         }
     }
 
+    public sealed class FakePaymentTransaction : IPaymentTransaction, IPaymentTransactionScope
+    {
+        public Task<IPaymentTransactionScope> LockOrderAsync(Guid orderId, Guid buyerId, string? key, CancellationToken cancellationToken) => Task.FromResult<IPaymentTransactionScope>(this);
+        public PaymentReplay Replay => PaymentReplay.None;
+        public Task SaveSuccessAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public int CommitCount { get; private set; }
+        public Task CommitAsync(CancellationToken cancellationToken) { CommitCount++; return Task.CompletedTask; }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
     public class PayOrderCommandHandlerTests
     {
+        [Fact]
+        public async Task Handle_UnmarkedGateway_DoesNotCharge()
+        {
+            var gateway = new Moq.Mock<IPaymentGatewayService>();
+            var repo = new FakeCustomerOrderRepositoryForPay();
+            var buyerId = Guid.NewGuid();
+            var order = new CustomerOrder(buyerId);
+            order.AddItem(Guid.NewGuid(), Guid.NewGuid(), 1, new Money(50m, "COP"));
+            order.Checkout();
+            await repo.AddAsync(order);
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(), new FakeMediatorForPay(), repo,
+                new FakeUnitOfWork(), gateway.Object, new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
+            var result = await handler.Handle(new PayOrderCommand(order.Id, buyerId), CancellationToken.None);
+            Assert.True(result.IsFailure);
+            gateway.Verify(x => x.ChargeAsync(Moq.It.IsAny<Guid>(), Moq.It.IsAny<Money>(), Moq.It.IsAny<CancellationToken>()), Moq.Times.Never);
+        }
+
         [Fact]
         public async Task Handle_PersistsThePaymentReceipt_WhenApproved()
         {
@@ -190,7 +217,7 @@ namespace Zentric.Tests.Application.Orders
             // comprobante no hay forma de saber que se cobro ni por cuanto.
             var repo = new FakeCustomerOrderRepositoryForPay();
             var receipts = new FakePaymentReceiptRepository();
-            var handler = new PayOrderCommandHandler(
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(),
                 new FakeMediatorForPay(), repo, new FakeUnitOfWork(), new ApprovingPaymentGateway(), receipts, new FakeProductRepositoryForPay());
 
             var buyerId = Guid.NewGuid();
@@ -214,7 +241,7 @@ namespace Zentric.Tests.Application.Orders
             // Aunque se rechace, queda constancia del intento de cobro.
             var repo = new FakeCustomerOrderRepositoryForPay();
             var receipts = new FakePaymentReceiptRepository();
-            var handler = new PayOrderCommandHandler(
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(),
                 new FakeMediatorForPay(), repo, new FakeUnitOfWork(), new DecliningPaymentGateway(), receipts, new FakeProductRepositoryForPay());
 
             var buyerId = Guid.NewGuid();
@@ -236,7 +263,7 @@ namespace Zentric.Tests.Application.Orders
             // y el pedido NO debe quedar pagado (seria un pedido cobrado sin cobrar).
             var repo = new FakeCustomerOrderRepositoryForPay();
             var uow = new FakeUnitOfWork();
-            var handler = new PayOrderCommandHandler(new FakeMediatorForPay(), repo, uow, new DecliningPaymentGateway(), new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(), new FakeMediatorForPay(), repo, uow, new DecliningPaymentGateway(), new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
 
             var buyerId = Guid.NewGuid();
             var order = new CustomerOrder(buyerId);
@@ -257,7 +284,7 @@ namespace Zentric.Tests.Application.Orders
             // El importe cobrado debe ser el total del pedido, no una unidad ni un cero.
             var repo = new FakeCustomerOrderRepositoryForPay();
             var gateway = new ApprovingPaymentGateway();
-            var handler = new PayOrderCommandHandler(new FakeMediatorForPay(), repo, new FakeUnitOfWork(), gateway, new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(), new FakeMediatorForPay(), repo, new FakeUnitOfWork(), gateway, new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
 
             var buyerId = Guid.NewGuid();
             var order = new CustomerOrder(buyerId);
@@ -276,7 +303,7 @@ namespace Zentric.Tests.Application.Orders
         {
             var repo = new FakeCustomerOrderRepositoryForPay();
             var uow = new FakeUnitOfWork();
-            var handler = new PayOrderCommandHandler(new FakeMediatorForPay(), repo, uow, new ApprovingPaymentGateway(), new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(), new FakeMediatorForPay(), repo, uow, new ApprovingPaymentGateway(), new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
 
             var buyerId = Guid.NewGuid();
             var order = new CustomerOrder(buyerId);
@@ -297,7 +324,7 @@ namespace Zentric.Tests.Application.Orders
         {
             var repo = new FakeCustomerOrderRepositoryForPay();
             var uow = new FakeUnitOfWork();
-            var handler = new PayOrderCommandHandler(new FakeMediatorForPay(), repo, uow, new ApprovingPaymentGateway(), new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(), new FakeMediatorForPay(), repo, uow, new ApprovingPaymentGateway(), new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
 
             var command = new PayOrderCommand(Guid.NewGuid(), Guid.NewGuid());
             var result = await handler.Handle(command, CancellationToken.None);
@@ -316,7 +343,7 @@ namespace Zentric.Tests.Application.Orders
             var repo = new FakeCustomerOrderRepositoryForPay();
             var uow = new FakeUnitOfWork();
             var gateway = new ApprovingPaymentGateway();
-            var handler = new PayOrderCommandHandler(new FakeMediatorForPay(), repo, uow, gateway, new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(), new FakeMediatorForPay(), repo, uow, gateway, new FakePaymentReceiptRepository(), new FakeProductRepositoryForPay());
 
             var ownerId = Guid.NewGuid();
             var order = new CustomerOrder(ownerId);
@@ -338,7 +365,7 @@ namespace Zentric.Tests.Application.Orders
         {
             var repo = new FakeCustomerOrderRepositoryForPay();
             var emailSender = new Moq.Mock<Zentric.Domain.Users.Ports.IEmailSender>();
-            var handler = new PayOrderCommandHandler(
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(),
                 new FakeMediatorForPay(),
                 repo,
                 new FakeUnitOfWork(),
@@ -367,7 +394,7 @@ namespace Zentric.Tests.Application.Orders
                 Moq.Times.Once);
         }
 
-        private sealed class NullReasonDecliningGateway : IPaymentGatewayService
+        private sealed class NullReasonDecliningGateway : ISimulatedPaymentGateway
         {
             public Task<PaymentResult> ChargeAsync(
                 Guid orderId, Money amount, CancellationToken cancellationToken = default)
@@ -402,7 +429,7 @@ namespace Zentric.Tests.Application.Orders
             var repo = new FakeCustomerOrderRepositoryForPay();
             var receipts = new FakePaymentReceiptRepository();
             var uow = new FakeUnitOfWork();
-            var handler = new PayOrderCommandHandler(
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(),
                 new FakeMediatorForPay(), repo, uow, new NullReasonDecliningGateway(), receipts, new FakeProductRepositoryForPay());
 
             var buyerId = Guid.NewGuid();
@@ -424,17 +451,17 @@ namespace Zentric.Tests.Application.Orders
 
         /// <summary>
         /// Objetivo: Validar que si el pedido no está en estado PendingPayment (ej. Cart),
-        /// la excepción de dominio InvalidOperationException en MarkAsPaid se captura como Result.Failure.
+        /// el pago se rechaza antes de llamar a la pasarela.
         /// Entradas: Pedido en estado Cart y pasarela aprobadora.
-        /// Aserciones: Result.IsFailure con ErrorKind.Validation y sin guardar cambios de pago exitoso.
+        /// Aserciones: conflicto y sin guardar cambios de pago exitoso.
         /// </summary>
-        [Fact(DisplayName = "2. Pago sobre pedido en estado Cart captura InvalidOperationException como Failure")]
+        [Fact(DisplayName = "Payment for a cart returns conflict")]
         public async Task Handle_OrderInCartState_CatchesInvalidOperationAsFailure()
         {
             var repo = new FakeCustomerOrderRepositoryForPay();
             var receipts = new FakePaymentReceiptRepository();
             var uow = new FakeUnitOfWork();
-            var handler = new PayOrderCommandHandler(
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(),
                 new FakeMediatorForPay(), repo, uow, new ApprovingPaymentGateway(), receipts, new FakeProductRepositoryForPay());
 
             var buyerId = Guid.NewGuid();
@@ -445,8 +472,8 @@ namespace Zentric.Tests.Application.Orders
             var result = await handler.Handle(new PayOrderCommand(order.Id, buyerId), CancellationToken.None);
 
             Assert.True(result.IsFailure);
-            Assert.Equal(ErrorKind.Validation, result.ErrorKind);
-            Assert.Contains("PendingPayment", result.Error);
+            Assert.Equal(ErrorKind.Conflict, result.ErrorKind);
+            Assert.Contains("pending payment", result.Error);
             Assert.False(uow.SaveChangesCalled);
         }
 
@@ -462,7 +489,8 @@ namespace Zentric.Tests.Application.Orders
             var repo = new FakeCustomerOrderRepositoryForPay();
             var receipts = new FakePaymentReceiptRepository();
             var emailSender = new Moq.Mock<Zentric.Domain.Users.Ports.IEmailSender>();
-            var handler = new PayOrderCommandHandler(
+            var transaction = new FakePaymentTransaction();
+            var handler = new PayOrderCommandHandler(transaction,
                 new FailingInvoiceMediator(),
                 repo,
                 new FakeUnitOfWork(),
@@ -481,7 +509,8 @@ namespace Zentric.Tests.Application.Orders
 
             Assert.True(result.IsFailure);
             Assert.Equal(ErrorKind.Validation, result.ErrorKind);
-            Assert.Equal("Payment processed but invoice generation failed: tax service unavailable", result.Error);
+            Assert.Equal(0, transaction.CommitCount);
+            Assert.Equal("Invoice generation failed; simulated payment was not committed: tax service unavailable", result.Error);
             Assert.Equal(OrderStatus.Paid, order.Status);
             emailSender.Verify(
                 s => s.SendInvoiceEmailAsync(
@@ -532,7 +561,7 @@ namespace Zentric.Tests.Application.Orders
 
             var emailSender = new Moq.Mock<Zentric.Domain.Users.Ports.IEmailSender>();
 
-            var handler = new PayOrderCommandHandler(
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(),
                 new FakeMediatorForPay(),
                 repo,
                 new FakeUnitOfWork(),
@@ -614,7 +643,7 @@ namespace Zentric.Tests.Application.Orders
             order.Checkout();
             await repo.AddAsync(order);
 
-            var handler = new PayOrderCommandHandler(
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(),
                 new FakeMediatorForPay(),
                 repo,
                 new FakeUnitOfWork(),
@@ -685,7 +714,7 @@ namespace Zentric.Tests.Application.Orders
             order.Checkout();
             await repo.AddAsync(order);
 
-            var handler = new PayOrderCommandHandler(
+            var handler = new PayOrderCommandHandler(new FakePaymentTransaction(),
                 new FakeMediatorForPay(),
                 repo,
                 new FakeUnitOfWork(),

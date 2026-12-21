@@ -29,6 +29,46 @@ describe('HttpClient — transporte, autenticación, reintentos y endpoints', ()
     return { client, session, calls };
   }
 
+  it('reuses one payment idempotency key after a lost response, scoped to its order', async () => {
+    let attempts = 0;
+    const { client, calls } = createTestClient(() => {
+      attempts += 1;
+      if (attempts === 1) throw new TypeError('Response lost after commit');
+      return new Response(null, { status: 200 });
+    });
+
+    await expect(client.payOrder('order-a')).rejects.toThrow(
+      'No se pudo contactar con el servidor.',
+    );
+    await client.payOrder('order-a');
+    await client.payOrder('order-b');
+
+    const keys = calls.map(({ init }) =>
+      new Headers(init.headers).get('Idempotency-Key'),
+    );
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[0]);
+    expect(calls).toHaveLength(3);
+  });
+
+  it('does not turn a real payment conflict into a success or resend it', async () => {
+    const { client, calls } = createTestClient(
+      () =>
+        new Response(
+          JSON.stringify({ title: 'Conflict', detail: 'Order is not pending payment.' }),
+          {
+            status: 409,
+            headers: { 'Content-Type': 'application/problem+json' },
+          },
+        ),
+    );
+
+    await expect(client.payOrder('order-a')).rejects.toThrow(ProblemDetailsError);
+    expect(calls).toHaveLength(1);
+    expect(new Headers(calls[0]!.init.headers).get('Idempotency-Key')).toBeTruthy();
+  });
+
   it('inyecta cabecera Bearer token y elimina cabeceras forjables', async () => {
     const { client, calls } = createTestClient(
       () => new Response(JSON.stringify([]), { status: 200 }),

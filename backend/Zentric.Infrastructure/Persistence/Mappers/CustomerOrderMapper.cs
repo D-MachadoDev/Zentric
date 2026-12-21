@@ -21,6 +21,8 @@ namespace Zentric.Infrastructure.Persistence.Mappers
             typeof(CustomerOrder).GetProperty("CreatedAt")?.SetValue(order, dbModel.CreatedAt);
             typeof(CustomerOrder).GetProperty("UpdatedAt")?.SetValue(order, dbModel.UpdatedAt);
             typeof(CustomerOrder).GetProperty("CheckoutStartedAt")?.SetValue(order, dbModel.CheckoutStartedAt);
+            typeof(CustomerOrder).GetProperty("CancellationCause")?.SetValue(order, dbModel.CancellationCause.HasValue ? (Zentric.Domain.Orders.Enums.OrderCancellationCause?)dbModel.CancellationCause.Value : null);
+            typeof(CustomerOrder).GetProperty("CancellationReason")?.SetValue(order, dbModel.CancellationReason);
 
             var itemsField = typeof(CustomerOrder).GetField("_items", BindingFlags.NonPublic | BindingFlags.Instance);
             var itemsList = new System.Collections.Generic.List<OrderItem>();
@@ -74,7 +76,9 @@ namespace Zentric.Infrastructure.Persistence.Mappers
                 Status = domain.Status,
                 CreatedAt = domain.CreatedAt,
                 UpdatedAt = domain.UpdatedAt,
-                CheckoutStartedAt = domain.CheckoutStartedAt
+                CheckoutStartedAt = domain.CheckoutStartedAt,
+                CancellationCause = (int?)domain.CancellationCause,
+                CancellationReason = domain.CancellationReason
             };
 
             foreach (var item in domain.Items)

@@ -23,6 +23,7 @@ namespace Zentric.Application.Orders.Commands
         private readonly InventoryReservationService _inventoryReservationService;
         private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IPaymentTransaction _paymentTransaction;
 
         public CheckoutOrderCommandHandler(
             ICustomerOrderRepository orderRepository,
@@ -30,7 +31,8 @@ namespace Zentric.Application.Orders.Commands
             IFulfillmentOrderRepository fulfillmentOrderRepository,
             InventoryReservationService inventoryReservationService,
             IUserRepository userRepository,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            IPaymentTransaction paymentTransaction)
         {
             _orderRepository = orderRepository;
             _productRepository = productRepository;
@@ -38,17 +40,28 @@ namespace Zentric.Application.Orders.Commands
             _inventoryReservationService = inventoryReservationService;
             _userRepository = userRepository;
             _unitOfWork = unitOfWork;
+            _paymentTransaction = paymentTransaction;
         }
 
         public async Task<Result<bool>> Handle(CheckoutOrderCommand request, CancellationToken cancellationToken)
         {
-            // El carrito se carga con el filtro por comprador; el de otro
-            // comprador se trata igual que uno inexistente.
+            await using var transaction = await _paymentTransaction.LockOrderAsync(
+                request.OrderId, request.BuyerId, null, cancellationToken);
+
+            // El carrito se carga con el filtro por comprador tras adquirir FOR UPDATE;
+            // el de otro comprador se trata igual que uno inexistente.
             var order = await _orderRepository.GetByIdForBuyerAsync(
                 request.OrderId, request.BuyerId, cancellationToken);
             if (order == null)
             {
                 return Result<bool>.NotFound($"Order with ID {request.OrderId} not found.");
+            }
+
+            var buyerUser = await _userRepository.GetByIdAsync(request.BuyerId);
+            if (buyerUser is not null && string.IsNullOrWhiteSpace(buyerUser.IdentityDocument))
+            {
+                return Result<bool>.Failure(
+                    "Debes completar tu documento de identidad en tu perfil antes de finalizar la compra.");
             }
 
             try
@@ -130,6 +143,7 @@ namespace Zentric.Application.Orders.Commands
 
                 await _orderRepository.UpdateAsync(order, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
 
                 return Result<bool>.Success(true);
             }

@@ -20,10 +20,11 @@ namespace Zentric.Application.Orders.Commands
     /// viaja para que el handler cargue el pedido con el filtro por comprador:
     /// nadie paga un pedido ajeno.
     /// </summary>
-    public record PayOrderCommand(Guid OrderId, Guid BuyerId) : IRequest<Result<bool>>;
+    public record PayOrderCommand(Guid OrderId, Guid BuyerId, string? IdempotencyKey = null) : IRequest<Result<bool>>;
 
     public class PayOrderCommandHandler : IRequestHandler<PayOrderCommand, Result<bool>>
     {
+        private readonly IPaymentTransaction _paymentTransaction;
         private readonly IMediator _mediator;
         private readonly ICustomerOrderRepository _orderRepository;
         private readonly IUnitOfWork _unitOfWork;
@@ -36,6 +37,7 @@ namespace Zentric.Application.Orders.Commands
         private readonly ILogger<PayOrderCommandHandler>? _logger;
 
         public PayOrderCommandHandler(
+            IPaymentTransaction paymentTransaction,
             IMediator mediator,
             ICustomerOrderRepository orderRepository,
             IUnitOfWork unitOfWork,
@@ -47,6 +49,7 @@ namespace Zentric.Application.Orders.Commands
             IConfiguration? configuration = null,
             ILogger<PayOrderCommandHandler>? logger = null)
         {
+            _paymentTransaction = paymentTransaction;
             _mediator = mediator;
             _orderRepository = orderRepository;
             _unitOfWork = unitOfWork;
@@ -61,6 +64,11 @@ namespace Zentric.Application.Orders.Commands
 
         public async Task<Result<bool>> Handle(PayOrderCommand request, CancellationToken cancellationToken)
         {
+            await using var paymentTransaction = await _paymentTransaction.LockOrderAsync(request.OrderId, request.BuyerId, request.IdempotencyKey, cancellationToken);
+
+            if (paymentTransaction.Replay == PaymentReplay.Success) return Result<bool>.Success(true);
+            if (paymentTransaction.Replay == PaymentReplay.Conflict) return Result<bool>.Conflict("The idempotency key cannot be used for this payment.");
+
             // El pedido se carga con el filtro por comprador; el de otro
             // comprador se trata igual que uno inexistente.
             var order = await _orderRepository.GetByIdForBuyerAsync(
@@ -70,11 +78,21 @@ namespace Zentric.Application.Orders.Commands
                 return Result<bool>.NotFound($"Order with ID {request.OrderId} not found.");
             }
 
+            if (order.Status != Zentric.Domain.Orders.Enums.OrderStatus.PendingPayment)
+            {
+                return Result<bool>.Conflict("Order is not pending payment.");
+            }
+
             // Primero se cobra, y solo si la pasarela aprueba se marca el
             // pedido como pagado. El inverso (marcar pagado y cobrar despues)
             // dejaria pedidos pagados sin Cobro, que es el fallo que la pasarela
             // existe para evitar. Un rechazo es un resultado previsto, no una
             // excepcion: se devuelve como Result.Failure.
+            if (_paymentGateway is not ISimulatedPaymentGateway)
+            {
+                return Result<bool>.Failure("Only simulated payments are supported.");
+            }
+
             var charge = await _paymentGateway.ChargeAsync(order.Id, order.TotalAmount, cancellationToken);
 
             // El comprobante (invariante 9) se emite siempre, incluso si la pasarela
@@ -86,6 +104,8 @@ namespace Zentric.Application.Orders.Commands
                 receipt.Decline();
                 await _receiptRepository.AddAsync(receipt, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
+                await paymentTransaction.CommitAsync(cancellationToken);
+                await paymentTransaction.DisposeAsync();
 
                 return Result<bool>.Failure(
                     $"Payment was declined for order {order.Id}." +
@@ -121,7 +141,6 @@ namespace Zentric.Application.Orders.Commands
                 await _receiptRepository.AddAsync(receipt, cancellationToken);
                 await _orderRepository.UpdateAsync(order, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
-
                 // Auto-generate invoices after successful payment (ACID: within same transaction context)
                 var generateResult = await _mediator.Send(
                     new GenerateInvoicesCommand(order.Id),
@@ -129,14 +148,13 @@ namespace Zentric.Application.Orders.Commands
 
                 if (generateResult.IsFailure)
                 {
-                    // If invoice generation fails, we should ideally roll back the payment
-                    // to maintain ACID consistency (payment recorded but invoice not generated).
-                    // For now, return failure but the payment is already recorded;
-                    // a future enhancement would add a compensation command to void the payment.
-                    // TODO: Implement compensation mechanism to roll back payment if invoice fails.
                     return Result<bool>.Failure(
-                        $"Payment processed but invoice generation failed: {generateResult.Error}");
+                        $"Invoice generation failed; simulated payment was not committed: {generateResult.Error}");
                 }
+
+                await paymentTransaction.SaveSuccessAsync(cancellationToken);
+                await paymentTransaction.CommitAsync(cancellationToken);
+                await paymentTransaction.DisposeAsync();
 
                 // Enviar la factura por correo al comprador: no fatal. El pago y
                 // las facturas ya quedaron registrados, así que un fallo aquí no

@@ -165,6 +165,7 @@ builder.Services.AddHealthChecks()
     .AddDbContextCheck<ZentricDbContext>(name: "database", tags: ReadyHealthCheckTags);
 
 builder.Services.AddScoped<Zentric.Application.Common.Ports.IUnitOfWork, Zentric.Infrastructure.Persistence.UnitOfWork>();
+builder.Services.AddScoped<Zentric.Application.Common.Ports.IPaymentTransaction, Zentric.Infrastructure.Persistence.PaymentTransaction>();
 builder.Services.AddScoped<Zentric.Infrastructure.Persistence.IDomainEventDispatcher, Zentric.Infrastructure.Persistence.DomainEventDispatcher>();
 builder.Services.AddScoped<Zentric.Domain.Users.Ports.IUserRepository, UserRepository>();
 builder.Services.AddScoped<Zentric.Domain.Users.Ports.ISellerProfileRepository, SellerProfileRepository>();

@@ -45,6 +45,9 @@ namespace Zentric.Tests.Inventories
 
             public Task UpdateAsync(Inventory inventory, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
+            /// <summary>El fake no comparte filas entre transacciones; el bloqueo previo es un no-op.</summary>
+            public Task LockByVariantIdsAsync(IReadOnlyCollection<Guid> variantIds, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
             public Task<Inventory> LoadWithHistoryAsync(Guid id, CancellationToken cancellationToken = default)
                 => Task.FromResult(_inventories.First(i => i.Id == id));
 

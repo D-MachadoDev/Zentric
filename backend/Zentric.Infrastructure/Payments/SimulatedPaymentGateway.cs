@@ -17,7 +17,7 @@ namespace Zentric.Infrastructure.Payments
     /// Para conectar una pasarela real basta con registrar otro adaptador de este
     /// mismo puerto en el Composition Root; Dominio y casos de uso no cambian.
     /// </summary>
-    public sealed class SimulatedPaymentGateway : IPaymentGatewayService
+    public sealed class SimulatedPaymentGateway : ISimulatedPaymentGateway
     {
         public Task<PaymentResult> ChargeAsync(
             Guid orderId,

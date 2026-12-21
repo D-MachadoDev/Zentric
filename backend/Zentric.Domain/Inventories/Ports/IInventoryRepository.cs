@@ -31,6 +31,10 @@ namespace Zentric.Domain.Inventories.Ports
         Task<Inventory?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
         Task<Inventory?> GetByVariantAndWarehouseAsync(Guid variantId, Guid warehouseId, CancellationToken cancellationToken = default);
         Task<IEnumerable<Inventory>> GetByVariantIdAsync(Guid variantId, CancellationToken cancellationToken = default);
+
+        /// <summary>Locks shared inventory rows in stable Id order for the surrounding transaction before reservation release.</summary>
+        Task LockByVariantIdsAsync(IReadOnlyCollection<Guid> variantIds, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException("Inventory release requires a row-locking repository.");
         Task<int> GetTotalAvailableStockAsync(Guid variantId, CancellationToken cancellationToken = default);
 
         /// <summary>

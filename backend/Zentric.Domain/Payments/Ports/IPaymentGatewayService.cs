@@ -20,6 +20,8 @@ namespace Zentric.Domain.Payments.Ports
             CancellationToken cancellationToken = default);
     }
 
+    public interface ISimulatedPaymentGateway : IPaymentGatewayService { }
+
     /// <summary>
     /// Resultado de una solicitud de cobro. Un rechazo comercial se representa
     /// con <c>Approved = false</c>, no con una excepcion: el rechazo es un

@@ -21,6 +21,15 @@ namespace Zentric.Api.Security
 
         public async Task InvokeAsync(HttpContext context, ZentricDbContext db)
         {
+            // Los endpoints que aplican su propia idempotencia (p. ej. pagos con hash por
+            // comprador) no pueden leer ni escribir la caché genérica: una respuesta guardada
+            // por clave sola se reproduciría antes de validar comprador, pedido y operación.
+            if (context.GetEndpoint()?.Metadata.GetMetadata<SkipIdempotencyCacheAttribute>() is not null)
+            {
+                await _next(context);
+                return;
+            }
+
             // Only applies to POST/PATCH with an idempotency key header.
             var key = context.Request.Headers["Idempotency-Key"].FirstOrDefault();
             if (string.IsNullOrWhiteSpace(key) ||
@@ -28,6 +37,12 @@ namespace Zentric.Api.Security
                  !HttpMethods.IsPatch(context.Request.Method)))
             {
                 await _next(context);
+                return;
+            }
+
+            if (key.StartsWith("payment:v1:", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
                 return;
             }
 
@@ -39,6 +54,11 @@ namespace Zentric.Api.Security
 
             if (existing != null)
             {
+                if (existing.RequestMethod == "PAYMENT-V1")
+                {
+                    context.Response.StatusCode = StatusCodes.Status409Conflict;
+                    return;
+                }
                 if (existing.ExpiresAt > now)
                 {
                     await WriteCachedResponseAsync(context, existing);

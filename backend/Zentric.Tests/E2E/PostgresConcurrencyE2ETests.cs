@@ -319,6 +319,393 @@ namespace Zentric.Tests.E2E
             }
         }
 
+        /// <summary>
+        /// Objetivo: Verificar que dos pagos concurrentes POST /api/orders/{orderId}/pay con la misma cabecera Idempotency-Key
+        /// devuelven ambos 200 OK (sin 409 ni 500), con exactamente 1 recibo aprobado y estado Paid en PostgreSQL.
+        /// Entradas: Un comprador con pedido en PendingPayment y 2 peticiones simultáneas detrás de una barrera TaskCompletionSource.
+        /// Aserciones: Ambas respuestas 200 OK, 1 PaymentReceipt Approved, OrderStatus.Paid y 1 clave en IdempotencyKeys para la cabecera enviada.
+        /// </summary>
+        [Fact(DisplayName = "5. Carrera concurrente de Pay con misma Idempotency-Key: ambas devuelven 200 OK, 1 recibo aprobado y pedido Paid")]
+        public async Task ConcurrentPayOrder_SameIdempotencyKey_BothReturn200SingleApprovedReceiptAndOrderPaid()
+        {
+            await _factory.Actors.EnsureSeededAsync();
+
+            var (sellerClient, _) = await CreateFreshUserClientAsync("Seller", "Vendedor Pay Idem");
+            using (sellerClient)
+            {
+                var sku = $"PAYIDEM-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
+                using var prodResponse = await sellerClient.PostAsJsonAsync("/api/Catalog/products", new
+                {
+                    name = "Producto Pago Idempotente E2E",
+                    description = "Prueba de concurrencia HTTP de pago con misma Idempotency-Key",
+                    priceAmount = 50_000m,
+                    priceCurrency = "COP",
+                    type = "Physical",
+                    variants = new[]
+                    {
+                        new { sku, attributes = new[] { new { name = "Color", value = "Azul" } } },
+                    },
+                });
+                prodResponse.EnsureSuccessStatusCode();
+
+                Guid productId;
+                using (var doc = JsonDocument.Parse(await prodResponse.Content.ReadAsStringAsync()))
+                {
+                    productId = doc.RootElement.GetProperty("productId").GetGuid();
+                }
+
+                using var readProdResponse = await sellerClient.GetAsync($"/api/Catalog/products/{productId}");
+                readProdResponse.EnsureSuccessStatusCode();
+                Guid variantId;
+                Guid sellerId;
+                using (var doc = JsonDocument.Parse(await readProdResponse.Content.ReadAsStringAsync()))
+                {
+                    sellerId = doc.RootElement.GetProperty("vendorId").GetGuid();
+                    variantId = doc.RootElement.GetProperty("variants")[0].GetProperty("id").GetGuid();
+                }
+
+                using var adminClient = _factory.Actors.ClientFor("Admin");
+                using var whResponse = await adminClient.PostAsJsonAsync("/api/warehouses", new
+                {
+                    name = $"Bodega PayIdem {Guid.NewGuid():N}"[..24],
+                    location = "Bogota",
+                    capacity = 50,
+                    type = "Vendor",
+                    vendorId = sellerId,
+                });
+                whResponse.EnsureSuccessStatusCode();
+                var warehouseId = Guid.Parse((await whResponse.Content.ReadAsStringAsync()).Trim('"'));
+
+                using var stockResponse = await sellerClient.PostAsJsonAsync("/api/Inventories/stock", new
+                {
+                    variantId,
+                    warehouseId,
+                    quantity = 5,
+                });
+                stockResponse.EnsureSuccessStatusCode();
+
+                var (buyerClient, buyerId) = await CreateFreshUserClientAsync("Buyer", "Comprador Pay Idem");
+                using (buyerClient)
+                {
+                    var orderId = await CreateCartWithItemAsync(buyerClient, variantId, 1);
+
+                    using var checkoutResponse = await buyerClient.PostAsync($"/api/orders/{orderId}/checkout", content: null);
+                    checkoutResponse.EnsureSuccessStatusCode();
+
+                    var idempotencyKey = $"pay-idem-race-{Guid.NewGuid():N}";
+                    var barrier = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+                    var tasks = Enumerable.Range(0, 2).Select(async _ =>
+                    {
+                        using var perCallClient = _factory.CreateClient();
+                        perCallClient.DefaultRequestHeaders.Authorization = buyerClient.DefaultRequestHeaders.Authorization;
+                        perCallClient.DefaultRequestHeaders.Add("Idempotency-Key", idempotencyKey);
+
+                        await barrier.Task;
+                        using var response = await perCallClient.PostAsync($"/api/orders/{orderId}/pay", content: null);
+                        var body = await response.Content.ReadAsStringAsync();
+                        return (response.StatusCode, body);
+                    }).ToArray();
+
+                    barrier.SetResult();
+                    var results = await Task.WhenAll(tasks);
+
+                    Assert.All(results, r =>
+                        Assert.True(r.StatusCode == HttpStatusCode.OK,
+                            $"Se esperaba 200 OK en pago concurrente idempotente, pero respondió {(int)r.StatusCode}: {r.body}"));
+
+                    using var scope = _factory.Services.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<ZentricDbContext>();
+                    var order = await db.CustomerOrders.AsNoTracking().SingleAsync(o => o.Id == orderId && o.BuyerId == buyerId);
+                    Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.Paid, order.Status);
+
+                    var receipts = await db.PaymentReceipts.AsNoTracking().Where(r => r.OrderId == orderId).ToListAsync();
+                    var receipt = Assert.Single(receipts);
+                    Assert.Equal(Zentric.Domain.Payments.Enums.PaymentStatus.Approved, receipt.Status);
+
+                    var rawKeys = await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == idempotencyKey);
+                    Assert.Equal(0, rawKeys);
+
+                    var paymentKey = Assert.Single(await db.IdempotencyKeys.AsNoTracking()
+                        .Where(k => k.Key == PaymentKey(buyerId, idempotencyKey))
+                        .ToListAsync());
+                    Assert.Equal("PAYMENT-V1", paymentKey.RequestMethod);
+                    Assert.Equal(orderId.ToString("N"), paymentKey.RequestPath);
+                    Assert.Equal(200, paymentKey.ResponseStatusCode);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar que un reintento secuencial del mismo comprador y pedido reproduce el 200 con un solo recibo,
+        /// mientras la misma clave usada en otro pedido del mismo comprador devuelve 409 Conflict sin cobrar.
+        /// Entradas: Comprador con dos pedidos en PendingPayment pagados con la misma Idempotency-Key.
+        /// Aserciones: Reintento 200 con 1 recibo aprobado; otro pedido 409; 0 filas con clave cruda y 1 fila con hash payment:v1.
+        /// </summary>
+        [Fact(DisplayName = "6. Pay con Idempotency-Key: reintento secuencial autorizado hace replay y la misma clave en otro pedido da 409")]
+        public async Task PayOrder_SequentialRetryReplaysAndOtherOrderWithSameKeyConflicts()
+        {
+            await _factory.Actors.EnsureSeededAsync();
+            var variantId = await CreateSellerProductWithStockAsync("Vendedor Pay Replay", stock: 5);
+
+            var (buyerClient, buyerId) = await CreateFreshUserClientAsync("Buyer", "Comprador Pay Replay");
+            using (buyerClient)
+            {
+                var orderId = await CreateCartWithItemAsync(buyerClient, variantId, 1);
+                using (var checkoutResponse = await buyerClient.PostAsync($"/api/orders/{orderId}/checkout", content: null))
+                    checkoutResponse.EnsureSuccessStatusCode();
+
+                var key = $"pay-replay-{Guid.NewGuid():N}";
+                Assert.Equal(HttpStatusCode.OK, await PayWithKeyAsync(buyerClient, orderId, key));
+                Assert.Equal(HttpStatusCode.OK, await PayWithKeyAsync(buyerClient, orderId, key));
+
+                var otherOrderId = await CreateCartWithItemAsync(buyerClient, variantId, 1);
+                using (var otherCheckout = await buyerClient.PostAsync($"/api/orders/{otherOrderId}/checkout", content: null))
+                    otherCheckout.EnsureSuccessStatusCode();
+                Assert.Equal(HttpStatusCode.Conflict, await PayWithKeyAsync(buyerClient, otherOrderId, key));
+
+                using var scope = _factory.Services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<ZentricDbContext>();
+                Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.Paid, (await db.CustomerOrders.AsNoTracking().SingleAsync(o => o.Id == orderId)).Status);
+                Assert.Equal(1, await db.PaymentReceipts.AsNoTracking().CountAsync(r => r.OrderId == orderId && r.Status == Zentric.Domain.Payments.Enums.PaymentStatus.Approved));
+                Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.PendingPayment, (await db.CustomerOrders.AsNoTracking().SingleAsync(o => o.Id == otherOrderId)).Status);
+                Assert.Equal(0, await db.PaymentReceipts.AsNoTracking().CountAsync(r => r.OrderId == otherOrderId));
+                Assert.Equal(0, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == key));
+                Assert.Equal(1, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == PaymentKey(buyerId, key)));
+            }
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar que la misma Idempotency-Key entre compradores distintos no comparte pago ni caché:
+        /// cada comprador cobra su propio pedido y un tercero que intenta pagar un pedido ajeno recibe 404.
+        /// Entradas: Compradores A, B y C con pedidos en PendingPayment; A y B usan la misma clave; C intenta pagar el pedido de A con esa clave.
+        /// Aserciones: A y B obtienen 200 con un recibo Approved cada uno; C recibe 404; un hash payment:v1 por comprador pagador.
+        /// </summary>
+        [Fact(DisplayName = "7. Pay con igual Idempotency-Key entre compradores: cada uno cobra su pedido y un ajeno da 404")]
+        public async Task PayOrder_SameKeyAcrossBuyers_IsolatedByBuyerAndForeignOrderGets404()
+        {
+            await _factory.Actors.EnsureSeededAsync();
+            var variantId = await CreateSellerProductWithStockAsync("Vendedor Pay Aislado", stock: 5);
+
+            var (buyerAClient, buyerAId) = await CreateFreshUserClientAsync("Buyer", "Comprador Pay Aislado A");
+            var (buyerBClient, buyerBId) = await CreateFreshUserClientAsync("Buyer", "Comprador Pay Aislado B");
+            var (buyerCClient, buyerCId) = await CreateFreshUserClientAsync("Buyer", "Comprador Pay Aislado C");
+            using (buyerAClient)
+            using (buyerBClient)
+            using (buyerCClient)
+            {
+                var orderA = await CreateCartWithItemAsync(buyerAClient, variantId, 1);
+                using (var checkoutA = await buyerAClient.PostAsync($"/api/orders/{orderA}/checkout", content: null))
+                    checkoutA.EnsureSuccessStatusCode();
+                var orderB = await CreateCartWithItemAsync(buyerBClient, variantId, 1);
+                using (var checkoutB = await buyerBClient.PostAsync($"/api/orders/{orderB}/checkout", content: null))
+                    checkoutB.EnsureSuccessStatusCode();
+
+                var key = $"pay-buyers-{Guid.NewGuid():N}";
+                Assert.Equal(HttpStatusCode.OK, await PayWithKeyAsync(buyerAClient, orderA, key));
+                Assert.Equal(HttpStatusCode.OK, await PayWithKeyAsync(buyerBClient, orderB, key));
+                Assert.Equal(HttpStatusCode.NotFound, await PayWithKeyAsync(buyerCClient, orderA, key));
+
+                using var scope = _factory.Services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<ZentricDbContext>();
+                Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.Paid, (await db.CustomerOrders.AsNoTracking().SingleAsync(o => o.Id == orderA)).Status);
+                Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.Paid, (await db.CustomerOrders.AsNoTracking().SingleAsync(o => o.Id == orderB)).Status);
+                Assert.Equal(1, await db.PaymentReceipts.AsNoTracking().CountAsync(r => r.OrderId == orderA && r.Status == Zentric.Domain.Payments.Enums.PaymentStatus.Approved));
+                Assert.Equal(1, await db.PaymentReceipts.AsNoTracking().CountAsync(r => r.OrderId == orderB && r.Status == Zentric.Domain.Payments.Enums.PaymentStatus.Approved));
+                Assert.Equal(2, await db.PaymentReceipts.AsNoTracking().CountAsync(r => r.OrderId == orderA || r.OrderId == orderB));
+                Assert.Equal(0, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == key));
+                Assert.Equal(1, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == PaymentKey(buyerAId, key)));
+                Assert.Equal(1, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == PaymentKey(buyerBId, key)));
+                Assert.Equal(0, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == PaymentKey(buyerCId, key)));
+            }
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar que reutilizar la misma Idempotency-Key en /api/orders/cart y /api/orders/{id}/pay
+        /// en cualquier orden no reproduce la respuesta del otro endpoint.
+        /// Entradas: K1 usada primero en /cart y luego en /pay; K2 usada primero en /pay y luego en /cart.
+        /// Aserciones: /pay con K1 cobra el pedido en lugar de devolver el GUID del carrito; /cart con K2 crea un carrito nuevo real.
+        /// </summary>
+        [Fact(DisplayName = "8. Misma Idempotency-Key entre /cart y /pay: ningún endpoint reproduce la respuesta del otro")]
+        public async Task SameKeyAcrossCartAndPay_DoesNotCrossReplay()
+        {
+            await _factory.Actors.EnsureSeededAsync();
+            var variantId = await CreateSellerProductWithStockAsync("Vendedor Pay Cruzado", stock: 5);
+            var (buyerClient, buyerId) = await CreateFreshUserClientAsync("Buyer", "Comprador Pay Cruzado");
+            using (buyerClient)
+            {
+                var orderA = await CreateCartWithItemAsync(buyerClient, variantId, 1);
+                using (var checkoutA = await buyerClient.PostAsync($"/api/orders/{orderA}/checkout", content: null))
+                    checkoutA.EnsureSuccessStatusCode();
+
+                var keyCartFirst = $"shared-cart-first-{Guid.NewGuid():N}";
+                string cartBody;
+                using (var cartClient = _factory.CreateClient())
+                {
+                    cartClient.DefaultRequestHeaders.Authorization = buyerClient.DefaultRequestHeaders.Authorization;
+                    cartClient.DefaultRequestHeaders.Add("Idempotency-Key", keyCartFirst);
+                    using var cartResponse = await cartClient.PostAsync("/api/orders/cart", content: null);
+                    Assert.Equal(HttpStatusCode.OK, cartResponse.StatusCode);
+                    cartBody = await cartResponse.Content.ReadAsStringAsync();
+                }
+
+                using (var payClient = _factory.CreateClient())
+                {
+                    payClient.DefaultRequestHeaders.Authorization = buyerClient.DefaultRequestHeaders.Authorization;
+                    payClient.DefaultRequestHeaders.Add("Idempotency-Key", keyCartFirst);
+                    using var payResponse = await payClient.PostAsync($"/api/orders/{orderA}/pay", content: null);
+                    Assert.Equal(HttpStatusCode.OK, payResponse.StatusCode);
+                    Assert.NotEqual(cartBody, await payResponse.Content.ReadAsStringAsync());
+                }
+
+                var orderB = await CreateCartWithItemAsync(buyerClient, variantId, 1);
+                using (var checkoutB = await buyerClient.PostAsync($"/api/orders/{orderB}/checkout", content: null))
+                    checkoutB.EnsureSuccessStatusCode();
+                var keyPayFirst = $"shared-pay-first-{Guid.NewGuid():N}";
+                using (var payClient = _factory.CreateClient())
+                {
+                    payClient.DefaultRequestHeaders.Authorization = buyerClient.DefaultRequestHeaders.Authorization;
+                    payClient.DefaultRequestHeaders.Add("Idempotency-Key", keyPayFirst);
+                    using var payResponse = await payClient.PostAsync($"/api/orders/{orderB}/pay", content: null);
+                    Assert.Equal(HttpStatusCode.OK, payResponse.StatusCode);
+                }
+
+                Guid cartAfterPayId;
+                using (var cartClient = _factory.CreateClient())
+                {
+                    cartClient.DefaultRequestHeaders.Authorization = buyerClient.DefaultRequestHeaders.Authorization;
+                    cartClient.DefaultRequestHeaders.Add("Idempotency-Key", keyPayFirst);
+                    using var cartResponse = await cartClient.PostAsync("/api/orders/cart", content: null);
+                    Assert.Equal(HttpStatusCode.OK, cartResponse.StatusCode);
+                    cartAfterPayId = Guid.Parse((await cartResponse.Content.ReadAsStringAsync()).Trim('"'));
+                }
+
+                using var scope = _factory.Services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<ZentricDbContext>();
+                Assert.NotEqual(orderA, cartAfterPayId);
+                Assert.NotEqual(orderB, cartAfterPayId);
+                var cartOrder = await db.CustomerOrders.AsNoTracking().SingleOrDefaultAsync(o => o.Id == cartAfterPayId && o.BuyerId == buyerId);
+                Assert.NotNull(cartOrder);
+                Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.Cart, cartOrder!.Status);
+                Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.Paid, (await db.CustomerOrders.AsNoTracking().SingleAsync(o => o.Id == orderA)).Status);
+                Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.Paid, (await db.CustomerOrders.AsNoTracking().SingleAsync(o => o.Id == orderB)).Status);
+                Assert.Equal(2, await db.PaymentReceipts.AsNoTracking().CountAsync(r => r.OrderId == orderA || r.OrderId == orderB));
+                Assert.Equal(2, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == keyCartFirst || k.Key == keyPayFirst));
+                Assert.Equal(1, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == PaymentKey(buyerId, keyCartFirst)));
+                Assert.Equal(1, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == PaymentKey(buyerId, keyPayFirst)));
+                Assert.Equal("/api/orders/cart", (await db.IdempotencyKeys.AsNoTracking().SingleAsync(k => k.Key == keyCartFirst)).RequestPath);
+                Assert.Equal("/api/orders/cart", (await db.IdempotencyKeys.AsNoTracking().SingleAsync(k => k.Key == keyPayFirst)).RequestPath);
+            }
+        }
+
+        /// <summary>
+        /// Objetivo: Verificar que una clave con prefijo payment:v1: enviada a /pay llega al controlador y se hashea por comprador,
+        /// y que la misma clave en /cart sigue rechazándose con 400 en el middleware.
+        /// Entradas: Pedido en PendingPayment con Idempotency-Key "payment:v1:synthetic-prefixed-key" en /pay y en /cart.
+        /// Aserciones: /pay 200 con 1 recibo y fila hash PAYMENT-V1; /cart 400; 0 filas con la clave cruda.
+        /// </summary>
+        [Fact(DisplayName = "9. Clave con prefijo payment:v1: llega a /pay y se hashea por comprador; en /cart sigue dando 400")]
+        public async Task PaymentPrefixedKey_ReachesPayAndIsStillRejectedOnOtherEndpoints()
+        {
+            await _factory.Actors.EnsureSeededAsync();
+            var variantId = await CreateSellerProductWithStockAsync("Vendedor Pay Prefijo", stock: 5);
+            var (buyerClient, buyerId) = await CreateFreshUserClientAsync("Buyer", "Comprador Pay Prefijo");
+            using (buyerClient)
+            {
+                var orderId = await CreateCartWithItemAsync(buyerClient, variantId, 1);
+                using (var checkoutResponse = await buyerClient.PostAsync($"/api/orders/{orderId}/checkout", content: null))
+                    checkoutResponse.EnsureSuccessStatusCode();
+
+                var key = "payment:v1:synthetic-prefixed-key";
+                Assert.Equal(HttpStatusCode.OK, await PayWithKeyAsync(buyerClient, orderId, key));
+
+                using var cartClient = _factory.CreateClient();
+                cartClient.DefaultRequestHeaders.Authorization = buyerClient.DefaultRequestHeaders.Authorization;
+                cartClient.DefaultRequestHeaders.Add("Idempotency-Key", key);
+                using var cartResponse = await cartClient.PostAsync("/api/orders/cart", content: null);
+                Assert.Equal(HttpStatusCode.BadRequest, cartResponse.StatusCode);
+
+                using var scope = _factory.Services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<ZentricDbContext>();
+                Assert.Equal(Zentric.Domain.Orders.Enums.OrderStatus.Paid, (await db.CustomerOrders.AsNoTracking().SingleAsync(o => o.Id == orderId)).Status);
+                Assert.Equal(1, await db.PaymentReceipts.AsNoTracking().CountAsync(r => r.OrderId == orderId));
+                Assert.Equal(0, await db.IdempotencyKeys.AsNoTracking().CountAsync(k => k.Key == key));
+                var hashed = await db.IdempotencyKeys.AsNoTracking().SingleAsync(k => k.Key == PaymentKey(buyerId, key));
+                Assert.Equal("PAYMENT-V1", hashed.RequestMethod);
+            }
+        }
+
+        private static string PaymentKey(Guid buyerId, string key)
+            => "payment:v1:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{buyerId:N}:{key}")));
+
+        private async Task<HttpStatusCode> PayWithKeyAsync(HttpClient authenticatedClient, Guid orderId, string key)
+        {
+            using var client = _factory.CreateClient();
+            client.DefaultRequestHeaders.Authorization = authenticatedClient.DefaultRequestHeaders.Authorization;
+            client.DefaultRequestHeaders.Add("Idempotency-Key", key);
+            using var response = await client.PostAsync($"/api/orders/{orderId}/pay", content: null);
+            return response.StatusCode;
+        }
+
+        private async Task<Guid> CreateSellerProductWithStockAsync(string sellerName, int stock)
+        {
+            var (sellerClient, _) = await CreateFreshUserClientAsync("Seller", sellerName);
+            using (sellerClient)
+            {
+                var sku = $"PAYFIX-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
+                using var prodResponse = await sellerClient.PostAsJsonAsync("/api/Catalog/products", new
+                {
+                    name = $"Producto {sellerName}",
+                    description = "Prueba sintetica de idempotencia de pago",
+                    priceAmount = 50_000m,
+                    priceCurrency = "COP",
+                    type = "Physical",
+                    variants = new[]
+                    {
+                        new { sku, attributes = new[] { new { name = "Color", value = "Azul" } } },
+                    },
+                });
+                prodResponse.EnsureSuccessStatusCode();
+
+                Guid productId;
+                using (var doc = JsonDocument.Parse(await prodResponse.Content.ReadAsStringAsync()))
+                {
+                    productId = doc.RootElement.GetProperty("productId").GetGuid();
+                }
+
+                using var readProdResponse = await sellerClient.GetAsync($"/api/Catalog/products/{productId}");
+                readProdResponse.EnsureSuccessStatusCode();
+                Guid variantId;
+                Guid sellerId;
+                using (var doc = JsonDocument.Parse(await readProdResponse.Content.ReadAsStringAsync()))
+                {
+                    sellerId = doc.RootElement.GetProperty("vendorId").GetGuid();
+                    variantId = doc.RootElement.GetProperty("variants")[0].GetProperty("id").GetGuid();
+                }
+
+                using var adminClient = _factory.Actors.ClientFor("Admin");
+                using var whResponse = await adminClient.PostAsJsonAsync("/api/warehouses", new
+                {
+                    name = $"Bod {Guid.NewGuid():N}"[..20],
+                    location = "Bogota",
+                    capacity = 50,
+                    type = "Vendor",
+                    vendorId = sellerId,
+                });
+                whResponse.EnsureSuccessStatusCode();
+                var warehouseId = Guid.Parse((await whResponse.Content.ReadAsStringAsync()).Trim('"'));
+
+                using var stockResponse = await sellerClient.PostAsJsonAsync("/api/Inventories/stock", new
+                {
+                    variantId,
+                    warehouseId,
+                    quantity = stock,
+                });
+                stockResponse.EnsureSuccessStatusCode();
+                return variantId;
+            }
+        }
+
         private async Task<(HttpClient Client, Guid UserId)> CreateFreshUserClientAsync(string role, string fullName)
         {
             var email = $"e2e-conc-{Guid.NewGuid():N}@zentric-e2e.test";

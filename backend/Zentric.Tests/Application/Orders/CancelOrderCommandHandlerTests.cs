@@ -9,6 +9,9 @@ using Zentric.Application.Common.Ports;
 using Zentric.Application.Orders.Commands;
 using Zentric.Domain.Inventories;
 using Zentric.Domain.Inventories.Ports;
+using Zentric.Domain.Logistics;
+using Zentric.Domain.Logistics.Enums;
+using Zentric.Domain.Logistics.Ports;
 using Zentric.Domain.Orders;
 using Zentric.Domain.Orders.Enums;
 using Zentric.Domain.Orders.Ports;
@@ -20,10 +23,20 @@ namespace Zentric.Tests.Application.Orders
     {
         private readonly Mock<ICustomerOrderRepository> _orderRepoMock = new();
         private readonly Mock<IInventoryRepository> _inventoryRepoMock = new();
+        private readonly Mock<IFulfillmentOrderRepository> _fulfillmentRepoMock = new();
         private readonly Mock<IUnitOfWork> _uowMock = new();
 
         private CancelOrderCommandHandler CreateHandler()
-            => new(_orderRepoMock.Object, _inventoryRepoMock.Object, _uowMock.Object);
+        {
+            _inventoryRepoMock.Setup(r => r.LockByVariantIdsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+            _fulfillmentRepoMock
+                .Setup(r => r.GetByCustomerOrderIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Array.Empty<FulfillmentOrder>());
+            var transaction = new Mock<IPaymentTransaction>();
+            var scope = new Mock<IPaymentTransactionScope>();
+            transaction.Setup(t => t.LockOrderAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), null, It.IsAny<CancellationToken>())).ReturnsAsync(scope.Object);
+            return new(_orderRepoMock.Object, _inventoryRepoMock.Object, _fulfillmentRepoMock.Object, _uowMock.Object, transaction.Object);
+        }
 
         private static CustomerOrder CreateCartOrder(Guid buyerId, Guid variantId, int quantity)
         {
@@ -129,7 +142,45 @@ namespace Zentric.Tests.Application.Orders
             Assert.Equal(OrderStatus.Cancelled, order.Status);
             Assert.Equal(OrderCancellationCause.PaymentTimeout, order.CancellationCause);
             _inventoryRepoMock.Verify(r => r.GetByVariantIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+            _fulfillmentRepoMock.Verify(r => r.GetByCustomerOrderIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+            _fulfillmentRepoMock.Verify(r => r.UpdateAsync(It.IsAny<FulfillmentOrder>(), It.IsAny<CancellationToken>()), Times.Never);
             _orderRepoMock.Verify(r => r.UpdateAsync(order, It.IsAny<CancellationToken>()), Times.Once);
+            _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact(DisplayName = "3b. Cancelar pedido en PendingPayment cancela sus despachos en PendingPack sin emitir eventos")]
+        public async Task Handle_PendingPaymentOrder_CancelsPendingPackFulfillments()
+        {
+            var buyerId = Guid.NewGuid();
+            var variantId = Guid.NewGuid();
+            var order = CreateCartOrder(buyerId, variantId, 1);
+            order.Checkout();
+
+            var inv = new Inventory(variantId, Guid.NewGuid(), availableQuantity: 4, reservedQuantity: 1, damagedQuantity: 0);
+            var fulfillmentPending = new FulfillmentOrder(order.Id, Guid.NewGuid());
+            var fulfillmentAlreadyCancelled = new FulfillmentOrder(order.Id, Guid.NewGuid());
+            fulfillmentAlreadyCancelled.CancelBeforePayment("Previous cancellation.");
+
+            var handler = CreateHandler();
+            _orderRepoMock
+                .Setup(r => r.GetByIdForBuyerAsync(order.Id, buyerId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(order);
+            _inventoryRepoMock
+                .Setup(r => r.GetByVariantIdAsync(variantId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Inventory> { inv });
+            _fulfillmentRepoMock
+                .Setup(r => r.GetByCustomerOrderIdAsync(order.Id, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { fulfillmentPending, fulfillmentAlreadyCancelled });
+
+            var result = await handler.Handle(new CancelOrderCommand(order.Id, buyerId), CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal(FulfillmentStatus.Cancelled, fulfillmentPending.Status);
+            Assert.Equal("Cancelled by buyer.", fulfillmentPending.CancellationReason);
+            Assert.Empty(fulfillmentPending.DomainEvents);
+            Assert.Equal("Previous cancellation.", fulfillmentAlreadyCancelled.CancellationReason);
+            _fulfillmentRepoMock.Verify(r => r.UpdateAsync(fulfillmentPending, It.IsAny<CancellationToken>()), Times.Once);
+            _fulfillmentRepoMock.Verify(r => r.UpdateAsync(fulfillmentAlreadyCancelled, It.IsAny<CancellationToken>()), Times.Never);
             _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 

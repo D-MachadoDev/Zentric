@@ -154,6 +154,8 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             tracked.CreatedAt = order.CreatedAt;
             tracked.UpdatedAt = order.UpdatedAt;
             tracked.CheckoutStartedAt = order.CheckoutStartedAt;
+            tracked.CancellationCause = (int?)order.CancellationCause;
+            tracked.CancellationReason = order.CancellationReason;
 
             var incoming = order.Items
                 .Select(i => new OrderItemDbModel
