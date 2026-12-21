@@ -11,13 +11,19 @@ COPY ["backend/Zentric.Infrastructure/Zentric.Infrastructure.csproj", "backend/Z
 COPY ["backend/Zentric.Api/Zentric.Api.csproj", "backend/Zentric.Api/"]
 COPY ["backend/Zentric.Tests/Zentric.Tests.csproj", "backend/Zentric.Tests/"]
 COPY ["backend/Zentric.slnx", "backend/"]
+COPY ["backend/Directory.Build.props", "backend/"]
+COPY ["backend/Zentric.Domain/packages.lock.json", "backend/Zentric.Domain/"]
+COPY ["backend/Zentric.Application/packages.lock.json", "backend/Zentric.Application/"]
+COPY ["backend/Zentric.Infrastructure/packages.lock.json", "backend/Zentric.Infrastructure/"]
+COPY ["backend/Zentric.Api/packages.lock.json", "backend/Zentric.Api/"]
+COPY ["backend/Zentric.Tests/packages.lock.json", "backend/Zentric.Tests/"]
 
-RUN dotnet restore "backend/Zentric.slnx"
+RUN dotnet restore "backend/Zentric.slnx" --locked-mode
 
 # Codigo fuente
 COPY backend/ backend/
 WORKDIR "/src/backend/Zentric.Api"
-RUN dotnet publish "Zentric.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "Zentric.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 # curl solo para el healthcheck de compose: sondea /health sin ejecutar el
