@@ -15,6 +15,22 @@ interface BuyerLayoutProps {
 /**
  * Shell del Comprador — "Portal Comercial Marketplace".
  */
+function getSearchShortcutLabel(): '⌘K' | 'Ctrl K' | null {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return null;
+  }
+  if (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  ) {
+    return null;
+  }
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+  const platform =
+    nav.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
+  return /mac|iphone|ipad|ipod/i.test(platform) ? '⌘K' : 'Ctrl K';
+}
+
 export function BuyerLayout({ children }: BuyerLayoutProps) {
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
@@ -67,10 +83,14 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
     });
   }, []);
 
-  // Atajo de teclado global: Cmd+K o Ctrl+K para enfocar el buscador
+  // Atajo de teclado global: Cmd+K (Apple) o Ctrl+K (Windows/Linux) para enfocar el buscador
+  const [searchShortcutLabel] = useState<'⌘K' | 'Ctrl K' | null>(() =>
+    getSearchShortcutLabel(),
+  );
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         const inputs = document.querySelectorAll<HTMLInputElement>(
           'header input[type=search]',
@@ -264,14 +284,16 @@ export function BuyerLayout({ children }: BuyerLayoutProps) {
                     ? `Buscar en ${(categories ?? []).find((c) => c.id === activeCategoryId)?.name ?? activeCategoryId}...`
                     : 'Buscar por producto, marca o referencia...'
                 }
-                className="h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pr-12 pl-10 text-sm text-zinc-900 placeholder:text-foreground-muted focus:border-brand focus:ring-brand transition-colors focus:ring-2 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
+                className={`h-10 w-full rounded-full border border-zinc-200 bg-zinc-50 pl-10 text-sm text-zinc-900 placeholder:text-foreground-muted focus:border-brand focus:ring-brand transition-colors focus:ring-2 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-white ${searchShortcutLabel === 'Ctrl K' ? 'pr-16' : searchShortcutLabel ? 'pr-12' : 'pr-4'}`}
                 aria-label="Buscar en todo el marketplace"
               />
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                <kbd className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-                  ⌘K
-                </kbd>
-              </div>
+              {searchShortcutLabel && (
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                  <kbd className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                    {searchShortcutLabel}
+                  </kbd>
+                </div>
+              )}
             </div>
           </form>
 

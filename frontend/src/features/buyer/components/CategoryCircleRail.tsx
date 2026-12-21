@@ -1,7 +1,7 @@
-import { Skeleton } from '@zentric/ui';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Category } from '../../../core';
+import { CatalogPlaceholder } from './CatalogPlaceholder';
 
 export interface CategoryCircleRailProps {
   categories: Category[];
@@ -35,14 +35,21 @@ export function CategoryCircleRail({
   }, [categories, isLoading]);
   if (isLoading)
     return (
-      <div className="flex gap-2 overflow-hidden" aria-busy="true">
-        {Array.from({ length: 10 }, (_, i) => `category-${i}`).map((key) => (
-          <Skeleton
-            key={key}
-            data-testid="category-circle-skeleton"
-            className="h-11 w-32 shrink-0 rounded-lg"
-          />
-        ))}
+      <div aria-hidden="true" className="py-2">
+        <div className="flex min-h-6 items-center">
+          <CatalogPlaceholder className="h-5 w-44 rounded" />
+        </div>
+        <div className="mt-1 flex gap-2 overflow-hidden p-1 pb-3 lg:pb-1">
+          {Array.from({ length: 10 }, (_, i) => `category-${i}`).map((key) => (
+            <div
+              key={key}
+              data-testid="category-circle-skeleton"
+              className="w-32 shrink-0"
+            >
+              <CatalogPlaceholder className="h-11 rounded-lg" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   if (!categories.length) return null;

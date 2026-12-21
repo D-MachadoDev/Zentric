@@ -65,7 +65,7 @@ export function CatalogFilters({
           {/* Chips Horizontales de Filtro por Tipo */}
           <fieldset
             aria-label="Tipo de producto"
-            className="no-scrollbar m-0 flex min-w-0 shrink-0 items-center gap-2 overflow-x-auto scroll-smooth border-0 py-0.5"
+            className="no-scrollbar m-0 flex min-w-0 shrink-0 items-center gap-2 overflow-x-auto border-0 py-0.5 motion-safe:scroll-smooth"
           >
             {TYPE_OPTIONS.map((option) => {
               const isSelected = typeFilter === option.value;
@@ -75,7 +75,7 @@ export function CatalogFilters({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onTypeFilterChange(option.value)}
-                  className={`focus-visible:ring-brand/30 shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none sm:px-3.5 ${
+                  className={`focus-visible:ring-brand shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none sm:px-3.5 ${
                     isSelected
                       ? 'bg-brand text-primary-foreground shadow-xs'
                       : 'border-border text-foreground-muted hover:bg-surface-muted hover:text-foreground border font-medium'
@@ -126,19 +126,21 @@ export function CatalogFilters({
         </div>
       </div>
 
-      {/* Chips de Categorías del Backend (Preservados para lectores de pantalla sin contaminar la UI visual minimalista) */}
-      <div className="sr-only">
-        <CategoryChips
-          categories={categories}
-          isLoading={isCategoriesLoading}
-          isError={isCategoriesError}
-          onRetry={onRetryCategories}
-          selectedId={categoryId}
-          allId={allCategoriesId}
-          onSelect={onSelectCategory}
-        />
-      </div>
-
+      {!isCategoriesLoading && (
+        <div
+          className={isCategoriesError ? undefined : 'sr-only focus-within:not-sr-only'}
+        >
+          <CategoryChips
+            categories={categories}
+            isLoading={isCategoriesLoading}
+            isError={isCategoriesError}
+            onRetry={onRetryCategories}
+            selectedId={categoryId}
+            allId={allCategoriesId}
+            onSelect={onSelectCategory}
+          />
+        </div>
+      )}
       {/* Indicadores de Filtros Activos y Limpieza */}
       {hasActiveFilters && (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
@@ -163,7 +165,7 @@ export function CatalogFilters({
           <button
             type="button"
             onClick={onClearFilters}
-            className="text-foreground-muted hover:text-danger focus-visible:ring-brand/30 inline-flex cursor-pointer items-center gap-1 rounded-sm text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            className="text-foreground-muted hover:text-danger focus-visible:ring-brand inline-flex cursor-pointer items-center gap-1 rounded-sm text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Limpiar filtros
