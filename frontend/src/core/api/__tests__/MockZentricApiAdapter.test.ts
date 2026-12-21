@@ -237,4 +237,104 @@ describe('MockZentricApiAdapter', () => {
     const retPaged = await api.listReturnsPaged({ status: 'Rejected', page: 0, size: 5 });
     expect(retPaged.items.some((r) => r.id === returnId)).toBe(true);
   });
+
+  it('covers remaining user, warehouse, inventory, cart, ghost-stock, and invoice methods', async () => {
+    const api = new MockZentricApiAdapter();
+    expect(await api.getHealth()).toBeDefined();
+    expect(await api.getCurrentUser()).toBeDefined();
+    expect(await api.currentUser()).toBeDefined();
+    expect(await api.getUserProfile()).toBeDefined();
+    const updatedProfile = await api.updateUserProfile({
+      fullName: 'Buyer Updated',
+    });
+    expect(updatedProfile.fullName).toBe('Buyer Updated');
+
+    const userId = await api.createUser({
+      email: 'ops@zentric.local',
+      password: 'Password123!',
+      role: UserRole.LogisticsOperator,
+      fullName: 'Ops User',
+      identityDocument: '99887766',
+    });
+    expect((await api.getUserById(userId)).id).toBe(userId);
+    expect((await api.getUser(userId)).id).toBe(userId);
+    await api.blockUser(userId);
+    await api.activateUser(userId);
+    await expect(api.getUserById('missing-user')).rejects.toBeInstanceOf(
+      ProblemDetailsError,
+    );
+    await expect(api.blockUser('missing-user')).rejects.toBeInstanceOf(
+      ProblemDetailsError,
+    );
+    await expect(api.activateUser('missing-user')).rejects.toBeInstanceOf(
+      ProblemDetailsError,
+    );
+
+    const whId = await api.createWarehouse({
+      name: 'Bodega Central',
+      location: 'Bogotá',
+      capacity: 100,
+      type: WarehouseType.Marketplace,
+      vendorId: null,
+    });
+    expect((await api.getWarehouseById(whId)).id).toBe(whId);
+    await api.updateWarehouse(whId, {
+      name: 'Bodega Central 2',
+      location: 'Bogotá',
+      capacity: 120,
+      isActive: true,
+    });
+    await expect(api.getWarehouseById('missing-wh')).rejects.toBeInstanceOf(
+      ProblemDetailsError,
+    );
+    await expect(
+      api.updateWarehouse('missing-wh', {
+        name: 'X',
+        location: 'Y',
+        capacity: 1,
+        isActive: true,
+      }),
+    ).rejects.toBeInstanceOf(ProblemDetailsError);
+
+    const invId = await api.addStock({
+      variantId: 'var-inv-1',
+      warehouseId: whId,
+      quantity: 3,
+    });
+    expect((await api.listInventories()).length).toBeGreaterThan(0);
+    expect((await api.listInventoryByVariant('var-inv-1')).length).toBeGreaterThan(0);
+    await api.adjustInventory(invId, { countedQuantity: 0, reason: 'Conteo' });
+    await api.deleteInventory(invId);
+    await expect(api.deleteInventory('missing-inv')).rejects.toBeInstanceOf(
+      ProblemDetailsError,
+    );
+
+    const cartId = await api.createCart();
+    await api.addCartItem({ orderId: cartId, variantId: 'var-rem-1', quantity: 1 });
+    await api.removeCartItem(cartId, 'var-rem-1');
+    await expect(api.removeCartItem('missing-order', 'v')).rejects.toBeInstanceOf(
+      ProblemDetailsError,
+    );
+    expect(await api.getOrderById(cartId)).toBeDefined();
+    expect(await api.getOrder(cartId)).toBeDefined();
+    await expect(api.listOrders('Cart')).resolves.toBeInstanceOf(Array);
+    await expect(api.listFulfillments()).resolves.toBeInstanceOf(Array);
+    await expect(api.listReturns()).resolves.toBeInstanceOf(Array);
+    await expect(
+      api.cancelGhostStock({
+        fulfillmentOrderId: 'ful-x',
+        variantId: 'var-x',
+        warehouseId: whId,
+        quantityToCancel: 1,
+      }),
+    ).resolves.toBe(true);
+
+    expect(await api.generateInvoices(cartId)).toBe(true);
+    expect((await api.listInvoices()).length).toBeGreaterThan(0);
+    expect((await api.getInvoicesByOrder(cartId)).length).toBeGreaterThan(0);
+    await api.annulInvoices(cartId, { reason: 'Error de prueba' });
+    expect(await api.getInvoicePdf('inv-1')).toBeInstanceOf(Blob);
+    await expect(api.getRecentlyViewed(5)).resolves.toBeInstanceOf(Array);
+    await api.trackProductView('prod-1');
+  });
 });
