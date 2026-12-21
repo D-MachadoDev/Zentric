@@ -40,26 +40,45 @@ export const LoginSchema: z.ZodType<LoginInput, LoginInput> = z.object({
 export const IniciarSesionSchema = LoginSchema;
 
 // ── 2. CreateUserSchema ─────────────────────────────────────────────────────
-export const CreateUserSchema: z.ZodType<CreateUserInput, CreateUserInput> = z.object({
-  identityDocument: z.string().trim().min(1, 'El documento de identidad es obligatorio'),
-  fullName: z.string().trim().min(1, 'El nombre completo es obligatorio'),
-  email: z
-    .string()
-    .trim()
-    .min(3, 'El correo debe tener al menos 3 caracteres')
-    .email('Formato de correo inválido'),
-  password: z
-    .string()
-    .min(8, 'La contraseña debe tener al menos 8 caracteres')
-    .max(128, 'La contraseña no puede superar 128 caracteres'),
-  role: z.enum([
-    UserRole.Buyer,
-    UserRole.Seller,
-    UserRole.Administrator,
-    UserRole.Supervisor,
-    UserRole.LogisticsOperator,
-  ]),
-});
+export const CreateUserSchema: z.ZodType<CreateUserInput, CreateUserInput> = z
+  .object({
+    identityDocument: z.string().trim().nullable().optional(),
+    fullName: z.string().trim().nullable().optional(),
+    email: z
+      .string()
+      .trim()
+      .min(3, 'El correo debe tener al menos 3 caracteres')
+      .email('Formato de correo inválido'),
+    password: z
+      .string()
+      .min(8, 'La contraseña debe tener al menos 8 caracteres')
+      .max(128, 'La contraseña no puede superar 128 caracteres'),
+    role: z.enum([
+      UserRole.Buyer,
+      UserRole.Seller,
+      UserRole.Administrator,
+      UserRole.Supervisor,
+      UserRole.LogisticsOperator,
+    ]),
+  })
+  .superRefine((data, ctx) => {
+    if (data.role !== UserRole.Buyer) {
+      if (!data.identityDocument || data.identityDocument.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['identityDocument'],
+          message: 'El documento de identidad es obligatorio',
+        });
+      }
+      if (!data.fullName || data.fullName.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['fullName'],
+          message: 'El nombre completo es obligatorio',
+        });
+      }
+    }
+  });
 export const RegistrarUsuarioSchema = CreateUserSchema;
 
 // ── 3. CreateWarehouseSchema ────────────────────────────────────────────────

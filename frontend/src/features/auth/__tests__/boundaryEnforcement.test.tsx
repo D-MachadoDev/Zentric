@@ -301,31 +301,20 @@ describe('Segmentación de Fronteras de Acceso y PasswordInput (Boundary Enforce
     });
   });
 
-  describe('4. RegisterBuyerPage con PasswordInput Independiente', () => {
-    it('4.1 permite alternar la visibilidad de forma independiente en contraseña y confirmación', () => {
+  describe('4. RegisterBuyerPage liviano con PasswordInput', () => {
+    it('4.1 permite alternar la visibilidad de la contraseña', () => {
       renderWithClient(<RegisterBuyerPage />);
 
-      const passwordInput = screen.getByLabelText(/^Contraseña$/i);
-      const confirmInput = screen.getByLabelText(/^Confirmar$/i);
-
+      const passwordInput = screen.getByLabelText(/^Contraseña/i);
       expect(passwordInput).toHaveAttribute('type', 'password');
-      expect(confirmInput).toHaveAttribute('type', 'password');
 
-      // Se obtienen los dos botones de toggle
       const toggleButtons = screen.getAllByRole('button', {
         name: /Mostrar contraseña/i,
       });
-      expect(toggleButtons).toHaveLength(2);
+      expect(toggleButtons).toHaveLength(1);
 
-      // Conmutar el primer toggle (contraseña)
       fireEvent.click(toggleButtons[0]!);
       expect(passwordInput).toHaveAttribute('type', 'text');
-      expect(confirmInput).toHaveAttribute('type', 'password');
-
-      // Conmutar el segundo toggle (confirmación)
-      fireEvent.click(toggleButtons[1]!);
-      expect(passwordInput).toHaveAttribute('type', 'text');
-      expect(confirmInput).toHaveAttribute('type', 'text');
     });
   });
 });

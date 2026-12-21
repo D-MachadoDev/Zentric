@@ -206,7 +206,7 @@ export function CreateUserPage() {
                     id="identity-document"
                     type="text"
                     placeholder="Ej. 1020304050"
-                    value={formData.identityDocument}
+                    value={formData.identityDocument ?? ''}
                     onChange={(e) => handleChange('identityDocument', e.target.value)}
                     aria-invalid={Boolean(formErrors.identityDocument)}
                     aria-describedby={
@@ -237,7 +237,7 @@ export function CreateUserPage() {
                     id="full-name"
                     type="text"
                     placeholder="Ej. Carlos Vendedor o Distribuciones SAS"
-                    value={formData.fullName}
+                    value={formData.fullName ?? ''}
                     onChange={(e) => handleChange('fullName', e.target.value)}
                     aria-invalid={Boolean(formErrors.fullName)}
                     aria-describedby={formErrors.fullName ? 'full-name-error' : undefined}

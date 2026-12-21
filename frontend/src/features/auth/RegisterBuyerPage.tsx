@@ -12,50 +12,53 @@ import {
   PasswordInput,
   Spinner,
 } from '@zentric/ui';
-import { AlertCircle, ArrowRight, CreditCard, Mail, Store, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, Mail, Store } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { z } from 'zod';
 import { UserRole, useCreateUserMutation } from '../../core';
+import { trackConversionEvent } from '../../core/analytics/conversionEvents';
 
-const RegisterBuyerSchema = z
-  .object({
-    identityDocument: z
-      .string()
-      .trim()
-      .min(1, 'El documento de identidad es obligatorio'),
-    fullName: z.string().trim().min(1, 'El nombre completo es obligatorio'),
-    email: z.string().trim().email('Ingrese un correo electrónico válido'),
-    password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
-    confirmPassword: z.string().min(1, 'Debe confirmar su contraseña'),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Las contraseñas no coinciden',
-    path: ['confirmPassword'],
-  });
+const RegisterBuyerSchema = z.object({
+  email: z.string().trim().email('Ingrese un correo electrónico válido'),
+  password: z
+    .string()
+    .min(8, 'La contraseña debe tener al menos 8 caracteres')
+    .max(128, 'La contraseña no puede superar 128 caracteres'),
+});
 
 type RegisterBuyerFormData = z.infer<typeof RegisterBuyerSchema>;
 
+function isDuplicateEmailError(err: unknown): boolean {
+  if (!(err instanceof Error)) {
+    return false;
+  }
+  const msg = err.message.toLowerCase();
+  return (
+    msg.includes('already exists') ||
+    msg.includes('ya existe') ||
+    msg.includes('409') ||
+    msg.includes('conflict')
+  );
+}
+
 /**
- * Pantalla de Registro de Comprador.
- * Alta pública que envía `role: "Buyer"` a POST /api/users.
- * Homologada bajo la doctrina de los 5 Átomos Congelados (Card max-w-[420px], rounded-xl, Shopify Polaris / Retail).
+ * Pantalla de Registro de Comprador liviano (solo correo y contraseña).
+ * Envía `role: "Buyer"` a POST /api/users; la cédula se solicita solo al facturar en checkout.
  */
 export function RegisterBuyerPage() {
   const navigate = useNavigate();
   const createUserMutation = useCreateUserMutation();
 
   const [formData, setFormData] = useState<RegisterBuyerFormData>({
-    identityDocument: '',
-    fullName: '',
     email: '',
     password: '',
-    confirmPassword: '',
   });
 
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<keyof RegisterBuyerFormData | 'legal', string>>
   >({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [duplicateAccount, setDuplicateAccount] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(true);
 
   const handleChange = (field: keyof RegisterBuyerFormData, value: string) => {
@@ -63,11 +66,15 @@ export function RegisterBuyerPage() {
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+    if (duplicateAccount) {
+      setDuplicateAccount(false);
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
+    setDuplicateAccount(false);
 
     if (!acceptTerms) {
       setFieldErrors((prev) => ({
@@ -81,11 +88,8 @@ export function RegisterBuyerPage() {
     if (!validation.success) {
       const formatted = validation.error.format();
       setFieldErrors({
-        identityDocument: formatted.identityDocument?._errors[0],
-        fullName: formatted.fullName?._errors[0],
         email: formatted.email?._errors[0],
         password: formatted.password?._errors[0],
-        confirmPassword: formatted.confirmPassword?._errors[0],
       });
       return;
     }
@@ -94,19 +98,24 @@ export function RegisterBuyerPage() {
 
     try {
       await createUserMutation.mutateAsync({
-        identityDocument: validation.data.identityDocument,
-        fullName: validation.data.fullName,
         email: validation.data.email,
         password: validation.data.password,
         role: UserRole.Buyer,
       });
 
-      // Redirigir a login con aviso de cuenta creada
+      trackConversionEvent('register_buyer');
+
       await navigate({
         to: '/login',
         search: { aviso: 'cuenta-creada' },
       });
     } catch (err: unknown) {
+      if (isDuplicateEmailError(err)) {
+        setDuplicateAccount(true);
+        setSubmitError('Ya existe una cuenta con este correo electrónico.');
+        return;
+      }
+
       const errorMsg =
         err instanceof Error
           ? err.message
@@ -128,8 +137,8 @@ export function RegisterBuyerPage() {
             </h1>
           </CardTitle>
           <CardDescription className="text-foreground-muted pt-0.5 text-xs leading-relaxed">
-            Compre con garantía de inventario y trazabilidad física. Crea tu cuenta en
-            segundos.
+            Crea tu cuenta en segundos solo con tu correo. Te pediremos tus datos de
+            facturación únicamente al comprar.
           </CardDescription>
         </CardHeader>
 
@@ -137,10 +146,24 @@ export function RegisterBuyerPage() {
           {submitError && (
             <div
               role="alert"
-              className="border-destructive/25 bg-destructive/10 text-destructive flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs dark:text-red-400"
+              className="border-destructive/25 bg-destructive/10 text-destructive flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs dark:text-red-400"
             >
-              <AlertCircle className="size-4 shrink-0" />
-              <span className="leading-snug">{submitError}</span>
+              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              <div className="leading-snug">
+                <span>{submitError}</span>
+                {duplicateAccount && (
+                  <>
+                    {' '}
+                    <Link
+                      to="/login"
+                      className="font-semibold underline underline-offset-2"
+                    >
+                      Inicia sesión aquí
+                    </Link>
+                    .
+                  </>
+                )}
+              </div>
             </div>
           )}
 
@@ -150,77 +173,6 @@ export function RegisterBuyerPage() {
             noValidate
             aria-busy={createUserMutation.isPending}
           >
-            {/* Documento de Identidad */}
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="identityDocument"
-                className="text-foreground text-xs font-medium tracking-wide"
-              >
-                Documento de Identidad (DNI / Cédula)
-              </Label>
-              <div className="relative">
-                <CreditCard className="text-foreground-muted pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
-                <Input
-                  id="identityDocument"
-                  name="identityDocument"
-                  type="text"
-                  placeholder="1029384756"
-                  value={formData.identityDocument}
-                  onChange={(e) => handleChange('identityDocument', e.target.value)}
-                  disabled={createUserMutation.isPending}
-                  aria-invalid={Boolean(fieldErrors.identityDocument)}
-                  aria-describedby={
-                    fieldErrors.identityDocument ? 'doc-error' : undefined
-                  }
-                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted focus-visible:border-brand focus-visible:ring-brand/25 h-10 rounded-lg border pl-10 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                />
-              </div>
-              {fieldErrors.identityDocument && (
-                <p
-                  id="doc-error"
-                  role="alert"
-                  className="text-destructive text-xs font-medium"
-                >
-                  {fieldErrors.identityDocument}
-                </p>
-              )}
-            </div>
-
-            {/* Nombre y Apellidos */}
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="fullName"
-                className="text-foreground text-xs font-medium tracking-wide"
-              >
-                Nombre y Apellidos
-              </Label>
-              <div className="relative">
-                <User className="text-foreground-muted pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
-                <Input
-                  id="fullName"
-                  name="fullName"
-                  type="text"
-                  placeholder="María González"
-                  autoComplete="name"
-                  value={formData.fullName}
-                  onChange={(e) => handleChange('fullName', e.target.value)}
-                  disabled={createUserMutation.isPending}
-                  aria-invalid={Boolean(fieldErrors.fullName)}
-                  aria-describedby={fieldErrors.fullName ? 'name-error' : undefined}
-                  className="border-border bg-surface text-foreground placeholder:text-foreground-muted focus-visible:border-brand focus-visible:ring-brand/25 h-10 rounded-lg border pl-10 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                />
-              </div>
-              {fieldErrors.fullName && (
-                <p
-                  id="name-error"
-                  role="alert"
-                  className="text-destructive text-xs font-medium"
-                >
-                  {fieldErrors.fullName}
-                </p>
-              )}
-            </div>
-
             {/* Correo Electrónico */}
             <div className="space-y-1.5">
               <Label
@@ -256,69 +208,35 @@ export function RegisterBuyerPage() {
               )}
             </div>
 
-            {/* Contraseña y Confirmación en Grid */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="password"
-                  className="text-foreground text-xs font-medium tracking-wide"
+            {/* Contraseña */}
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="password"
+                className="text-foreground text-xs font-medium tracking-wide"
+              >
+                Contraseña (mínimo 8 caracteres)
+              </Label>
+              <PasswordInput
+                id="password"
+                name="password"
+                placeholder="••••••••"
+                autoComplete="new-password"
+                value={formData.password}
+                onChange={(e) => handleChange('password', e.target.value)}
+                disabled={createUserMutation.isPending}
+                hasError={Boolean(fieldErrors.password)}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'pwd-error' : undefined}
+              />
+              {fieldErrors.password && (
+                <p
+                  id="pwd-error"
+                  role="alert"
+                  className="text-destructive text-xs font-medium"
                 >
-                  Contraseña
-                </Label>
-                <PasswordInput
-                  id="password"
-                  name="password"
-                  placeholder="••••••••"
-                  autoComplete="new-password"
-                  value={formData.password}
-                  onChange={(e) => handleChange('password', e.target.value)}
-                  disabled={createUserMutation.isPending}
-                  hasError={Boolean(fieldErrors.password)}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={fieldErrors.password ? 'pwd-error' : undefined}
-                />
-                {fieldErrors.password && (
-                  <p
-                    id="pwd-error"
-                    role="alert"
-                    className="text-destructive text-xs font-medium"
-                  >
-                    {fieldErrors.password}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="confirmPassword"
-                  className="text-foreground text-xs font-medium tracking-wide"
-                >
-                  Confirmar
-                </Label>
-                <PasswordInput
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  placeholder="••••••••"
-                  autoComplete="new-password"
-                  value={formData.confirmPassword}
-                  onChange={(e) => handleChange('confirmPassword', e.target.value)}
-                  disabled={createUserMutation.isPending}
-                  hasError={Boolean(fieldErrors.confirmPassword)}
-                  aria-invalid={Boolean(fieldErrors.confirmPassword)}
-                  aria-describedby={
-                    fieldErrors.confirmPassword ? 'cpwd-error' : undefined
-                  }
-                />
-                {fieldErrors.confirmPassword && (
-                  <p
-                    id="cpwd-error"
-                    role="alert"
-                    className="text-destructive text-xs font-medium"
-                  >
-                    {fieldErrors.confirmPassword}
-                  </p>
-                )}
-              </div>
+                  {fieldErrors.password}
+                </p>
+              )}
             </div>
 
             {/* Checkbox Accesible de Términos y Condiciones */}
