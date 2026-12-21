@@ -22,6 +22,10 @@ import {
   UserRole,
   WarehouseType,
 } from '../../../core';
+import {
+  clearConversionEvents,
+  getConversionEvents,
+} from '../../../core/analytics/conversionEvents';
 import { ProductCard } from '../components/ProductCard';
 import { ProductGallery } from '../components/ProductGallery';
 import * as BuyerExports from '../index';
@@ -1902,6 +1906,7 @@ describe('Módulo del Comprador', () => {
         createdAt: new Date().toISOString(),
       });
       const paySpy = vi.spyOn(appServices.api, 'payOrder').mockResolvedValue();
+      clearConversionEvents();
 
       renderWithClient(<BuyerOrderPaymentPage />);
 
@@ -1919,6 +1924,15 @@ describe('Módulo del Comprador', () => {
           params: { orderId: mockPendingPaymentOrder.id },
         });
       });
+
+      expect(getConversionEvents()).toEqual([
+        expect.objectContaining({
+          name: 'order_paid',
+          orderId: mockPendingPaymentOrder.id,
+          value: 150000,
+          currency: 'COP',
+        }),
+      ]);
     });
 
     it('informa si el pedido ya fue pagado previamente', async () => {

@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Zentric.Infrastructure.Persistence;
@@ -42,7 +43,11 @@ namespace Zentric.Api.Security
 
             if (key.StartsWith("payment:v1:", StringComparison.OrdinalIgnoreCase))
             {
-                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await WriteProblemDetailsAsync(
+                    context,
+                    StatusCodes.Status400BadRequest,
+                    "Bad Request",
+                    "The 'payment:v1:' prefix is reserved for payment idempotency keys.");
                 return;
             }
 
@@ -56,7 +61,11 @@ namespace Zentric.Api.Security
             {
                 if (existing.RequestMethod == "PAYMENT-V1")
                 {
-                    context.Response.StatusCode = StatusCodes.Status409Conflict;
+                    await WriteProblemDetailsAsync(
+                        context,
+                        StatusCodes.Status409Conflict,
+                        "Conflict",
+                        "This idempotency key is already bound to a payment operation.");
                     return;
                 }
                 if (existing.ExpiresAt > now)
@@ -137,6 +146,26 @@ namespace Zentric.Api.Security
             }
 
             await originalBody.WriteAsync(responseBytes, context.RequestAborted);
+        }
+
+        private static async Task WriteProblemDetailsAsync(
+            HttpContext context,
+            int statusCode,
+            string title,
+            string detail)
+        {
+            context.Response.StatusCode = statusCode;
+            context.Response.ContentType = "application/problem+json";
+            await context.Response.WriteAsJsonAsync(
+                new ProblemDetails
+                {
+                    Status = statusCode,
+                    Title = title,
+                    Detail = detail,
+                },
+                options: null,
+                contentType: "application/problem+json",
+                cancellationToken: context.RequestAborted);
         }
 
         private static async Task WriteCachedResponseAsync(HttpContext context, IdempotencyKeyDbModel cached)

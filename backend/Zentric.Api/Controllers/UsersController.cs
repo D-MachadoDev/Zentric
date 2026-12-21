@@ -210,11 +210,13 @@ namespace Zentric.Api.Controllers
         /// <response code="200">Perfil actualizado exitosamente.</response>
         /// <response code="400">Error de validación (RFC 7807 ProblemDetails).</response>
         /// <response code="401">Token ausente o inválido.</response>
+        /// <response code="409">Documento de identidad duplicado (RFC 7807 ProblemDetails).</response>
         [HttpPut("profile")]
         [Authorize(Policy = AuthorizationPolicies.AnyAuthenticatedUser)]
         [ProducesResponseType(typeof(UserProfileDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<IActionResult> UpdateProfile([FromBody] UpdateUserProfileRequest request)
         {
             if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
