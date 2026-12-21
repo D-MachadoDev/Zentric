@@ -55,20 +55,20 @@ jobs:
                   --settings backend/Coverlet.runsettings
                   --collect:"XPlat Code Coverage"
 
-            - name: Enforce Coverlet coverage floor (>= 65%)
+            - name: Enforce Coverlet coverage floors (sequence >= 82%, branch >= 74%)
               run: |
                   python3 -c "
-                  import glob, sys, xml.etree.ElementTree as ET
+                  import glob, os, sys, xml.etree.ElementTree as ET
                   files = glob.glob('backend/**/TestResults/**/coverage.opencover.xml', recursive=True)
                   if not files:
                       print('No coverage.opencover.xml found'); sys.exit(1)
-                  root = ET.parse(files[0]).getroot()
+                  root = ET.parse(max(files, key=os.path.getmtime)).getroot()
                   summary = root.find('Summary')
                   seq = float(summary.attrib['sequenceCoverage'])
                   branch = float(summary.attrib['branchCoverage'])
-                  print(f'Coverlet sequenceCoverage={seq}% branchCoverage={branch}% (floor=65.0%)')
-                  if seq < 65.0:
-                      print('ERROR: Backend coverage dropped below 65.0% floor'); sys.exit(1)
+                  print(f'Coverlet sequenceCoverage={seq}% branchCoverage={branch}% (floors=82.0%/74.0%)')
+                  if seq < 82.0 or branch < 74.0:
+                      print('ERROR: Backend coverage dropped below sequence/branch floors'); sys.exit(1)
                   "
 
             - name: End SonarCloud analysis

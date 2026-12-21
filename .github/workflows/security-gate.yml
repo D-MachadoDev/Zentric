@@ -44,8 +44,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Frontend Biome check (changed files)
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          BASE_REF="${{ github.event.pull_request.base.sha || github.event.before }}"
           if [ -z "$BASE_REF" ] || [ "$BASE_REF" = "0000000000000000000000000000000000000000" ]; then
             BASE_REF="HEAD~1"
           fi
@@ -68,3 +69,65 @@ jobs:
 
       - name: Backend NuGet vulnerability check
         run: dotnet list backend/Zentric.slnx package --vulnerable --include-transitive
+
+  trivy-scan:
+    name: Trivy filesystem and images
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install verified Trivy binary
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
+            -o "$RUNNER_TEMP/trivy.tar.gz"
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  '"$RUNNER_TEMP/trivy.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP" trivy
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Scan repository dependencies and configuration
+        run: |
+          trivy fs . \
+            --scanners vuln,misconfig \
+            --include-dev-deps \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --skip-dirs .git \
+            --skip-dirs frontend/node_modules \
+            --skip-dirs '**/bin' \
+            --skip-dirs '**/obj'
+
+      - name: Build backend image
+        run: docker build -f backend/Dockerfile -t zentric-api:security .
+
+      - name: Scan backend image
+        run: trivy image zentric-api:security --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+
+      - name: Build frontend image
+        run: docker build -f frontend/Dockerfile -t zentric-frontend:security frontend
+
+      - name: Scan frontend image
+        run: trivy image zentric-frontend:security --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+
+  semgrep-scan:
+    name: Semgrep source scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Scan source for error-severity findings
+        run: |
+          docker run --rm \
+            -v "$PWD:/src:ro" -w /src \
+            -e GIT_CONFIG_COUNT=1 \
+            -e GIT_CONFIG_KEY_0=safe.directory \
+            -e GIT_CONFIG_VALUE_0=/src \
+            --entrypoint semgrep \
+            semgrep/semgrep:1.188.0@sha256:fd7955367751400a1c38cda93a251b855bdf76fd11f6e14c3463b3b76f5ba2cc \
+            scan --config p/default --metrics off --severity ERROR --error \
+            --exclude frontend/node_modules \
+            --exclude '**/bin' --exclude '**/obj' \
+            --exclude frontend/dist \
+            --exclude '**/TestResults' --exclude '**/coverage' .

@@ -10,7 +10,9 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm run build
 
-FROM nginx:1.27-alpine AS final
+FROM nginx:1.30.9-alpine3.24 AS final
+
+RUN apk upgrade --no-cache
 
 RUN rm /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d/zentric.conf
