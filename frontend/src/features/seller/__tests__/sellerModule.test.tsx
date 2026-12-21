@@ -215,7 +215,7 @@ const mockFulfillment1: FulfillmentOrder = {
       trackingNumber: 'TRK-987654321',
     },
   ],
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-12-20T12:05:00.000Z',
 };
 
 const mockFulfillment2: FulfillmentOrder = {
@@ -225,7 +225,7 @@ const mockFulfillment2: FulfillmentOrder = {
   status: FulfillmentStatus.Packed,
   cancellationReason: null,
   shipments: [],
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-12-20T12:04:00.000Z',
 };
 
 const mockFulfillment3: FulfillmentOrder = {
@@ -235,7 +235,7 @@ const mockFulfillment3: FulfillmentOrder = {
   status: FulfillmentStatus.Dispatched,
   cancellationReason: null,
   shipments: [],
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-12-20T12:03:00.000Z',
 };
 
 const mockFulfillment4: FulfillmentOrder = {
@@ -245,7 +245,7 @@ const mockFulfillment4: FulfillmentOrder = {
   status: FulfillmentStatus.Delivered,
   cancellationReason: null,
   shipments: [],
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-12-20T12:02:00.000Z',
 };
 
 const mockFulfillment5: FulfillmentOrder = {
@@ -255,7 +255,7 @@ const mockFulfillment5: FulfillmentOrder = {
   status: FulfillmentStatus.Cancelled,
   cancellationReason: 'Quiebre de inventario reportado',
   shipments: [],
-  createdAt: new Date().toISOString(),
+  createdAt: '2026-12-20T12:01:00.000Z',
 };
 
 const mockReturn1: ReturnRequest = {

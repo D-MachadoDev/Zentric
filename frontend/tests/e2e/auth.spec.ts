@@ -256,17 +256,12 @@ test.describe('Autenticación Real de Comprador (E2E contra PostgreSQL + .NET 10
 
     // 2. Generar datos únicos de prueba para evitar colisiones
     const suffix = Date.now().toString().slice(-6);
-    const testDoc = `1035${suffix}`;
-    const testName = 'Comprador Pruebas';
     const testEmail = `comprador-${suffix}@zentric.local`;
     const testPassword = 'Password123!';
 
-    // 3. Completar el formulario con los campos requeridos
-    await page.getByLabel(/Documento de Identidad/i).fill(testDoc);
-    await page.getByLabel(/Nombre y Apellidos/i).fill(testName);
+    // 3. Completar el formulario liviano (correo y contraseña; cédula al facturar)
     await page.getByLabel(/Correo Electrónico/i).fill(testEmail);
-    await page.getByLabel(/^Contraseña$/i).fill(testPassword);
-    await page.getByLabel(/^Confirmar$/i).fill(testPassword);
+    await page.getByLabel(/^Contraseña/i).fill(testPassword);
 
     // 4. Enviar formulario y capturar la respuesta HTTP 200 real del backend (POST /api/Users)
     const [createResponse] = await Promise.all([

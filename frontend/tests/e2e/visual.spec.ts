@@ -298,7 +298,7 @@ test.describe('Regresion visual por asercion', () => {
     // dejara de leer la preferencia, esta prueba pasaria sin comprobar nada.
     await expect(page.locator('html.dark')).toBeAttached();
 
-    // La identidad de rol se mantiene: en modo oscuro el acento del comprador es blanco puro.
+    // La identidad de rol se mantiene: en modo oscuro el acento del comprador es #FAFAFA.
     const brand = await page.evaluate(() =>
       getComputedStyle(
         document.querySelector('[data-role="buyer"]') ?? document.documentElement,
@@ -306,7 +306,7 @@ test.describe('Regresion visual por asercion', () => {
         .getPropertyValue('--brand')
         .trim(),
     );
-    expect(brand.toUpperCase()).toBe('#FFFFFF');
+    expect(brand.toUpperCase()).toBe('#FAFAFA');
   });
 
   test('la pagina de pedidos cumple su estructura', async ({ page }) => {
@@ -345,6 +345,6 @@ test.describe('Regresion visual por asercion', () => {
         document.querySelector('[data-role="buyer"]') ?? document.documentElement;
       return getComputedStyle(el).getPropertyValue('--brand').trim();
     });
-    expect(brand.toUpperCase()).toBe('#09090B');
+    expect(brand.toUpperCase()).toBe('#111827');
   });
 });

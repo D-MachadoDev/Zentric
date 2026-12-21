@@ -35,7 +35,7 @@ test.describe('Buyer journey', () => {
       page.getByRole('heading', { name: 'Catálogo de Productos' }),
     ).toBeVisible();
     await expect(
-      page.getByRole('searchbox', { name: /Buscar por nombre o especificación/i }),
+      page.getByRole('searchbox', { name: /Buscar en todo el marketplace/i }),
     ).toBeVisible();
 
     const response = await catalogoResponse;
@@ -72,7 +72,7 @@ test.describe('Buyer journey', () => {
     await page.waitForLoadState('networkidle');
 
     const search = page.getByRole('searchbox', {
-      name: /Buscar por nombre o especificación/i,
+      name: /Buscar en todo el marketplace/i,
     });
     const firstRequest = page.waitForRequest(
       (r) =>

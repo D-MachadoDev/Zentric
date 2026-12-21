@@ -90,7 +90,7 @@ export function CatalogFilters({
 
         {/* Selector de ordenación a la derecha (con appearance-none y chevron sobrio) */}
         <div className="flex shrink-0 items-center justify-between gap-2 pt-0.5 text-xs sm:justify-end sm:pt-0">
-          <label htmlFor="catalog-sort" className="font-medium text-zinc-500">
+          <label htmlFor="catalog-sort" className="text-foreground-muted font-medium">
             Ordenar:
           </label>
           <div className="relative">

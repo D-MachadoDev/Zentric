@@ -280,6 +280,7 @@ namespace Zentric.Api.Controllers
         /// y habilitando las órdenes de fulfillment para su preparación física y posterior despacho logístico.
         /// </remarks>
         /// <param name="orderId">Identificador único (Guid) del pedido a marcar como pagado. Debe pertenecer al comprador del token.</param>
+        /// <param name="idempotencyKey">Clave opcional enviada en la cabecera <c>Idempotency-Key</c> para deduplicar reintentos de pago del mismo comprador.</param>
         /// <response code="200">Pago registrado y confirmado exitosamente.</response>
         /// <response code="400">Error si la orden no se encuentra en estado Checkout, ya fue pagada o no pertenece al llamante (RFC 7807 ProblemDetails).</response>
         /// <response code="401">Token ausente o inválido.</response>
@@ -289,13 +290,14 @@ namespace Zentric.Api.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> Pay(Guid orderId)
+        public async Task<IActionResult> Pay(
+            Guid orderId,
+            [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey = null)
         {
             if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             // Nadie paga un pedido ajeno; el filtro por comprador viaja a
             // la consulta del handler junto con la clave de idempotencia HTTP.
-            var idempotencyKey = Request.Headers["Idempotency-Key"].FirstOrDefault();
             var result = await _mediator.Send(new PayOrderCommand(orderId, userId, idempotencyKey));
             if (result.IsFailure) return result.ToProblem();
             return Ok();

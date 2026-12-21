@@ -104,7 +104,7 @@ export function CategoryCircleRail({
             <button
               key={cat.id}
               type="button"
-              aria-label={`Filtrar por categoría ${cat.name}`}
+              aria-label={`Filtrar por categoría ${cat.name}${cat.productCount != null ? ` ${cat.productCount}` : ''}`}
               aria-pressed={selected}
               onClick={() => onSelectCategory(selected ? 'all' : cat.id)}
               className={`focus-visible:outline-brand flex min-h-11 shrink-0 grow cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ${selected ? 'border-brand bg-brand text-primary-foreground' : 'bg-surface border-border hover:border-brand'}`}
