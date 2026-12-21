@@ -29,7 +29,6 @@
 **/*.binlog
 
 # Documentacion: no necesaria en runtime
-backendSDD
 *.md
 LICENSE
 

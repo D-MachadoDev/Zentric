@@ -22,7 +22,6 @@ coverage
 
 # Documentacion
 *.md
-../backendSDD
 
 # Control de versiones y editores
 .git
