@@ -7,6 +7,14 @@ namespace Zentric.Tests.Users;
 /// </summary>
 public sealed class FullNameTests
 {
+    [Fact]
+    public void Rehydrate_PreservesDigitsAndEmptySurname()
+    {
+        var name = FullName.Rehydrate("user42", "");
+        Assert.Equal("user42", name.FirstName);
+        Assert.Equal("", name.LastName);
+    }
+
     [Fact(DisplayName = "1. Nombre Completo: Normaliza mayúsculas y minúsculas por componente")]
     public void Constructor_PartesValidas_NormalizaCapitalizacion()
     {

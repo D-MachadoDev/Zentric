@@ -21,7 +21,8 @@ namespace Zentric.Application.Users.Commands
         string? City = null,
         string? State = null,
         string? ZipCode = null,
-        string? Country = null)
+        string? Country = null,
+        string? DocumentNumber = null)
     {
         public AddressDto? ResolveAddress()
         {
@@ -48,7 +49,8 @@ namespace Zentric.Application.Users.Commands
         Guid UserId,
         string FullName,
         string? Phone,
-        AddressDto? Address) : IRequest<Result<UserProfileDto>>;
+        AddressDto? Address,
+        string? DocumentNumber = null) : IRequest<Result<UserProfileDto>>;
 
     public class UpdateUserProfileCommandHandler : IRequestHandler<UpdateUserProfileCommand, Result<UserProfileDto>>
     {
@@ -76,6 +78,22 @@ namespace Zentric.Application.Users.Commands
             }
 
             user.UpdateFullName(new FullName(request.FullName));
+
+            if (!string.IsNullOrWhiteSpace(request.DocumentNumber))
+            {
+                var normalizedDoc = request.DocumentNumber.Trim();
+                if (!string.Equals(user.IdentityDocument, normalizedDoc, StringComparison.Ordinal))
+                {
+                    var isUnique = await _userRepository.IsIdentityDocumentUniqueAsync(normalizedDoc, cancellationToken);
+                    if (!isUnique)
+                    {
+                        return Result<UserProfileDto>.Conflict("A user with this identity document already exists.");
+                    }
+
+                    user.UpdateIdentityDocument(normalizedDoc);
+                }
+            }
+
             await _userRepository.UpdateAsync(user);
 
             var buyer = await _buyerRepository.GetByIdAsync(request.UserId, cancellationToken);
@@ -107,7 +125,14 @@ namespace Zentric.Application.Users.Commands
                 await _buyerRepository.UpdateAsync(buyer, cancellationToken);
             }
 
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception ex) when (IsUniqueConstraintViolation(ex))
+            {
+                return Result<UserProfileDto>.Conflict("A user with this identity document already exists.");
+            }
 
             var addressDto = AddressDto.FromDomain(buyer?.MainAddress);
 
@@ -115,12 +140,26 @@ namespace Zentric.Application.Users.Commands
                 user.Id,
                 user.Email.Value,
                 user.FullName.Value,
-                user.IdentityDocument,
+                user.IdentityDocument ?? string.Empty,
                 user.Role.ToString(),
                 buyer?.Phone,
                 addressDto);
 
             return Result<UserProfileDto>.Success(dto);
+        }
+
+        private static bool IsUniqueConstraintViolation(Exception exception)
+        {
+            for (var current = exception; current is not null; current = current.InnerException)
+            {
+                var sqlState = current.GetType().GetProperty("SqlState")?.GetValue(current) as string;
+                if (sqlState == "23505")
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

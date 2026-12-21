@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 using Zentric.Application.Common.Ports;
+using Zentric.Application.Common.Models;
 using Zentric.Application.Users.Commands;
 using Zentric.Domain.Users;
 using Zentric.Domain.Users.Enums;
@@ -48,7 +49,7 @@ namespace Zentric.Tests.Application.Users
             return Task.FromResult(!Users.Any(u => u.Email.Equals(email)));
         }
 
-        public Task<bool> IsIdentityDocumentUniqueAsync(string identityDocument, CancellationToken cancellationToken = default)
+        public Task<bool> IsIdentityDocumentUniqueAsync(string? identityDocument, CancellationToken cancellationToken = default)
         {
             return Task.FromResult(!Users.Any(u => u.IdentityDocument == identityDocument));
         }
@@ -165,6 +166,7 @@ namespace Zentric.Tests.Application.Users
             var result = await handler.Handle(command, CancellationToken.None);
 
             Assert.True(result.IsFailure);
+            Assert.Equal(ErrorKind.Conflict, result.ErrorKind);
             Assert.Contains("already exists", result.Error);
         }
 
@@ -229,7 +231,53 @@ namespace Zentric.Tests.Application.Users
             var result = await handler.Handle(command, CancellationToken.None);
 
             Assert.True(result.IsFailure);
+            Assert.Equal(ErrorKind.Conflict, result.ErrorKind);
             Assert.Contains("identity document already exists", result.Error);
+        }
+
+        [Fact(DisplayName = "6. Registro Liviano: Permite crear Buyer solo con correo y contrasena")]
+        public async Task Handle_LightweightBuyerRegistration_SucceedsWithNullDocument()
+        {
+            var userRepo = new FakeUserRepository();
+            var uow = new FakeUnitOfWork();
+            var handler = new CreateUserCommandHandler(userRepo, uow, new FakePasswordHasher());
+
+            var command = new CreateUserCommand(
+                null,
+                null,
+                "nuevo.comprador@example.com",
+                "ClaveSegura123!",
+                UserRole.Buyer
+            );
+
+            var result = await handler.Handle(command, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            var created = Assert.Single(userRepo.Users);
+            Assert.Null(created.IdentityDocument);
+            Assert.Equal("nuevo.comprador", created.FullName.FirstName);
+            Assert.Equal(UserStatus.Active, created.Status);
+        }
+
+        [Fact(DisplayName = "7. Roles Operativos: Seller exige documento de identidad")]
+        public async Task Handle_SellerWithoutIdentityDocument_ReturnsFailure()
+        {
+            var userRepo = new FakeUserRepository();
+            var uow = new FakeUnitOfWork();
+            var handler = new CreateUserCommandHandler(userRepo, uow, new FakePasswordHasher());
+
+            var command = new CreateUserCommand(
+                null,
+                "Tienda Demo",
+                "tienda@example.com",
+                "ClaveSegura123!",
+                UserRole.Seller
+            );
+
+            var result = await handler.Handle(command, CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorKind.Validation, result.ErrorKind);
         }
     }
 }

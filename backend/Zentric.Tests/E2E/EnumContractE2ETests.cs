@@ -102,12 +102,12 @@ namespace Zentric.Tests.E2E
 
             using var response = await client.PostAsync("/api/users", content);
 
-            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
             Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
 
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
 
-            Assert.Equal(400, document.RootElement.GetProperty("status").GetInt32());
+            Assert.Equal(409, document.RootElement.GetProperty("status").GetInt32());
             Assert.False(string.IsNullOrWhiteSpace(document.RootElement.GetProperty("detail").GetString()));
         }
 

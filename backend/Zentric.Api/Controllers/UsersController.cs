@@ -52,15 +52,16 @@ namespace Zentric.Api.Controllers
         /// </remarks>
         /// <param name="command">Datos de creación del usuario. La contraseña viaja en texto y el hash lo calcula el servidor.</param>
         /// <response code="200">Usuario registrado con éxito. Retorna el identificador único (Guid) generado.</response>
-        /// <response code="400">Error de validación o conflicto por correo/documento duplicado (RFC 7807 ProblemDetails).</response>
-        /// <response code="401">Rol distinto de Buyer sin token de Administrador.</response>
-        /// <response code="403">Rol distinto de Buyer con un token que no es de Administrador.</response>
+        /// <response code="400">Error de validación (RFC 7807 ProblemDetails).</response>
+        /// <response code="403">Rol distinto de Buyer sin token o sin rol de Administrador.</response>
+        /// <response code="409">Correo o documento duplicado (RFC 7807 ProblemDetails).</response>
         [HttpPost]
         [AllowAnonymous]
         [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserCommand command)
         {
             // La unica excepcion a es el auto-registro del comprador.
@@ -223,7 +224,8 @@ namespace Zentric.Api.Controllers
                 userId,
                 request.FullName,
                 request.Phone,
-                address);
+                address,
+                request.DocumentNumber);
 
             var result = await _mediator.Send(command);
             if (result.IsFailure) return result.ToProblem();

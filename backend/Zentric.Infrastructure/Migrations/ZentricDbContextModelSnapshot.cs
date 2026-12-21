@@ -126,6 +126,12 @@ namespace Zentric.Infrastructure.Migrations
                     b.Property<Guid>("BuyerId")
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("CancellationCause")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CancellationReason")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("CheckoutStartedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -924,7 +930,6 @@ namespace Zentric.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("IdentityDocument")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("LastName")
@@ -945,6 +950,15 @@ namespace Zentric.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Users_Email");
+
+                    b.HasIndex("IdentityDocument")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Users_IdentityDocument")
+                        .HasFilter("\"IdentityDocument\" IS NOT NULL");
 
                     b.ToTable("Users");
                 });

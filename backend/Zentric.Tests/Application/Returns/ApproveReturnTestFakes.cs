@@ -68,7 +68,7 @@ namespace Zentric.Tests.Application.Returns
 
         public Task<bool> IsEmailUniqueAsync(Email email, CancellationToken cancellationToken = default) => Task.FromResult(false);
 
-        public Task<bool> IsIdentityDocumentUniqueAsync(string identityDocument, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task<bool> IsIdentityDocumentUniqueAsync(string? identityDocument, CancellationToken cancellationToken = default) => Task.FromResult(false);
 
         public Task AddAsync(User user) => Task.CompletedTask;
         public Task UpdateAsync(User user) => Task.CompletedTask;

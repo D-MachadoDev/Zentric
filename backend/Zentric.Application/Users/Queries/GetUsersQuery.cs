@@ -27,7 +27,7 @@ namespace Zentric.Application.Users.Queries
                 u.FullName.Value,
                 u.Email.Value,
                 u.Role.ToString(),
-                u.IdentityDocument,
+                u.IdentityDocument ?? string.Empty,
                 u.Status == UserStatus.Active,
                 u.CreatedAt
             )).ToList();
@@ -63,7 +63,7 @@ namespace Zentric.Application.Users.Queries
                 user.FullName.Value,
                 user.Email.Value,
                 user.Role.ToString(),
-                user.IdentityDocument,
+                user.IdentityDocument ?? string.Empty,
                 user.Status == UserStatus.Active,
                 user.CreatedAt
             );

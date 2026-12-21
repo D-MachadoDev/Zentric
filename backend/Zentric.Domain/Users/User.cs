@@ -10,9 +10,10 @@ namespace Zentric.Domain.Users
 
         /// <summary>
         /// Documento de identidad del usuario, almacenado como texto normalizado.
-        /// Se conserva como texto libre obligatorio y no vacio, sin formato ni longitud fija.
+        /// Es opcional para compradores en el registro liviano y obligatorio para roles operativos
+        /// o al momento de facturar en el checkout.
         /// </summary>
-        public string IdentityDocument { get; private set; }
+        public string? IdentityDocument { get; private set; }
         public FullName FullName { get; private set; }
         public Email Email { get; private set; }
         public string PasswordHash { get; private set; }
@@ -33,22 +34,22 @@ namespace Zentric.Domain.Users
 
         private User()
         {
-            IdentityDocument = null!;
+            IdentityDocument = null;
             FullName = null!;
             Email = null!;
             PasswordHash = null!;
         } // For EF Core
 
-        public User(string identityDocument, FullName fullName, Email email, string passwordHash, UserRole role)
+        public User(string? identityDocument, FullName fullName, Email email, string passwordHash, UserRole role)
         {
-            if (string.IsNullOrWhiteSpace(identityDocument)) throw new ArgumentException("El documento de identidad no puede estar vacío.", nameof(identityDocument));
+            if (role != UserRole.Buyer && string.IsNullOrWhiteSpace(identityDocument))
+                throw new ArgumentException("El documento de identidad no puede estar vacío.", nameof(identityDocument));
             if (string.IsNullOrWhiteSpace(passwordHash)) throw new ArgumentException("El hash de la contraseña no puede estar vacío.", nameof(passwordHash));
             if (!Enum.IsDefined(role)) throw new ArgumentOutOfRangeException(nameof(role), "Rol de usuario inválido.");
 
             Id = Guid.NewGuid();
-            // Solo se recorta el espacio exterior. No se aplica
-            // mas formato ni se valida un patron, porque la especificación no define ninguno.
-            IdentityDocument = identityDocument.Trim();
+            // Solo se recorta el espacio exterior; null/vacío queda como null para compradores.
+            IdentityDocument = string.IsNullOrWhiteSpace(identityDocument) ? null : identityDocument.Trim();
             FullName = fullName;
             Email = email;
             PasswordHash = passwordHash;
@@ -57,6 +58,33 @@ namespace Zentric.Domain.Users
             CreatedAt = DateTime.UtcNow;
             UpdatedAt = CreatedAt;
             DeletedAt = null;
+        }
+
+        public void UpdateIdentityDocument(string identityDocument)
+        {
+            if (IsDeleted)
+            {
+                throw new InvalidOperationException("No se puede actualizar el documento de un usuario eliminado.");
+            }
+
+            if (Status == UserStatus.Blocked)
+            {
+                throw new InvalidOperationException("No se puede actualizar el documento de un usuario bloqueado.");
+            }
+
+            if (string.IsNullOrWhiteSpace(identityDocument))
+            {
+                throw new ArgumentException("El documento de identidad no puede estar vacío.", nameof(identityDocument));
+            }
+
+            var normalized = identityDocument.Trim();
+            if (string.Equals(IdentityDocument, normalized, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            IdentityDocument = normalized;
+            UpdatedAt = DateTime.UtcNow;
         }
 
         public void UpdateFullName(FullName newFullName)
