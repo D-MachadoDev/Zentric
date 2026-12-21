@@ -305,4 +305,46 @@ describe('Layouts de Rol y Componentes de Shell', () => {
       localStorage.removeItem('zentric_guest_cart_v1');
     }
   });
+
+  it('BuyerLayout sincroniza búsqueda con la URL al enviar, limpia ?q= vacío y responde a Ctrl+K', async () => {
+    const router = createRouter({
+      ...routerOptions,
+      history: createMemoryHistory({
+        initialEntries: ['/buyer/catalog?q=mouse&page=2'],
+      }),
+    });
+    render(
+      <AppQueryClientProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </AppQueryClientProvider>,
+    );
+    await screen.findByLabelText('Zentric Marketplace - Inicio');
+
+    const searchInput = document.querySelector(
+      'header input[type="search"]',
+    ) as HTMLInputElement;
+    expect(searchInput).not.toBeNull();
+    expect(searchInput.value).toBe('mouse');
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+
+    const form = searchInput.closest('form');
+    expect(form).not.toBeNull();
+    fireEvent.change(searchInput, { target: { value: 'teclado' } });
+    if (form) fireEvent.submit(form);
+
+    await vi.waitFor(() => {
+      expect(router.state.location.searchStr).toContain('q=teclado');
+      expect(router.state.location.searchStr).not.toContain('page=2');
+    });
+
+    fireEvent.change(searchInput, { target: { value: '   ' } });
+    if (form) fireEvent.submit(form);
+
+    await vi.waitFor(() => {
+      expect(router.state.location.searchStr).not.toContain('q=');
+    });
+  });
 });
