@@ -563,6 +563,8 @@ public sealed class CancelPaymentPostgresTests
 
     private sealed class AdvancedClock : IClock
     {
-        public DateTimeOffset UtcNow => DateTimeOffset.UtcNow.AddMinutes(16);
+        // orderToExpire ya se siembra 16 min en el pasado; adelantar el reloj otros 16 min
+        // hacia que orderToCheckout tambien pareciera vencida si commiteaba antes de la consulta.
+        public DateTimeOffset UtcNow => DateTimeOffset.UtcNow;
     }
 }
