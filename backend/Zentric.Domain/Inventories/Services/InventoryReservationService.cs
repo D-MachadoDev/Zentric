@@ -37,6 +37,16 @@ namespace Zentric.Domain.Inventories.Services
         /// <exception cref="InvalidOperationException">Se lanza si no hay suficiente stock consolidado, disparando compensación.</exception>
         public async Task ReserveForOrderAsync(CustomerOrder order, CancellationToken cancellationToken = default)
         {
+            // Bloquea las filas de inventario compartidas en el mismo orden estable por Id que
+            // usan la cancelacion, la expiracion y la propia reserva. Sin este bloqueo previo,
+            // reservar ordena por stock disponible y actualiza bodegas en un orden distinto al
+            // de la liberacion, lo que permite un interbloqueo entre dos pedidos.
+            var variantIds = order.Items.Select(item => item.VariantId).Distinct().ToArray();
+            if (variantIds.Length > 0)
+            {
+                await _inventoryRepository.LockByVariantIdsAsync(variantIds, cancellationToken);
+            }
+
             // La reserva ejecuta un UPDATE condicional atomico en persistencia.
             // Se rastrean las reservas aplicadas para compensar si una linea posterior falla.
             var applied = new List<(Guid InventoryId, int Quantity)>();
@@ -111,6 +121,8 @@ namespace Zentric.Domain.Inventories.Services
             IInventoryRepository inventoryRepository,
             CancellationToken cancellationToken = default)
         {
+            var variantIds = order.Items.Select(item => item.VariantId).Distinct().ToArray();
+            await inventoryRepository.LockByVariantIdsAsync(variantIds, cancellationToken);
             foreach (var item in order.Items)
             {
                 var inventories = await inventoryRepository.GetByVariantIdAsync(item.VariantId, cancellationToken);

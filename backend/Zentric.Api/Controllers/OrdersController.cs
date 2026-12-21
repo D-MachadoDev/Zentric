@@ -285,6 +285,7 @@ namespace Zentric.Api.Controllers
         /// <response code="401">Token ausente o inválido.</response>
         [HttpPost("{orderId}/pay")]
         [Authorize(Policy = AuthorizationPolicies.Checkout)]
+        [SkipIdempotencyCache]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -293,8 +294,9 @@ namespace Zentric.Api.Controllers
             if (!TryGetUserId(_currentUser, out var userId, out var error)) return error;
 
             // Nadie paga un pedido ajeno; el filtro por comprador viaja a
-            // la consulta del handler.
-            var result = await _mediator.Send(new PayOrderCommand(orderId, userId));
+            // la consulta del handler junto con la clave de idempotencia HTTP.
+            var idempotencyKey = Request.Headers["Idempotency-Key"].FirstOrDefault();
+            var result = await _mediator.Send(new PayOrderCommand(orderId, userId, idempotencyKey));
             if (result.IsFailure) return result.ToProblem();
             return Ok();
         }

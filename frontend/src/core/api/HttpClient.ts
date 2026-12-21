@@ -561,10 +561,11 @@ export class HttpClient implements ZentricApiPort {
   }
 
   payOrder(orderId: string): Promise<void> {
-    return this.#json<void>(
-      `/api/Orders/${encodeURIComponent(orderId)}/pay`,
-      this.#post(),
-    );
+    const encodedOrderId = encodeURIComponent(orderId);
+    return this.#json<void>(`/api/Orders/${encodedOrderId}/pay`, {
+      ...this.#post(),
+      headers: { 'Idempotency-Key': `pay-order:${encodedOrderId}` },
+    });
   }
 
   listOrders(

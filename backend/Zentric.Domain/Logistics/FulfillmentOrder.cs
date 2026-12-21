@@ -83,8 +83,27 @@ namespace Zentric.Domain.Logistics
             UpdatedAt = DateTime.UtcNow;
         }
 
+        public void CancelBeforePayment(string reason)
+        {
+            if (string.IsNullOrWhiteSpace(reason))
+                throw new ArgumentException("El motivo de cancelación es obligatorio.", nameof(reason));
+
+            if (Status == FulfillmentStatus.Cancelled)
+                return;
+
+            if (Status != FulfillmentStatus.PendingPack)
+                throw new InvalidOperationException("Solo se puede cancelar antes del pago un despacho en estado PendingPack.");
+
+            Status = FulfillmentStatus.Cancelled;
+            CancellationReason = reason;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
         public void CancelDueToNoStock()
         {
+            if (Status == FulfillmentStatus.Cancelled)
+                throw new InvalidOperationException("No se puede cancelar por stock fantasma un pedido que ya está cancelado.");
+
             if (Status == FulfillmentStatus.Dispatched || Status == FulfillmentStatus.Delivered)
                 throw new InvalidOperationException("No se puede cancelar un pedido despachado o entregado por stock fantasma.");
 

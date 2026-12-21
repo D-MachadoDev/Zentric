@@ -31,6 +31,8 @@ namespace Zentric.Tests.Application.Orders
         private readonly Mock<IInventoryRepository> _inventoryRepoMock;
         private readonly Mock<IUserRepository> _userRepoMock;
         private readonly Mock<IUnitOfWork> _uowMock;
+        private readonly Mock<IPaymentTransaction> _paymentTransactionMock;
+        private readonly Mock<IPaymentTransactionScope> _paymentTransactionScopeMock;
         private readonly InventoryReservationService _inventoryService;
         private readonly CheckoutOrderCommandHandler _handler;
 
@@ -42,6 +44,11 @@ namespace Zentric.Tests.Application.Orders
             _inventoryRepoMock = new Mock<IInventoryRepository>();
             _userRepoMock = new Mock<IUserRepository>();
             _uowMock = new Mock<IUnitOfWork>();
+            _paymentTransactionMock = new Mock<IPaymentTransaction>();
+            _paymentTransactionScopeMock = new Mock<IPaymentTransactionScope>();
+            _paymentTransactionMock
+                .Setup(t => t.LockOrderAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), null, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(_paymentTransactionScopeMock.Object);
 
             // ADla reserva es ahora un UPDATE condicional atomico en la base
             // (TryReserveStockAsync). El mock acepta la reserva por defecto para que
@@ -59,7 +66,8 @@ namespace Zentric.Tests.Application.Orders
                 _fulfillmentRepoMock.Object,
                 _inventoryService,
                 _userRepoMock.Object,
-                _uowMock.Object);
+                _uowMock.Object,
+                _paymentTransactionMock.Object);
         }
 
         [Fact]
@@ -128,6 +136,8 @@ namespace Zentric.Tests.Application.Orders
             
             _orderRepoMock.Verify(r => r.UpdateAsync(order, It.IsAny<CancellationToken>()), Times.Once);
             _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+            _paymentTransactionMock.Verify(t => t.LockOrderAsync(order.Id, buyerId, null, It.IsAny<CancellationToken>()), Times.Once);
+            _paymentTransactionScopeMock.Verify(s => s.CommitAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -146,6 +156,7 @@ namespace Zentric.Tests.Application.Orders
             Assert.Contains("not found", result.Error);
             _fulfillmentRepoMock.Verify(r => r.AddAsync(It.IsAny<FulfillmentOrder>(), It.IsAny<CancellationToken>()), Times.Never);
             _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+            _paymentTransactionScopeMock.Verify(s => s.CommitAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         /// <summary>
@@ -292,6 +303,7 @@ namespace Zentric.Tests.Application.Orders
                 Times.Never);
             _fulfillmentRepoMock.Verify(r => r.AddAsync(It.IsAny<FulfillmentOrder>(), It.IsAny<CancellationToken>()), Times.Never);
             _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+            _paymentTransactionScopeMock.Verify(s => s.CommitAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         /// <summary>

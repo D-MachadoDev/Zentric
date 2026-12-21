@@ -182,5 +182,51 @@ namespace Zentric.Tests.Presentation
             Assert.Equal("{\"version\":2}", stored.ResponseBody);
             Assert.True(stored.ExpiresAt > DateTime.UtcNow);
         }
+
+        /// <summary>
+        /// Objetivo: Verificar que un endpoint marcado con SkipIdempotencyCacheAttribute omita la caché genérica
+        /// aunque exista una respuesta previa para la misma clave y el método sea POST.
+        /// Entradas: Fila previa en IdempotencyKeys y endpoint con el atributo.
+        /// Aserciones: El delegado next se ejecuta, devuelve su respuesta y la fila previa no se reproduce.
+        /// </summary>
+        [Fact(DisplayName = "5. IdempotencyMiddleware: endpoint con SkipIdempotencyCacheAttribute omite caché y replay")]
+        public async Task InvokeAsync_EndpointSkipsIdempotencyCache_BypassesStoredResponse()
+        {
+            await using var db = CreateDbContext();
+            var key = "idem-skip-cache-1";
+            db.IdempotencyKeys.Add(new IdempotencyKeyDbModel
+            {
+                Id = Guid.NewGuid(),
+                Key = key,
+                RequestPath = "/api/orders/cart",
+                RequestMethod = "POST",
+                ResponseStatusCode = StatusCodes.Status200OK,
+                ResponseBody = "\"cached-response\"",
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddHours(24)
+            });
+            await db.SaveChangesAsync();
+
+            var nextCalled = 0;
+            var middleware = new IdempotencyMiddleware(async ctx =>
+            {
+                nextCalled++;
+                ctx.Response.StatusCode = StatusCodes.Status200OK;
+                await ctx.Response.WriteAsync("\"fresh-response\"");
+            }, NullLogger<IdempotencyMiddleware>.Instance);
+
+            var ctx = CreateContext("POST", "/api/orders/123/pay", key);
+            ctx.SetEndpoint(new Endpoint(
+                requestDelegate: null,
+                new EndpointMetadataCollection(new SkipIdempotencyCacheAttribute()),
+                displayName: "Pay"));
+            await middleware.InvokeAsync(ctx, db);
+
+            Assert.Equal(1, nextCalled);
+            Assert.Equal(StatusCodes.Status200OK, ctx.Response.StatusCode);
+            Assert.Equal("\"fresh-response\"", ReadResponseBody(ctx));
+            var stored = await db.IdempotencyKeys.SingleAsync();
+            Assert.Equal("\"cached-response\"", stored.ResponseBody);
+        }
     }
 }
