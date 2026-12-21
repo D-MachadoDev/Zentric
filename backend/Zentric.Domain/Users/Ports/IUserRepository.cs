@@ -10,7 +10,7 @@ namespace Zentric.Domain.Users.Ports
         Task<User?> GetByEmailAsync(Email email);
         Task<IReadOnlyList<User>> GetAllAsync(UserRole? role = null, CancellationToken cancellationToken = default);
         Task<bool> IsEmailUniqueAsync(Email email, CancellationToken cancellationToken = default);
-        Task<bool> IsIdentityDocumentUniqueAsync(string identityDocument, CancellationToken cancellationToken = default);
+        Task<bool> IsIdentityDocumentUniqueAsync(string? identityDocument, CancellationToken cancellationToken = default);
         Task AddAsync(User user);
         Task UpdateAsync(User user);
     }

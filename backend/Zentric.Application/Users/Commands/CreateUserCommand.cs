@@ -9,8 +9,8 @@ using Zentric.Domain.Users.ValueObjects;
 namespace Zentric.Application.Users.Commands
 {
     public record CreateUserCommand(
-        string IdentityDocument,
-        string FullName,
+        string? IdentityDocument,
+        string? FullName,
         string Email,
         string Password,
         UserRole Role
@@ -37,23 +37,34 @@ namespace Zentric.Application.Users.Commands
             try
             {
                 var emailVo = new Email(request.Email);
+                var normalizedDoc = string.IsNullOrWhiteSpace(request.IdentityDocument)
+                    ? null
+                    : request.IdentityDocument.Trim();
+
+                if (request.Role != UserRole.Buyer && normalizedDoc is null)
+                {
+                    return Result<Guid>.Failure("El documento de identidad es obligatorio.");
+                }
 
                 var isEmailUnique = await _userRepository.IsEmailUniqueAsync(emailVo, cancellationToken);
                 if (!isEmailUnique)
                 {
-                    return Result<Guid>.Failure("A user with this email already exists.");
+                    return Result<Guid>.Conflict("A user with this email already exists.");
                 }
 
-                var isDocUnique = await _userRepository.IsIdentityDocumentUniqueAsync(request.IdentityDocument, cancellationToken);
-                if (!isDocUnique)
+                if (normalizedDoc is not null)
                 {
-                    return Result<Guid>.Failure("A user with this identity document already exists.");
+                    var isDocUnique = await _userRepository.IsIdentityDocumentUniqueAsync(normalizedDoc, cancellationToken);
+                    if (!isDocUnique)
+                    {
+                        return Result<Guid>.Conflict("A user with this identity document already exists.");
+                    }
                 }
 
-                var fullName = new FullName(request.FullName);
+                var fullName = ResolveFullName(request.FullName, emailVo, request.Role);
 
                 var user = new User(
-                    request.IdentityDocument,
+                    normalizedDoc,
                     fullName,
                     emailVo,
                     _passwordHasher.Hash(request.Password),
@@ -65,10 +76,45 @@ namespace Zentric.Application.Users.Commands
 
                 return Result<Guid>.Success(user.Id);
             }
+            catch (Exception ex) when (IsUniqueConstraintViolation(ex))
+            {
+                return Result<Guid>.Conflict("A user with this email or identity document already exists.");
+            }
             catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
             {
                 return Result<Guid>.Failure(ex.Message);
             }
+        }
+
+        private static FullName ResolveFullName(string? rawFullName, Email email, UserRole role)
+        {
+            if (!string.IsNullOrWhiteSpace(rawFullName))
+            {
+                return new FullName(rawFullName);
+            }
+
+            if (role != UserRole.Buyer)
+            {
+                throw new ArgumentException("El nombre completo es obligatorio.", nameof(rawFullName));
+            }
+
+            var atIndex = email.Value.IndexOf('@');
+            var fallback = atIndex > 0 ? email.Value[..atIndex] : email.Value;
+            return FullName.Rehydrate(fallback, string.Empty);
+        }
+
+        private static bool IsUniqueConstraintViolation(Exception exception)
+        {
+            for (var current = exception; current is not null; current = current.InnerException)
+            {
+                var sqlState = current.GetType().GetProperty("SqlState")?.GetValue(current) as string;
+                if (sqlState == "23505")
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

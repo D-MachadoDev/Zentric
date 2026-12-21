@@ -44,9 +44,15 @@ namespace Zentric.Infrastructure.Persistence.Repositories
             return !await _dbContext.Users.AnyAsync(u => u.Email == email.Value, cancellationToken);
         }
 
-        public async Task<bool> IsIdentityDocumentUniqueAsync(string identityDocument, CancellationToken cancellationToken = default)
+        public async Task<bool> IsIdentityDocumentUniqueAsync(string? identityDocument, CancellationToken cancellationToken = default)
         {
-            return !await _dbContext.Users.AnyAsync(u => u.IdentityDocument == identityDocument, cancellationToken);
+            if (string.IsNullOrWhiteSpace(identityDocument))
+            {
+                return true;
+            }
+
+            var normalized = identityDocument.Trim();
+            return !await _dbContext.Users.AnyAsync(u => u.IdentityDocument == normalized, cancellationToken);
         }
 
         public async Task AddAsync(User user)

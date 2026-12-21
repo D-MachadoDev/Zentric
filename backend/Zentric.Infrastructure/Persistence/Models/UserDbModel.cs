@@ -6,7 +6,7 @@ namespace Zentric.Infrastructure.Persistence.Models
     public class UserDbModel
     {
         public Guid Id { get; set; }
-        public string IdentityDocument { get; set; } = null!;
+        public string? IdentityDocument { get; set; }
         public string FirstName { get; set; } = null!;
         public string LastName { get; set; } = null!;
         public string Email { get; set; } = null!;

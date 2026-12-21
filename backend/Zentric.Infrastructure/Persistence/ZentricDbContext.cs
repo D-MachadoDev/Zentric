@@ -92,6 +92,14 @@ namespace Zentric.Infrastructure.Persistence
             modelBuilder.Entity<UserDbModel>(b => 
             {
                 b.HasKey(u => u.Id);
+                b.Property(u => u.IdentityDocument).IsRequired(false);
+                b.HasIndex(u => u.Email)
+                    .IsUnique()
+                    .HasDatabaseName("IX_Users_Email");
+                b.HasIndex(u => u.IdentityDocument)
+                    .IsUnique()
+                    .HasDatabaseName("IX_Users_IdentityDocument")
+                    .HasFilter("\"IdentityDocument\" IS NOT NULL");
             });
 
             modelBuilder.Entity<PasswordResetTokenDbModel>(b =>

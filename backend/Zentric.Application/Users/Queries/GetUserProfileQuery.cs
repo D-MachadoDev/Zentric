@@ -73,7 +73,7 @@ namespace Zentric.Application.Users.Queries
                 user.Id,
                 user.Email.Value,
                 user.FullName.Value,
-                user.IdentityDocument,
+                user.IdentityDocument ?? string.Empty,
                 user.Role.ToString(),
                 buyer?.Phone,
                 addressDto);

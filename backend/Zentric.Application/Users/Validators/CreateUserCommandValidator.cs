@@ -1,5 +1,6 @@
 using FluentValidation;
 using Zentric.Application.Users.Commands;
+using Zentric.Domain.Users.Enums;
 
 namespace Zentric.Application.Users.Validators
 {
@@ -8,10 +9,14 @@ namespace Zentric.Application.Users.Validators
         public CreateUserCommandValidator()
         {
             RuleFor(x => x.IdentityDocument)
-                .NotEmpty().WithMessage("El documento de identidad es obligatorio.");
+                .NotEmpty()
+                .When(x => x.Role != UserRole.Buyer)
+                .WithMessage("El documento de identidad es obligatorio.");
 
             RuleFor(x => x.FullName)
-                .NotEmpty().WithMessage("El nombre completo es obligatorio.");
+                .NotEmpty()
+                .When(x => x.Role != UserRole.Buyer)
+                .WithMessage("El nombre completo es obligatorio.");
 
             RuleFor(x => x.Email)
                 .NotEmpty().WithMessage("El correo electrónico es obligatorio.")

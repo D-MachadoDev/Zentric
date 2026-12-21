@@ -10,7 +10,7 @@ namespace Zentric.Infrastructure.Persistence.Mappers
         {
             var user = new User(
                 dbModel.IdentityDocument,
-                new FullName(dbModel.FirstName, dbModel.LastName),
+                FullName.Rehydrate(dbModel.FirstName, dbModel.LastName),
                 new Email(dbModel.Email),
                 dbModel.PasswordHash,
                 dbModel.Role

@@ -123,7 +123,7 @@ namespace Zentric.Tests.Application.Queries
         public Task<IReadOnlyList<User>> GetAllAsync(UserRole? role = null, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<User>>(role.HasValue ? _users.Where(u => u.Role == role.Value).ToList() : _users.ToList());
         public Task<bool> IsEmailUniqueAsync(Email email, CancellationToken cancellationToken = default) => Task.FromResult(true);
-        public Task<bool> IsIdentityDocumentUniqueAsync(string identityDocument, CancellationToken cancellationToken = default) => Task.FromResult(true);
+        public Task<bool> IsIdentityDocumentUniqueAsync(string? identityDocument, CancellationToken cancellationToken = default) => Task.FromResult(true);
         public Task AddAsync(User user) => Task.CompletedTask;
         public Task UpdateAsync(User user) => Task.CompletedTask;
     }

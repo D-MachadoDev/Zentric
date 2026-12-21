@@ -7,6 +7,8 @@ namespace Zentric.Domain.Users.ValueObjects
 
         private FullName() { FirstName = ""; LastName = ""; }
 
+        public static FullName Rehydrate(string firstName, string lastName) => new FullName { FirstName = firstName, LastName = lastName };
+
         public FullName(string firstName, string lastName)
         {
             FirstName = NormalizeNamePart(firstName, nameof(firstName), "El nombre");

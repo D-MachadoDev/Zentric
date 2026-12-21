@@ -241,5 +241,31 @@ namespace Zentric.Tests.Application.Users
             Assert.Equal("080001", fullRes.Value.ZipCode);
             Assert.Equal("Colombia", fullRes.Value.Country);
         }
+
+        private sealed class FakePostgresUniqueException : Exception
+        {
+            public string SqlState => "23505";
+            public FakePostgresUniqueException() : base("duplicate key value violates unique constraint") { }
+        }
+
+        [Fact(DisplayName = "7. UpdateUserProfileCommand traduce violacion 23505 en SaveChanges a Conflict (409)")]
+        public async Task UpdateProfile_UniqueConstraintOnSave_ReturnsConflict()
+        {
+            var user = CreateUser(UserRole.Buyer);
+            _userRepoMock.Setup(r => r.GetByIdAsync(user.Id)).ReturnsAsync(user);
+            _userRepoMock.Setup(r => r.IsIdentityDocumentUniqueAsync("1099887766", It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+            _buyerRepoMock.Setup(r => r.GetByIdAsync(user.Id, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((Buyer?)null);
+            _uowMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("wrapped", new FakePostgresUniqueException()));
+
+            var result = await CreateUpdateHandler().Handle(
+                new UpdateUserProfileCommand(user.Id, "Camila Diaz", null, null, "1099887766"),
+                CancellationToken.None);
+
+            Assert.True(result.IsFailure);
+            Assert.Equal(ErrorKind.Conflict, result.ErrorKind);
+        }
     }
 }

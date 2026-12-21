@@ -38,12 +38,20 @@ public sealed class UserTests
     }
 
     [Fact]
-    public void Constructor_EmptyIdentityDocument_ThrowsArgumentException()
+    public void Constructor_EmptyIdentityDocumentForSeller_ThrowsArgumentException()
     {
         var exception = Assert.Throws<ArgumentException>(
-            () => new User(" ", new FullName("Juan", "Perez"), new Email("juan@zentric.com"), PasswordHash, UserRole.Buyer));
+            () => new User(" ", new FullName("Juan", "Perez"), new Email("juan@zentric.com"), PasswordHash, UserRole.Seller));
 
         Assert.Equal("identityDocument", exception.ParamName);
+    }
+
+    [Fact]
+    public void Constructor_EmptyIdentityDocumentForBuyer_NormalizesToNull()
+    {
+        var user = new User(" ", new FullName("Juan", "Perez"), new Email("juan@zentric.com"), PasswordHash, UserRole.Buyer);
+
+        Assert.Null(user.IdentityDocument);
     }
 
     [Fact]

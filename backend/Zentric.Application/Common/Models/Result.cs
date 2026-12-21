@@ -19,7 +19,10 @@ namespace Zentric.Application.Common.Models
         /// El recurso no existe, o existe pero no es del llamante. Se responde 404.
         /// Ambos casos comparten mensaje para evitar enumeracion de recursos ajenos.
         /// </summary>
-        NotFound = 1
+        NotFound = 1,
+
+        /// <summary>Conflicto de estado o unicidad (por ejemplo, correo o documento duplicado). Se responde 409.</summary>
+        Conflict = 2
     }
 
     public class Result
@@ -53,6 +56,9 @@ namespace Zentric.Application.Common.Models
         /// casos: el llamante no puede deducir la existencia del recurso.
         /// </summary>
         public static Result NotFound(string error) => new Result(false, error, ErrorKind.NotFound);
+
+        /// <summary>Fallo por conflicto de estado o restriccion de unicidad (HTTP 409).</summary>
+        public static Result Conflict(string error) => new Result(false, error, ErrorKind.Conflict);
     }
 
     public class Result<T> : Result
@@ -70,5 +76,6 @@ namespace Zentric.Application.Common.Models
         public static Result<T> Success(T value) => new Result<T>(value, true, string.Empty, ErrorKind.Validation);
         public static new Result<T> Failure(string error) => new Result<T>(default, false, error, ErrorKind.Validation);
         public static new Result<T> NotFound(string error) => new Result<T>(default, false, error, ErrorKind.NotFound);
+        public static new Result<T> Conflict(string error) => new Result<T>(default, false, error, ErrorKind.Conflict);
     }
 }
