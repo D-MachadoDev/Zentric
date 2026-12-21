@@ -37,7 +37,7 @@ using Zentric.Domain.Users.ValueObjects;
 
 namespace Zentric.Tests.Application
 {
-    public class SddSynchronizationSlicesTests
+    public class CatalogOrderSynchronizationTests
     {
         // Order snapshot enrichment and expiration synchronization
 
