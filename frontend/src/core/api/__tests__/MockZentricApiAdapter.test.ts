@@ -119,4 +119,122 @@ describe('MockZentricApiAdapter', () => {
     const pagedInvoices = await api.listInvoicesPaged({ page: 0, size: 5 });
     expect(Array.isArray(pagedInvoices.items)).toBe(true);
   });
+
+  it('supports product catalog filtering, sorting, variants, and status transitions', async () => {
+    const api = new MockZentricApiAdapter();
+    const created = await api.createProduct({
+      name: 'Monitor UltraWide',
+      description: 'Pantalla IPS 34 pulgadas',
+      priceAmount: 1800000,
+      priceCurrency: 'COP',
+      type: ProductType.Physical,
+      variants: [{ sku: 'MON-34', attributes: [{ name: 'Tamaño', value: '34"' }] }],
+    });
+    expect(created.productId).toBeTruthy();
+
+    await api.addProductVariant(created.productId, {
+      sku: 'MON-34-PRO',
+      attributes: [{ name: 'Panel', value: 'OLED' }],
+    });
+    await api.publishProduct(created.productId);
+    await api.updateProduct(created.productId, {
+      name: 'Monitor UltraWide Pro',
+      description: 'Pantalla OLED 34 pulgadas',
+      priceAmount: 2100000,
+      priceCurrency: 'COP',
+    });
+    await api.suspendProduct(created.productId);
+
+    const found = await api.getProductById(created.productId);
+    expect(found.name).toBe('Monitor UltraWide Pro');
+    await expect(api.getProductById('missing-prod')).rejects.toBeInstanceOf(
+      ProblemDetailsError,
+    );
+
+    const bySearch = await api.listProductsPaged({
+      search: 'ultrawide',
+      category: 'all',
+      type: ProductType.Physical,
+      sort: 'price-asc',
+      page: 0,
+      size: 10,
+    });
+    expect(bySearch.totalItems).toBeGreaterThanOrEqual(1);
+
+    const byDesc = await api.listProductsPaged({
+      category: 'ultrawide',
+      sort: 'price-desc',
+      search: '   ',
+      page: 0,
+      size: 5,
+    });
+    expect(byDesc.items.length).toBeGreaterThanOrEqual(1);
+    const defaultPaged = await api.listProductsPaged();
+    expect(defaultPaged.items.length).toBeGreaterThan(0);
+
+    const categories = await api.listCategories();
+    expect(Array.isArray(categories)).toBe(true);
+    const hero = await api.listHeroProducts(2);
+    expect(hero.length).toBeLessThanOrEqual(2);
+  });
+
+  it('exercises inventory search, cart/order lifecycle, fulfillments, and returns', async () => {
+    const api = new MockZentricApiAdapter();
+    const invId = await api.addStock({
+      variantId: 'var-life-1',
+      warehouseId: 'wh-life-1',
+      quantity: 5,
+    });
+    expect(invId).toBeTruthy();
+    const invSearch = await api.listInventoriesPaged({
+      search: 'no-match-xyz',
+      page: 1,
+      size: 10,
+    });
+    expect(invSearch.totalItems).toBe(0);
+
+    const cartId = await api.createCart();
+    await api.addCartItem({ orderId: cartId, variantId: 'var-life-1', quantity: 1 });
+    await api.updateCartItemQuantity(cartId, 'var-life-1', 2);
+    await expect(
+      api.updateCartItemQuantity(cartId, 'var-life-1', 0),
+    ).rejects.toBeInstanceOf(ProblemDetailsError);
+    await api.checkoutOrder(cartId);
+    await api.payOrder(cartId);
+    await api.cancelOrder(cartId);
+
+    const ordersPaged = await api.listOrdersPaged({ page: 0, size: 10 });
+    expect(ordersPaged.items.length).toBeGreaterThan(0);
+    const defaultOrdersPaged = await api.listOrdersPaged();
+    expect(defaultOrdersPaged.items.length).toBeGreaterThan(0);
+
+    const fulfillmentId = await api.createFulfillment({
+      customerOrderId: cartId,
+      vendorId: 'vendor-life-1',
+    });
+    await api.packFulfillment(fulfillmentId);
+    await api.dispatchFulfillment(fulfillmentId);
+    await api.deliverFulfillment(fulfillmentId);
+    const ful = await api.getFulfillmentById(fulfillmentId);
+    expect(ful.id).toBe(fulfillmentId);
+    const fulPaged = await api.listFulfillmentsPaged({ page: 0, size: 10 });
+    expect(fulPaged.items.length).toBeGreaterThan(0);
+    await expect(api.getFulfillmentById('missing-ful')).rejects.toBeInstanceOf(
+      ProblemDetailsError,
+    );
+
+    const returnId = await api.requestReturn({
+      customerOrderId: cartId,
+      variantId: 'var-life-1',
+      quantity: 1,
+    });
+    await api.inspectReturn(returnId, { isGoodCondition: true });
+    await api.approveReturn(returnId);
+    await api.refundReturn(returnId);
+    await api.rejectReturn(returnId);
+    const ret = await api.getReturnById(returnId);
+    expect(ret.id).toBe(returnId);
+    const retPaged = await api.listReturnsPaged({ status: 'Rejected', page: 0, size: 5 });
+    expect(retPaged.items.some((r) => r.id === returnId)).toBe(true);
+  });
 });
