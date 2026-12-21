@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router';
-import { Button, Skeleton } from '@zentric/ui';
+import { Button } from '@zentric/ui';
 import { ArrowUpRight, ImageOff } from 'lucide-react';
 import { useState } from 'react';
 import { type Product, useHeroProductsQuery } from '../../../core';
+import { CatalogPlaceholder } from './CatalogPlaceholder';
 
 function Feature({ product, lead }: { product: Product; lead: boolean }) {
   const src = product.imageUrls?.find((url) => url.trim()) || product.imageUrl;
@@ -80,8 +81,28 @@ export function CatalogHero({ onExploreAll }: { onExploreAll: () => void }) {
   const { data, isLoading, isError, refetch } = useHeroProductsQuery();
   if (isLoading)
     return (
-      <div aria-busy="true">
-        <Skeleton className="h-80 w-full rounded-xl" />
+      <div aria-hidden="true">
+        <div className="mb-3 flex h-9 items-center justify-between">
+          <CatalogPlaceholder className="h-6 w-2/5 rounded-lg" />
+          <CatalogPlaceholder className="h-4 w-1/3 rounded-lg" />
+        </div>
+        <div className="grid gap-3 lg:grid-cols-[1.1fr_1fr]">
+          <CatalogPlaceholder className="min-h-72 rounded-xl" />
+          <div className="flex min-w-0 gap-3 overflow-hidden p-1 pb-3 lg:grid lg:grid-cols-2 lg:p-0">
+            {['a', 'b', 'c', 'd'].map((key) => (
+              <div
+                key={key}
+                className="bg-surface w-48 shrink-0 overflow-hidden rounded-xl lg:w-auto"
+              >
+                <CatalogPlaceholder className="h-32 lg:h-40" />
+                <div className="space-y-1 p-3">
+                  <CatalogPlaceholder className="h-[3.625rem] w-full rounded lg:h-[2.4rem]" />
+                  <CatalogPlaceholder className="h-6 w-2/3 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   if (isError)

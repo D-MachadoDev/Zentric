@@ -4,11 +4,11 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
-  Skeleton,
   StateView,
+  useSlowLoadingNotice,
 } from '@zentric/ui';
-import { Package, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Product, ProductType } from '../../core';
 import {
   getDefaultSession,
@@ -18,6 +18,7 @@ import {
   useOrdersQuery,
   useProductsPagedQuery,
 } from '../../core';
+import { trackConversionEvent } from '../../core/analytics/conversionEvents';
 import {
   CatalogFilters,
   type CatalogSort,
@@ -25,17 +26,19 @@ import {
 } from './components/CatalogFilters';
 import { CatalogHero } from './components/CatalogHero';
 import { CatalogPagination } from './components/CatalogPagination';
+import { CatalogPlaceholder } from './components/CatalogPlaceholder';
 import { CatalogTrustStrip } from './components/CatalogTrustStrip';
 import { CategoryCircleRail } from './components/CategoryCircleRail';
 import { ProductCard } from './components/ProductCard';
 import { resolveProductAvailability } from './components/productPresentation';
 import { RecentlyViewedCarousel } from './components/RecentlyViewedCarousel';
-import { SlowWakeNotice } from './components/SlowWakeNotice';
 import { addGuestCartItem } from './guestCart';
 import { getProductImageUrl } from './productImages';
 
 /** Cantidad de productos por pagina que pide la grilla al backend. */
 const CATALOG_PAGE_SIZE = 12;
+const PRODUCT_GRID_CLASSES =
+  '-mx-2 grid grid-cols-2 gap-x-2 gap-y-3.5 sm:mx-0 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6';
 /** Centinela de "sin filtro de categoria" (el backend tambien trata `all` como ausente). */
 const ALL_CATEGORIES = 'all';
 
@@ -58,6 +61,54 @@ function resolveScrollBehavior(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ? 'auto'
     : 'smooth';
+}
+
+function CatalogRefresh({
+  pending,
+  failed,
+  refresh,
+}: {
+  pending: boolean;
+  failed: boolean;
+  refresh: () => Promise<{ isSuccess: boolean }>;
+}) {
+  const [state, setState] = useState<'idle' | 'pending' | 'success'>('idle');
+  const busy = pending || state === 'pending';
+  async function update() {
+    if (busy) return;
+    setState('pending');
+    const result = await refresh();
+    setState(result.isSuccess ? 'success' : 'idle');
+  }
+  useEffect(() => {
+    if (state !== 'success') return;
+    const timeout = window.setTimeout(() => setState('idle'), 2500);
+    return () => window.clearTimeout(timeout);
+  }, [state]);
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      aria-live="polite"
+      aria-disabled={busy}
+      onClick={update}
+      className="shrink-0 gap-1.5 text-xs aria-disabled:cursor-wait"
+    >
+      <RefreshCw
+        aria-hidden="true"
+        className={state === 'pending' ? 'size-3.5 motion-safe:animate-spin' : 'size-3.5'}
+      />
+      <span>
+        {state === 'pending'
+          ? 'Actualizando…'
+          : failed
+            ? 'Refrescar'
+            : state === 'success'
+              ? 'Catálogo actualizado'
+              : 'Actualizar'}
+      </span>
+    </Button>
+  );
 }
 
 /**
@@ -118,7 +169,7 @@ export function BuyerCatalogPage() {
     data: pagedData,
     isLoading,
     isError,
-    error,
+
     refetch,
     isFetching,
   } = useProductsPagedQuery({
@@ -135,13 +186,14 @@ export function BuyerCatalogPage() {
   const totalItems = pagedData?.totalItems ?? 0;
   const totalPages = pagedData?.totalPages ?? 0;
 
-  const popularProducts = useMemo(
-    () =>
-      products
-        .filter((product) => resolveProductAvailability(product) !== 'out-of-stock')
-        .slice(0, 8),
-    [products],
-  );
+  const slow = useSlowLoadingNotice(isLoading, 3000);
+  const refreshKey = JSON.stringify([
+    page,
+    selectedCategory,
+    searchInput,
+    sort,
+    typeFilter,
+  ]);
 
   const selectedCategoryName = useMemo(() => {
     if (selectedCategory === ALL_CATEGORIES) return null;
@@ -156,24 +208,39 @@ export function BuyerCatalogPage() {
     typeFilter !== 'Todos' ||
     selectedCategory !== ALL_CATEGORIES;
 
-  const scrollToProductGrid = useCallback(() => {
-    const target =
-      document.getElementById('catalogo') ?? document.getElementById('product-grid');
-    if (target) {
-      const headerHeight =
-        document.querySelector('header')?.getBoundingClientRect().height ?? 0;
-      const topOffset =
-        target.getBoundingClientRect().top + window.scrollY - headerHeight - 12;
-      window.scrollTo({
-        top: Math.max(0, topOffset),
-        behavior: resolveScrollBehavior(),
-      });
-    }
-  }, []);
+  const scrollToProductGrid = useCallback(
+    (behavior: ScrollBehavior = resolveScrollBehavior()) => {
+      const target =
+        document.getElementById('catalogo') ?? document.getElementById('product-grid');
+      if (target) {
+        const headerHeight =
+          document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+        const topOffset =
+          target.getBoundingClientRect().top + window.scrollY - headerHeight - 12;
+        window.scrollTo({
+          top: Math.max(0, topOffset),
+          behavior,
+        });
+      }
+    },
+    [],
+  );
 
+  // Measure after the hero is inserted or removed. Never steal focus from the header search.
+  const previousQuery = useRef(searchInput);
+  useEffect(() => {
+    const cleared = previousQuery.current !== '' && searchInput === '';
+    previousQuery.current = searchInput;
+    if (
+      !cleared ||
+      !document.getElementById('catalogo')?.contains(document.activeElement)
+    )
+      return;
+    setScrollRequest((value) => value + 1);
+  }, [searchInput]);
   useEffect(() => {
     if (scrollRequest === 0) return;
-    const frame = window.requestAnimationFrame(scrollToProductGrid);
+    const frame = window.requestAnimationFrame(() => scrollToProductGrid('instant'));
     return () => window.cancelAnimationFrame(frame);
   }, [scrollRequest, scrollToProductGrid]);
 
@@ -199,8 +266,20 @@ export function BuyerCatalogPage() {
     [search],
   );
 
+  function restartPage() {
+    setPage(1);
+    if (urlPage !== 1)
+      void navigate({
+        search: buildSearchParams({ page: null }) as never,
+        resetScroll: false,
+      });
+    setScrollRequest((value) => value + 1);
+  }
+
   const handleSelectCategory = useCallback(
     (categoryId: string) => {
+      if (categoryId === selectedCategory) return;
+      document.getElementById('catalogo')?.focus({ preventScroll: true });
       setSelectedCategory(categoryId);
       setPage(1);
       void navigate({
@@ -212,7 +291,7 @@ export function BuyerCatalogPage() {
       });
       setScrollRequest((value) => value + 1);
     },
-    [buildSearchParams, navigate],
+    [buildSearchParams, navigate, selectedCategory],
   );
 
   const handlePageChange = useCallback(
@@ -236,8 +315,11 @@ export function BuyerCatalogPage() {
       search: buildSearchParams({ cat: null, page: null, q: null }) as never,
       resetScroll: false,
     });
-    scrollToProductGrid();
-  }, [buildSearchParams, navigate, scrollToProductGrid]);
+    document
+      .querySelector<HTMLButtonElement>('#catalogo fieldset button')
+      ?.focus({ preventScroll: true });
+    setScrollRequest((value) => value + 1);
+  }, [buildSearchParams, navigate]);
 
   const handleAddToCart = useCallback(
     async (product: Product) => {
@@ -264,6 +346,13 @@ export function BuyerCatalogPage() {
           quantity: 1,
           imageUrl: getProductImageUrl(product),
         });
+        trackConversionEvent('add_to_cart', {
+          productId: product.id,
+          variantId,
+          quantity: 1,
+          value: unitPrice,
+          currency: product.currency ?? 'COP',
+        });
         return;
       }
 
@@ -277,14 +366,20 @@ export function BuyerCatalogPage() {
         variantId,
         quantity: 1,
       });
+
+      trackConversionEvent('add_to_cart', {
+        productId: product.id,
+        variantId,
+        quantity: 1,
+        value: unitPrice,
+        currency: product.currency ?? 'COP',
+      });
     },
     [addCartItemMutation, cartOrders, createCartMutation, hasActiveSession],
   );
 
   return (
     <div className="space-y-3 pt-0 pb-1 sm:space-y-4 sm:pb-2">
-      <SlowWakeNotice isLoading={isLoading} />
-
       {!hasActiveFilters && page === 1 && (
         <CatalogHero
           onExploreAll={() => {
@@ -309,44 +404,40 @@ export function BuyerCatalogPage() {
         className="border-border scroll-mt-24 space-y-3 border-t pt-3 sm:pt-4"
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <div className="flex flex-col gap-x-3 gap-y-0.5 sm:flex-row sm:flex-wrap sm:items-baseline">
             <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
               Catálogo de Productos
             </h1>
-            <p className="text-foreground-muted text-xs sm:text-sm">
-              {isLoading && totalItems === 0
-                ? 'Buscando productos publicados...'
-                : `${totalItems} ${totalItems === 1 ? 'producto publicado' : 'productos publicados'}`}
-              {selectedCategoryName ? ` en ${selectedCategoryName}` : ''}
+            <p aria-live="polite" className="text-foreground-muted text-xs sm:text-sm">
+              {isLoading
+                ? slow
+                  ? 'Conectando con el servidor…'
+                  : 'Buscando productos…'
+                : pagedData
+                  ? `${totalItems} ${totalItems === 1 ? 'producto publicado' : 'productos publicados'}`
+                  : 'Resultados no disponibles'}
             </p>
           </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="shrink-0 gap-1.5 text-xs"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${isFetching ? 'motion-safe:animate-spin' : ''}`}
-              aria-hidden="true"
-            />
-            Actualizar
-          </Button>
+          <CatalogRefresh
+            key={refreshKey}
+            pending={isFetching}
+            failed={isError}
+            refresh={() => refetch({ cancelRefetch: false })}
+          />
         </div>
 
         <CatalogFilters
           searchTerm={searchInput}
           typeFilter={typeFilter}
           onTypeFilterChange={(value) => {
+            if (value === typeFilter) return;
             setTypeFilter(value);
-            setPage(1);
+            restartPage();
           }}
           sort={sort}
           onSortChange={(value) => {
             setSort(value);
-            setPage(1);
+            restartPage();
           }}
           categoryId={selectedCategory}
           categories={categories}
@@ -360,112 +451,58 @@ export function BuyerCatalogPage() {
           onClearFilters={handleClearFilters}
         />
 
-        {isError ? (
-          <Alert variant="destructive">
+        {isError && pagedData && (
+          <Alert className="border-l-destructive border-l-4">
+            <AlertDescription className="text-foreground">
+              No se pudo actualizar. Sigues viendo los resultados anteriores. Pulsa
+              «Refrescar» para reintentar.
+            </AlertDescription>
+          </Alert>
+        )}
+        {isError && !pagedData ? (
+          <Alert className="border-l-destructive border-l-4">
             <AlertTitle>Error al cargar el catálogo</AlertTitle>
-            <AlertDescription className="space-y-2">
-              <p>
-                {error instanceof Error
-                  ? error.message
-                  : 'No fue posible consultar los productos.'}
-              </p>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => refetch()}
-                className="text-xs"
-              >
-                Refrescar
-              </Button>
+            <AlertDescription className="text-foreground">
+              Comprueba tu conexión y pulsa «Refrescar» para volver a intentarlo.
             </AlertDescription>
           </Alert>
         ) : isLoading ? (
-          <div
-            className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6"
-            aria-busy="true"
-          >
-            {Array.from({ length: 8 }, (_, index) => `catalog-skeleton-${index}`).map(
-              (key) => (
-                <div
-                  key={key}
-                  className="border-border bg-surface space-y-3 rounded-xl border p-3 sm:p-4"
-                >
-                  <Skeleton className="aspect-square w-full rounded-lg" />
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
-                  <Skeleton className="h-6 w-1/3 pt-2" />
-                </div>
-              ),
-            )}
-          </div>
-        ) : products.length === 0 ? (
-          selectedCategory !== ALL_CATEGORIES ? (
-            <div className="space-y-6">
-              <div className="border-border bg-surface-muted/50 space-y-3 rounded-xl border p-6 text-center sm:p-8">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  <Package className="h-5 w-5" />
-                </div>
-                <h2 className="text-lg font-bold tracking-tight text-zinc-900 sm:text-xl dark:text-white">
-                  Inventario en preparación para{' '}
-                  {selectedCategoryName ?? 'esta categoría'}
-                </h2>
-                <p className="mx-auto max-w-xl text-xs leading-relaxed text-zinc-600 sm:text-sm dark:text-zinc-400">
-                  Estamos abasteciendo nuevas referencias en esta categoría. Mientras
-                  tanto, te sugerimos estos artículos destacados de alta demanda con
-                  despacho garantizado:
-                </p>
-                <div className="pt-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    pill
-                    onClick={handleClearFilters}
-                    className="rounded-full px-5 text-xs font-semibold"
-                  >
-                    Ver todas las categorías
-                  </Button>
+          <div className={PRODUCT_GRID_CLASSES} aria-busy="true" aria-hidden="true">
+            {Array.from(
+              { length: CATALOG_PAGE_SIZE },
+              (_, index) => `catalog-skeleton-${index}`,
+            ).map((key) => (
+              <div
+                key={key}
+                className="border-border bg-surface min-w-0 overflow-hidden rounded-xl border"
+              >
+                <CatalogPlaceholder className="aspect-square w-full" />
+                <div className="p-2 sm:px-4 sm:pb-4">
+                  <CatalogPlaceholder className="mb-1 h-4 w-1/2 rounded" />
+                  <CatalogPlaceholder className="h-10 w-full rounded" />
+                  <CatalogPlaceholder className="mt-6 mb-2 h-7 w-3/4 rounded max-[350px]:h-12 min-[420px]:mt-1 sm:mt-3" />
+                  <CatalogPlaceholder className="h-10 w-full rounded-lg" />
                 </div>
               </div>
-
-              {/* Inyección Inmediata de Productos Sugeridos Populares */}
-              {popularProducts.length > 0 && (
-                <div className="space-y-3 pt-2">
-                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
-                    Artículos sugeridos con disponibilidad inmediata:
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-                    {popularProducts.slice(0, 5).map((product) => (
-                      <ProductCard
-                        key={`suggested-${product.id}`}
-                        product={product}
-                        onAddToCart={handleAddToCart}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <StateView
-              state="empty"
-              title="No se encontraron productos"
-              description={
-                hasActiveFilters
-                  ? 'No hay productos que coincidan con los criterios de búsqueda seleccionados.'
-                  : 'El catálogo no cuenta con productos publicados en este momento.'
-              }
-              action={
-                hasActiveFilters
-                  ? { label: 'Mostrar todo el catálogo', onClick: handleClearFilters }
-                  : undefined
-              }
-            />
-          )
+            ))}
+          </div>
+        ) : products.length === 0 ? (
+          <StateView
+            state="empty"
+            title="No se encontraron productos"
+            description={
+              hasActiveFilters
+                ? 'No hay productos que coincidan con los criterios de búsqueda seleccionados.'
+                : 'El catálogo no cuenta con productos publicados en este momento.'
+            }
+            action={
+              hasActiveFilters
+                ? { label: 'Mostrar todo el catálogo', onClick: handleClearFilters }
+                : undefined
+            }
+          />
         ) : (
-          <div
-            id="product-grid"
-            className="grid grid-cols-2 gap-3.5 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6"
-          >
+          <div id="product-grid" className={PRODUCT_GRID_CLASSES}>
             {products.map((product) => (
               <ProductCard
                 key={product.id}
@@ -476,7 +513,7 @@ export function BuyerCatalogPage() {
           </div>
         )}
 
-        {!isError && !isLoading && products.length > 0 && (
+        {!isLoading && products.length > 0 && (
           <CatalogPagination
             page={page}
             totalPages={totalPages}

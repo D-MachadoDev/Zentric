@@ -323,6 +323,99 @@ describe('Módulo del Comprador', () => {
       mockCatalogChrome();
     });
 
+    it('conserva resultados y foco ante un fallo de actualización y permite reintentar', async () => {
+      const list = mockPagedFromFixtures([mockPhysicalProduct]);
+      renderWithClient(<BuyerCatalogPage />);
+      await screen.findByText(mockPhysicalProduct.name);
+      const button = screen.getByRole('button', { name: 'Actualizar' });
+      let fail: () => void = () => {
+        throw new Error('Missing request');
+      };
+      list.mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            fail = () => reject(new Error('Failed to fetch'));
+          }),
+      );
+      button.focus();
+      fireEvent.click(button);
+      fireEvent.click(button);
+      expect(await screen.findByText('Actualizando…')).toBeInTheDocument();
+      expect(list).toHaveBeenCalledTimes(2);
+      fail();
+      await screen.findByText(/No se pudo actualizar/);
+      expect(screen.getByText(mockPhysicalProduct.name)).toBeInTheDocument();
+      expect(button).toHaveFocus();
+      fireEvent.click(button);
+      await screen.findByText('Catálogo actualizado');
+      expect(button).toHaveFocus();
+    });
+
+    it('mantiene los filtros disponibles y muestra una página de carga sin anuncios por pieza', async () => {
+      let release = () => {};
+      const hold = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const list = mockPagedFromFixtures([mockPhysicalProduct, mockDigitalProduct]);
+      list.mockImplementationOnce(async () => {
+        await hold;
+        return {
+          items: [mockPhysicalProduct],
+          totalItems: 1,
+          totalPages: 1,
+          page: 1,
+          size: 12,
+        };
+      });
+      renderWithClient(<BuyerCatalogPage />);
+      expect(
+        document.querySelectorAll('#catalogo .grid[aria-busy=true] > div'),
+      ).toHaveLength(12);
+      expect(screen.queryAllByRole('status').length).toBeLessThanOrEqual(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Digitales' }));
+      await screen.findByText(mockDigitalProduct.name);
+      release();
+      await list.mock.results[0]?.value;
+      expect(screen.queryByText(mockPhysicalProduct.name)).not.toBeInTheDocument();
+      expect(screen.getByText(mockDigitalProduct.name)).toBeInTheDocument();
+    });
+
+    it('restaura destacados al volver a Todos y no desplaza al repetirlo', async () => {
+      mockPagedFromFixtures([mockPhysicalProduct]);
+      renderWithClient(<BuyerCatalogPage />);
+      await screen.findByText('Destacados');
+      const all = screen.getByRole('button', { name: 'Todos' });
+      const frame = vi.spyOn(window, 'requestAnimationFrame');
+      try {
+        for (const name of ['Físicos', 'Digitales']) {
+          fireEvent.click(screen.getByRole('button', { name }));
+          expect(screen.queryByText('Destacados')).toBeNull();
+          all.focus();
+          frame.mockClear();
+          fireEvent.click(all);
+          expect(screen.getByText('Destacados')).toBeInTheDocument();
+          expect(all).toHaveFocus();
+          expect(frame).toHaveBeenCalled();
+          frame.mockClear();
+          fireEvent.click(all);
+          expect(frame).not.toHaveBeenCalled();
+        }
+      } finally {
+        frame.mockRestore();
+      }
+    });
+
+    it('reinicia la URL al filtrar desde la segunda página', async () => {
+      mockSearch = { page: 2, q: 'Teclado' };
+      mockPagedFromFixtures([mockPhysicalProduct]);
+      renderWithClient(<BuyerCatalogPage />);
+      fireEvent.click(screen.getByRole('button', { name: 'Físicos' }));
+      await screen.findByText(mockPhysicalProduct.name);
+      expect(mockNavigate).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: { q: 'Teclado' }, resetScroll: false }),
+      );
+    });
+
     it('normaliza una búsqueda numérica sin perder el encabezado', async () => {
       mockSearch = { q: 42 };
       const listSpy = mockPagedFromFixtures([]);
@@ -450,7 +543,8 @@ describe('Módulo del Comprador', () => {
       renderWithClient(<BuyerCatalogPage />);
 
       expect(await screen.findByText('Error al cargar el catálogo')).toBeInTheDocument();
-      expect(screen.getByText(/Fallo de red en catálogo/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Fallo de red en catálogo/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/0 productos publicados/i)).not.toBeInTheDocument();
 
       // Probar botón de refrescar
       listSpy.mockResolvedValueOnce({
@@ -463,6 +557,8 @@ describe('Módulo del Comprador', () => {
 
       const refreshBtn = screen.getByRole('button', { name: /Refrescar/i });
       fireEvent.click(refreshBtn);
+      expect(await screen.findByText(mockPhysicalProduct.name)).toBeInTheDocument();
+      expect(refreshBtn).toBeInTheDocument();
     });
 
     it('permite paginar hacia adelante y hacia atrás cuando totalPages > 1', async () => {
