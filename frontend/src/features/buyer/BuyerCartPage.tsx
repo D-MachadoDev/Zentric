@@ -35,6 +35,7 @@ import {
   useUpdateCartItemQuantityMutation,
   useUserProfileQuery,
 } from '../../core';
+import { trackConversionEvent } from '../../core/analytics/conversionEvents';
 import { ProductCard } from './components/ProductCard';
 import {
   getGuestCartItems,
@@ -185,12 +186,21 @@ export function BuyerCartPage() {
 
     try {
       await checkoutMutation.mutateAsync(activeCart.id);
+      trackConversionEvent('checkout_start', {
+        orderId: activeCart.id,
+        quantity: items.reduce((sum, item) => sum + item.quantity, 0),
+        value: activeCart.totalAmount,
+        currency: 'COP',
+      });
       await navigate({
         to: '/buyer/orders/$orderId/pay',
         params: { orderId: activeCart.id },
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Error al procesar el checkout.';
+      if (msg.toLowerCase().includes('documento de identidad')) {
+        trackConversionEvent('checkout_blocked_missing_doc', { orderId: activeCart.id });
+      }
       setCheckoutError(msg);
     }
   };
@@ -289,7 +299,20 @@ export function BuyerCartPage() {
         >
           <AlertCircle className="text-danger h-5 w-5" />
           <AlertTitle>No se pudo iniciar el pago</AlertTitle>
-          <AlertDescription className="text-xs">{checkoutError}</AlertDescription>
+          <AlertDescription className="text-xs">
+            <span>{checkoutError}</span>
+            {checkoutError.toLowerCase().includes('documento de identidad') && (
+              <>
+                {' '}
+                <Link
+                  to="/buyer/profile"
+                  className="font-semibold underline underline-offset-2"
+                >
+                  Completar mi perfil
+                </Link>
+              </>
+            )}
+          </AlertDescription>
         </Alert>
       )}
 

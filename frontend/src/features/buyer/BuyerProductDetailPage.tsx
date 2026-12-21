@@ -33,6 +33,7 @@ import {
   useSubmitProductReviewMutation,
   useTrackProductViewMutation,
 } from '../../core';
+import { trackConversionEvent } from '../../core/analytics/conversionEvents';
 import { ProductGallery } from './components/ProductGallery';
 import { RecentlyViewedCarousel } from './components/RecentlyViewedCarousel';
 import { SlowWakeNotice } from './components/SlowWakeNotice';
@@ -226,6 +227,11 @@ export function BuyerProductDetailPage() {
 
   useEffect(() => {
     if (!product) return;
+    trackConversionEvent('product_view', {
+      productId: product.id,
+      value: product.price,
+      currency: product.currency ?? 'COP',
+    });
     if (hasActiveSession) {
       trackProductView(product.id);
     } else {
@@ -267,6 +273,13 @@ export function BuyerProductDetailPage() {
         quantity,
         imageUrl: getProductImageUrl(product),
       });
+      trackConversionEvent('add_to_cart', {
+        productId: product.id,
+        variantId: activeVariant.id,
+        quantity,
+        value: unitPrice * quantity,
+        currency: product.currency ?? 'COP',
+      });
       setFeedback({
         type: 'success',
         message: `¡${quantity} unidad(es) de ${product.name} agregada(s) a tu carrito! Solo te pediremos iniciar sesión cuando decidas pagar.`,
@@ -284,6 +297,14 @@ export function BuyerProductDetailPage() {
         orderId: activeCartId,
         variantId: activeVariant.id,
         quantity,
+      });
+
+      trackConversionEvent('add_to_cart', {
+        productId: product.id,
+        variantId: activeVariant.id,
+        quantity,
+        value: unitPrice * quantity,
+        currency: product.currency ?? 'COP',
       });
 
       setFeedback({
@@ -353,6 +374,14 @@ export function BuyerProductDetailPage() {
         orderId: activeCartId,
         variantId: activeVariant.id,
         quantity,
+      });
+
+      trackConversionEvent('add_to_cart', {
+        productId: product.id,
+        variantId: activeVariant.id,
+        quantity,
+        value: unitPrice * quantity,
+        currency: product.currency ?? 'COP',
       });
 
       await navigate({ to: '/buyer/cart' });
