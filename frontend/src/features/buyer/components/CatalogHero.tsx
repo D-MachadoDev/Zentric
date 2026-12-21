@@ -10,7 +10,6 @@ function Feature({ product, lead }: { product: Product; lead: boolean }) {
   const [failed, setFailed] = useState<string>();
   return (
     <Link
-      aria-label={`${product.name}, ${product.price.toLocaleString('es-CO')} ${product.currency}`}
       to="/buyer/catalog/$productId"
       params={{ productId: product.id }}
       className={`group focus-visible:outline-brand relative isolate flex min-w-0 overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 ${lead ? 'min-h-72 flex-col justify-end bg-black text-white' : 'bg-surface text-foreground w-48 shrink-0 snap-start flex-col lg:w-auto'}`}

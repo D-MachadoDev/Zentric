@@ -142,7 +142,9 @@ test.describe
 
       // 2. Act: Navegación al portal de compradores y filtrado por nombre de producto
       await page.goto('/buyer', { waitUntil: 'domcontentloaded' });
-      const searchInput = page.getByRole('searchbox', { name: /Buscar por nombre/i });
+      const searchInput = page.getByRole('searchbox', {
+        name: /Buscar en todo el marketplace/i,
+      });
       await expect(searchInput).toBeVisible();
       await searchInput.fill(testProductName);
 
