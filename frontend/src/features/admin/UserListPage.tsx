@@ -73,7 +73,7 @@ export function UserListPage() {
       !searchTerm.trim() ||
       u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      u.identityDocument.toLowerCase().includes(searchTerm.toLowerCase());
+      (u.identityDocument ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus =
       statusFilter === 'All' ||

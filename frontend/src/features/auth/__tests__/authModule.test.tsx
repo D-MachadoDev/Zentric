@@ -409,77 +409,60 @@ describe('Módulo de Autenticación y Salud', () => {
   });
 
   describe('RegisterBuyerPage', () => {
-    it('renderiza formulario de alta pública y beneficios de comprador', () => {
+    it('renderiza formulario liviano de alta pública (solo correo y contraseña)', () => {
       renderWithClient(<RegisterBuyerPage />);
 
       expect(
-        screen.getByText(/Compre con garantía de inventario y trazabilidad física/i),
+        screen.getByText(/Crea tu cuenta en segundos solo con tu correo/i),
       ).toBeInTheDocument();
       expect(
         screen.getByRole('heading', { name: /Registro de Comprador/i }),
       ).toBeInTheDocument();
-      expect(screen.getByLabelText(/Documento de Identidad/i)).toBeInTheDocument();
-      expect(screen.getByLabelText(/Nombre y Apellidos/i)).toBeInTheDocument();
+      expect(screen.queryByLabelText(/Documento de Identidad/i)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/Nombre y Apellidos/i)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/Confirmar/i)).not.toBeInTheDocument();
       expect(screen.getByLabelText(/Correo Electrónico/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/^Contraseña/i)).toBeInTheDocument();
-      expect(screen.getByLabelText(/Confirmar/i)).toBeInTheDocument();
       expect(
         screen.getByRole('button', { name: /Crear Cuenta de Comprador/i }),
       ).toBeInTheDocument();
     });
 
-    it('valida coincidencia de contraseñas y requisitos mínimos limpiando errores al escribir', async () => {
+    it('valida correo válido y contraseña mínima de 8 caracteres limpiando errores al escribir', async () => {
       renderWithClient(<RegisterBuyerPage />);
 
-      // Enviar vacío primero para mostrar todos los errores de campo
       fireEvent.click(screen.getByRole('button', { name: /Crear Cuenta de Comprador/i }));
       expect(
-        await screen.findByText(/El documento de identidad es obligatorio/i),
+        await screen.findByText(/Ingrese un correo electrónico válido/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/La contraseña debe tener al menos 8 caracteres/i),
       ).toBeInTheDocument();
 
-      fireEvent.change(screen.getByLabelText(/Documento de Identidad/i), {
-        target: { value: '123456789' },
-      });
-      fireEvent.change(screen.getByLabelText(/Nombre y Apellidos/i), {
-        target: { value: 'Ana Gómez' },
-      });
       fireEvent.change(screen.getByLabelText(/Correo Electrónico/i), {
         target: { value: 'ana@ejemplo.com' },
       });
       fireEvent.change(screen.getByLabelText(/^Contraseña/i), {
-        target: { value: 'Pass123' },
+        target: { value: '1234567' },
       });
-      fireEvent.change(screen.getByLabelText(/Confirmar/i), {
-        target: { value: 'PassMismatch' },
-      });
-
       fireEvent.click(screen.getByRole('button', { name: /Crear Cuenta de Comprador/i }));
 
       expect(
-        await screen.findByText(/Las contraseñas no coinciden/i),
+        await screen.findByText(/La contraseña debe tener al menos 8 caracteres/i),
       ).toBeInTheDocument();
     });
 
-    it('registra exitosamente un comprador y navega a /login con aviso', async () => {
+    it('registra exitosamente un comprador liviano y navega a /login con aviso', async () => {
       const createSpy = vi
         .spyOn(appServices.api, 'createUser')
         .mockResolvedValue('user-created-guid');
 
       renderWithClient(<RegisterBuyerPage />);
 
-      fireEvent.change(screen.getByLabelText(/Documento de Identidad/i), {
-        target: { value: '987654321' },
-      });
-      fireEvent.change(screen.getByLabelText(/Nombre y Apellidos/i), {
-        target: { value: 'Carlos Ruiz' },
-      });
       fireEvent.change(screen.getByLabelText(/Correo Electrónico/i), {
         target: { value: 'carlos@ejemplo.com' },
       });
       fireEvent.change(screen.getByLabelText(/^Contraseña/i), {
-        target: { value: 'ValidPassword123' },
-      });
-      fireEvent.change(screen.getByLabelText(/Confirmar/i), {
         target: { value: 'ValidPassword123' },
       });
 
@@ -487,8 +470,6 @@ describe('Módulo de Autenticación y Salud', () => {
 
       await waitFor(() => {
         expect(createSpy).toHaveBeenCalledWith({
-          identityDocument: '987654321',
-          fullName: 'Carlos Ruiz',
           email: 'carlos@ejemplo.com',
           password: 'ValidPassword123',
           role: UserRole.Buyer,
@@ -500,26 +481,17 @@ describe('Módulo de Autenticación y Salud', () => {
       });
     });
 
-    it('muestra alerta si el registro falla en la API', async () => {
+    it('muestra alerta con acceso a login cuando el correo ya existe (409)', async () => {
       vi.spyOn(appServices.api, 'createUser').mockRejectedValue(
-        new Error('El correo electrónico ya se encuentra registrado'),
+        new Error('A user with this email already exists.'),
       );
 
       renderWithClient(<RegisterBuyerPage />);
 
-      fireEvent.change(screen.getByLabelText(/Documento de Identidad/i), {
-        target: { value: '987654321' },
-      });
-      fireEvent.change(screen.getByLabelText(/Nombre y Apellidos/i), {
-        target: { value: 'Carlos Ruiz' },
-      });
       fireEvent.change(screen.getByLabelText(/Correo Electrónico/i), {
         target: { value: 'duplicado@ejemplo.com' },
       });
       fireEvent.change(screen.getByLabelText(/^Contraseña/i), {
-        target: { value: 'ValidPassword123' },
-      });
-      fireEvent.change(screen.getByLabelText(/Confirmar/i), {
         target: { value: 'ValidPassword123' },
       });
 
@@ -527,7 +499,7 @@ describe('Módulo de Autenticación y Salud', () => {
 
       expect(await screen.findByRole('alert')).toBeInTheDocument();
       expect(
-        screen.getByText(/El correo electrónico ya se encuentra registrado/i),
+        screen.getByText(/Ya existe una cuenta con este correo electrónico/i),
       ).toBeInTheDocument();
     });
   });

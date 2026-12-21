@@ -11,7 +11,7 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
-  identityDocument: string;
+  identityDocument: string | null;
   isActive: boolean;
   /** ISO-8601 (DateTime). */
   createdAt: string;
@@ -26,8 +26,8 @@ export interface User {
  * feedback inmediato (Frontend-Domain-Services sección 1).
  */
 export interface CreateUserInput {
-  identityDocument: string;
-  fullName: string;
+  identityDocument?: string | null;
+  fullName?: string | null;
   email: string;
   password: string;
   role: UserRole;

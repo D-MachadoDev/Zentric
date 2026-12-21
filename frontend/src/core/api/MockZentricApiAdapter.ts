@@ -205,13 +205,18 @@ export class MockZentricApiAdapter implements ZentricApiPort {
 
   // ── Users ────────────────────────────────────────────────────────────────
   async createUser(input: CreateUserInput): Promise<string> {
+    const emailNormalized = input.email.trim().toLowerCase();
+    if (this.users.some((u) => u.email.trim().toLowerCase() === emailNormalized)) {
+      throw new Error('A user with this email already exists.');
+    }
     const id = `user-${Date.now()}`;
+    const fallbackName = emailNormalized.split('@')[0] || emailNormalized;
     this.users.push({
       id,
-      name: input.fullName,
-      email: input.email,
+      name: input.fullName?.trim() || fallbackName,
+      email: input.email.trim(),
       role: input.role,
-      identityDocument: input.identityDocument,
+      identityDocument: input.identityDocument?.trim() || null,
       isActive: true,
       createdAt: new Date().toISOString(),
     });
