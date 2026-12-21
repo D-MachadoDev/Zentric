@@ -39,6 +39,7 @@ import {
   useUpdateUserProfileMutation,
   useUserProfileQuery,
 } from '../../core';
+import { trackConversionEvent } from '../../core/analytics/conversionEvents';
 
 /**
  * Consola de Pago y Reserva Atómica para el Comprador (Above the Fold / 2 Columnas).
@@ -204,6 +205,12 @@ export function BuyerOrderPaymentPage() {
 
     try {
       await payOrderMutation.mutateAsync(orderId);
+      const paidOrder = orderData as Order | undefined;
+      trackConversionEvent('order_paid', {
+        orderId,
+        value: paidOrder?.totalAmount,
+        currency: paidOrder?.currency,
+      });
       await navigate({
         to: '/buyer/orders/$orderId',
         params: { orderId },
