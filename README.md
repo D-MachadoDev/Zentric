@@ -18,20 +18,20 @@ Zentric is a full-stack (frontend and backend) online marketplace where multiple
 <table>
   <tr>
     <td>
-      <img src="./docs/images/zentric-buyer-catalog.png" alt="Zentric product catalog — light theme" width="100%" />
-      <p align="center"><sub>Product catalog and categories</sub></p>
+      <img src="./docs/images/zentric-buyer-catalog.png" alt="Zentric storefront home page — light theme" width="100%" />
+      <p align="center"><sub>Light-theme storefront home page with featured products and categories</sub></p>
     </td>
     <td>
-      <img src="./docs/images/zentric-product-detail.png" alt="Product details, options, and stock" width="100%" />
-      <p align="center"><sub>Product details, options, and available stock</sub></p>
+      <img src="./docs/images/zentric-product-detail.png" alt="Product detail page with variants, price, availability, and cart actions" width="100%" />
+      <p align="center"><sub>Product details, variant selection, price, availability, and cart actions</sub></p>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="./docs/images/zentric-catalog-grid-dark.png" alt="Zentric product catalog — dark theme" width="88%" />
+  <img src="./docs/images/zentric-catalog-grid-dark.png" alt="Zentric product catalog — dark theme with pagination" width="88%" />
   <br />
-  <sub>Product grid shown in dark mode</sub>
+  <sub>Dark-theme product catalog with pagination</sub>
 </p>
 
 ---
@@ -180,6 +180,23 @@ When `ASPNETCORE_ENVIRONMENT=Development`, [AdministratorBootstrapper.cs](./back
 The first Administrator account uses `BOOTSTRAP_ADMIN_EMAIL` (default `admin@zentric.local`) and `BOOTSTRAP_ADMIN_PASSWORD` from `.env`.
 
 ---
+
+## First-visit connection notice
+
+`RootLayout` renders `FirstVisitNotice`, which is active only on `/buyer` and `/login`. It runs an
+optional liveness probe and never gates the route or user actions.
+
+- After a 2-second delay, if the probe has not succeeded, the layout shows a dismissible
+  `role="status"` message: "Estamos conectando con la tienda. Puedes seguir navegando."
+- The probe is a `GET /health` with `cache: "no-store"`, `credentials: "omit"`, and
+  `referrerPolicy: "no-referrer"`, aborted after 30 seconds.
+- TanStack Query deduplicates the read under `first-visit-health`; `staleTime` is infinite,
+  `retryOnMount` and `refetchOnWindowFocus` are disabled.
+- Automatic retries are bounded: 4xx responses are not retried, while network or 5xx failures
+  get at most two retries (three attempts total) with 1s then 2s delays capped at 4s.
+- When the probe ends in error, the notice reads "La conexión aún no responde. Puedes seguir
+  navegando." and offers **Reintentar conexión**. **Seguir sin esperar** dismisses the notice
+  and aborts any pending probe.
 
 ## Tests and checks
 
