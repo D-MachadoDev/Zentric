@@ -18,20 +18,20 @@ Zentric is a full-stack (frontend and backend) online marketplace where multiple
 <table>
   <tr>
     <td>
-      <img src="./docs/images/zentric-buyer-catalog.png" alt="Zentric product catalog — light theme" width="100%" />
-      <p align="center"><sub>Product catalog and categories</sub></p>
+      <img src="./docs/images/zentric-buyer-catalog.png" alt="Zentric storefront home page — light theme" width="100%" />
+      <p align="center"><sub>Light-theme storefront home page with featured products and categories</sub></p>
     </td>
     <td>
-      <img src="./docs/images/zentric-product-detail.png" alt="Product details, options, and stock" width="100%" />
-      <p align="center"><sub>Product details, options, and available stock</sub></p>
+      <img src="./docs/images/zentric-product-detail.png" alt="Product detail page with variants, price, availability, and cart actions" width="100%" />
+      <p align="center"><sub>Product details, variant selection, price, availability, and cart actions</sub></p>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="./docs/images/zentric-catalog-grid-dark.png" alt="Zentric product catalog — dark theme" width="88%" />
+  <img src="./docs/images/zentric-catalog-grid-dark.png" alt="Zentric product catalog — dark theme with pagination" width="88%" />
   <br />
-  <sub>Product grid shown in dark mode</sub>
+  <sub>Dark-theme product catalog with pagination</sub>
 </p>
 
 ---
