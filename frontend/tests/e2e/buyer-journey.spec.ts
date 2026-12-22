@@ -188,7 +188,6 @@ test.describe('Buyer journey', () => {
 test.describe('Guardas de rol', () => {
   test('un visitante anonimo es redirigido al login', async ({ page }) => {
     await page.goto('/buyer/orders');
-    await page.waitForLoadState('networkidle');
     await expect(page).toHaveURL(/\/(login|entrar)/);
   });
 
