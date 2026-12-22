@@ -181,6 +181,23 @@ The first Administrator account uses `BOOTSTRAP_ADMIN_EMAIL` (default `admin@zen
 
 ---
 
+## First-visit connection notice
+
+`RootLayout` renders `FirstVisitNotice`, which is active only on `/buyer` and `/login`. It runs an
+optional liveness probe and never gates the route or user actions.
+
+- After a 2-second delay, if the probe has not succeeded, the layout shows a dismissible
+  `role="status"` message: "Estamos conectando con la tienda. Puedes seguir navegando."
+- The probe is a `GET /health` with `cache: "no-store"`, `credentials: "omit"`, and
+  `referrerPolicy: "no-referrer"`, aborted after 30 seconds.
+- TanStack Query deduplicates the read under `first-visit-health`; `staleTime` is infinite,
+  `retryOnMount` and `refetchOnWindowFocus` are disabled.
+- Automatic retries are bounded: 4xx responses are not retried, while network or 5xx failures
+  get at most two retries (three attempts total) with 1s then 2s delays capped at 4s.
+- When the probe ends in error, the notice reads "La conexión aún no responde. Puedes seguir
+  navegando." and offers **Reintentar conexión**. **Seguir sin esperar** dismisses the notice
+  and aborts any pending probe.
+
 ## Tests and checks
 
 ```bash
