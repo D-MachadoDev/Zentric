@@ -1144,6 +1144,70 @@ describe('Módulo del Comprador', () => {
       fetchSpy.mockRestore();
     });
 
+    it('focuses the reviews section and respects reduced motion when rating', async () => {
+      mockParams = { productId: mockPhysicalProduct.id };
+      vi.spyOn(appServices.api, 'getProductById').mockResolvedValue({
+        ...mockPhysicalProduct,
+        averageRating: 4,
+      });
+      vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
+      renderWithClient(<BuyerProductDetailPage />);
+      await screen.findByText('Teclado Mecánico Ergonómico');
+
+      const section = screen.getByRole('region', { name: /Reseñas/i });
+      const scrollIntoView = vi.fn();
+      section.scrollIntoView = scrollIntoView;
+      const rateButton = screen.getByRole('button', { name: /Calificar producto/i });
+      try {
+        vi.stubGlobal(
+          'matchMedia',
+          vi.fn(() => ({ matches: true })),
+        );
+        fireEvent.click(rateButton);
+        expect(section).toHaveFocus();
+        expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'instant' });
+
+        vi.stubGlobal(
+          'matchMedia',
+          vi.fn(() => ({ matches: false })),
+        );
+        fireEvent.click(rateButton);
+        expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth' });
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('shows real variant attributes as a labeled specification list', async () => {
+      mockParams = { productId: mockPhysicalProduct.id };
+      vi.spyOn(appServices.api, 'getProductById').mockResolvedValue({
+        ...mockPhysicalProduct,
+        variants: [
+          {
+            id: 'var-1111-1111',
+            sku: 'KB-ERG-01',
+            canBeSold: true,
+            attributes: [{ name: 'Material', value: 'Aluminio' }],
+          },
+        ],
+      });
+      vi.spyOn(appServices.api, 'listOrders').mockResolvedValue([]);
+
+      renderWithClient(<BuyerProductDetailPage />);
+      await screen.findByText('Teclado Mecánico Ergonómico');
+
+      const specifications = screen
+        .getByText('Especificaciones técnicas')
+        .closest('details');
+      expect(specifications).not.toBeNull();
+      expect(
+        within(specifications as HTMLElement).getByText('Material'),
+      ).toBeInTheDocument();
+      expect(
+        within(specifications as HTMLElement).getByText('Aluminio'),
+      ).toBeInTheDocument();
+    });
+
     it('muestra las reseñas reales devueltas por el API e informa si falla la carga de opiniones', async () => {
       mockParams = { productId: mockPhysicalProduct.id };
       vi.spyOn(appServices.api, 'getProductById').mockResolvedValue({

@@ -1,17 +1,52 @@
 import { Link } from '@tanstack/react-router';
 import { Button } from '@zentric/ui';
 import { ArrowUpRight, ImageOff } from 'lucide-react';
-import { useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { type Product, useHeroProductsQuery } from '../../../core';
 import { CatalogPlaceholder } from './CatalogPlaceholder';
 
-function Feature({ product, lead }: { product: Product; lead: boolean }) {
+function Feature({
+  product,
+  lead,
+  railRef,
+}: {
+  product: Product;
+  lead: boolean;
+  railRef?: RefObject<HTMLDivElement | null>;
+}) {
   const src = product.imageUrls?.find((url) => url.trim()) || product.imageUrl;
   const [failed, setFailed] = useState<string>();
+  const [ready, setReady] = useState(lead);
+  const cardRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    if (lead || ready) return;
+    const card = cardRef.current;
+    const rail = railRef?.current;
+    if (!card || !rail) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setReady(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setReady(true);
+          observer.disconnect();
+        }
+      },
+      { root: rail, rootMargin: '32px' },
+    );
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [lead, railRef, ready]);
+
   return (
     <Link
+      ref={cardRef}
       to="/buyer/catalog/$productId"
       params={{ productId: product.id }}
+      onFocus={() => setReady(true)}
       className={`group focus-visible:outline-brand relative isolate flex min-w-0 overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 ${lead ? 'min-h-72 flex-col justify-end bg-black text-white' : 'bg-surface text-foreground w-48 shrink-0 snap-start flex-col lg:w-auto'}`}
     >
       <div
@@ -21,19 +56,21 @@ function Feature({ product, lead }: { product: Product; lead: boolean }) {
             : 'bg-surface-muted/50 relative h-32 overflow-hidden lg:h-40'
         }
       >
-        {src && failed !== src ? (
+        {src && ready && failed !== src ? (
           <img
             src={src}
             alt={product.name}
+            loading={lead ? 'eager' : 'lazy'}
+            fetchPriority={lead ? 'high' : undefined}
             onError={() => setFailed(src)}
             className="size-full object-cover object-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-103"
           />
-        ) : (
+        ) : !src || failed === src ? (
           <div className="flex h-full items-start justify-center gap-2 pt-5 text-sm">
             <ImageOff aria-hidden="true" />
             Sin imagen
           </div>
-        )}
+        ) : null}
         {lead && (
           <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/30 to-transparent" />
         )}
@@ -78,6 +115,7 @@ function Feature({ product, lead }: { product: Product; lead: boolean }) {
 
 export function CatalogHero({ onExploreAll }: { onExploreAll: () => void }) {
   const { data, isLoading, isError, refetch } = useHeroProductsQuery();
+  const railRef = useRef<HTMLDivElement>(null);
   if (isLoading)
     return (
       <div aria-hidden="true">
@@ -131,9 +169,17 @@ export function CatalogHero({ onExploreAll }: { onExploreAll: () => void }) {
       <div className={others.length ? 'grid gap-3 lg:grid-cols-[1.1fr_1fr]' : 'grid'}>
         <Feature product={first} lead />
         {others.length > 0 && (
-          <div className="flex min-w-0 snap-x gap-3 overflow-x-auto p-1 lg:grid lg:grid-cols-2 lg:overflow-visible lg:p-0">
+          <div
+            ref={railRef}
+            className="flex min-w-0 snap-x gap-3 overflow-x-auto p-1 lg:grid lg:grid-cols-2 lg:overflow-visible lg:p-0"
+          >
             {others.slice(0, 4).map((product) => (
-              <Feature key={product.id} product={product} lead={false} />
+              <Feature
+                key={product.id}
+                product={product}
+                lead={false}
+                railRef={railRef}
+              />
             ))}
           </div>
         )}

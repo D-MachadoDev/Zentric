@@ -17,6 +17,7 @@ import {
   Clock,
   Heart,
   ShoppingBag,
+  Star,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -44,6 +45,24 @@ import {
   saveRecentlyViewedProduct,
 } from './productImages';
 import { useFavorite } from './useFavorite';
+
+const detailSummaryClass =
+  'text-foreground hover:text-brand focus-visible:outline-brand flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm text-sm font-semibold transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2';
+const detailChevronClass =
+  'text-foreground-muted size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180';
+
+function StaticRatingStars({ value }: { value: number }) {
+  return (
+    <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={`size-3.5 ${star <= value ? 'fill-accent-gold text-accent-gold' : 'text-foreground-muted/50'}`}
+        />
+      ))}
+    </span>
+  );
+}
 
 /**
  * Etiqueta legible de una variante para el comprador.
@@ -444,11 +463,11 @@ export function BuyerProductDetailPage() {
   const isPhysical = product.type === ProductType.Physical;
 
   return (
-    <article className="w-full max-w-full space-y-6 pb-24 sm:space-y-8 sm:pb-10">
+    <article className="flex w-full max-w-full flex-col gap-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:gap-8 sm:pb-10 max-sm:[&_:focus-visible]:scroll-mb-[calc(5rem+env(safe-area-inset-bottom))]">
       {/* ── 1. NAVEGACIÓN COMPACTA / BREADCRUMBS (Sin padding vertical excesivo) ── */}
       <nav
         aria-label="Migas de pan"
-        className="text-foreground-muted mb-2 flex items-center gap-1.5 py-1 text-xs sm:mb-3 sm:gap-2 sm:py-1.5"
+        className="text-foreground-muted -mb-4 flex items-center gap-1.5 py-1 text-xs sm:gap-2 sm:py-1.5"
       >
         <Link
           to="/buyer/catalog"
@@ -519,7 +538,7 @@ export function BuyerProductDetailPage() {
                   role="img"
                   aria-label={`Calificación promedio ${product.averageRating} de 5 estrellas`}
                 >
-                  <RatingStars value={product.averageRating} readOnly size="sm" />
+                  <StaticRatingStars value={product.averageRating} />
                   <span className="text-foreground text-xs font-bold tabular-nums">
                     {product.averageRating.toFixed(1)}
                   </span>
@@ -535,17 +554,19 @@ export function BuyerProductDetailPage() {
                   Sin calificaciones aún
                 </span>
               )}
-              <span className="text-foreground-muted/40" aria-hidden="true">
-                |
-              </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  document
-                    .getElementById('seccion-resenas')
-                    ?.scrollIntoView({ behavior: 'smooth' });
+                  const section = document.getElementById('seccion-resenas');
+                  section?.focus({ preventScroll: true });
+                  section?.scrollIntoView({
+                    behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)')
+                      .matches
+                      ? 'instant'
+                      : 'smooth',
+                  });
                 }}
                 className="text-brand hover:text-brand-strong hover:bg-brand/10 -ml-1 h-6 cursor-pointer rounded-md px-2 text-xs"
               >
@@ -554,7 +575,7 @@ export function BuyerProductDetailPage() {
             </div>
           </header>
 
-          <div className="border-border space-y-4 border-t pt-4">
+          <div className="space-y-4 pt-1">
             <div className="space-y-1">
               <p className="text-foreground text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
                 $ {unitPrice.toLocaleString('es-CO')}{' '}
@@ -666,7 +687,7 @@ export function BuyerProductDetailPage() {
 
             {/* Stepper de Cantidad */}
             {!isSoldOut && (
-              <div className="border-border/70 space-y-1.5 border-t pt-3">
+              <div className="space-y-2">
                 <div className="text-foreground flex items-center justify-between text-xs font-medium">
                   <label htmlFor="quantity-input">Cantidad</label>
                   {availableStock !== undefined && !isSoldOut && (
@@ -683,7 +704,7 @@ export function BuyerProductDetailPage() {
                     pill
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     disabled={quantity <= 1 || isSoldOut}
-                    className="border-border text-foreground hover:bg-surface-muted h-9 w-9 rounded-full p-0 text-base"
+                    className="border-border text-foreground hover:bg-surface-muted size-11 rounded-full p-0 text-base"
                   >
                     -
                   </Button>
@@ -704,7 +725,7 @@ export function BuyerProductDetailPage() {
                         setQuantity(parsed);
                       }
                     }}
-                    className="text-foreground bg-surface-muted border-border focus:border-brand h-9 w-16 rounded-full text-center font-mono text-sm font-medium"
+                    className="text-foreground bg-surface-muted border-border focus:border-brand h-11 w-16 rounded-full text-center font-mono text-base font-medium"
                   />
                   <span className="sr-only">{quantity}</span>
                   <Button
@@ -714,7 +735,7 @@ export function BuyerProductDetailPage() {
                     pill
                     onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
                     disabled={quantity >= maxStock || isSoldOut}
-                    className="border-border text-foreground hover:bg-surface-muted h-9 w-9 rounded-full p-0 text-base"
+                    className="border-border text-foreground hover:bg-surface-muted size-11 rounded-full p-0 text-base"
                   >
                     +
                   </Button>
@@ -796,14 +817,14 @@ export function BuyerProductDetailPage() {
         </div>
 
         {/* COLUMNA IZQUIERDA FILA 2: Acordeones limpios (debajo del Buy Box en móvil; izquierda fila 2 en desktop) */}
-        <div className="border-border divide-border min-w-0 divide-y border-y lg:col-span-7 lg:col-start-1 lg:row-start-2">
+        <div className="divide-border min-w-0 divide-y lg:col-span-7 lg:col-start-1 lg:row-start-2">
           {/* Descripción */}
-          <details className="group py-3" open>
-            <summary className="text-foreground hover:text-brand flex cursor-pointer list-none items-center justify-between text-xs font-semibold transition-colors select-none sm:text-sm">
-              <span>Descripción del Producto</span>
-              <ChevronDown className="text-foreground-muted h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+          <details className="group open:pb-3" open>
+            <summary className={detailSummaryClass}>
+              <span>Descripción del producto</span>
+              <ChevronDown aria-hidden="true" className={detailChevronClass} />
             </summary>
-            <p className="text-foreground-muted mt-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-line">
+            <p className="text-foreground-muted text-sm leading-relaxed wrap-anywhere whitespace-pre-line">
               {product.description ||
                 'Sin descripción detallada provista por el vendedor.'}
             </p>
@@ -811,14 +832,17 @@ export function BuyerProductDetailPage() {
 
           {/* Especificaciones Técnicas */}
           {activeVariant?.attributes && activeVariant.attributes.length > 0 && (
-            <details className="group py-3" open>
-              <summary className="text-foreground hover:text-brand flex cursor-pointer list-none items-center justify-between text-xs font-semibold transition-colors select-none sm:text-sm">
-                <span>Especificaciones Técnicas</span>
-                <ChevronDown className="text-foreground-muted h-4 w-4 transition-transform duration-200 group-open:rotate-180" />
+            <details className="group" open>
+              <summary className={detailSummaryClass}>
+                <span>Especificaciones técnicas</span>
+                <ChevronDown aria-hidden="true" className={detailChevronClass} />
               </summary>
-              <dl className="divide-border/40 mt-2.5 divide-y text-xs">
+              <dl className="space-y-2 pb-1 text-sm">
                 {activeVariant.attributes.map((attr) => (
-                  <div key={attr.name} className="flex justify-between gap-4 py-1.5">
+                  <div
+                    key={attr.name}
+                    className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 wrap-anywhere"
+                  >
                     <dt className="text-foreground-muted">{attr.name}</dt>
                     <dd className="text-foreground text-right font-medium">
                       {attr.value}
@@ -831,68 +855,24 @@ export function BuyerProductDetailPage() {
         </div>
       </div>
 
-      {/* ── 3. PRODUCTOS RELACIONADOS Y RECIENTES (Al final de la página) ── */}
-      {!isTestEnvironment && (
-        <div className="border-border/60 border-t pt-8">
-          <RecentlyViewedCarousel
-            title="Productos Relacionados y Vistos Recientemente"
-            maxItems={8}
-          />
-        </div>
-      )}
-
-      {/* ── 4. BARRA CONTEXTUAL INFERIOR EN MÓVIL (solo aparece cuando el Buy Box sale de pantalla) ── */}
-      {showStickyBuyBar && (
-        <section
-          aria-label="Barra de compra rápida móvil"
-          className="border-border bg-surface fixed right-0 bottom-0 left-0 z-40 flex items-center justify-between gap-3 border-t px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] sm:hidden"
-        >
-          <div className="min-w-0 flex-1">
-            <span className="text-foreground-muted block truncate text-xs font-medium">
-              {product.name}
-            </span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-foreground font-sans text-base font-bold tabular-nums">
-                ${totalPrice.toLocaleString('es-CO')}
-              </span>
-              <span className="text-foreground-muted text-xs font-medium">
-                {product.currency}
-              </span>
-            </div>
-          </div>
-          <Button
-            type="button"
-            pill
-            onClick={handleAddToCart}
-            disabled={
-              isSoldOut ||
-              isExceedingStock ||
-              addCartItemMutation.isPending ||
-              createCartMutation.isPending
-            }
-            className="bg-brand hover:bg-brand-strong text-primary-foreground flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-xs font-semibold shadow-xs"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            Agregar
-          </Button>
-        </section>
-      )}
-
       {/* ── 4. SECCIÓN INLINE DE RESEÑAS Y OPINIONES ── */}
-      <section id="seccion-resenas" className="border-border/70 space-y-8 border-t pt-10">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="space-y-1">
-            <span className="text-brand text-xs font-bold tracking-wider uppercase">
-              Opiniones y valoraciones
-            </span>
-            <h2 className="text-foreground text-2xl font-bold tracking-tight">
-              Calificaciones y Reseñas ({product.reviewsCount ?? reviews.length})
-            </h2>
-          </div>
+      <section
+        id="seccion-resenas"
+        tabIndex={-1}
+        aria-labelledby="titulo-resenas"
+        className="focus-visible:outline-brand scroll-mt-32 space-y-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 sm:scroll-mt-24 sm:space-y-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <h2
+            id="titulo-resenas"
+            className="text-foreground text-xl font-bold tracking-tight sm:text-2xl"
+          >
+            Reseñas ({product.reviewsCount ?? reviews.length})
+          </h2>
           {product.averageRating !== undefined && product.averageRating > 0 ? (
             <div className="flex items-center gap-2">
-              <RatingStars value={product.averageRating} readOnly size="md" />
-              <span className="text-foreground font-sans text-lg font-bold tabular-nums">
+              <StaticRatingStars value={product.averageRating} />
+              <span className="text-foreground text-sm font-semibold tabular-nums">
                 {product.averageRating.toFixed(1)} / 5.0
               </span>
             </div>
@@ -902,12 +882,11 @@ export function BuyerProductDetailPage() {
         </div>
 
         {/* Formulario Inline de Calificación */}
-        <div className="border-border/80 bg-surface space-y-5 rounded-2xl border p-5 shadow-xs sm:p-7">
-          <div className="border-border/60 flex items-center justify-between border-b pb-3">
+        <div className="bg-surface space-y-2 rounded-xl p-4 sm:space-y-3 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-foreground text-base font-bold">Calificar Producto</h3>
             {hasActiveSession && user && (
               <span className="text-foreground-muted flex items-center gap-1.5 text-xs">
-                <span className="size-2 rounded-full bg-emerald-500" />
                 <span>
                   Reseña como{' '}
                   <strong className="text-foreground">
@@ -919,25 +898,19 @@ export function BuyerProductDetailPage() {
           </div>
 
           {!hasActiveSession && !isTestEnvironment ? (
-            <div className="bg-surface-muted/30 space-y-3 rounded-xl p-5 text-center">
-              <p className="text-foreground-muted text-xs sm:text-sm">
-                Para publicar una calificación u opinión sobre este producto, inicia
-                sesión con tu cuenta de comprador.
-              </p>
+            <Button
+              asChild
+              variant="link"
+              size="sm"
+              className="text-brand -ml-2 h-11 px-2 text-sm underline"
+            >
               <Link
                 to="/login"
                 search={{ redirect: `/buyer/catalog/${product.id}` } as never}
               >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  pill
-                  className="border-brand text-brand hover:bg-brand/10 rounded-full"
-                >
-                  Iniciar sesión para calificar
-                </Button>
+                Iniciar sesión para calificar
               </Link>
-            </div>
+            </Button>
           ) : (
             <form onSubmit={handleSubmitInlineReview} className="space-y-4">
               {reviewFeedback && (
@@ -1076,12 +1049,10 @@ export function BuyerProductDetailPage() {
 
         {/* Lista de Reseñas Publicadas */}
         <div className="space-y-4">
-          <h3 className="text-foreground text-base font-bold">
-            Todas las opiniones ({reviews.length})
-          </h3>
+          <h3 className="sr-only">Todas las opiniones ({reviews.length})</h3>
 
           {isReviewsLoading ? (
-            <div className="border-border/70 text-foreground-muted rounded-xl border border-dashed p-8 text-center text-xs sm:text-sm">
+            <div className="text-foreground-muted py-3 text-sm">
               Cargando opiniones del producto...
             </div>
           ) : isReviewsError ? (
@@ -1105,14 +1076,14 @@ export function BuyerProductDetailPage() {
               </AlertDescription>
             </Alert>
           ) : reviews.length === 0 ? (
-            <div className="border-border/70 text-foreground-muted rounded-xl border border-dashed p-8 text-center text-xs sm:text-sm">
+            <div className="text-foreground-muted py-3 text-sm">
               Aún no hay reseñas registradas para este producto. ¡Sé el primero en
               compartir tu experiencia!
             </div>
           ) : (
-            <div className="divide-border/60 border-border/60 divide-y border-y">
+            <div className="divide-border/60 divide-y">
               {reviews.map((rev) => (
-                <article key={rev.id} className="space-y-2.5 py-5">
+                <article key={rev.id} className="space-y-2 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <div className="bg-brand/10 text-brand flex size-8 items-center justify-center rounded-full text-xs font-bold">
@@ -1135,8 +1106,9 @@ export function BuyerProductDetailPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1">
-                    <RatingStars value={rev.rating} readOnly size="sm" />
+                  <div>
+                    <StaticRatingStars value={rev.rating} />
+                    <span className="sr-only">{rev.rating} de 5 estrellas</span>
                   </div>
 
                   {rev.comment && (
@@ -1163,6 +1135,47 @@ export function BuyerProductDetailPage() {
           )}
         </div>
       </section>
+
+      {/* ── 4. BARRA CONTEXTUAL INFERIOR EN MÓVIL (solo aparece cuando el Buy Box sale de pantalla) ── */}
+      {showStickyBuyBar && (
+        <section
+          aria-label="Barra de compra rápida móvil"
+          className="border-border bg-surface fixed right-0 bottom-0 left-0 z-40 flex items-center justify-between gap-3 border-t px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] sm:hidden"
+        >
+          <div className="min-w-0 flex-1">
+            <span className="text-foreground-muted block truncate text-xs font-medium">
+              {product.name}
+            </span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-foreground font-sans text-base font-bold tabular-nums">
+                ${totalPrice.toLocaleString('es-CO')}
+              </span>
+              <span className="text-foreground-muted text-xs font-medium">
+                {product.currency}
+              </span>
+            </div>
+          </div>
+          <Button
+            type="button"
+            pill
+            onClick={handleAddToCart}
+            disabled={
+              isSoldOut ||
+              isExceedingStock ||
+              addCartItemMutation.isPending ||
+              createCartMutation.isPending
+            }
+            className="bg-brand hover:bg-brand-strong text-primary-foreground flex h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-xs font-semibold shadow-xs"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            Agregar
+          </Button>
+        </section>
+      )}
+
+      {!isTestEnvironment && (
+        <RecentlyViewedCarousel title="Vistos recientemente" maxItems={8} />
+      )}
     </article>
   );
 }
